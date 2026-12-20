@@ -1,0 +1,294 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-tag-v0.14.1",
+  "input_sha256": "b0a2c70aea1b467a428961c5cf339f0070bd37cfdaae899400d1d741e1511394",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-556903ba3ac2-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Crew v0.14.1: Hot patch cuts chat startup timeouts and gateway CPU use, and a headless run now fails when an approval is unobtainable",
+    "ja": "Kiro Crew v0.14.1: ホットパッチでチャット起動のタイムアウトとゲートウェイの CPU 使用を削減し、承認が得られないヘッドレス実行は失敗扱いに"
+  },
+  "summary": {
+    "en": "v0.14.1 is a tag only, with no GitHub Release, and its CHANGELOG section calls it a hot patch for 0.14.0. It reduces chat startup timeouts, lowers the gateway's CPU use by default when it scores vectors, and stops a headless run from passing a step whose tool calls needed an approval it could not get. A headless `kirocrew run` now exits 1 in that case. An allow rule for kiro-cli's AWS tool no longer leaves the rest of an agent's permission rules unused.",
+    "ja": "v0.14.1 はタグのみで GitHub Release はなく、CHANGELOG の該当節は 0.14.0 に対するホットパッチと説明している。チャット起動のタイムアウトを減らし、ベクトルのスコア計算時のゲートウェイの CPU 使用を既定で下げ、取得できない承認を必要としたツール呼び出しがあるステップをヘッドレス実行が通過してしまう問題を止める。その場合、ヘッドレスの `kirocrew run` は終了コード 1 で終了する。kiro-cli の AWS ツールに対する許可ルールが、エージェントの他の権限ルールを未使用にしてしまう問題も修正された。"
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "A headless `kirocrew run` no longer passes a step when a tool call needed an approval it could not get, and exits 1 instead.",
+        "ja": "ヘッドレスの `kirocrew run` は、取得できない承認が必要なツール呼び出しがあるステップを通過させず、終了コード 1 で終了する。"
+      },
+      "claim_ids": [
+        "specific-changes-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "The hot patch reduces chat startup timeouts and lowers the gateway's CPU use by default when it scores vectors.",
+        "ja": "このホットパッチはチャット起動のタイムアウトを減らし、ベクトルのスコア計算時のゲートウェイの CPU 使用を既定で下げる。"
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "An allow rule for kiro-cli's AWS tool no longer leaves the rest of an agent's permission rules unused on Kiro's agent engine.",
+        "ja": "Kiro のエージェントエンジンでは、kiro-cli の AWS ツールに対する許可ルールが、エージェントの他の権限ルールを未使用にしなくなった。"
+      },
+      "claim_ids": [
+        "specific-changes-4"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e8",
+      "quote": "A headless `kirocrew run` no longer passes a step when a tool call needed an approval it could not get, and exits 1 instead."
+    },
+    {
+      "ref_id": "e4",
+      "quote": "lowers the gateway's CPU use by default when it scores vectors, and stops a headless run from passing a step whose tool calls needed an approval it could not get."
+    },
+    {
+      "ref_id": "e6",
+      "quote": "The MCP gateway daemon no longer restarts in a loop, and a chat keeps Kiro Crew's own tools when the daemon does restart."
+    },
+    {
+      "ref_id": "e7",
+      "quote": "an allow rule for kiro-cli's AWS tool no longer makes the rest of an agent's permission rules go unused"
+    },
+    {
+      "ref_id": "e9",
+      "quote": "choosing Automatic under Settings > Browser > Which browser tries Edge before Kiro's Chromium when Chrome's policy allows debugging but Chrome refuses the connection"
+    },
+    {
+      "ref_id": "e10",
+      "quote": "When the connection to a remote crew reports that its machine is stopped, Kiro Crew tells you to start the machine and connect again, instead of pointing at `ssh_host`."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A headless `kirocrew run` no longer passes a step when a tool call needed an approval it could not get, and exits 1 instead.",
+          "ja": "ヘッドレスの `kirocrew run` は、取得できない承認を必要としたツール呼び出しがあるステップを通過させなくなり、代わりに終了コード 1 で終了する。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The release reduces chat startup timeouts and lowers the gateway's CPU use by default when it scores vectors. On Linux machines with many cores the gateway uses less CPU by default.",
+          "ja": "チャット起動のタイムアウトが減り、ベクトルのスコア計算時のゲートウェイの CPU 使用が既定で下がる。コア数の多い Linux マシンではゲートウェイの CPU 使用が既定で減る。"
+        },
+        "evidence_refs": [
+          "e4",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The MCP gateway daemon no longer restarts in a loop, and a chat keeps Kiro Crew's own tools when the daemon does restart.",
+          "ja": "MCP ゲートウェイのデーモンがループで再起動しなくなり、デーモンが再起動してもチャットは Kiro Crew 自身のツールを保持する。"
+        },
+        "evidence_refs": [
+          "e6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "On Kiro's agent engine, an allow rule for kiro-cli's AWS tool no longer makes the rest of an agent's permission rules go unused. That rule alone is left out, and the session-start notice names it.",
+          "ja": "Kiro のエージェントエンジンでは、kiro-cli の AWS ツールに対する許可ルールが、エージェントの他の権限ルールを未使用にしなくなった。そのルールだけが除外され、セッション開始時の通知でそのルールが示される。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "On Windows, choosing Automatic under Settings > Browser > Which browser tries Edge before Kiro's Chromium when Chrome's policy allows debugging but Chrome refuses the connection.",
+          "ja": "Windows で Settings > Browser > Which browser の Automatic を選んだ場合、Chrome のポリシーがデバッグを許可しているのに Chrome が接続を拒否するときは、Kiro の Chromium より先に Edge を試す。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "When the connection to a remote crew reports that its machine is stopped, Kiro Crew tells the user to start the machine and connect again, instead of pointing at `ssh_host`.",
+          "ja": "リモートクルーへの接続がそのマシンの停止を報告した場合、Kiro Crew は `ssh_host` を示す代わりに、マシンを起動してから再接続するよう案内する。"
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The entry says an allow rule for kiro-cli's AWS tool no longer makes the rest of an agent's permission rules go unused.",
+          "ja": "エントリーは、kiro-cli の AWS ツールに対する許可ルールが、エージェントの他の権限ルールを未使用にしなくなったと述べている。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "UNDETERMINED",
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states no use cases beyond the described fixes.",
+          "ja": "エントリーには、記載された修正以外の利用例は記載がない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "To keep control of the gateway pool size, set `OPENBLAS_NUM_THREADS` yourself; the entry says a value you set still decides it.",
+          "ja": "ゲートウェイのプールサイズを自分で制御するには `OPENBLAS_NUM_THREADS` を設定する。ユーザーが設定した値が引き続き優先されると記載されている。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The gateway CPU change is described for Linux machines with many cores. The permission-rule fix applies on Kiro's agent engine. The browser order change applies on Windows with Automatic selected.",
+          "ja": "ゲートウェイの CPU 使用の変更はコア数の多い Linux マシンについて記載されている。権限ルールの修正は Kiro のエージェントエンジンが対象で、ブラウザーの順序変更は Windows で Automatic を選んだ場合が対象である。"
+        },
+        "evidence_refs": [
+          "e8",
+          "e7",
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "An `OPENBLAS_NUM_THREADS` that the user sets still decides the pool size, so the lower default CPU use does not override it.",
+          "ja": "ユーザーが設定した `OPENBLAS_NUM_THREADS` が引き続きプールサイズを決めるため、CPU 使用を下げた既定値はそれを上書きしない。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "A headless run that previously passed a step despite an approval it could not get now exits 1, so scripts and CI jobs that call `kirocrew run` may see a new failure.",
+          "ja": "取得できない承認があってもステップを通過していたヘッドレス実行は終了コード 1 になるため、`kirocrew run` を呼ぶスクリプトや CI ジョブで新たな失敗が見える可能性がある。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "basis": "Basis: the entry says a headless kirocrew run no longer passes such a step and exits 1. Premise: some jobs ran into this case unnoticed. Reasoning: a step that used to pass now fails. Scope: headless runs where a tool call needs an approval that cannot be given. Unverified: how many jobs are affected and how approvals are supplied.",
+        "basis_i18n": {
+          "en": "Basis: the entry says a headless kirocrew run no longer passes such a step and exits 1. Premise: some jobs ran into this case unnoticed. Reasoning: a step that used to pass now fails. Scope: headless runs where a tool call needs an approval that cannot be given. Unverified: how many jobs are affected and how approvals are supplied.",
+          "ja": "根拠: ヘッドレスの kirocrew run がそのようなステップを通過させず終了コード 1 になると記載されている。前提: 一部のジョブはこのケースに気付かず該当していた。推論: これまで通過していたステップが失敗するようになる。範囲: 承認を与えられないツール呼び出しがあるヘッドレス実行。未確認: 影響を受けるジョブの数と、承認の与え方。"
+        },
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states no security terms for these fixes beyond the approval and permission-rule behavior described.",
+          "ja": "エントリーには、記載された承認と権限ルールの動作以外に、これらの修正に関するセキュリティ上の条件は記載がない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say what the AWS tool's grant settings do or how an agent's permission rules behave in cases other than the one fixed.",
+          "ja": "AWS ツールの付与設定が何をするか、修正された場合以外で権限ルールがどう動くかは、エントリーに記載がない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Patch overview sentence that restates the notable fixes analyzed here.",
+        "ja": "ここで分析する主な修正を要約したパッチの導入文。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-crew-git-files",
+    "kiro-crew-git-tags",
+    "kiro-crew-release-meta"
+  ]
+}

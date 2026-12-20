@@ -1,0 +1,360 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-293",
+ "input_sha256": "26a93df20789324e104a108c7372450b3e7d9423f07139ce1b14537c083de2ad",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-767ee013d6cf-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.293: Cloud Sessions preview in Agent Focus Mode and agent commands pinned to PowerShell on Windows",
+  "ja": "Kiro IDE 1.0.293: Agent Focus Mode の Cloud Sessions プレビューと、Windows でエージェントのコマンドを PowerShell に固定"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.293 brings Cloud Sessions to Agent Focus Mode as a preview, adds a collapsible sessions rail, attention cards answered in place and back and forward navigation, and pins the Windows agent terminal to PowerShell (commands written for `cmd.exe` syntax may behave differently). It also makes `Always Allow` persist for commands with a bare `-` or `--` operand or a `./path` argument and stops the macOS updater downloading each update twice.",
+  "ja": "Kiro IDE 1.0.293 では、Agent Focus Mode に Cloud Sessions がプレビューとして加わり、折りたためるセッションレール、その場で回答できるアテンションカード、戻る・進むナビゲーションが追加され、Windows のエージェントのターミナルが PowerShell に固定される(`cmd.exe` の構文で書かれたコマンドは動作が変わる可能性がある)。単独の `-` や `--` のオペランドまたは `./path` 引数を持つコマンドで `Always Allow` が保持されるようになり、macOS のアップデーターが各更新を2回ダウンロードしなくなった。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Cloud Sessions are a preview in Agent Focus Mode and use the same agent and model selectors as local sessions.",
+    "ja": "Cloud Sessions は Agent Focus Mode のプレビューで、ローカルセッションと同じエージェントとモデルのセレクターを使う。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The Windows agent terminal is pinned to PowerShell instead of `cmd.exe`; your own terminals are untouched.",
+    "ja": "Windows のエージェントのターミナルは `cmd.exe` ではなく PowerShell に固定され、利用者自身のターミナルは変更されない。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Commands written for `cmd.exe` syntax may behave differently when the agent runs them on Windows.",
+    "ja": "`cmd.exe` の構文で書かれたコマンドは、Windows でエージェントが実行すると動作が変わる可能性がある。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`Always Allow` now persists for commands with a bare `-` or `--` operand or a `./path` argument.",
+    "ja": "単独の `-` や `--` のオペランド、または `./path` 引数を持つコマンドで `Always Allow` が保持されるようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "as a preview"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "`Cmd/Ctrl+[`"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "`cmd.exe`"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "`Always Allow`"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "the macOS updater downloading"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "disabling an MCP server"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "`UserPromptSubmit`"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "file-reading tool calls being"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Readable Agent Focus"
+  },
+  {
+   "ref_id": "e8",
+   "quote": "This version brings Cloud Sessions to"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Cloud Sessions が Agent Focus Mode でプレビューとして利用できる。クラウドで動くセッションをローカルのセッションと並べて開始でき、作業対象のリポジトリを選び、そのリポジトリはチャットの下に表示され続ける。クラウドセッションはローカルセッションと同じエージェントとモデルのセレクターを使う。",
+     "en": "Cloud Sessions are available in Agent Focus Mode as a preview. A session can run in the cloud alongside local ones, you pick the repositories it works against, and those repositories stay visible below the chat. Cloud sessions use the same agent and model selectors as local sessions."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus のセッションレールをアイコンのみの表示に折りたためる。チャットの隣のアテンションカードに質問とエージェントの選択肢がボタンで表示され、画面を切り替えずに回答できる。アテンションパネルは自動では開かず、既に表示中のセッションについては自分から前面に出ない。セッションと設定の間を戻る・進むナビゲーションがタイトルバーにある(`Cmd/Ctrl+[` と `Cmd/Ctrl+]`)。",
+     "en": "The Agent Focus sessions rail can collapse to an icon strip. An attention card next to the chat shows the question and the agent options as buttons, so you can answer without switching. The attention panel never opens on its own and does not raise itself for the session already on screen. Back and forward navigation across sessions and settings is in the titlebar (`Cmd/Ctrl+[` and `Cmd/Ctrl+]`)."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows のエージェントのターミナルが PowerShell に固定され、エージェントが書く PowerShell 形式のコマンドが `cmd.exe` で失敗せず最初から動く。利用者自身のターミナル、既定のプロファイル、ターミナル設定は変更されない。",
+     "en": "The agent terminal on Windows is now pinned to PowerShell, so PowerShell-style commands the agent writes run the first time instead of failing under `cmd.exe`. Your own terminals, default profile and terminal settings are untouched."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`Always Allow` が、単独の `-` や `--` のオペランド、または `./path` 引数を持つコマンドで保持されるようになった。以前はこれらのコマンドが実行のたびに再び確認を求めていた。",
+     "en": "`Always Allow` now persists for commands with a bare `-` or `--` operand or a `./path` argument; before, these commands re-prompted on every run."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS のアップデーターが、各更新を2回以上ダウンロードしたり、インストール待ちの段階的な更新を数分ごとに黙って再ダウンロードしたりしなくなった。",
+     "en": "The macOS updater no longer downloads each update at least twice or silently re-downloads a staged update every few minutes while it waits to install."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "カスタムレジストリを使っているとき、MCP サーバーを無効にしても MCP Servers パネルから消えなくなった(以前は再度有効にする手段がなかった)。新しい hook 形式の `UserPromptSubmit` コマンド hooks は、stdin でプロンプトを受け取り、出力がエージェントのコンテキストに届く。モデルが任意のフィールドを空にしても、ファイル読み取りのツール呼び出しが拒否されなくなった。",
+     "en": "With a custom registry in use, disabling an MCP server no longer removes it from the MCP Servers panel, which previously left no way to re-enable it. `UserPromptSubmit` command hooks in the new hook format now receive the prompt on stdin and their output reaches the agent context. File-reading tool calls are no longer rejected when the model leaves an optional field empty."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus の通知は切り捨てられず折り返され、セッション名が見えたままになる。同時に2つのトーストが出ても重ならず積み重なる。",
+     "en": "Agent Focus notifications wrap instead of being cut off so the session name stays visible, and two toasts at once stack instead of overlapping."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "概要は、Agent Focus Mode の Cloud Sessions、折りたためるレール、アテンションカード、戻る・進むナビゲーション、Windows のエージェントのターミナルの PowerShell、`Always Allow`、macOS のアップデーターをまとめている。",
+     "en": "The overview summarizes Cloud Sessions in Agent Focus Mode, the collapsible rail, attention cards, back and forward navigation, PowerShell for the Windows agent terminal, `Always Allow` and the macOS updater."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは Cloud Sessions やその他の変更について AWS サービスや AWS リソースを挙げておらず、AWS 開発への影響は述べられていない。",
+     "en": "The entry names no AWS service or AWS resource for Cloud Sessions or any other change, so no AWS development effect is stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Cloud Sessions を使うと、ローカルのマシンを占有せずに、選んだリポジトリに対する長めのエージェント作業を開始でき、アテンションカードで同じチャット画面から質問に回答できる可能性がある。",
+     "en": "Cloud Sessions may let developers start longer agent tasks against chosen repositories without occupying the local machine, while attention cards let them answer prompts from the same chat view."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ],
+    "basis": "Basis: the entry says a cloud session runs in the cloud alongside local sessions and attention cards can be answered in place. Premises: the cloud session is available for the account and repositories. Reasoning: running in the cloud frees local resources. Scope: users of the Agent Focus preview. Unverified: availability, limits, costs and resource use, which the entry does not give.",
+    "basis_i18n": {
+     "en": "Basis: the entry says a cloud session runs in the cloud alongside local sessions and attention cards can be answered in place. Premises: the cloud session is available for the account and repositories. Reasoning: running in the cloud frees local resources. Scope: users of the Agent Focus preview. Unverified: availability, limits, costs and resource use, which the entry does not give.",
+     "ja": "根拠: エントリは、クラウドセッションがローカルのセッションと並んでクラウドで動き、アテンションカードにその場で回答できると述べている。前提: アカウントとリポジトリでクラウドセッションが利用できる。推論: クラウドで動かせばローカルのリソースが空く。適用範囲: Agent Focus のプレビューの利用者。未検証: 提供状況、制限、費用、リソース使用(エントリには記載がない)。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus Mode でクラウドセッションを始めるには、クラウドで動くセッションを開始し、作業対象のリポジトリを選び、ローカルセッションと同じエージェントとモデルのセレクターを使う。セッションと設定の間を戻る・進むには、タイトルバーの操作か `Cmd/Ctrl+[` と `Cmd/Ctrl+]` を使う。",
+     "en": "To start a cloud session in Agent Focus Mode, start a session that runs in the cloud, pick the repositories it works against, and use the same agent and model selectors as for local sessions. To go back or forward across sessions and settings, use the titlebar controls or `Cmd/Ctrl+[` and `Cmd/Ctrl+]`."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、誰が Cloud Sessions を使えるか、クラウドセッションをどの手順で始めるか、費用がいくらかを述べておらず、ドキュメントへのリンクがあるだけなので、方法はここでは確認できていない。",
+     "en": "The entry does not say who can use Cloud Sessions, how a cloud session is started step by step, or what it costs; only a documentation link is given, so the method is not confirmed here."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus Mode の Cloud Sessions はプレビューである。PowerShell への固定は Windows のエージェントのターミナルにのみ適用され、アップデーターの修正は macOS に適用される。",
+     "en": "Cloud Sessions in Agent Focus Mode are a preview. The PowerShell pin applies to the agent terminal on Windows only, and the macOS updater fix applies to macOS."
+    },
+    "evidence_refs": [
+     "e10",
+     "e14",
+     "e17"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アテンションパネルは自動では開かず、既に表示中のセッションについては自分から前面に出ない。Windows の PowerShell への固定は、利用者自身のターミナル、既定のプロファイル、ターミナル設定に影響しない。",
+     "en": "The attention panel never opens on its own and does not raise itself for the session already on screen. The Windows PowerShell pin leaves your own terminals, default profile and terminal settings untouched."
+    },
+    "evidence_refs": [
+     "e12",
+     "e14"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows では、エージェントが実行するコマンドが `cmd.exe` ではなく PowerShell を通るため、`cmd.exe` の構文で書かれたコマンドは、エージェントが実行したときに動作が変わる可能性がある。",
+     "en": "On Windows, commands the agent runs now go through PowerShell instead of `cmd.exe`, so commands written for `cmd.exe` syntax may behave differently when the agent runs them."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Basis: the entry says the agent terminal is pinned to PowerShell and that PowerShell-style commands failed under cmd.exe. Premises: some commands rely on cmd.exe-only syntax. Reasoning: a different shell parses commands differently. Scope: agent-run commands on Windows. Unverified: which concrete commands change behavior.",
+    "basis_i18n": {
+     "en": "Basis: the entry says the agent terminal is pinned to PowerShell and that PowerShell-style commands failed under cmd.exe. Premises: some commands rely on cmd.exe-only syntax. Reasoning: a different shell parses commands differently. Scope: agent-run commands on Windows. Unverified: which concrete commands change behavior.",
+     "ja": "根拠: エントリは、エージェントのターミナルが PowerShell に固定され、PowerShell 形式のコマンドが cmd.exe で失敗していたと述べている。前提: 一部のコマンドが cmd.exe だけの構文に依存している。推論: シェルが違えばコマンドの解釈も異なる。適用範囲: Windows でエージェントが実行するコマンド。未検証: 具体的にどのコマンドの動作が変わるか。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`Always Allow` が、単独の `-` や `--` のオペランド、または `./path` 引数を持つコマンドで保持されるようになり、それらのコマンドは再確認を求めなくなる。つまり、保存した承認がそのようなコマンドにも適用される。",
+     "en": "`Always Allow` now persists for commands with a bare `-` or `--` operand or a `./path` argument, so those commands stop re-prompting. This means a saved approval now applies to such commands."
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、記載のオペランドの形式以外に、これらのコマンドで `Always Allow` が以前保持されなかった理由や、以前保存したルールを保存し直す必要があるかを述べていない。",
+     "en": "The entry does not say why `Always Allow` was previously not persisting for these commands beyond the stated operand forms, or whether a previously saved rule needs to be saved again."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "references": [],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These lines are release metadata (product, version, date, canonical address) that repeat the title and need no user action.",
+    "ja": "これらはリリースのメタデータ(製品、バージョン、日付、正規のアドレス)でタイトルの繰り返しであり、利用者の対応は不要である。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

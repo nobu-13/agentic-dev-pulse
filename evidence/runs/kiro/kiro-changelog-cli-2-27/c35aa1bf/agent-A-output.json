@@ -1,0 +1,550 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-2-27",
+  "input_sha256": "86d79feb6719fcbd4ec3878553ecc2ce688917e2fac7bde22b52222a0b5d98e4",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-14513963285c-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 2.27.0: Workflow delegation setting, live Steering file and folder references, saved prompts as slash commands",
+    "ja": "Kiro CLI 2.27.0: Workflows の委任設定、Steering の最新ファイル・フォルダー参照、保存済みプロンプトのスラッシュコマンド化"
+  },
+  "summary": {
+    "ja": "Kiro CLI 2.27.0 では、Workflows を有効にしたときに既定でオンとなる **Workflows: sub-agent tool** 設定、V3 の Steering で使える最新の `#[[file:...]]` と `#[[folder:...]]` の参照(Steering ドキュメントの読み込み時に、セッションのファイル読み取りポリシーに従って解決されます)、ワークスペース、グローバル、MCP の保存済みプロンプトの V3 スラッシュコマンド化が追加されました。Kiro のホーム状態と過去のセッションデータは、所有者のみがアクセスできるようになりました。V3 は `todo_list` ツールを提供しなくなり、V3 では `chat.enableTodoList` が効果を持たなくなり、V3 の **Output style** は `/settings display` へ移動しました。パッチ 2.27.1 では、フォールバックモデルでの再試行(`/model fallback`)、`/tangent merge [dest]`、V3 の `--no-interactive` 実行での Hooks とコードインテリジェンスの対応、要求されたエージェントが利用できない、または適用できない場合の終了コード 4 と 1 が追加されました。",
+    "en": "Kiro CLI 2.27.0 adds a **Workflows: sub-agent tool** setting (on by default when Workflows are enabled), live `#[[file:...]]` and `#[[folder:...]]` references in Steering for V3 (resolved when the Steering document loads, subject to the session's file-read policy), and saved workspace, global and MCP prompts as V3 slash commands. Kiro home state and previous session data now use owner-only access. V3 no longer provides the `todo_list` tool, `chat.enableTodoList` has no effect in V3, and V3 **Output style** moves to `/settings display`. Patch 2.27.1 adds fallback-model retries (`/model fallback`), `/tangent merge [dest]`, Hooks and code intelligence in V3 `--no-interactive` runs, and exit codes 4 and 1 when the requested agent is unavailable or cannot be applied."
+  },
+  "evidence": [
+    {
+      "ref_id": "e12",
+      "quote": "setting is on by default, so the main chat can delegate directly to sub-agents or through Workflows"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "`#[[folder:...]]` references for a one-level directory listing. In CLI V3, referenced content resolves when the Steering document loads, subject to the session's file-read policy"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "V3 exposes workspace, global, and MCP prompts as slash commands"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "retry connection failures in place for up to 24 hours before pausing"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "instead of the top-level `/settings` menu"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "V3 no longer provides the `todo_list` tool, and `chat.enableTodoList` has no effect in V3"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "`--effort` now applies to non-interactive runs"
+    },
+    {
+      "ref_id": "e28",
+      "quote": "Kiro home state and previous session data use owner-only access"
+    },
+    {
+      "ref_id": "e29",
+      "quote": "a matching local MCP entry uses the registry server's command or URL"
+    },
+    {
+      "ref_id": "e34",
+      "quote": "reports an error instead of using the default agent's tools"
+    },
+    {
+      "ref_id": "e45",
+      "quote": "Kiro retries a refused turn on a configured or service-provided fallback model"
+    },
+    {
+      "ref_id": "e46",
+      "quote": "tell you when their model is unavailable or was changed"
+    },
+    {
+      "ref_id": "e47",
+      "quote": "`/tangent merge [dest]` folds a tangent's findings into its parent session"
+    },
+    {
+      "ref_id": "e48",
+      "quote": "runs support Hooks, knowledge bases, and code intelligence"
+    },
+    {
+      "ref_id": "e49",
+      "quote": "late `--trust-all-tools` approvals, for up to six hours by default. Set `KIRO_HEADLESS_WORKFLOW_TIMEOUT_SECS` to lower that bound"
+    },
+    {
+      "ref_id": "e51",
+      "quote": "exit 4 when the agent named by `--agent`, or by `chat.defaultAgent` in a fresh CLI V3 session, is unavailable"
+    },
+    {
+      "ref_id": "e53",
+      "quote": "such as self-managed GitLab, no longer fail sign-in with an issuer mismatch"
+    },
+    {
+      "ref_id": "e54",
+      "quote": "overwrites an existing file, like `--force`, instead of failing"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Workflows を有効にしている場合、新しい **Workflows: sub-agent tool** 設定は既定でオンになり、メインのチャットはサブエージェントへ直接、または Workflows 経由で委任できます。`/settings features` でオフにすると、メインチャットでの委任は Workflows に限られ、サブエージェントは、そのエージェント設定が許可する場合に、ワークフローのステップ内で引き続き利用できます。",
+          "en": "When Workflows are enabled, the new **Workflows: sub-agent tool** setting is on by default, so the main chat can delegate directly to sub-agents or through Workflows. Turning it off under `/settings features` limits main-chat delegation to Workflows, and sub-agents remain available inside workflow steps when their agent configuration permits them."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Steering は、各サーフェスで使えるファイル全体の `#[[file:...]]` 参照に対応します。CLI V3 では、1 行および行範囲のセレクターと、1 階層のディレクトリ一覧を得る `#[[folder:...]]` 参照が追加され、Steering ドキュメントの読み込み時に、セッションのファイル読み取りポリシーに従って解決されます。",
+          "en": "Steering supports whole-file `#[[file:...]]` references across surfaces. CLI V3 adds one-line and line-range selectors and `#[[folder:...]]` references for a one-level directory listing, resolved when the Steering document loads, subject to the session's file-read policy."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 は、ワークスペース、グローバル、MCP のプロンプトをスラッシュコマンドとして公開します。補完には引数のヒントが表示され、プロンプトを呼び出すと、ファイルテンプレートまたは MCP のコンテンツを解決してから、展開したテキストをモデルに送ります。",
+          "en": "V3 exposes workspace, global and MCP prompts as slash commands. Completion shows argument hints, and invoking a prompt resolves its file template or MCP content before sending the expanded text to the model."
+        },
+        "evidence_refs": [
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Workflow のステップは、一時停止するまで最大 24 時間、接続の失敗をその場で再試行します。",
+          "en": "Workflow steps retry connection failures in place for up to 24 hours before pausing."
+        },
+        "evidence_refs": [
+          "e22"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 の設定とツールが変わります。**Output style** は最上位の `/settings` メニューではなく `/settings display` に表示され、`todo_list` ツールは提供されなくなり `chat.enableTodoList` は効果を持たず、`--effort` は非対話の実行にも適用されます。",
+          "en": "Settings and tools change in V3: **Output style** now appears under `/settings display` instead of the top-level `/settings` menu, the `todo_list` tool is no longer provided and `chat.enableTodoList` has no effect, and `--effort` now applies to non-interactive runs."
+        },
+        "evidence_refs": [
+          "e25",
+          "e26",
+          "e27"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro のホーム状態と過去のセッションデータは、所有者のみがアクセスできます。レジストリモードでは、一致するローカルの MCP エントリはレジストリサーバーのコマンドまたは URL を使い、サポートされるローカルの上書きは維持されます。存在しないエージェントを指定したサブエージェントのリクエストは、デフォルトエージェントのツールを使わずにエラーを報告します。",
+          "en": "Kiro home state and previous session data use owner-only access. In registry mode, a matching local MCP entry uses the registry server's command or URL while keeping supported local overrides. A sub-agent request that names an unknown agent reports an error instead of using the default agent's tools."
+        },
+        "evidence_refs": [
+          "e28",
+          "e29",
+          "e34"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.27.1: V1 と V2 のエンジンでは、拒否されたターンを、設定済みまたはサービスが提供するフォールバックモデルで再試行します。V3 のセッションは、モデルが利用できない、または変更された場合に通知します。また `/tangent merge [dest]` で、tangent の調査結果を親セッションへ統合できます。フォールバックは `/model fallback` で確認、変更できます。",
+          "en": "Patch 2.27.1: Kiro retries a refused turn on a configured or service-provided fallback model in the V1 and V2 engines, tells you when a V3 session's model is unavailable or was changed, and offers `/tangent merge [dest]` to fold a tangent's findings into its parent session. `/model fallback` views or changes the fallback."
+        },
+        "evidence_refs": [
+          "e45",
+          "e46",
+          "e47"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.27.1 の CLI V3 `--no-interactive` 実行: Hooks、ナレッジベース、コードインテリジェンスに対応します。ワークフローは、後続の完了通知や遅れて届く `--trust-all-tools` の承認に、既定で最大 6 時間接続を維持し、この時間は `KIRO_HEADLESS_WORKFLOW_TIMEOUT_SECS` で短くできます。`--agent`、または新しい V3 セッションの `chat.defaultAgent` で指定したエージェントが利用できない場合は終了コード 4 で、`--agent` が他の理由で適用できない場合は終了コード 1 で終了します。",
+          "en": "Patch 2.27.1 for CLI V3 `--no-interactive` runs: they support Hooks, knowledge bases and code intelligence; workflows stay attached to later completion wakes and late `--trust-all-tools` approvals for up to six hours by default, which `KIRO_HEADLESS_WORKFLOW_TIMEOUT_SECS` can lower; they exit 4 when the agent named by `--agent`, or by `chat.defaultAgent` in a fresh V3 session, is unavailable, and exit 1 when `--agent` fails to apply for another reason."
+        },
+        "evidence_refs": [
+          "e48",
+          "e49",
+          "e51"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.27.1 ではさらに、パスベースの検出 URL に対してルートの issuer を返すリモートサーバー(セルフマネージドの GitLab など)に対する V2 の MCP OAuth サインインが修正され、`/chat save -f <path>` が失敗せずに、`--force` と同様に既存のファイルを上書きするようになりました。",
+          "en": "Patch 2.27.1 also fixes MCP OAuth sign-in on V2 for remote servers that answer the path-based discovery URL with their root issuer, such as self-managed GitLab, and makes `/chat save -f <path>` overwrite an existing file, like `--force`, instead of failing."
+        },
+        "evidence_refs": [
+          "e53",
+          "e54"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや AWS 固有の動作が記載されていないため、AWS への影響は述べられません。",
+          "en": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "規約を Steering に置いているチームは、テキストをコピーする代わりに、最新のファイルや 1 階層のフォルダー一覧を参照でき、再利用できるプロンプトファイルを持つチームは、引数のヒント付きのスラッシュコマンドとして呼び出せる可能性があります。",
+          "en": "Teams that keep conventions in Steering can point to live files or one-level folder listings instead of copying text, and teams with reusable prompt files can invoke them as slash commands with argument hints."
+        },
+        "evidence_refs": [
+          "e15",
+          "e18"
+        ],
+        "basis": "Follows from the stated file and folder references and the stated prompts-as-slash-commands behavior. Premise: the team already keeps Steering documents or prompt files. Scope: CLI V3 for folder references and slash commands. Not verified: size limits on referenced content.",
+        "basis_i18n": {
+          "ja": "記載されたファイル・フォルダー参照と、プロンプトのスラッシュコマンド化から導いた考察です。前提は、チームがすでに Steering ドキュメントやプロンプトファイルを持っていることです。適用範囲は、フォルダー参照とスラッシュコマンドが CLI V3 です。参照される内容のサイズ上限は未確認です。",
+          "en": "Follows from the stated file and folder references and the stated prompts-as-slash-commands behavior. Premise: the team already keeps Steering documents or prompt files. Scope: CLI V3 for folder references and slash commands. Not verified: size limits on referenced content."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "メインチャットでの委任を Workflows に限るには、`/settings features` で **Workflows: sub-agent tool** をオフにします。",
+          "en": "To limit main-chat delegation to Workflows, turn off **Workflows: sub-agent tool** under `/settings features`."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ヘッドレスの V3 ワークフローが接続を維持する時間を短くするには、`KIRO_HEADLESS_WORKFLOW_TIMEOUT_SECS` に、既定の 6 時間より短い値を設定します。",
+          "en": "To shorten how long a headless V3 workflow stays attached, set `KIRO_HEADLESS_WORKFLOW_TIMEOUT_SECS` to a lower value than the six-hour default."
+        },
+        "evidence_refs": [
+          "e49"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ターンが拒否されたときに Kiro が使うフォールバックモデルを確認または変更するには、`/model fallback` を実行します。",
+          "en": "To see or change the fallback model that Kiro uses when a turn is refused, run `/model fallback`."
+        },
+        "evidence_refs": [
+          "e45"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "tangent の調査結果を戻すには、CLI V3 で `/tangent merge [dest]` を実行します。",
+          "en": "To fold a tangent's findings back, run `/tangent merge [dest]` in CLI V3."
+        },
+        "evidence_refs": [
+          "e47"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**Workflows: sub-agent tool** 設定は Workflows を有効にしている場合に適用されます。最新のファイル・フォルダーのセレクター、保存済みプロンプトのスラッシュコマンド、`todo_list` の削除、**Output style** の移動は V3 について記載されています。",
+          "en": "The **Workflows: sub-agent tool** setting applies when Workflows are enabled. Live file and folder selectors, saved-prompt slash commands, the `todo_list` removal and the **Output style** move are described for V3."
+        },
+        "evidence_refs": [
+          "e12",
+          "e15",
+          "e26"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "フォルダー参照は 1 階層のディレクトリ一覧を返し、V3 では参照先の内容が Steering ドキュメントの読み込み時に、セッションのファイル読み取りポリシーに従って解決されます。",
+          "en": "Folder references give a one-level directory listing, and in V3 referenced content is resolved when the Steering document loads, subject to the session's file-read policy."
+        },
+        "evidence_refs": [
+          "e15"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ヘッドレスの V3 ワークフローは既定で最大 6 時間接続を維持し、`KIRO_HEADLESS_WORKFLOW_TIMEOUT_SECS` でその上限を短くできます。Workflow のステップは、一時停止するまで最大 24 時間、接続の失敗を再試行します。",
+          "en": "Headless V3 workflows stay attached for up to six hours by default, and `KIRO_HEADLESS_WORKFLOW_TIMEOUT_SECS` lowers that bound. Workflow steps retry connection failures for up to 24 hours before pausing."
+        },
+        "evidence_refs": [
+          "e49",
+          "e22"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 は `todo_list` ツールを提供しなくなり、V3 では `chat.enableTodoList` は効果を持ちません。V3 の **Output style** は `/settings display` にあります。",
+          "en": "V3 no longer provides the `todo_list` tool, and `chat.enableTodoList` has no effect in V3. V3 **Output style** now lives under `/settings display`."
+        },
+        "evidence_refs": [
+          "e26",
+          "e25"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "非対話の実行は、`--agent`、または新しい V3 セッションの `chat.defaultAgent` で指定したエージェントが利用できない場合、デフォルトエージェントで応答せずに終了コード 4 で終了します。存在しないエージェントを指定したサブエージェントのリクエストは、エラーを報告します。",
+          "en": "Non-interactive runs now exit 4 when the agent named by `--agent`, or by `chat.defaultAgent` in a fresh V3 session, is unavailable, instead of answering on the default agent. A sub-agent request naming an unknown agent now reports an error."
+        },
+        "evidence_refs": [
+          "e51",
+          "e34"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "名前付きのエージェントで `--no-interactive` を実行する CI ジョブは、終了コード 4 をエージェント不在の失敗として扱える可能性があり、V3 で `todo_list` ツールを呼び出すスクリプトやプロンプトは確認が必要になる可能性があります。",
+          "en": "CI jobs that run `--no-interactive` with a named agent could treat exit 4 as a missing-agent failure; scripts and prompts that call the `todo_list` tool in V3 may need review."
+        },
+        "evidence_refs": [
+          "e51",
+          "e26"
+        ],
+        "basis": "Follows from the stated exit 4 behavior and the stated removal of `todo_list`. Premise: such jobs or prompts exist. Scope: V3 non-interactive runs and V3 tool use. Not verified: how a given job handles the exit code.",
+        "basis_i18n": {
+          "ja": "記載された終了コード 4 の動作と `todo_list` の削除から導いた考察です。前提は、そのようなジョブやプロンプトが存在することです。適用範囲は V3 の非対話実行と V3 のツール利用です。個々のジョブが終了コードをどう扱うかは未確認です。",
+          "en": "Follows from the stated exit 4 behavior and the stated removal of `todo_list`. Premise: such jobs or prompts exist. Scope: V3 non-interactive runs and V3 tool use. Not verified: how a given job handles the exit code."
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro のホーム状態と過去のセッションデータは所有者のみがアクセスできるため、他のローカルユーザーはそれらのファイル経由ではアクセスできません。既存のファイルがさかのぼって変更されるかどうかは記載されていません。",
+          "en": "Kiro home state and previous session data use owner-only access, so other local users do not gain access through those files. The entry does not say whether existing files are changed retroactively."
+        },
+        "evidence_refs": [
+          "e28"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 の Steering のファイル・フォルダー参照は、セッションのファイル読み取りポリシーに従って解決されます。存在しないエージェントを指定したサブエージェントのリクエストは、デフォルトエージェントのツールを使わずにエラーを報告します。",
+          "en": "Steering file and folder references in V3 are resolved subject to the session's file-read policy. A sub-agent request that names an unknown agent now reports an error instead of using the default agent's tools."
+        },
+        "evidence_refs": [
+          "e15",
+          "e34"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "既存の Kiro ホームのファイルがさかのぼって所有者のみのアクセスに変更されるか、どのオペレーティングシステムに適用されるか、参照されるファイルの内容にどのような上限があるかは、エントリに記載されていません。",
+          "en": "The entry does not say whether existing Kiro home files are changed to owner-only access retroactively, on which operating systems this applies, or what limits apply to referenced file content."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u19",
+        "u21",
+        "u28",
+        "u29",
+        "u31",
+        "u33",
+        "u34",
+        "u35",
+        "u36",
+        "u37",
+        "u38",
+        "u39",
+        "u40"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "セッションの選択、サードパーティのペインマネージャーでの復元、エージェント一覧、起動速度、シェルとトランスクリプトの表示、web_fetch の上限、シャットダウンとホットリロードの修正、ワークフローと trust-all の動作の回復です。期待どおりの動作に戻すもので、利用者の対応は不要です。",
+        "en": "Session selection, third-party pane-manager restore, agent listing, startup speed, shell and transcript display, web_fetch bounds, shutdown and hot-reload corrections, and restoring workflow and trust-all behavior. They restore expected behavior and need no user action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u48",
+        "u50",
+        "u53",
+        "u54",
+        "u55",
+        "u56"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "パッチ 2.27.1 の改善です: ヘッドレス実行でのワークフロー進捗の報告、診断画面のフリーズ、シェル失敗時の表示、貼り付けの処理、バッチのディレクトリ一覧、再開の高速化。利用者の対応は不要です。",
+        "en": "Patch 2.27.1 refinements: workflow progress reporting in headless runs, a diagnostics screen freeze, shell failure display, paste handling, a batched directory listing and faster resume. They need no user action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u22"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "フル TUI の書き込みカードが、変更行を前後の文脈とともに表示し、既定で最大 40 行の差分を示します。表示の改善であり、利用者の対応は不要です。",
+        "en": "Write cards in the full TUI show changed lines with context, up to 40 diff rows by default. It is a display refinement and needs no user action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8",
+        "u11",
+        "u14",
+        "u17"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "エントリのヘッダー行(製品、バージョン、日付、正規ページ)、ここで分析した各節を要約した導入文、またはリンクのみの行です。それ自体に変更内容はありません。",
+        "en": "Entry header lines (product, version, dates, canonical page), the introductory paragraph that restates the sections analyzed here, or link-only lines. They carry no change of their own."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2"
+      ],
+      "note": {
+        "ja": "本体の節とパッチの節を別々に分析し、その後まとめて読み合わせました。",
+        "en": "The main section and the patch section were analyzed separately and then read together."
+      }
+    }
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "V3 は `todo_list` ツールを提供しなくなり、V3 では `chat.enableTodoList` は効果を持ちません。V3 の **Output style** は `/settings display` へ移動しました。",
+        "en": "V3 no longer provides the `todo_list` tool and `chat.enableTodoList` has no effect in V3; V3 **Output style** moves to `/settings display`."
+      },
+      "claim_ids": [
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "V3 の Steering で、最新の `#[[file:...]]` セレクターと `#[[folder:...]]` の一覧が使え、ドキュメントの読み込み時に、セッションのファイル読み取りポリシーに従って解決されます。",
+        "en": "Steering gets live `#[[file:...]]` selectors and `#[[folder:...]]` listings in V3, resolved when the document loads, subject to the session's file-read policy."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ワークスペース、グローバル、MCP のプロンプトが V3 のスラッシュコマンドになり、**Workflows: sub-agent tool** 設定(既定はオン)がメインチャットがサブエージェントへ直接委任するかどうかを制御します。",
+        "en": "Workspace, global and MCP prompts become V3 slash commands, and the **Workflows: sub-agent tool** setting (on by default) controls whether main chat delegates directly to sub-agents."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "specific-changes-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro のホーム状態と過去のセッションデータは、所有者のみがアクセスできるようになりました。",
+        "en": "Kiro home state and previous session data now use owner-only access."
+      },
+      "claim_ids": [
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "パッチ 2.27.1: 非対話の実行は、`--agent`(または新しい V3 セッションの `chat.defaultAgent`)で指定したエージェントが利用できない場合、デフォルトエージェントで応答せずに終了コード 4 で終了します。",
+        "en": "Patch 2.27.1: non-interactive runs exit 4 when the agent named by `--agent` (or `chat.defaultAgent` in a fresh V3 session) is unavailable, instead of answering on the default agent."
+      },
+      "claim_ids": [
+        "compatibility-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ]
+}

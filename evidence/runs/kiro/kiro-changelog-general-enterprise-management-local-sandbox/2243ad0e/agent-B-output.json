@@ -1,0 +1,271 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-general-enterprise-management-local-sandbox",
+  "input_sha256": "9d9b98034be704290ff048a8d626f1f6a26e0c50d25d5e3af37ac2a46a36110b",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-bd9e3d456b5d-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Enterprise Management: administrators can require a local sandbox for commands and MCP servers",
+    "ja": "Kiro Enterprise Management: 管理者がコマンドと MCP サーバーにローカルサンドボックスを必須にできる"
+  },
+  "summary": {
+    "en": "Enterprise administrators can require a local sandbox for commands and local stdio MCP servers in Kiro IDE and Kiro CLI from Controls. Developers cannot turn it off or override organization deny rules. It needs Kiro CLI 3.7.0 or Kiro IDE 1.6.2 or later, is in preview in `us-east-1`, and a file allow rule covering credential stores can open them.",
+    "ja": "Enterprise の管理者は Controls から、Kiro IDE と Kiro CLI のコマンドとローカルの stdio MCP サーバーにローカルサンドボックスを必須にできる。開発者は無効にしたり組織の拒否規則を上書きしたりできない。Kiro CLI 3.7.0 以降または Kiro IDE 1.6.2 以降が必要で、`us-east-1` でプレビュー中であり、認証情報のストアを含むファイルの許可規則はそれを開くことができる。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e7",
+      "quote": "Credential stores stay closed by default, but a file allow rule that covers them can open them."
+    },
+    {
+      "ref_id": "e8",
+      "quote": "Developers need Kiro CLI 3.7.0 or later or Kiro IDE 1.6.2 or later."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Enterprise administrators can set local sandbox controls for Kiro IDE and Kiro CLI in Controls. They can require sandboxing for commands and for local stdio MCP servers, and choose file and network defaults.",
+          "ja": "Enterprise の管理者は、Controls で Kiro IDE と Kiro CLI のローカルサンドボックス制御を設定できる。コマンドとローカルの stdio MCP サーバーにサンドボックスを必須とし、ファイルとネットワークの既定を選べる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Developers cannot turn off a required sandbox through client settings or change organization-set modes. Their allow rules cannot override organization deny rules, and tool permissions still decide which commands may run.",
+          "ja": "開発者は、必須とされたサンドボックスをクライアント設定で無効にすることも、組織が設定したモードを変更することもできない。開発者の許可規則は組織の拒否規則を上書きできず、どのコマンドを実行できるかは引き続きツールの権限で決まる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Enterprise Management is in preview in US East (N. Virginia) (`us-east-1`) for profiles using IAM Identity Center or an external identity provider.",
+          "ja": "Enterprise Management は、IAM Identity Center または外部 ID プロバイダーを使うプロファイルについて、US East (N. Virginia) (`us-east-1`) でプレビュー中である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Developers need Kiro CLI 3.7.0 or later or Kiro IDE 1.6.2 or later.",
+          "ja": "開発者には Kiro CLI 3.7.0 以降または Kiro IDE 1.6.2 以降が必要である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Credential stores stay closed by default, but a file allow rule that covers them can open them.",
+          "ja": "認証情報のストアは既定では閉じられているが、それを含むファイルの許可規則があると開くことができる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A required sandbox cannot be switched off from client settings, and developer allow rules cannot override organization deny rules.",
+          "ja": "必須のサンドボックスはクライアント設定から無効にできず、開発者の許可規則は組織の拒否規則を上書きできない。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "An administrator who writes a broad file allow rule may unintentionally open credential stores, so file allow rules may need to be reviewed against the paths of credential stores.",
+          "ja": "管理者が広範なファイル許可規則を書くと、意図せず認証情報のストアを開いてしまう可能性があるため、ファイル許可規則を認証情報のストアのパスに照らして見直す必要がある場合がある。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "basis": "Basis: the sentence that a file allow rule covering credential stores can open them. Premise: an allow rule is broad enough to cover those paths. Reasoning: the default closure is overridden by such a rule. Scope: sandboxed Kiro IDE and Kiro CLI sessions. Unverified: which paths count as credential stores.",
+        "basis_i18n": {
+          "en": "Basis: the sentence that a file allow rule covering credential stores can open them. Premise: an allow rule is broad enough to cover those paths. Reasoning: the default closure is overridden by such a rule. Scope: sandboxed Kiro IDE and Kiro CLI sessions. Unverified: which paths count as credential stores.",
+          "ja": "根拠: 認証情報のストアを含むファイル許可規則がそれを開くという記述。前提: 許可規則がそれらのパスを含むほど広い。推論: そのような規則で既定の閉鎖が上書きされる。範囲: サンドボックス下の Kiro IDE と Kiro CLI のセッション。未確認: どのパスが認証情報のストアに当たるか。"
+        }
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Developers on Kiro CLI or Kiro IDE older than 3.7.0 or 1.6.2 may not honor a required sandbox, so a requirement may need a client version check first.",
+          "ja": "Kiro CLI が 3.7.0 より、Kiro IDE が 1.6.2 より古い開発者は、必須のサンドボックスを適用できない可能性があるため、要件の適用前にクライアントのバージョン確認が必要になる場合がある。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "basis": "Basis: the stated minimum versions. Premise: some developers run older clients. Reasoning: a capability that needs a minimum version cannot be assumed on older clients. Scope: local sandbox controls. Unverified: behavior of older clients.",
+        "basis_i18n": {
+          "en": "Basis: the stated minimum versions. Premise: some developers run older clients. Reasoning: a capability that needs a minimum version cannot be assumed on older clients. Scope: local sandbox controls. Unverified: behavior of older clients.",
+          "ja": "根拠: 記載された最低バージョン。前提: 一部の開発者が古いクライアントを使っている。推論: 最低バージョンを要する機能は古いクライアントでは前提にできない。範囲: ローカルサンドボックスの制御。未確認: 古いクライアントの動作。"
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Official: in Controls, require sandboxing for commands and local stdio MCP servers and choose file and network defaults. The entry gives no field names or syntax, so the exact method is not confirmed here.",
+          "ja": "公式の内容: Controls で、コマンドとローカルの stdio MCP サーバーにサンドボックスを必須とし、ファイルとネットワークの既定を選ぶ。項目名や記述形式はエントリに記載がなく、具体的な方法はここでは未確認である。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry names IAM Identity Center only as an identity option and states no effect on AWS resources, so no AWS impact is determined for the sandbox controls.",
+          "ja": "エントリは IAM Identity Center を ID の選択肢として挙げるのみで AWS リソースへの影響は述べておらず、サンドボックス制御の AWS への影響は確定できない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN",
+        "aws_impact_class": "NOT_STATED"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say which platforms support the sandbox or what the file and network default modes are.",
+          "ja": "サンドボックスが対応するプラットフォームや、ファイルとネットワークの既定モードの内容はエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry gives no use cases beyond the change itself.",
+          "ja": "エントリには、変更内容そのもの以外のユースケースの記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Administrators can require a local sandbox for commands and local stdio MCP servers in Kiro IDE and Kiro CLI from Controls; developers cannot turn it off or override organization deny rules.",
+        "ja": "管理者は Controls から Kiro IDE と Kiro CLI で、コマンドとローカルの stdio MCP サーバーにローカルサンドボックスを必須にでき、開発者はそれを無効にしたり組織の拒否規則を上書きしたりできない。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Needs Kiro CLI 3.7.0 or later or Kiro IDE 1.6.2 or later; preview in `us-east-1`.",
+        "ja": "Kiro CLI 3.7.0 以降または Kiro IDE 1.6.2 以降が必要で、`us-east-1` でプレビュー中である。"
+      },
+      "claim_ids": [
+        "constraints-1",
+        "applicability-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Credential stores are closed by default, but a file allow rule that covers them can open them.",
+        "ja": "認証情報のストアは既定では閉じられているが、それを含むファイルの許可規則があると開くことができる。"
+      },
+      "claim_ids": [
+        "constraints-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Product, release date and canonical address lines are entry metadata, not a change to Kiro; the release date is already carried by the record.",
+        "ja": "製品名、公開日、正規アドレスの各行は変更内容ではなくエントリのメタデータであり、公開日は記録側で別に保持されているため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The line is a pointer to the vendor documentation page and adds no change of its own.",
+        "ja": "この行は製品ドキュメントへの案内で、それ自体は変更内容を含まないため軽微と判断した。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ]
+}

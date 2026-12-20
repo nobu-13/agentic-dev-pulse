@@ -383,9 +383,17 @@ def _check_item(site, it, pos, registry, seen, snapshot=None, merge_context=None
         s = registry.get(sid)
         if s["eligibility_status"] != "ELIGIBLE":
             bad("SOURCE_NOT_ELIGIBLE", sid)
-        if s["publication_permission"]["state"] != "GRANTED":
+        if s["publication_permission"]["state"] != "GRANTED" and not _display_ok(s):
             bad("PUBLICATION_NOT_GRANTED", sid)
     return errs
+
+
+def _display_ok(source):
+    """A source whose publication permission is not GRANTED still lets an already published record be shown when the shared collection-first
+    rule (permission_gate.display_allowed) accepts it: the source has a classification, nothing known prohibits PUBLISH, the prohibition
+    question is RESOLVED. The registry state is never rewritten. Entries without a classification keep the GRANTED requirement."""
+    from . import permission_gate as PG
+    return isinstance(source.get("classification"), dict) and bool(PG.display_allowed(source))
 
 
 def _check_merge_marker(it, d, bad):
@@ -454,8 +462,9 @@ def _check_metadata_only(it, d, registry, seen, bad, snapshot=None, site=None):
 
 
 def _approved_source_ids(registry):
-    return {s["source_id"] for s in registry.doc["sources"]
-            if s.get("eligibility_status") == "ELIGIBLE" and (s.get("publication_permission") or {}).get("state") == "GRANTED"}
+    return {s["source_id"] for s in registry.sources()
+            if s.get("eligibility_status") == "ELIGIBLE"
+            and ((s.get("publication_permission") or {}).get("state") == "GRANTED" or _display_ok(s))}
 
 
 def _check_phase11(rec, digest, registry, bad, also=None):

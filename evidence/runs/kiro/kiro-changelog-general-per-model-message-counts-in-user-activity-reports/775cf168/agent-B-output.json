@@ -1,0 +1,238 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-general-per-model-message-counts-in-user-activity-reports",
+ "input_sha256": "84d8f16ed4f5b4cafd4c0e629fca935d3dc60b0802fd9d8f15074b7ce4e87bdd",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-424837be59d7-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro: Daily user activity report adds per-model message count columns for enterprise admins",
+  "ja": "Kiro: 日次ユーザーアクティビティレポートにモデル別メッセージ数の列を追加し、エンタープライズ管理者がモデルの採用状況を把握可能に"
+ },
+ "summary": {
+  "en": "The daily user activity report now breaks message counts down by AI model, with one column per model used in the reporting period, for example Auto_messages and Claude_Opus_4.6_messages. Teams that parse the CSV may need to handle columns that vary by period.",
+  "ja": "日次ユーザーアクティビティレポートが、メッセージ数を AI モデル別に分けて出力するようになりました。集計期間に使われたモデルごとに 1 列が付き、例として Auto_messages や Claude_Opus_4.6_messages があります。CSV を解析しているチームは、期間によって変わる列を扱う必要が生じる可能性があります。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "Each model used during the reporting period gets its own column (e.g., `Auto_messages`, `Claude_Opus_4.6_messages`)."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The daily user activity report breaks message counts down by AI model, so enterprise admins can track model adoption and see how usage maps to specific models.",
+     "ja": "日次ユーザーアクティビティレポートは、メッセージ数を AI モデル別に分けて出力します。エンタープライズ管理者は、モデルの採用状況を追い、利用が各モデルにどう対応するかを把握できます。"
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Each model used during the reporting period gets its own column, for example `Auto_messages` and `Claude_Opus_4.6_messages`.",
+     "ja": "集計期間に使われたモデルごとに専用の列が付きます。例は `Auto_messages` と `Claude_Opus_4.6_messages` です。"
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not describe an AWS-specific effect, and no AWS service is named in it.",
+     "ja": "このエントリーには AWS 固有の影響の記載がなく、AWS サービス名も挙げられていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Enterprise admins can compare how much each AI model is used across the organization.",
+     "ja": "エンタープライズ管理者は、組織内で各 AI モデルがどの程度使われているかを比べられます。"
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "If a script or dashboard reads this CSV, check that it can handle model columns that differ between reporting periods.",
+     "ja": "このレポートの CSV を読むスクリプトやダッシュボードがある場合は、集計期間によって異なるモデル列を扱えるか確認します。"
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "basis": "Basis: line e8. Premises: a downstream tool reads the report by column name or position. Reasoning: the entry says each model used in the period gets its own column, so the set of columns can change from period to period. Scope: consumers of the daily user activity report. Unverified: column order, whether existing columns changed, and how models with no use in a period appear.",
+    "basis_i18n": {
+     "en": "Basis: line e8. Premises: a downstream tool reads the report by column name or position. Reasoning: the entry says each model used in the period gets its own column, so the set of columns can change from period to period. Scope: consumers of the daily user activity report. Unverified: column order, whether existing columns changed, and how models with no use in a period appear.",
+     "ja": "根拠: e8 の行。前提: 下流のツールがレポートを列名または列位置で読む。推論: エントリーは期間中に使われたモデルごとに専用の列が付くとしており、列の構成が期間ごとに変わり得る。適用範囲: 日次ユーザーアクティビティレポートの利用者。未確認: 列の順序、既存の列が変わったか、期間中に使われなかったモデルがどう表れるか。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The exact steps to adapt existing report parsing are not described in the entry (method unconfirmed).",
+     "ja": "既存のレポート解析を調整する具体的な手順は、エントリーに記載がありません(方法は未確認)。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The change is stated for enterprise admins who use the daily user activity report.",
+     "ja": "この変更は、日次ユーザーアクティビティレポートを使うエンタープライズ管理者について述べられています。"
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Only models used during the reporting period get a column, so the model columns depend on actual usage in that period.",
+     "ja": "列が付くのは集計期間に使われたモデルのみで、モデル列は期間内の実際の利用状況によって決まります。"
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "The report can gain or lose model columns from one period to the next, which may affect tools that expect a fixed set of columns.",
+     "ja": "レポートはモデル列が期間ごとに増減し得るため、固定の列構成を前提とするツールに影響する可能性があります。"
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "basis": "Basis: line e8. Premises: some tools expect a fixed header. Reasoning: columns are added per model used in the period, so the header depends on usage. Scope: CSV consumers only. Unverified: whether the entry's change alters any existing column.",
+    "basis_i18n": {
+     "en": "Basis: line e8. Premises: some tools expect a fixed header. Reasoning: columns are added per model used in the period, so the header depends on usage. Scope: CSV consumers only. Unverified: whether the entry's change alters any existing column.",
+     "ja": "根拠: e8 の行。前提: 固定のヘッダーを前提とするツールがある。推論: 期間中に使われたモデルごとに列が加わるため、ヘッダーは利用状況に依存する。適用範囲: CSV の利用側のみ。未確認: この変更が既存の列を変えるかどうか。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state security considerations beyond what is cited in other items.",
+     "ja": "このエントリーには、他の項目で引用した内容以外のセキュリティ上の考慮事項の記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not list the model column names beyond the two examples, and does not say how the column names are formed for other models.",
+     "ja": "エントリーは、2 つの例以外のモデル列名を挙げておらず、他のモデルの列名がどう決まるかも示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The daily user activity report now breaks message counts down by AI model, with one column per model used in the reporting period.",
+    "ja": "日次ユーザーアクティビティレポートは、メッセージ数を AI モデル別に分け、集計期間に使われたモデルごとに 1 列を付けます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Tools that parse the CSV may need to handle model columns that vary by period.",
+    "ja": "CSV を解析するツールは、期間によって変わるモデル列を扱う必要が生じる可能性があります。"
+   },
+   "claim_ids": [
+    "compatibility-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Product, release date and canonical address lines of the entry; they carry no technical change.",
+    "ja": "製品名、公開日、正規アドレスの各行であり、技術的な変更を含みません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A video link line with no text of the change; the following line describes the same feature.",
+    "ja": "変更内容の文章を持たない動画リンクの行です。同じ機能は次の行で説明されています。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

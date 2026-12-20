@@ -1,0 +1,20 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "WP9 source research and configuration: research kiro.dev changelog/blog/docs/pricing/models, RSS/Atom feeds, GitHub org kirodotdev repos (IDE, CLI, Powers, Crew, others) incl. releases/tags/CHANGELOGs, robots.txt and terms. Record findings (no explicit prohibition found != permission) in source-classification.md, collection-policy.md, terms-check doc. Add/enable sources under collection-first policy with prohibition_review recorded as a human (owner) decision basis without falsifying permission; update scope-policy/scope-declaration, package.json divisions, adapters as needed; fix stale scheduled-task budget text; UI wording collection target / excluded.",
+  "status": "completed",
+  "steps": [
+    "Fetch robots.txt, feeds, terms",
+    "Edit sources.json, packages/kiro/*, docs",
+    "Adapter work in kiro_cli.py (raise tag page cap for backfill) and tests"
+  ],
+  "acceptance_criteria": [
+    "Registry validation passes",
+    "pytest green"
+  ],
+  "verification": [
+    "pytest"
+  ],
+  "blocked_reason": null,
+  "findings": "Commit 2c22959. pytest 6483 passed 1 skipped; site npm build, astro check (0 errors), npm test (831 passed) OK; publish-check and approval-check PASSED. Research (2026-12-19, live): kiro.dev robots.txt User-agent * Allow / (Disallow only thank-you/payment/redeem/add paths). Footer links AWS Site Terms (Last Updated June 4, 2025) whose LICENSE AND SITE ACCESS excludes 'data mining, robots, or similar data gathering and extraction tools' but defines the AWS Site as the Amazon Web Services site; kiro.dev/terms/ 404. kiro.dev advertises RSS/Atom (<link rel=alternate>), .md twins and llms.txt for machines. Recorded as 'no explicit prohibition found' (not permission), basis owner WP9 instruction; Site Terms applicability stays under unconfirmed. feed.xml URLs were 404; real feeds changelog/feed.rss|atom and blog/feed.rss|atom (25 entries each). changelog.md has 252 entries (IDE 55, CLI 72, Web 27, Crew 18, Models 42, general 29, extensions 6, mobile 3); per product ide.md, cli.md, web.md, crew.md, models.md, govcloud.md exist; extensions/mobile/general/powers .md 404. GitHub kirodotdev: Kiro and powers repos have 0 tags/releases and no CHANGELOG (not sources); KiroCrew 213 tags (3 pages), 162 releases. Enabled: kiro-changelog-feed, kiro-blog-feed, new kiro-changelog-md, kiro-changelog-ide-md, -cli-md, -web-md (permission states UNCONFIRMED, NO_RESTRICTION_FOUND, prohibition_review RESOLVED). Excluded/disabled: kiro-changelog-page (HTML scraping not needed, OPEN), kiro-docs, issues, other repos, Crew Releases. IMPORTANT for FEAT-003/WP10: no adapter reads the kiro.dev sources yet. They are AUXILIARY in packages/kiro/package.json source_role_overrides so the Crew run is unaffected (they report FAILED NO_ADAPTER; ide/cli/web divisions show NOT_ENABLED). To collect IDE/CLI/Web/Models: build a Markdown-index adapter over net_transport.NetTransport (text/markdown now in DEFAULT_TYPES), register per-entry .md endpoints for bodies, then set the package roles REQUIRED and move divisions into scope-policy approved_scope (currently NOT_YET_BUILT). The site REAL Kiro view requires publication GRANTED per source (ui-source-labels.md item 4), which kiro.dev sources do not have. scope-policy.json/scope-declaration.json re-approved via approve_policy with the WP9 instruction as basis (snapshot changed or every run would fail PACKAGE_CHANGED); approved_scope unchanged. kiro_cli._adapters takes cfg initial_tag_pages (still 1; set 3 in package.json for a full KiroCrew tag backfill). package.py OFFICIAL_SITE_ENABLED hard refusal removed. FEAT-001 had left tests/adp/test_adp_phase2_production_isolation.py::test_kiro_run_state_is_not_the_production_run_state failing (evidence/runs/kiro now exists); fixed the test to check the committed layout instead. Site build in sandbox needs HOME set to a writable dir (astro telemetry mkdir)."
+}

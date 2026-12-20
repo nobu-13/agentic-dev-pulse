@@ -1,0 +1,447 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.11.1",
+ "input_sha256": "65be53d416e07d1c76a26143ceb1708482806d99ece4086e14940b29175a69f4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-dcc1bf859f4d-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew 0.11.1: Hot patch for 0.11.0 fixes memory under load, KAS agent-spec enforcement and security guards",
+  "ja": "Kiro Crew 0.11.1: 0.11.0 のホットパッチ。負荷時のメモリ、KAS のエージェント仕様の適用、セキュリティガードを修正"
+ },
+ "summary": {
+  "en": "Kiro Crew 0.11.1 is a tag without a GitHub Release (release classification TAG_ONLY) whose CHANGELOG section calls it a hot patch for 0.11.0. It fixes memory reads, writes and restarts under load, makes the KAS engine follow agent specs the way kiro-cli does, and fixes several chat, settings and security behaviors. The installers now download the KAS engine by default, and `--no-kas` skips it.",
+  "ja": "Kiro Crew 0.11.1 は GitHub Release のないタグ(リリース分類は TAG_ONLY)で、CHANGELOG のセクションは 0.11.0 向けのホットパッチと説明しています。負荷時のメモリの読み取り、書き込み、再起動を修正し、KAS エンジンが kiro-cli と同様にエージェント仕様に従うようにし、チャット、設定、セキュリティの複数の挙動も修正します。インストーラーは既定で KAS エンジンをダウンロードするようになり、`--no-kas` で省略できます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A tag-only hot patch for 0.11.0 covering memory, the KAS engine, security, chat and desktop fixes.",
+    "ja": "メモリ、KAS エンジン、セキュリティ、チャット、デスクトップの修正を含む、0.11.0 向けのタグのみのホットパッチです。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Memory no longer waits behind writes, keeps its write log, and a busy pool returns a retryable error.",
+    "ja": "メモリの読み取りは書き込みを待たず、書き込みログが保持され、混雑時は再試行可能なエラーが返ります。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The KAS engine follows agent specs: auto-approval, allowed commands and paths for deny-by-default specs, and hooks that block only on exit code 2.",
+    "ja": "KAS エンジンはエージェント仕様に従います。自動承認、既定で拒否する仕様での許可コマンドとパス、終了コード 2 の場合のみブロックするフックです。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Security fixes include shell reader and cloud guard changes, removal of a deny rule that wrongly refused some commands, and a fixed `filelock`.",
+    "ja": "セキュリティの修正には、シェルリーダーとクラウドガードの変更、一部のコマンドを誤って拒否していた拒否ルールの削除、修正済みの `filelock` が含まれます。"
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Installers download the KAS engine by default; `--no-kas` skips it.",
+    "ja": "インストーラーは既定で KAS エンジンをダウンロードし、`--no-kas` で省略できます。"
+   },
+   "claim_ids": [
+    "how-to-use-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Existing install scripts may fetch more than before unless they pass `--no-kas`.",
+    "ja": "既存のインストールスクリプトは、`--no-kas` を指定しない限り以前より多くを取得する可能性があります。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "No publication date is determined for this tag.",
+    "ja": "このタグの公開日は特定できません。"
+   },
+   "claim_ids": [
+    "unknowns-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e3",
+   "quote": "## [0.11.1] - 2026-10-31"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Agent spec hooks block a tool only on exit code 2, as on"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "an MCP server gets its boolean env flags but never its secrets"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "a relative prompt file may use `..` as on"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "built-in KAS engine by default (`--no-kas` skips it)"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "refuse a gateway the desktop app supervises"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The CHANGELOG section calls this version a hot patch for 0.11.0: memory stays fast and intact under load, the KAS engine follows agent specs the way kiro-cli does, and security, chat and desktop fixes land.",
+     "ja": "CHANGELOG のこのセクションは、本バージョンを 0.11.0 向けのホットパッチと説明しています。負荷時にもメモリが高速で壊れず、KAS エンジンが kiro-cli と同様にエージェント仕様に従い、セキュリティ、チャット、デスクトップの修正が含まれます。"
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Memory: reading memory no longer waits behind a write, a busy memory pool ends a turn with a retryable error instead of leaving it waiting, and the first replies after a restart start sooner. The memory database keeps its write log when another process closes it, so recent memories are no longer lost, and the startup prefetch can no longer let the memory index be corrupted.",
+     "ja": "メモリ: メモリの読み取りが書き込みの後ろで待たされなくなり、メモリプールが混雑している場合はターンを待たせ続けず再試行可能なエラーで終了し、再起動後の最初の返信が早く始まります。別のプロセスが閉じてもメモリデータベースは書き込みログを保持するため、直近のメモリが失われなくなり、起動時のプリフェッチでメモリインデックスが破損することもなくなりました。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "KAS engine: it auto-approves the built-in tools a spec grants once Crew's own checks pass, honors a spec's allowed shell commands at the gate and refuses the rest when the spec denies by default, refuses a file write outside a deny-by-default spec's allowed paths, and mounts web search under the name the engine expects. A resumed KAS session replays its history when no turns come back.",
+     "ja": "KAS エンジン: 仕様が許可する組み込みツールは Crew 自身のチェックを通過した後に自動承認され、仕様が許可するシェルコマンドはゲートで尊重され、仕様が既定で拒否する場合はそれ以外が拒否されます。既定で拒否する仕様の許可パス外へのファイル書き込みも拒否され、Web 検索はエンジンが期待する名前で組み込まれます。再開された KAS セッションは、ターンが戻らない場合に履歴を再生します。"
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Chat and settings: file changes from kiro-cli v3 write tools show in the transcript again, each background tool approval gets its own id so one answer no longer settles another, and kiro-cli's read-only file searches are approved after the safety checks. A workflow run that stored an infinite or not-a-number value opens again, Settings refuses a save that `config.local.json` would override, a schedule's time label keeps its wall-clock hour across a daylight saving change, and background work such as the live crew log, knowledge ingest and sub-agent events runs to the end instead of stopping silently.",
+     "ja": "チャットと設定: kiro-cli v3 の書き込みツールによるファイル変更がトランスクリプトに再び表示され、バックグラウンドのツール承認ごとに固有の ID が付くため 1 つの回答が別の承認を確定させることがなくなり、kiro-cli の読み取り専用のファイル検索は安全チェックの後に承認されます。無限大または非数値を保存したワークフロー実行が再び開け、`config.local.json` が上書きする保存は設定画面で拒否され、スケジュールの時刻ラベルは夏時間の切り替えでも壁時計の時を保ち、ライブのクルーログ、ナレッジ取り込み、サブエージェントのイベントなどのバックグラウンド処理は黙って止まらず最後まで実行されます。"
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Desktop and CLI: `kirocrew restart` says when another gateway still serves the port, quitting the desktop app while it starts no longer leaves a gateway running behind it, and Windows recovery retries a failed network check before it gives up. A new terminal stays above the iPhone keyboard, a working icon in the Crew stack blinks and sits flush, and a host-wide out-of-memory kill is no longer blamed on a single sandbox limit.",
+     "ja": "デスクトップと CLI: `kirocrew restart` は、別のゲートウェイがまだそのポートで動いている場合にそれを知らせ、起動中にデスクトップアプリを終了してもゲートウェイが残らなくなり、Windows の復旧はネットワークチェックに失敗しても諦める前に再試行します。新しいターミナルは iPhone のキーボードの上に表示され、Crew スタックの作業中アイコンは点滅して端に揃い、ホスト全体のメモリ不足による強制終了が単一のサンドボックス上限のせいにされなくなりました。"
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The CHANGELOG section names no AWS service and states no effect on the reader's AWS resources, identity or deployment, so no AWS developer impact is determined.",
+     "ja": "この CHANGELOG セクションは AWS サービスを挙げておらず、読者の AWS リソース、ID、デプロイへの影響も述べていないため、AWS 開発者への影響は特定できません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Long-running crews that keep memory and run many background tasks may see fewer lost memories and fewer stalled turns after this patch.",
+     "ja": "メモリを保持し多数のバックグラウンド処理を実行する長時間稼働のクルーでは、このパッチにより、失われるメモリや停止するターンが減る可能性があります。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "basis": "Basis: the referenced lines describe the write log kept when another process closes the database, a retryable error on a busy pool, and faster first replies. Premises: the crew uses memory under concurrent load. Reasoning: the listed fixes target loss and stalls under load. Scope: the memory path only. Unverified: no rate, speed or loss figure is given.",
+    "basis_i18n": {
+     "en": "Basis: the referenced lines describe the write log kept when another process closes the database, a retryable error on a busy pool, and faster first replies. Premises: the crew uses memory under concurrent load. Reasoning: the listed fixes target loss and stalls under load. Scope: the memory path only. Unverified: no rate, speed or loss figure is given.",
+     "ja": "根拠: 参照した行は、別のプロセスがデータベースを閉じても書き込みログが保持されること、混雑時の再試行可能なエラー、最初の返信の高速化を述べています。前提: クルーが並行負荷の下でメモリを使うこと。推論: 列挙された修正は負荷時の損失と停止を対象としています。適用範囲: メモリ経路のみ。未検証: 発生率、速度、損失の数値は示されていません。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The one-line and `install.sh` installers download Crew's built-in KAS engine by default; `--no-kas` skips it.",
+     "ja": "ワンラインインストーラーと `install.sh` は、Crew に組み込まれた KAS エンジンを既定でダウンロードします。`--no-kas` を指定するとダウンロードされません。"
+    },
+    "evidence_refs": [
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`kirocrew stop` and `kirocrew restart` refuse a gateway the desktop app supervises. The section does not say what to do instead, so that method is not confirmed here.",
+     "ja": "`kirocrew stop` と `kirocrew restart` は、デスクトップアプリが管理しているゲートウェイを拒否します。代わりにどうすればよいかはこのセクションに記載がないため、その方法はここでは確認できません。"
+    },
+    "evidence_refs": [
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The KAS rules depend on the agent spec: auto-approval applies to the built-in tools a spec grants once Crew's own checks pass, and shell commands and file writes outside the spec's allowed commands or paths are refused when the spec denies by default.",
+     "ja": "KAS のルールはエージェント仕様に依存します。仕様が許可する組み込みツールは Crew 自身のチェックを通過した後に自動承認され、仕様が既定で拒否する場合は、仕様が許可するコマンドやパス以外のシェルコマンドとファイル書き込みが拒否されます。"
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agent spec hooks block a tool only on exit code 2, as on kiro-cli.",
+     "ja": "エージェント仕様のフックがツールをブロックするのは、kiro-cli と同様に終了コード 2 の場合のみです。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A relative prompt file may use `..`, as on kiro-cli.",
+     "ja": "相対パスのプロンプトファイルは、kiro-cli と同様に `..` を使えます。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The CHANGELOG heading carries the date 2026-10-31. That date is written in the heading and is not a Release or publication date.",
+     "ja": "CHANGELOG の見出しには 2026-10-31 という日付があります。この日付は見出しに書かれたもので、リリースや公開の日付ではありません。"
+    },
+    "evidence_refs": [
+     "e3"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Because the installers now download the KAS engine by default, existing install scripts may fetch more than before unless they pass `--no-kas`.",
+     "ja": "インストーラーが既定で KAS エンジンをダウンロードするようになったため、既存のインストールスクリプトは `--no-kas` を指定しない限り、以前より多くを取得する可能性があります。"
+    },
+    "evidence_refs": [
+     "e37"
+    ],
+    "basis": "Basis: the quoted text says the installers download the KAS engine by default and that `--no-kas` skips it. Premises: a script calls an installer without that flag. Reasoning: a new default adds a download. Scope: the one-line and `install.sh` installers. Unverified: the download size and whether older flags change behavior are not stated.",
+    "basis_i18n": {
+     "en": "Basis: the quoted text says the installers download the KAS engine by default and that `--no-kas` skips it. Premises: a script calls an installer without that flag. Reasoning: a new default adds a download. Scope: the one-line and `install.sh` installers. Unverified: the download size and whether older flags change behavior are not stated.",
+     "ja": "根拠: 引用文は、インストーラーが既定で KAS エンジンをダウンロードし、`--no-kas` でそれを省略できると述べています。前提: スクリプトがそのフラグなしでインストーラーを呼び出すこと。推論: 新しい既定値はダウンロードを増やします。適用範囲: ワンラインインストーラーと `install.sh`。未検証: ダウンロードサイズや従来のフラグの挙動の変化は述べられていません。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The section does not say whether any change is breaking or needs a migration from 0.11.0.",
+     "ja": "このセクションは、0.11.0 からの互換性を損なう変更や移行作業があるかどうかを述べていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Security fixes: the shell reader finds a `-c` script placed after options and redirections, and every agent process counts as an agent in the cloud guard for human-only actions. A deny rule that wrongly refused commands such as `find -type f` and `od -tx1` as a curl upload is removed, and the local decision models install a `filelock` with its published advisory fixed.",
+     "ja": "セキュリティの修正: シェルリーダーはオプションやリダイレクトの後ろに置かれた `-c` スクリプトを検出し、すべてのエージェントプロセスは人間専用の操作に対するクラウドガードでエージェントとして扱われます。`find -type f` や `od -tx1` などのコマンドを curl によるアップロードと誤って拒否していた拒否ルールは削除され、ローカルの判定モデルは公開済みの脆弱性情報が修正された `filelock` をインストールします。"
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In KAS, an MCP server gets its boolean env flags but never its secrets.",
+     "ja": "KAS では、MCP サーバーにはブール値の環境フラグが渡されますが、シークレットは渡されません。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Removing the deny rule means `find -type f` and `od -tx1` are no longer refused as a curl upload; the shell reader and cloud guard changes may make detection stricter elsewhere.",
+     "ja": "拒否ルールの削除により、`find -type f` と `od -tx1` は curl によるアップロードとしては拒否されなくなります。シェルリーダーとクラウドガードの変更により、他の箇所では検出が厳しくなる可能性があります。"
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "basis": "Basis: the referenced lines say the rule wrongly refused those commands and is removed, and that the shell reader and cloud guard now cover more cases. Premises: the reader depends on that deny rule for curl uploads. Reasoning: removing a rule narrows refusals, while wider detection narrows gaps. Scope: the named commands and the described guard changes. Unverified: whether a narrower rule replaces the removed one is not stated.",
+    "basis_i18n": {
+     "en": "Basis: the referenced lines say the rule wrongly refused those commands and is removed, and that the shell reader and cloud guard now cover more cases. Premises: the reader depends on that deny rule for curl uploads. Reasoning: removing a rule narrows refusals, while wider detection narrows gaps. Scope: the named commands and the described guard changes. Unverified: whether a narrower rule replaces the removed one is not stated.",
+     "ja": "根拠: 参照した行は、そのルールがこれらのコマンドを誤って拒否していたため削除されたこと、シェルリーダーとクラウドガードが対象を広げたことを述べています。前提: 読者が curl アップロードの拒否をそのルールに頼っていること。推論: ルールの削除は拒否を狭め、検出範囲の拡大は抜け穴を狭めます。適用範囲: 記載のコマンドと記載のガードの変更。未検証: 削除されたルールを狭いルールが置き換えるかどうかは述べられていません。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "No publication date is determined: the tag has no GitHub Release (release classification TAG_ONLY), and the CHANGELOG heading date is not a Release date.",
+     "ja": "公開日は特定できません。このタグには GitHub Release がなく(リリース分類は TAG_ONLY)、CHANGELOG の見出しの日付はリリース日ではありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "release-metadata",
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The section does not say whether a narrower deny rule replaces the removed rule that refused `find -type f` and `od -tx1`.",
+     "ja": "`find -type f` や `od -tx1` を拒否していた削除済みルールを、より狭いルールが置き換えるかどうかは、このセクションでは述べられていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 9,
+   "range_sha256": "98cbb48b4cdd2c9f5633877b544da4305c578234aa9f5ca9334f703685911e1d",
+   "note": "Opening paragraph: hot patch for 0.11.0"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 13,
+   "last_line": 18,
+   "range_sha256": "a9060c94a4c00a477494af6111a303aa68d9e407196948f42770f79d8e26baee",
+   "note": "Memory fixes"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 20,
+   "last_line": 27,
+   "range_sha256": "a63e46f5161fda7547705343da98a6571e37e6c770d7f901a82c912a61e338fa",
+   "note": "KAS engine fixes"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 37,
+   "range_sha256": "33cba66abe5d0c7c036b745412bd3365da54cff99643eec1bd51ec35d26a01cc",
+   "note": "Chat and settings fixes"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 39,
+   "last_line": 43,
+   "range_sha256": "5f880820f1657f7457fedabcb476dd06c0c7b882d9d3144099f66b174b105ce6",
+   "note": "Security fixes"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 45,
+   "last_line": 53,
+   "range_sha256": "91ba115d3e2f5fdfeb92526df0e02dc2d55a5a132d59aa21265ecb96671f5ccf",
+   "note": "Desktop and CLI fixes"
+  }
+ ]
+}

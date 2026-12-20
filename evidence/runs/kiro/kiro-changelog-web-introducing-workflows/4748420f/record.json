@@ -1,0 +1,1058 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/web/introducing-workflows",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e4",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Workflows are now available as an opt-in feature in Kiro Web cloud sessions. They run reusable, multi-step agent plans in the background while you continue working in the parent conversation.",
+        "ja": "Workflows が Kiro Web のクラウドセッションでオプトイン機能として使えるようになった。再利用できる複数ステップのエージェント計画をバックグラウンドで実行し、その間も親の会話で作業を続けられる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "You describe the outcome and how much structure or review you want, and Kiro proposes a Workflow that names its steps, agents and effort and launches it in the background. Each step runs in its own agent session, which you open from the Workflows panel, and the run pauses when a step needs your input.",
+        "ja": "成果と、どの程度の構造やレビューが欲しいかを説明すると、Kiro がステップ、エージェント、工数を示した Workflow を提案し、バックグラウンドで起動する。各ステップは専用のエージェントセッションで動き、Workflows パネルから開ける。ステップが入力を必要とすると、実行は一時停止する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Three recipes are bundled: `investigate` for read-only investigation, `feature-pipeline` for staged feature delivery, and `publish-pr` for opening a pull request and handling review feedback.",
+        "ja": "同梱レシピは 3 つある。`investigate` は読み取り専用の調査、`feature-pipeline` は段階的な機能提供、`publish-pr` はプルリクエストの作成とレビュー指摘への対応に使う。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "From the side panel of the parent conversation you open Workflows, select a run and inspect its nested steps. Each step shows status, elapsed time, agent, model, effort and tool activity. You can answer a paused step, steer the agent while it runs, message a step's agent, and pause, resume or stop a run. After a failure you can retry the failed steps. Summary, Files and Artifacts share the same side panel.",
+        "ja": "親の会話のサイドパネルで Workflows を開き、実行を選んで入れ子のステップを確認する。ステップごとに、状態、経過時間、エージェント、モデル、工数、ツールの動きを見られる。一時停止中のステップには回答でき、実行中のエージェントを誘導したり、ステップのエージェントにメッセージを送ったりでき、実行の一時停止、再開、停止もできる。失敗後は失敗したステップを再試行できる。Summary、Files、Artifacts も同じサイドパネルにある。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The feature is turned on with Enable workflows under `Settings > Workflows`. Recipes come in through Upload workflow for one `.workflow.json`, `.workflow.yaml` or `.workflow.yml` file, or through Configuration Sync to import a complete `.kiro/workflows/` folder. Turning Workflows off hides its surfaces and prevents new launches.",
+        "ja": "機能は `Settings > Workflows` の Enable workflows でオンにする。レシピは、Upload workflow で `.workflow.json`、`.workflow.yaml`、`.workflow.yml` のいずれか 1 ファイルを追加するか、Configuration Sync で `.kiro/workflows/` フォルダ全体を取り込める。Workflows をオフにすると、関連画面が隠れ、新規の起動ができなくなる。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it.",
+        "ja": "このエントリは AWS のサービスや AWS 固有の挙動に触れていないため、ここから AWS への影響は述べられない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The entry gives these example requests: investigate a codebase for risks, deliver a feature with independent reviewers, and make a failing build green.",
+        "ja": "エントリは依頼の例として、コードベースのリスク調査、独立したレビュアーを付けた機能提供、失敗しているビルドの修復を挙げている。"
+      }
+    },
+    {
+      "basis": "Basis: the entry says a step sees only what earlier steps hand it. Premises: a Workflow has several dependent steps. Reasoning: a step cannot use context that was not handed over, so missing information at a handoff may carry into later steps. Scope: multi-step Workflows with dependent steps. Unverified: how handoffs are formed, and whether steps can read shared files, is not described.",
+      "basis_i18n": {
+        "en": "Basis: the entry says a step sees only what earlier steps hand it. Premises: a Workflow has several dependent steps. Reasoning: a step cannot use context that was not handed over, so missing information at a handoff may carry into later steps. Scope: multi-step Workflows with dependent steps. Unverified: how handoffs are formed, and whether steps can read shared files, is not described.",
+        "ja": "根拠: エントリは、各ステップが前のステップの引き渡した内容だけを見ると述べている。 前提: Workflow が互いに依存する複数のステップを持つこと。 推論: 引き渡されなかった文脈はステップが使えないため、引き渡し時の情報不足が後続のステップに及ぶ可能性がある。 適用範囲: 依存するステップを持つ複数ステップの Workflow。 未確認: 引き渡しがどう作られるか、ステップが共有ファイルを読めるかどうかは書かれていない。"
+      },
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because each step sees only what earlier steps hand it, the quality of the handoffs may shape the quality of the result.",
+        "ja": "各ステップが前のステップの引き渡した内容しか見られないため、ステップ間の引き渡しの質が結果の質を左右する可能性がある。"
+      }
+    },
+    {
+      "basis": "Basis: a run pauses when a step needs your input, and a paused step can be answered. Premises: the work has points where a person should decide, for example a feature pipeline that ends in a pull request. Reasoning: a built-in pause gives a place to bring a person in without stopping the whole run model. Scope: Workflows started from the parent conversation in cloud sessions. Unverified: which steps pause by default for each recipe, and how long a paused run is kept.",
+      "basis_i18n": {
+        "en": "Basis: a run pauses when a step needs your input, and a paused step can be answered. Premises: the work has points where a person should decide, for example a feature pipeline that ends in a pull request. Reasoning: a built-in pause gives a place to bring a person in without stopping the whole run model. Scope: Workflows started from the parent conversation in cloud sessions. Unverified: which steps pause by default for each recipe, and how long a paused run is kept.",
+        "ja": "根拠: ステップが入力を必要とすると実行が一時停止し、一時停止中のステップには回答できる。 前提: プルリクエストで終わる機能提供パイプラインのように、人が判断すべき箇所がある作業であること。 推論: 組み込みの一時停止があれば、実行全体の仕組みを止めずに人を関与させる場所が得られる。 適用範囲: クラウドセッションの親の会話から起動した Workflow。 未確認: レシピごとにどのステップが既定で一時停止するか、一時停止した実行がどれだけ保持されるか。"
+      },
+      "claim_id": "use-cases-3",
+      "evidence_refs": [
+        "e10",
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Staged work that needs a pause for a person, such as a feature pipeline that ends in a pull request, may fit the pause-and-answer behavior, because a run stops when a step needs input.",
+        "ja": "プルリクエストで終わる機能提供パイプラインのように、人による確認が必要な段階的な作業は、ステップが入力を必要とすると実行が止まる挙動に合う可能性がある。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "[Official] To use Workflows, turn on Enable workflows under `Settings > Workflows`.",
+        "ja": "[公式] Workflows を使うには、`Settings > Workflows` で Enable workflows をオンにする。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e10",
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "[Official] Start a Workflow by describing the outcome and how much structure or review you want in the conversation, or begin from one of the bundled recipes `investigate`, `feature-pipeline` or `publish-pr`.",
+        "ja": "[公式] 会話で成果と、必要な構造やレビューの程度を説明して Workflow を起動するか、同梱のレシピ `investigate`、`feature-pipeline`、`publish-pr` のいずれかから始める。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "[Official] To bring your own recipes, use Upload workflow for one `.workflow.json`, `.workflow.yaml` or `.workflow.yml` file, or use Configuration Sync to import a complete `.kiro/workflows/` folder.",
+        "ja": "[公式] 自前のレシピは、Upload workflow で `.workflow.json`、`.workflow.yaml`、`.workflow.yml` のいずれか 1 ファイルを追加するか、Configuration Sync で `.kiro/workflows/` フォルダ全体を取り込む。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "[Official] While a run is going, open Workflows in the side panel of the parent conversation, select the run, and answer a paused step, steer the agent, message the step's agent, or pause, resume or stop the run. After a failure, retry the failed steps.",
+        "ja": "[公式] 実行中は、親の会話のサイドパネルで Workflows を開いて実行を選び、一時停止中のステップに回答する、エージェントを誘導する、ステップのエージェントにメッセージを送る、または実行を一時停止、再開、停止する。失敗後は失敗したステップを再試行する。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "[Method unconfirmed] The entry does not say how to write the contents of a recipe file, such as its fields or structure.",
+        "ja": "[方法未確認] レシピファイルの中身(項目や構造)の書き方は、このエントリには書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e8",
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Workflows apply to Kiro Web cloud sessions, and the feature is opt-in: it is turned on under `Settings > Workflows`.",
+        "ja": "Workflows は Kiro Web のクラウドセッションが対象で、オプトイン機能である。`Settings > Workflows` でオンにして使う。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Turning Workflows off hides its surfaces and prevents new launches.",
+        "ja": "Workflows をオフにすると、関連画面が隠れ、新規の起動ができなくなる。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "constraints-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say what happens to a Workflow that is already running when the feature is turned off.",
+        "ja": "機能をオフにしたときに、すでに実行中の Workflow がどうなるかは、このエントリには書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Each step sees only what earlier steps hand it.",
+        "ja": "各ステップは、前のステップが渡した内容だけを見る。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "compatibility-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry states no compatibility impact, migration steps or effect on existing settings.",
+        "ja": "互換性への影響、移行手順、既存の設定への影響は、このエントリには書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Basis: steps see only what earlier steps hand them, a run pauses when a step needs input, and the bundled `publish-pr` recipe opens a pull request. Premises: a Workflow ends in a pull request that is later merged. Reasoning: limited visibility between steps and pause points give places to review, but the entry names no merge control. Scope: Workflows that end in a pull request. Unverified: whether the product enforces any approval or merge rule. The entry does not state this recommendation, and the method is unconfirmed.",
+      "basis_i18n": {
+        "en": "Basis: steps see only what earlier steps hand them, a run pauses when a step needs input, and the bundled `publish-pr` recipe opens a pull request. Premises: a Workflow ends in a pull request that is later merged. Reasoning: limited visibility between steps and pause points give places to review, but the entry names no merge control. Scope: Workflows that end in a pull request. Unverified: whether the product enforces any approval or merge rule. The entry does not state this recommendation, and the method is unconfirmed.",
+        "ja": "根拠: 各ステップは前のステップが渡した内容だけを見て、ステップが入力を必要とすると実行が一時停止し、同梱の `publish-pr` レシピはプルリクエストを開く。 前提: Workflow がプルリクエストで終わり、後でマージされること。 推論: ステップ間の可視範囲の制限と一時停止の位置が確認の機会になるが、エントリはマージの制御を挙げていない。 適用範囲: プルリクエストで終わる Workflow。 未確認: 承認やマージの規則がプロダクトで強制されるかどうか。この推奨はエントリに書かれておらず、方法は未確認。"
+      },
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e10",
+        "e11"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because each step sees only what earlier steps hand it and a run pauses for input, a person can check the handoff between steps. If a recipe such as `publish-pr` opens a pull request, review that pull request before merging it. The entry states no approval rule, so this is a recommendation from the evidence and the method is unconfirmed.",
+        "ja": "各ステップが前のステップの引き渡した内容だけを見て、実行が入力待ちで止まるため、人がステップ間の引き渡しを確認できる。`publish-pr` のようなレシピがプルリクエストを開く場合は、マージ前にそのプルリクエストをレビューするとよい。エントリは承認の規則を述べていないため、これは証拠に基づく推奨であり、方法は未確認である。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not describe the permissions, network access or secret handling of a step.",
+        "ja": "ステップに与えられる権限、ネットワークアクセス、シークレットの扱いは、このエントリには書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not state plan eligibility, usage limits, the cost of background runs, the number of concurrent runs, or how long run history is kept.",
+        "ja": "対象のプラン、利用量の制限、バックグラウンド実行の費用、同時実行数、実行履歴の保持期間は、このエントリには書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "4748420fa8ed0d412aa9568bd90d7f3b325a3d6558695d95929c8b8965a2a862",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-web-introducing-workflows",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Run reusable, multi-step agent plans in Kiro Web cloud sessions, inspect and guide every step, and keep working in the parent conversation.",
+      "file_line": 7,
+      "locator": "ENTRY.md:section-line-2",
+      "quote_sha256": "dcab4de1ddd873f54d13c3994a9d440a2a985c4bef3938a833766d4f1263fbe1",
+      "ref_id": "e4",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "source_content_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e2542a232daa88433c5dedd6699cad36f75be33707ccfc2340b4ab4b00c98fae",
+      "update_id": "kiro-changelog-web-introducing-workflows",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows"
+    },
+    {
+      "excerpt": "Workflows are now available as an opt-in feature in Kiro Web cloud sessions. They run reusable, multi-step agent plans in the background while you continue working in the parent conversation.",
+      "file_line": 13,
+      "locator": "ENTRY.md:section-line-8",
+      "quote_sha256": "7b968bf6785765b06ab672c1e8e4b30e5df51c09a6c498a5f65298cab034cbde",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "source_content_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7b968bf6785765b06ab672c1e8e4b30e5df51c09a6c498a5f65298cab034cbde",
+      "update_id": "kiro-changelog-web-introducing-workflows",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows"
+    },
+    {
+      "excerpt": "Each step runs in its own agent session, which you open from the Workflows panel; it sees only what earlier steps hand it, and the run pauses when a step needs your input.",
+      "file_line": 17,
+      "locator": "ENTRY.md:section-line-12",
+      "quote_sha256": "4ac8cb95f4d724d3ed5154cc86686a76da76e58ecbc4ae38af532a7904112f1e",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "source_content_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2f4981cef5dc81e9fc895059c1d17c460135e2f3d9f2c939ccd46ea703a41173",
+      "update_id": "kiro-changelog-web-introducing-workflows",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows"
+    },
+    {
+      "excerpt": "`investigate` for read-only investigation, `feature-pipeline` for staged feature delivery, or `publish-pr` for opening a pull request and handling review feedback",
+      "file_line": 19,
+      "locator": "ENTRY.md:section-line-14",
+      "quote_sha256": "c247aa467edd78b1e389388e13fbab78d2588570d87d61b64bf5f5aa1e19011c",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "source_content_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "af17e603c7e052d9983b623b4b6d403d4276326d3e766e7d0c9893a30542cfbf",
+      "update_id": "kiro-changelog-web-introducing-workflows",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows"
+    },
+    {
+      "excerpt": "You can **Answer this step** when it pauses, **Steer the agent** while it runs, or **Message this step's agent** for other guidance. You can also pause, resume, or stop a run.",
+      "file_line": 25,
+      "locator": "ENTRY.md:section-line-20",
+      "quote_sha256": "828918d097812c3d093e6bf3de11e7159db28f596986688eef7c2d3b5a0251d4",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "source_content_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "83f62bb80b333691195d889a507ee45be0da004e2f9254fe38b3d6fa0e40a357",
+      "update_id": "kiro-changelog-web-introducing-workflows",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows"
+    },
+    {
+      "excerpt": "Open **Settings > Workflows** and turn on **Enable workflows**. Use **Upload workflow** for one `.workflow.json`, `.workflow.yaml`, or `.workflow.yml` recipe",
+      "file_line": 31,
+      "locator": "ENTRY.md:section-line-26",
+      "quote_sha256": "5d55d2e79e7e6e6ec502c11bddf20f5e6066b3ee04d3152628bec812c9aecbac",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "source_content_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0eda7b3638074ccdbca3bf98765bc26ce47dcc3b4fb740d7612380e8ce0a6102",
+      "update_id": "kiro-changelog-web-introducing-workflows",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-09-30"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T00:34:54Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "03b9637e3609c5d82ff5222ea2d0d6354fc814d97f949651e2f86a4b7a48ff7f",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "bcda646bb50af982f1c840fc0c360a9a6a1d1c5486e340d1f0b7c59de604f648",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Workflows are an opt-in feature in Kiro Web cloud sessions that run reusable multi-step agent plans in the background.",
+            "ja": "Workflows は Kiro Web のクラウドセッションのオプトイン機能で、再利用できる複数ステップのエージェント計画をバックグラウンドで実行する。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "how-to-use-1",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "To use it, turn on Enable workflows under `Settings > Workflows`; turning it off hides the surfaces and prevents new launches.",
+            "ja": "使うには `Settings > Workflows` で Enable workflows をオンにする。オフにすると関連画面が隠れ、新規の起動ができなくなる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "how-to-use-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Three recipes are bundled: `investigate`, `feature-pipeline` and `publish-pr`. Your own recipes come in through Upload workflow or Configuration Sync.",
+            "ja": "同梱レシピは `investigate`、`feature-pipeline`、`publish-pr` の 3 つで、自前のレシピは Upload workflow か Configuration Sync で取り込む。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "constraints-3",
+            "specific-changes-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Each step sees only what earlier steps hand it, and a run pauses when a step needs input; you can answer, steer, pause, resume, stop and retry failed steps.",
+            "ja": "各ステップは前のステップが渡した内容だけを見て、入力が必要になると実行が一時停止する。回答、誘導、一時停止、再開、停止、失敗したステップの再試行ができる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "constraints-2",
+            "unknowns-1"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "What happens to a run already in progress when the feature is turned off, and plan or cost details, are not stated.",
+            "ja": "機能をオフにしたときの進行中の実行の扱い、プランや費用は書かれていない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5"
+        ],
+        "unknowns": [
+          "unknowns-1"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2",
+          "use-cases-3"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 6,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Entry header metadata (product, release date, canonical address). It states no technical change.",
+            "ja": "エントリのヘッダー情報(製品名、公開日、正規 URL)であり、技術的な変更内容を述べていない。"
+          },
+          "unit_ids": [
+            "u3",
+            "u4",
+            "u5"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Lines that only link to documentation pages; the changes they follow are covered by the claims.",
+            "ja": "ドキュメントへのリンクだけの行で、それぞれの直前の変更は各主張で扱っている。"
+          },
+          "unit_ids": [
+            "u10",
+            "u13",
+            "u16"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 6,
+      "not_analyzed": 0,
+      "units_total": 12,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 2397,
+        "first_line": 5,
+        "last_line": 33,
+        "lines": 16
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 2397,
+        "first_line": 5,
+        "last_line": 34,
+        "nonblank_lines": 16
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "955d49477c0965206e2ea946a794498988eda675af3b74d3c604ea4aac3eeb1c",
+          "run_id": "dual-b565777288e9-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "4845d36c615d275c560f7040479551d121cbf38b4a3fe8594d23c5c8e4ceca74",
+          "run_id": "dual-b565777288e9-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "3fcf55e3d42f971d999442697b50f38fe793bdc9316bad9b840e8a73cad341d2",
+          "run_id": "dual-b565777288e9-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 6,
+        "A_ONLY": 4,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 8,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-b565777288e9",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "03b9637e3609c5d82ff5222ea2d0d6354fc814d97f949651e2f86a4b7a48ff7f",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 12,
+            "numerator": 6
+          },
+          "analyzed_cited": 6,
+          "disposition_coverage": {
+            "denominator": 12,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 12
+          },
+          "high_priority": {
+            "cited": 0,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 0,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 6,
+          "minor_units": [
+            "u3",
+            "u4",
+            "u5",
+            "u10",
+            "u13",
+            "u16"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 995,
+          "quotes": 6,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 12,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-2"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-10"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['3']",
+            "where": "specific-changes-3"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "specific-changes-5"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "how-to-use-3"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 2,
+            "P2": 7,
+            "P3": 12,
+            "P4": 0,
+            "entries_before_grouping": 26,
+            "total": 21
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-2",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-10",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-3",
+              "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-2",
+              "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-4",
+              "text": "cited source line has condition words (after,once,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (after,once,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-5",
+              "text": "code or number tokens differ between ja and en: ['1']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "code or number tokens differ between ja and en: ['1']"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-5",
+              "text": "an unknown/unclear statement appears in en only"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-3",
+              "text": "Staged work that needs a pause for a person, such as a feature pipeline that ends in a pull request, may fit the pause-a"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "constraints-2",
+              "text": "The entry does not say what happens to a Workflow that is already running when the feature is turned off."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "The entry states no compatibility impact, migration steps or effect on existing settings."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "The entry does not describe the permissions, network access or secret handling of a step."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not state plan eligibility, usage limits, the cost of background runs, the number of concurrent runs, or "
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "d4e2aa100bfe14c5b5502a90462bdb9f0556ae501255403a6c4b6f356907616d",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "constraints[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,once,when) but no applicability item cites the same unit",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[4]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,once,when) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "use_cases[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in en only",
+        "where": "quick_summary[4]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "4748420fa8ed0d412aa9568bd90d7f3b325a3d6558695d95929c8b8965a2a862",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows.md"
+    },
+    {
+      "content_sha256": "4748420fa8ed0d412aa9568bd90d7f3b325a3d6558695d95929c8b8965a2a862",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-web-md",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows.md"
+    },
+    {
+      "content_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/web/introducing-workflows.md",
+      "raw_sha256": "bb1902e1007df4ff8441f39086b1b80c3185264ca5d413650b10aa079cec3204",
+      "retrieved_at": "2026-12-19T23:50:01Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/web/introducing-workflows.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/web/introducing-workflows.md",
+  "summary": {
+    "en": "Workflows are now an opt-in feature in Kiro Web cloud sessions. They run reusable, multi-step agent plans in the background while you keep working in the parent conversation. You start one from the conversation by describing the outcome, or from three bundled recipes (`investigate`, `feature-pipeline`, `publish-pr`). Each step runs in its own agent session and sees only what earlier steps hand it, and the run pauses when a step needs your input. You can answer, steer, message, pause, resume or stop, and retry failed steps. You must turn on Enable workflows under `Settings > Workflows`; turning it off hides the surfaces and prevents new launches, and the entry does not say what happens to a run already in progress. Plans, cost and usage limits are not stated.",
+    "ja": "Kiro Web のクラウドセッションで、Workflows がオプトイン機能として使えるようになりました。再利用できる複数ステップのエージェント計画がバックグラウンドで動き、その間も親の会話で作業を続けられます。会話で成果を説明するか、同梱の 3 つのレシピ(`investigate`、`feature-pipeline`、`publish-pr`)から起動します。各ステップは専用のエージェントセッションで動き、前のステップが渡した内容だけを見て、ステップが入力を必要とすると実行は一時停止します。回答、誘導、メッセージ送信、一時停止、再開、停止ができ、失敗したステップは再試行できます。`Settings > Workflows` で Enable workflows をオンにする必要があり、オフにすると関連画面が隠れて新規の起動ができなくなります。進行中の実行がどうなるかは、エントリには書かれていません。プラン、費用、利用量の制限も書かれていません。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro Web: opt-in Workflows run reusable multi-step agent plans in the background with per-step control",
+    "ja": "Kiro Web: オプトインの Workflows が再利用できる複数ステップのエージェント計画をバックグラウンドで実行し、ステップごとに操作できる"
+  },
+  "update_id": "kiro-changelog-web-introducing-workflows",
+  "updated_date": null,
+  "version": null
+}

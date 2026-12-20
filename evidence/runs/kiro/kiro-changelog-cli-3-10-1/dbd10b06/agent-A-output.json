@@ -1,0 +1,316 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-10-1",
+ "input_sha256": "433ddba0f06f2b2d8ebcef5591c964f1f403ad3e2318bda9748a3738e8fbb0a3",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.10.1: MCP client secrets in /mcp and browserless client-credentials sign-in",
+  "ja": "Kiro CLI 3.10.1: /mcp でのクライアントシークレット入力と、ブラウザー不要のクライアントクレデンシャル方式サインイン"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.10.1 lets `/mcp` take an OAuth client secret in a local V3 session and adds `kiro-cli mcp add --oauth-mode client-credentials` for MCP servers that sign in with no browser. It also folds each turn into one row and adds Kiro reviewer modes.",
+  "ja": "Kiro CLI 3.10.1 は、ローカルの V3 セッションで `/mcp` から OAuth クライアントシークレットを入力できるようにし、ブラウザー不要でサインインする MCP サーバー向けに `kiro-cli mcp add --oauth-mode client-credentials` を追加します。各ターンを 1 行に折りたたみ、Kiro reviewer のモードも追加します。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/mcp` can take an OAuth client secret in a local V3 session, and `kiro-cli mcp add --oauth-mode client-credentials` adds servers that sign in as a service client with no browser.",
+    "ja": "ローカルの V3 セッションで `/mcp` から OAuth クライアントシークレットを入力でき、`kiro-cli mcp add --oauth-mode client-credentials` でブラウザー不要のサービスクライアントとしてサインインするサーバーを追加できます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Each turn's steps fold into one row above the answer, and Kiro reviewer (Preview) gets a mode choice under Features in `/settings`.",
+    "ja": "各ターンのステップは回答の上の 1 行に折りたたまれ、Kiro reviewer(プレビュー)は `/settings` の Features でモードを選べます。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "`/mcp` now takes the OAuth client secret for an MCP server whose authorization server requires one"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Add one with `kiro-cli mcp add --oauth-mode client-credentials`, along with the client ID and issuer its owner gave you"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "A turn's thinking, tool calls, and interim notes now fold into one row above the answer"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "In a jj repository you trust, the status line shows the change ID and the nearest bookmark"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Kiro can review only when you ask, also review before it pushes or opens a pull request, or fix findings until the review is clean"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "now use your saved `chat.enableKnowledge` setting"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカルの V3 セッションでは、認可サーバーがクライアントシークレットを要求する MCP サーバーについて、`/mcp` でその OAuth クライアントシークレットを入力できます。必要とする行で Enter を押し、`Ctrl+T` で後からシークレットを追加、置換、削除できます。",
+     "en": "In a local V3 session, `/mcp` now accepts the OAuth client secret for an MCP server whose authorization server requires one. Enter on a server row that needs it, and `Ctrl+T` adds, replaces or removes a secret later."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli mcp add --oauth-mode client-credentials` は、ユーザーもブラウザーもなしにサービスクライアントとしてサインインする MCP サーバーを追加します。クライアント ID と発行者はサーバーの所有者から受け取り、`/mcp` でシークレットを入力して保存すると接続されます。",
+     "en": "`kiro-cli mcp add --oauth-mode client-credentials` adds an MCP server that signs in as a service client with no user and no browser. It takes the client ID and issuer from the server owner, and the server connects once the secret is entered in `/mcp` and stored."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ターンの思考、ツール呼び出し、中間メモは回答の上の 1 行に折りたたまれます。`Ctrl+O` で最新ターンのステップを開閉でき、Output details の Fold tool runs をオフにするとすべてのステップを折りたたまずに表示できます。",
+     "en": "A turn's thinking, tool calls and interim notes now fold into one row above the answer. `Ctrl+O` opens or closes the newest turn's steps, and turning off Fold tool runs in Output details shows every step without folding."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer(プレビュー)を有効にすると、`/settings` の Features でモードを選べます。依頼時のみレビューする、プッシュやプルリクエストの前にもレビューする、レビューがクリーンになるまで指摘を修正する、のいずれかです。",
+     "en": "With Kiro reviewer (Preview) on, a mode can be chosen under Features in `/settings`: review only when asked, also review before a push or pull request, or fix findings until the review is clean."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼している jj リポジトリでは、ステータスラインに変更 ID と最も近いブックマークが表示されます。",
+     "en": "In a jj repository you trust, the status line shows the change ID and the nearest bookmark."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli acp` のセッションが、保存済みの `chat.enableKnowledge` 設定を使うようになりました。",
+     "en": "`kiro-cli acp` sessions now use the saved `chat.enableKnowledge` setting."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴エントリには、このリリースに関する AWS サービスや AWS 固有の挙動の記載がなく、AWS 開発者への影響は変更履歴だけからは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior for this release, so an AWS developer impact cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ブラウザーでの対話操作なしに、クライアントクレデンシャル方式のサインインを必要とするサービス間の MCP 連携を、たとえば管理された開発ホストで追加できます。",
+     "en": "Service-to-service MCP integrations that need a client credentials sign-in can be added without an interactive browser step, for example in a managed development host."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Basis: e12 says some MCP servers expect a service to sign in as a client with no user and no browser, and describes the add command. Premises: the server owner provides the client ID, issuer and secret, and a local V3 session is available to enter the secret. Reasoning: the secret is entered in `/mcp`, so the flow needs a local session but no browser sign-in. Scope: MCP servers using client credentials. Unverified: behavior on hosts without a local interactive session.",
+    "basis_i18n": {
+     "ja": "根拠: e12 は、一部の MCP サーバーがユーザーもブラウザーもなしにサービスがクライアントとしてサインインすることを想定すると述べ、追加コマンドを示しています。前提: サーバーの所有者がクライアント ID、発行者、シークレットを提供し、シークレットを入力するローカルの V3 セッションが使えます。推論: シークレットは `/mcp` で入力するため、ローカルセッションは必要ですがブラウザーでのサインインは不要です。適用範囲: クライアントクレデンシャルを使う MCP サーバー。未検証: ローカルの対話セッションがないホストでの挙動。",
+     "en": "Basis: e12 says some MCP servers expect a service to sign in as a client with no user and no browser, and describes the add command. Premises: the server owner provides the client ID, issuer and secret, and a local V3 session is available to enter the secret. Reasoning: the secret is entered in `/mcp`, so the flow needs a local session but no browser sign-in. Scope: MCP servers using client credentials. Unverified: behavior on hosts without a local interactive session."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クライアントクレデンシャル方式の MCP サーバーを追加するには、サーバー所有者から受け取ったクライアント ID と発行者を指定して `kiro-cli mcp add --oauth-mode client-credentials` を実行し、ローカルの V3 セッションで `/mcp` を開いてクライアントシークレットを入力します。",
+     "en": "To add a client-credentials MCP server, run `kiro-cli mcp add --oauth-mode client-credentials` with the client ID and issuer from the server owner, then open `/mcp` in a local V3 session and enter the client secret."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保存済みのクライアントシークレットを後から追加、置換、削除するには、`/mcp` のサーバー行で `Ctrl+T` を押します。",
+     "en": "To add, replace or remove a stored client secret later, press `Ctrl+T` on the server row in `/mcp`."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/mcp` でのクライアントシークレット入力は、ローカルの V3 セッションで、認可サーバーがクライアントシークレットを要求する MCP サーバーにのみ適用されます。",
+     "en": "The `/mcp` client secret entry applies in a local V3 session and only to MCP servers whose authorization server requires a client secret."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "jj のステータスラインは信頼している jj リポジトリでのみ、Kiro reviewer のモードは Kiro reviewer(プレビュー)が有効な場合にのみ適用されます。",
+     "en": "The jj status line applies only in a jj repository you trust, and the Kiro reviewer modes apply only when Kiro reviewer (Preview) is on."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "新しいクライアントシークレットの扱いが既存の MCP サーバーエントリや保存済みのサインインに影響するかは、エントリに記載がありません。",
+     "en": "The entry does not say whether existing MCP server entries or stored sign-ins are affected by the new client secret handling."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クライアントシークレットのダイアログは認可サーバーを表示し、入力内容を隠し、Kiro はシークレットをそのサーバーにのみ送信します。Kiro はシークレットをコマンドラインで受け取ることも設定ファイルに書き込むこともありません。",
+     "en": "The client secret dialog names the authorization server and hides what is typed, and Kiro sends the secret only to that server. Kiro never takes the secret on the command line or writes it to the configuration file."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "クライアントシークレットを入力した後、Kiro がどこに保存するかは、エントリに記載がありません。",
+     "en": "The entry does not say where Kiro stores the client secret after it is entered."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースを要約した導入文で、独立した変更はありません。",
+    "en": "Introductory paragraph that summarizes the release; it adds no separate change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u18"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "`/settings` のトグル行の素早い連続操作と、OSC 7501 を読む端末で背景ジョブ中に Kiro が作業中と表示される問題の修正です。操作や設定は不要です。",
+    "en": "Fixes for fast presses on `/settings` toggle rows and for terminals that read OSC 7501 showing Kiro as working during a background job. They need no action or configuration."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, dates, canonical page address). They restate what the title and the release record already carry and describe no change.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)です。タイトルとリリース記録が既に示している内容の繰り返しで、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

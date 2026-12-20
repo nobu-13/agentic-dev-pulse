@@ -1,0 +1,424 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-2-21",
+  "input_sha256": "19d91020117c8c4d43cd157f4ad639f1bfb26a4469d963837359b53fd63bd572",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-14513963285c-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 2.21.0: V3 session dashboard, `/config` panel and cloud configuration for local sessions",
+    "ja": "Kiro CLI 2.21.0: V3 のセッションダッシュボード、`/config` パネル、ローカルセッションへのクラウド設定の適用"
+  },
+  "summary": {
+    "ja": "Kiro CLI 2.21.0 では、V3 のセッションダッシュボード(`/sessions`、`kiro-cli chat --sessions`)、設定済みのエージェント、MCP サーバー、Powers、Steering、Skills、Hooks を一覧する `/config` パネル、Configuration Sync でアップロードしたクラウド設定をローカルの `.kiro` ディレクトリへ書き込まずに新しいローカル V3 セッションへ適用するオプトイン設定が追加されました。パッチ 2.21.2 では V3 が端末履歴を既定で保持するようになり(元に戻すには `chat.preserveScrollback` を `false` にします)、パッチ 2.21.1 ではターミナル UI でワークスペースの `cli.json` の設定がグローバル設定より優先され、パッチ 2.21.3 では `logbash` と `logzsh` 経由のコマンドにシェルの承認ルールを適用する修正が記載されています。移行手順は記載されていません。",
+    "en": "Kiro CLI 2.21.0 adds a V3 session dashboard (`/sessions`, `kiro-cli chat --sessions`), a `/config` panel that lists configured agents, MCP servers, Powers, Steering, Skills and Hooks, and an opt-in setting that applies cloud configuration uploaded through Configuration Sync to new local V3 sessions without writing it to the local `.kiro` directory. Patch 2.21.2 makes V3 preserve terminal history by default (set `chat.preserveScrollback` to `false` to go back), patch 2.21.1 makes workspace `cli.json` settings win over global ones in the terminal UI, and patch 2.21.3 lists a fix that applies shell approval rules to commands run through `logbash` and `logzsh`. No migration step is stated."
+  },
+  "evidence": [
+    {
+      "ref_id": "e12",
+      "quote": "run `kiro-cli chat --sessions` to browse, search, resume"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "run `/config` to view configured agents, MCP servers, Powers"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "in new local CLI sessions without writing those files to your local `.kiro` directory"
+    },
+    {
+      "ref_id": "e35",
+      "quote": "V3 updates available MCP tools when MCP is disabled during a session"
+    },
+    {
+      "ref_id": "e36",
+      "quote": "V3 applies shell approval rules to commands run through `logbash` and `logzsh`"
+    },
+    {
+      "ref_id": "e37",
+      "quote": "`/usage` prints plan, limits, and usage percentages"
+    },
+    {
+      "ref_id": "e39",
+      "quote": "V3 preserves terminal history through redraws by default. Set `chat.preserveScrollback` to `false` to restore clear-and-repaint behavior"
+    },
+    {
+      "ref_id": "e47",
+      "quote": "`chat.enableCustomSpinnerVerbs` and `chat.spinnerVerbs`"
+    },
+    {
+      "ref_id": "e48",
+      "quote": "Workspace `cli.json` settings now take precedence over global settings"
+    },
+    {
+      "ref_id": "e49",
+      "quote": "V3 non-interactive runs now finish cleanly"
+    },
+    {
+      "ref_id": "e50",
+      "quote": "Interrupted V3 `--output-format stream-json` runs now report an error"
+    },
+    {
+      "ref_id": "e51",
+      "quote": "use your saved model and effort defaults"
+    },
+    {
+      "ref_id": "e52",
+      "quote": "SessionStart Hook content remains available on every V3 turn"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 にセッションダッシュボードが追加されました。`/sessions` または `kiro-cli chat --sessions` で、ローカルまたはクラウドに保存された過去のセッションを閲覧、検索、再開、整理できます。",
+          "en": "V3 gets a session dashboard. `/sessions` or `kiro-cli chat --sessions` lets you browse, search, resume and clean up past sessions stored locally or in the cloud."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ローカルまたはクラウドの V3 セッションで `/config` を実行すると、設定済みのエージェント、MCP サーバー、Powers、Steering、Skills、Hooks を 1 か所で確認できます。出所の情報がある場合は、ローカル、クラウド、またはその両方が示されます。",
+          "en": "`/config` in a local or cloud V3 session shows configured agents, MCP servers, Powers, Steering, Skills and Hooks in one place, and marks items as local, cloud or both when source information is available."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro Web の Configuration Sync で個人の `.kiro` 設定をアップロードできます。**Apply your cloud configuration to local sessions** を有効にすると、新しいローカルの CLI セッションが、クラウドの Steering、カスタムエージェント、Skills、Powers、Hooks を、ローカルの `.kiro` ディレクトリへ書き込むことなく読み込みます。",
+          "en": "Configuration Sync in Kiro Web can upload your personal `.kiro` configuration. With **Apply your cloud configuration to local sessions** enabled, new local CLI sessions load cloud Steering, custom agents, Skills, Powers and Hooks without writing those files to your local `.kiro` directory."
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.21.2: V3 は再描画の間も端末の履歴を既定で保持するようになりました。`chat.preserveScrollback` を `false` にすると、従来の消去して再描画する動作に戻ります。",
+          "en": "Patch 2.21.2: V3 now preserves terminal history through redraws by default. Setting `chat.preserveScrollback` to `false` restores the clear-and-repaint behavior."
+        },
+        "evidence_refs": [
+          "e39"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.21.1: ターミナル UI で、ワークスペースの `cli.json` の設定がグローバル設定より優先されるようになりました。ビジー表示は `chat.enableCustomSpinnerVerbs` と `chat.spinnerVerbs` でカスタマイズできます。V3 の非対話実行は正常に終了し、再開した会話を出力で繰り返さず、中断時には起動したプロセスを停止します。中断された `--output-format stream-json` の実行は、終了前にエラーを報告します。モデルが設定されていない V3 エージェントは保存済みのモデルと effort の既定値を使い、SessionStart Hook の内容はすべての V3 ターンで利用できます。",
+          "en": "Patch 2.21.1: workspace `cli.json` settings now take precedence over global settings in the terminal UI. Busy indicators can be customized with `chat.enableCustomSpinnerVerbs` and `chat.spinnerVerbs`. V3 non-interactive runs finish cleanly, avoid repeating a resumed conversation in output and stop started processes when interrupted, and an interrupted `--output-format stream-json` run reports an error before exiting. V3 agents without a configured model use the saved model and effort defaults, and SessionStart Hook content stays available on every V3 turn."
+        },
+        "evidence_refs": [
+          "e47",
+          "e48",
+          "e49",
+          "e50",
+          "e51",
+          "e52"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.21.3 には次の V3 の修正が記載されています。セッション中に MCP を無効にすると利用可能な MCP ツールが更新されること、`logbash` と `logzsh` 経由で実行するコマンドにシェルの承認ルールが適用されること、`/usage` が非対話の出力でプラン、上限、使用率を表示することです。",
+          "en": "Patch 2.21.3 lists these V3 fixes: available MCP tools update when MCP is disabled during a session, shell approval rules apply to commands run through `logbash` and `logzsh`, and `/usage` prints plan, limits and usage percentages in non-interactive output."
+        },
+        "evidence_refs": [
+          "e35",
+          "e36",
+          "e37"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや AWS 固有の動作が記載されていないため、AWS への影響は述べられません。",
+          "en": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Steering、カスタムエージェント、Hooks を個人のクラウド設定に置いているチームは、新しいローカルセッションでも同じ設定を使え、`/config` でどの項目がローカルのファイル由来でどれがクラウド由来かを確認できる可能性があります。",
+          "en": "Teams that keep Steering, custom agents or Hooks in a personal cloud configuration can use the same set in new local sessions, and `/config` helps check which items come from local files and which from the cloud."
+        },
+        "evidence_refs": [
+          "e14",
+          "e16"
+        ],
+        "basis": "Follows from the stated cloud-to-local application and the local/cloud/both labels in `/config`. Premise: the user already uses Configuration Sync. Scope: new local V3 CLI sessions. Not verified: how conflicts between local and cloud items are resolved.",
+        "basis_i18n": {
+          "ja": "記載されたクラウドからローカルへの適用と、`/config` のローカル/クラウド/両方の表示から導いた考察です。前提は、Configuration Sync をすでに使っていることです。適用範囲は新しいローカルの V3 CLI セッションです。ローカルとクラウドの項目が衝突した場合の扱いは未確認です。",
+          "en": "Follows from the stated cloud-to-local application and the local/cloud/both labels in `/config`. Premise: the user already uses Configuration Sync. Scope: new local V3 CLI sessions. Not verified: how conflicts between local and cloud items are resolved."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ダッシュボードは `/sessions` または `kiro-cli chat --sessions` で開き、設定済みのリソースは V3 セッションの `/config` で確認します。",
+          "en": "Run `/sessions` or `kiro-cli chat --sessions` to open the dashboard, and `/config` in a V3 session to inspect configured resources."
+        },
+        "evidence_refs": [
+          "e12",
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 で消去して再描画する従来の動作に戻すには、`chat.preserveScrollback` を `false` に設定します。",
+          "en": "To restore clear-and-repaint behavior in V3, set `chat.preserveScrollback` to `false`."
+        },
+        "evidence_refs": [
+          "e39"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セッションダッシュボードと `/config` パネルは V3 向けです。クラウド設定がローカルセッションに届くのは、Kiro Web の Configuration Sync でアップロードし、適用の設定を有効にした後の、新しいローカル CLI セッションに限られます。",
+          "en": "The session dashboard and the `/config` panel are described for V3. Cloud configuration reaches local sessions only for new local CLI sessions, after you upload it with Configuration Sync in Kiro Web and enable the apply setting."
+        },
+        "evidence_refs": [
+          "e12",
+          "e14",
+          "e16"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ローカルセッションに適用されるクラウド設定は、ローカルの `.kiro` ディレクトリに書き込まれずに読み込まれるため、ローカルのファイルは変わりません。",
+          "en": "Cloud configuration applied to local sessions is loaded without being written to your local `.kiro` directory, so local files do not change."
+        },
+        "evidence_refs": [
+          "e16"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.21.2 は既定値を変更します。`chat.preserveScrollback` を `false` にしない限り、V3 は端末の履歴を保持します。",
+          "en": "Patch 2.21.2 changes a default: V3 now preserves terminal history unless `chat.preserveScrollback` is set to `false`."
+        },
+        "evidence_refs": [
+          "e39"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "ターミナル UI のセッションでは、ワークスペースの `cli.json` がグローバル設定に優先するため、独自の `cli.json` を持つプロジェクトでは、パッチ 2.21.1 より前と有効な設定が変わる可能性があります。",
+          "en": "In terminal UI sessions, a workspace `cli.json` now wins over the global settings, so a project that carries its own `cli.json` may see different effective settings than before patch 2.21.1."
+        },
+        "evidence_refs": [
+          "e48"
+        ],
+        "basis": "Follows from the stated precedence change. Premise: a project keeps a workspace `cli.json` whose keys also exist globally. Scope: terminal UI only, as stated. Not verified: which keys differ in a given project.",
+        "basis_i18n": {
+          "ja": "記載された優先順位の変更から導いた考察です。前提は、グローバルにも存在するキーを含むワークスペースの `cli.json` をプロジェクトが持つことです。適用範囲は記載のとおりターミナル UI のみです。個々のプロジェクトでどのキーが異なるかは未確認です。",
+          "en": "Follows from the stated precedence change. Premise: a project keeps a workspace `cli.json` whose keys also exist globally. Scope: terminal UI only, as stated. Not verified: which keys differ in a given project."
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.21.3 には、`logbash` と `logzsh` 経由で実行するコマンドに V3 がシェルの承認ルールを適用する修正が記載されています。それ以前にどうなっていたかは記載されていません。",
+          "en": "Patch 2.21.3 lists a V3 fix that applies shell approval rules to commands run through `logbash` and `logzsh`. The entry does not describe what happened before."
+        },
+        "evidence_refs": [
+          "e36"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "`logbash` と `logzsh` が何であるか、修正前にどのコマンドが影響を受けていたか、ローカルとクラウドの設定が衝突した場合にどう解決されるかは、エントリに記載されていません。",
+          "en": "The entry does not explain what `logbash` and `logzsh` are, which commands were affected before the fix, or how local and cloud configuration conflicts are resolved."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u16",
+        "u17",
+        "u18",
+        "u19",
+        "u20",
+        "u21",
+        "u22",
+        "u28",
+        "u29",
+        "u30",
+        "u31",
+        "u32"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "表示、ピッカー、ナビゲーションの修正です(iTerm でのスクロールバック、エージェントピッカー、タスクリストの状態、Java ナビゲーション、エラーの色、ツールカードの表示、セッション一覧、モデル設定)。期待どおりの動作に戻すもので、利用者の対応は不要です。",
+        "en": "Display, picker and navigation corrections (scrollback in iTerm, agent picker, task-list state, Java navigation, error colors, tool-card labels, session lists, model settings). They restore expected behavior and need no user action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u25",
+        "u27"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "2.21.4 の個別エントリへの案内、または小さなピッカーの項目です。2.21.4 のエントリは別に分析されています。",
+        "en": "The line points to the separate 2.21.4 entry, or lists a small picker item; the 2.21.4 entry is analyzed on its own."
+      }
+    },
+    {
+      "unit_ids": [
+        "u38",
+        "u39",
+        "u40",
+        "u41",
+        "u42",
+        "u43"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "パッチ 2.21.2 における、ターミナル描画、起動速度、フッターのヒントの改善です。利用者の対応は不要です。",
+        "en": "Terminal rendering, startup speed and footer-hint polish in patch 2.21.2. They need no user action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "エントリのヘッダー行(製品、バージョン、日付、正規ページ)、ここで分析した各節を要約した導入文、またはリンクのみの行です。それ自体に変更内容はありません。",
+        "en": "Entry header lines (product, version, dates, canonical page), the introductory paragraph that restates the sections analyzed here, or link-only lines. They carry no change of their own."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "V3 にセッションダッシュボード(`/sessions`、`kiro-cli chat --sessions`)と、設定済みリソースを一覧する `/config` パネルが追加されました。",
+        "en": "V3 gets a session dashboard (`/sessions`, `kiro-cli chat --sessions`) and a `/config` panel that lists configured resources."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Configuration Sync でアップロードしたクラウド設定は、適用の設定を有効にすると、ローカルの `.kiro` へ書き込まれることなく新しいローカル V3 CLI セッションへ適用できます。",
+        "en": "Cloud configuration uploaded with Configuration Sync can be applied to new local V3 CLI sessions without writing it to the local `.kiro` directory, once the apply setting is enabled."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "パッチ 2.21.2 で V3 は端末履歴を既定で保持するようになりました。従来の動作に戻すには `chat.preserveScrollback` を `false` にします。",
+        "en": "Patch 2.21.2 makes V3 preserve terminal history by default; set `chat.preserveScrollback` to `false` to restore the old behavior."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "ワークスペースの `cli.json` を持つプロジェクトでは、パッチ 2.21.1 以降、ワークスペースのファイルがグローバル設定に優先するため、ターミナル UI の有効な設定が変わる可能性があります。",
+        "en": "Projects with a workspace `cli.json` may see different effective settings in the terminal UI since patch 2.21.1, because the workspace file now wins over global settings."
+      },
+      "claim_ids": [
+        "compatibility-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "パッチ 2.21.3 には、`logbash` と `logzsh` 経由のコマンドに V3 がシェルの承認ルールを適用する修正が記載されています。",
+        "en": "Patch 2.21.3 lists a V3 fix that applies shell approval rules to commands run through `logbash` and `logzsh`."
+      },
+      "claim_ids": [
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

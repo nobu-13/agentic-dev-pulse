@@ -1,0 +1,375 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-116",
+ "input_sha256": "81da2f4dbae5c0f1cf0fae348e6c6af6b60c5581c692d584a5235d429e509103",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.116: Hooks on agent file writes, automatic MCP OAuth and a fix for silent session deletion",
+  "ja": "Kiro IDE 1.0.116: エージェントのファイル書き込みで動くフック、MCP の自動 OAuth、セッションが黙って削除される問題の修正"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.116 (released 2026-07-09) makes hooks fire when the agent writes, creates or deletes files, but not for manual edits in the editor. MCP servers that answer a tool call with HTTP 401 now start an OAuth flow automatically, and configuration and mode changes sync across windows on the same session. It fixes sessions being silently deleted once storage exceeded 500 MB, and lets enterprise admins set a custom update endpoint by policy.",
+  "ja": "Kiro IDE 1.0.116(2026-07-09 リリース)では、エージェントがファイルを書き込み、作成、削除したときにフックが起動する。エディターでの手動の編集では起動しない。ツール呼び出しに HTTP 401 で応答する MCP サーバーでは OAuth のフローが自動で始まり、設定とモードの変更は同じセッションを表示する全ウィンドウに同期される。ストレージが 500 MB を超えるとセッションが黙って削除される問題が修正され、エンタープライズの管理者はポリシーでカスタムの更新エンドポイントを設定できる。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "Hooks now trigger when the agent writes, creates, or deletes files"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "MCP servers that challenge with HTTP 401 on tool calls now trigger an OAuth flow automatically"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "now sync to all windows viewing the same session"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Admins can now set a custom update endpoint via policy"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Fixed sessions being silently deleted when storage exceeded 500 MB"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Fixed sessions failing to connect for some users outside us-east-1"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Fixed the agent stopping without explanation during temporary service interruptions"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Auto-updates are being rolled out gradually to users"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Approval controls match autopilot's layout"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Clearer error messages when admin-restricted users have no profile access"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "フックはエージェントによるファイルの書き込み、作成、削除で起動するが、エディターでの手動の変更では起動しない。",
+    "en": "Hooks now trigger on agent file writes, creates and deletes, but not on manual editor changes."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "ファイルフックはエージェントの変更でも実行され得るため、更新前に既存のフックを確認する。制限する方法は未確認。",
+    "en": "Check existing file hooks before updating, since they can now run on agent changes. How to limit that is not confirmed."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ツール呼び出しに HTTP 401 で応答する MCP サーバーでは OAuth が自動で始まり、設定は同じセッションの全ウィンドウに同期される。",
+    "en": "MCP servers that answer a tool call with HTTP 401 now start OAuth automatically, and settings sync across windows on the same session."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ストレージが 500 MB を超えるとセッションが黙って削除されていた。この問題は修正され、古いセッションは保持される。",
+    "en": "Sessions were silently deleted when storage exceeded 500 MB. This is fixed and old sessions are preserved."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "エンタープライズの管理者はポリシーでカスタムの更新エンドポイントを設定できる。",
+    "en": "Enterprise admins can set a custom update endpoint by policy."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントがファイルを書き込み、作成、削除したときにフックが起動する。エディターでの手動の変更(保存、作成、削除を含む)ではファイルフックは実行されない。",
+     "en": "Hooks now trigger when the agent writes, creates or deletes files. File hooks do not run for changes made manually in the editor, including saves, creates and deletes."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーの遅延認証:ツール呼び出しに HTTP 401 で応答するサーバーでは OAuth のフローが自動で始まり、サインインが必要なツールを手動の再認証なしで使える。",
+     "en": "Lazy authentication for MCP servers: a server that answers a tool call with HTTP 401 now triggers an OAuth flow automatically, so tools that need sign-in work without manual re-authentication."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "設定とモードの変更(autopilot または supervised、モデル、effort レベル)が、同じセッションを表示する全ウィンドウに同期される。監督モードの承認操作は autopilot と同じ配置になった。",
+     "en": "Configuration and mode changes (autopilot or supervised, model, effort level) now sync to all windows viewing the same session. The supervised mode approval controls follow the autopilot layout."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エンタープライズ:管理者はポリシーでカスタムの更新エンドポイントを設定し、チームが受け取る Kiro のバージョンを段階的に管理できる。管理者に制限された利用者がプロファイルにアクセスできない場合のエラーメッセージも分かりやすくなった。",
+     "en": "Enterprise: admins can set a custom update endpoint by policy to stage and control which Kiro versions their teams receive, and error messages are clearer when admin-restricted users have no profile access."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正:ストレージが 500 MB を超えるとセッションが黙って削除されていた問題が直り、古いセッションは保持されるようになった。us-east-1 以外のユーザーの一部でセッションが接続できない問題と、一時的なサービス中断時にエージェントが理由を示さず止まる問題も修正された。",
+     "en": "Fixes: sessions were silently deleted when storage exceeded 500 MB and old sessions are now preserved, sessions failed to connect for some users outside us-east-1, and the agent stopped without explanation during temporary service interruptions."
+    },
+    "evidence_refs": [
+     "e20",
+     "e21",
+     "e22"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "us-east-1 以外のユーザーの一部でセッションが接続できなかった問題の修正は、記載にあるリージョンが AWS のリージョンであれば、他のリージョンから作業する開発者に関係する可能性がある。この記載は AWS やかかわるサービスのエンドポイントを名指ししていない。",
+     "en": "The fix for sessions that failed to connect for some users outside us-east-1 may matter to developers working from other regions, if the region named in the entry is an AWS region. The entry does not name AWS or the service endpoint involved."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "basis": "Based on the statement that sessions failed for some users outside us-east-1. The region name resembles an AWS region name, but the entry does not say so.",
+    "basis_i18n": {
+     "en": "Based on the statement that sessions failed for some users outside us-east-1. The region name resembles an AWS region name, but the entry does not say so.",
+     "ja": "us-east-1 以外の一部のユーザーでセッションが接続できなかったという記述に基づく。リージョン名は AWS のリージョン名に似ているが、この記載はそう述べていない。"
+    },
+    "contextual": {
+     "reasoning": {
+      "en": "The region name us-east-1 matches an AWS region naming style, so users in other regions may be affected by the fixed connection problem.",
+      "ja": "リージョン名 us-east-1 は AWS のリージョン名の形式に一致するため、他のリージョンの利用者が、修正された接続の問題の影響を受けていた可能性がある。"
+     },
+     "assumed_aws_context": {
+      "en": "The user works with Kiro from a region other than us-east-1 and the region name refers to an AWS region.",
+      "ja": "利用者が us-east-1 以外のリージョンから Kiro を使っており、リージョン名が AWS のリージョンを指している。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "Only users who saw sessions fail to connect outside us-east-1.",
+       "ja": "us-east-1 以外でセッションの接続に失敗していた利用者に限る。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "Whether the region is an AWS region, which service endpoint was involved, and which regions were affected.",
+       "ja": "リージョンが AWS のリージョンかどうか、どのサービスのエンドポイントが関係したか、どのリージョンが影響を受けたか。"
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "エージェントの書き込みでのフックは、エージェントがファイルを変更した後の検査や整形に使える可能性があり、遅延 OAuth は認証が必要なリモート MCP サーバーでの手動サインインの手間を減らせる可能性がある。",
+     "en": "Hooks on agent writes may be used to run checks or formatting after the agent changes files, and lazy OAuth may reduce manual sign-in steps for remote MCP servers that require authentication."
+    },
+    "evidence_refs": [
+     "e12",
+     "e13"
+    ],
+    "basis": "Follows from the statements that hooks trigger on agent file changes and that OAuth starts automatically after an HTTP 401. Premise: the team has post-edit checks or authenticated MCP servers. Scope: general use. Unverified: actual benefit.",
+    "basis_i18n": {
+     "en": "Follows from the statements that hooks trigger on agent file changes and that OAuth starts automatically after an HTTP 401. Premise: the team has post-edit checks or authenticated MCP servers. Scope: general use. Unverified: actual benefit.",
+     "ja": "フックがエージェントのファイル変更で起動すること、HTTP 401 の後に OAuth が自動で始まることから導いた。前提:編集後の検査や認証が必要な MCP サーバーがある。範囲:一般的な利用。未確認:実際の効果。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ファイルフックを使っている場合は、エージェントによる書き込み、作成、削除でも実行され得るため、更新前にその内容を確認する。これを制限する設定はこの記載になく、制限する方法は未確認である。",
+     "en": "If you use file hooks, check what they do before updating, because they can now run on agent writes, creates and deletes. The entry gives no setting to limit this, so the method for limiting it is not confirmed here."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Conditional recommendation from the statement that hooks now trigger on agent file writes, creates and deletes. Premise: existing hooks have side effects. Scope: file hooks. Unverified: whether existing hooks fire without changes and how to scope them.",
+    "basis_i18n": {
+     "en": "Conditional recommendation from the statement that hooks now trigger on agent file writes, creates and deletes. Premise: existing hooks have side effects. Scope: file hooks. Unverified: whether existing hooks fire without changes and how to scope them.",
+     "ja": "フックがエージェントのファイルの書き込み、作成、削除で起動するようになったという記述から導いた条件付き推奨。前提:既存のフックに副作用がある。範囲:ファイルフック。未確認:既存フックが変更なしで起動するか、範囲の絞り方。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントの書き込みでのフックは、エージェントによるファイル変更だけが対象である。遅延 OAuth は、ツール呼び出しに HTTP 401 で応答する MCP サーバーが対象である。更新エンドポイントの設定は、エンタープライズの管理者向けである。",
+     "en": "Hooks on agent writes apply to agent-driven file changes only. Lazy OAuth applies to MCP servers that challenge with HTTP 401 on tool calls. The update endpoint setting is for enterprise admins."
+    },
+    "evidence_refs": [
+     "e12",
+     "e13",
+     "e17"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ファイルフックはエディターでの手動の編集(保存、作成、削除)では実行されず、自動更新は利用者へ段階的に展開されている。",
+     "en": "File hooks do not run for manual edits in the editor (saves, creates, deletes), and auto-updates are being rolled out gradually to users."
+    },
+    "evidence_refs": [
+     "e12",
+     "e9"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "既存のファイルフックが設定を変えずにエージェントの書き込みで実行され始めるかどうか、どのトリガーが影響を受けるかは、この記載にない。",
+     "en": "The entry does not say whether existing file hooks start running on agent writes without any configuration change, or which file hook triggers are affected."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ストレージが 500 MB を超えるとセッションが黙って削除される問題が修正され、古いセッションは保持される。管理者はポリシーで設定する更新エンドポイントにより、チームが受け取る Kiro のバージョンを制御できる。",
+     "en": "Sessions were silently deleted when storage exceeded 500 MB, which was fixed so that old sessions are preserved. Admins can control which Kiro versions teams receive through a policy-set update endpoint."
+    },
+    "evidence_refs": [
+     "e20",
+     "e17"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この修正の前に削除されたセッションを復元できるかどうかは、この記載にない。",
+     "en": "The entry does not say whether sessions deleted before this fix can be recovered."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリース見出しの情報と、下の節を繰り返すだけの概要文であり、新しい変更を含まない。",
+    "en": "These lines are release header metadata and an overview sentence that repeats the sections below."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "自動更新が再び有効になったという 8 月の更新の注記。段階的な展開に関する次の注記は、更新に関する項目で引用している。",
+    "en": "This is the August update note that auto-updates are enabled again. The next note, on gradual rollout, is cited in the update claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u14"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "Agent Focus Mode の調整(セッション削除の確認なし、Escape でメニューを閉じる、そのウィンドウでの Cmd+P の無効化)は、実験的なモードでの小さな画面上の挙動である。",
+    "en": "The Agent Focus Mode polish items (no confirmation on session delete, Escape closes menus, Cmd+P blocked in that window) are small interface behaviors of an experimental mode."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

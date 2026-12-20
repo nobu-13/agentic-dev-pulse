@@ -253,7 +253,7 @@ def test_full_quality_gate_run_result_is_recorded_honestly():
 def test_kiro_official_site_sources_stay_disabled_and_aidlc_sources_are_not_enabled_in_the_registry():
     sources = _load(ROOT / "sources.json")["sources"]
     for s in sources:
-        if s["source_id"] in ("kiro-changelog-feed", "kiro-changelog-page", "kiro-blog-feed", "kiro-docs"):
+        if s["source_id"] in ("kiro-changelog-page", "kiro-docs"):  # WP9: the feeds and .md indexes are enabled collection targets
             assert s["enabled"] is False and s["eligibility_status"] in ("CONDITIONAL", "EXCLUDED"), s["source_id"]
         if s["source_id"] == "aidlc-release-notes":
             assert s["enabled"] is False, s["source_id"]

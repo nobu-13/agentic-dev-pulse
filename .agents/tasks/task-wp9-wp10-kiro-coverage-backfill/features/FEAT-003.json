@@ -1,0 +1,20 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Prompt improvements (pipeline status lines cited as LINK not QUOTE; basis_i18n.ja required for INFERENCE/CONTEXTUAL) keeping v0.16.0 artifacts reusable or documenting exact effect; WP10 inventory: real collection, backfill-init, map 28 CHANGELOG sections to tags, backfill-status counts, estimate of agent launches.",
+  "status": "completed",
+  "steps": [
+    "Minimal prompt change in analysis instructions",
+    "Run plan/kiro-run DRY_RUN and backfill-init in new work dir /projects/sandbox/wp10-work",
+    "Write inventory + estimate"
+  ],
+  "acceptance_criteria": [
+    "backfill-status shows counts",
+    "estimate reported"
+  ],
+  "verification": [
+    "pytest"
+  ],
+  "blocked_reason": null,
+  "findings": "Commit 61d1a3f. (a) entry pages: registry field entry_pages on the 6 kiro.dev sources, NetTransport entry_prefixes, KiroWebAdapter.fetch_entry/entry_input, build_entry_input; real kiro-run DRY_RUN batch of 6 (cli, ide, models, web, blog, tag) built all bundles (41 source requests of 60). (b) manual batch 1 to 25 via backfill_kiro.py + inventory --package kiro, backfill-init/run/complete/status, kiro-run and run-targets-verify --backfill-work-dir (needs human flag, --manual-run); MAX_ANALYSES stays 3 otherwise. (c) prompt: section U appended to instructions (file is append-only by test), kiro.json prompt_additions; NO new generation: prompt-contract-v3-u is a frozen stamp, v0.16.0 untouched. Existing fail-closed rule still makes a plain kiro-run in a fresh state root report ANALYSIS_PROMPT_GENERATION_STALE for v0.16.0 (no generations record); batch runs do not retarget non-batch ids. (d) inventory in /projects/sandbox/wp10-work/inventory, committed docs/ops/wp10-results: 492 candidates (304 NEW, 188 EXCLUDED), status DONE 1, PENDING 286, SKIPPED 205; Crew: 28 sections = 27 STABLE_TAG + 1 RC_ONLY (0.17.0); stable tags v0.1.0, v0.1.1, v0.11.2, v0.16.1 have no section. (e) estimate 286 articles, 858 to 1716 agent launches, in docs/ops/wp9-wp10-resume.md with resume instructions. (f) budget 10 to 60 (kiro.json, DEFAULT_REQUEST_BUDGET, tests). Full pytest: 6542 passed, 1 skipped (6543 collected); collected counts never decreased in history (6473, 6473, 6484, 6510, now 6543) so no tests were deleted; the earlier 6387 was a smaller run. Test pins updated: SOURCES_ARRAY_SHA256, hardcoding audit CHANGELOG_SHAPE 64, extensibility allow list, production isolation allow list. Not exercised: agent analysis, dual-ingest, Candidate Gate, deliver and RESUME (manifest-rebuild) for a WEB bundle."
+}

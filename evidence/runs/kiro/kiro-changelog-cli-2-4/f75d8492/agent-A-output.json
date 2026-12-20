@@ -1,0 +1,479 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-4",
+ "input_sha256": "c6dd30e904089f59fc45cd90c4791771fe5c1da8faad047b78fdfb069ce34478",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.4.0: Rewind conversations, per-model reasoning effort and a unified settings menu",
+  "ja": "Kiro CLI 2.4.0: 会話の巻き戻し、モデルごとの推論 effort、統合された設定メニュー"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.4.0 adds `/rewind` to branch from an earlier prompt, `/effort` to set reasoning effort per model across five levels, and a single `/settings` command for theme, keybindings and terminal setup. Startup is reported as 88% faster (652ms to 76ms), `/changelog` shows release notes in the CLI, and the `!` shell escape uses your `$SHELL`. Patches 2.4.1 and 2.4.2 fix `${VAR_NAME}` expansion in MCP server configuration and a Windows crash.",
+  "ja": "Kiro CLI 2.4.0 では、以前のプロンプトから分岐する `/rewind`、モデルごとに5段階で推論 effort を設定する `/effort`、テーマ、キーバインド、端末設定を1つにまとめた `/settings` コマンドが加わります。起動は88%高速化(652ms から 76ms)と報告されており、`/changelog` が CLI 内でリリースノートを表示し、`!` のシェルエスケープは `$SHELL` を使います。パッチ 2.4.1 と 2.4.2 は、MCP サーバー設定での `${VAR_NAME}` の展開と Windows のクラッシュを修正します。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/rewind` branches from an earlier prompt into a new session without losing the original thread.",
+    "ja": "`/rewind` は以前のプロンプトから、元のスレッドを失わずに新しいセッションへ分岐します。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/effort` sets reasoning effort per model across five levels, and `/settings` unifies theme, keybindings and terminal setup.",
+    "ja": "`/effort` はモデルごとに5段階の推論 effort を設定し、`/settings` はテーマ、キーバインド、端末設定を1つにまとめます。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The `!` shell escape now uses `$SHELL` instead of hardcoded bash.",
+    "ja": "`!` のシェルエスケープがハードコードされた bash ではなく `$SHELL` を使います。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Unknown model IDs are now sent to the backend instead of silently falling back.",
+    "ja": "未知のモデル ID は、黙ってフォールバックされず、バックエンドに送られます。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.4.1 fixes `${VAR_NAME}` expansion in MCP server configuration, and patch 2.4.2 fixes a Windows crash.",
+    "ja": "パッチ 2.4.1 は MCP サーバー設定の `${VAR_NAME}` 展開を修正し、パッチ 2.4.2 は Windows のクラッシュを修正します。"
+   },
+   "claim_ids": [
+    "specific-changes-10"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "pick a turn, then branch off without losing your original thread"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Choose from five levels: low, medium, high, xhigh, and max"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "The existing **`/theme`** command still works as a shortcut"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Startup is 88% faster (652ms → 76ms)"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "New slash command shows recent release notes"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "now uses your default shell from `$SHELL` instead of hardcoded bash"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "the CLI now suggests running `/model` to switch instead of showing a generic validation error. Unknown model IDs are sent to the backend rather than silently falling back"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "The current model name is now included in the agent's context"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "when MCP is disabled due to a profile API failure"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "MCP server environment variables being overridden by shell environment variables"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "knowledgeBase resources being loaded as regular context files"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "knowledge store not updating when swapping agents"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "infinite retry loop when invoking zero-argument MCP tools"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "not resetting loaded skills to frontmatter-only state"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "ignoring nested `.gitignore` files, causing slow scans"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "Built-in commands now take priority over skills"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "crash on Windows caused by koffi/createRequire"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "`${VAR_NAME}` syntax not being recognized"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Use `/rewind` to pick a turn and branch off, continuing from that point in a new session without losing your original thread.",
+     "ja": "`/rewind` でターンを選んで分岐すると、元のスレッドを失わずに、その時点から新しいセッションで続けられます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/effort` controls how much thinking the model does, with five levels: low, medium, high, xhigh and max.",
+     "ja": "`/effort` でモデルの思考量を制御でき、low、medium、high、xhigh、max の5段階から選べます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A single `/settings` command now covers theme, keybindings and terminal configuration, and the existing `/theme` command still works as a shortcut.",
+     "ja": "1つの `/settings` コマンドでテーマ、キーバインド、端末設定を扱えるようになり、既存の `/theme` コマンドもショートカットとして引き続き使えます。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Workspace initialization startup is reported as 88% faster (652ms to 76ms) by moving file watching setup to a background task.",
+     "ja": "ワークスペースの初期化による起動は、ファイル監視の設定をバックグラウンドタスクに移したことで88%高速化(652ms から 76ms)と報告されています。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The new `/changelog` slash command shows recent release notes in the CLI, and the `!` shell escape now uses your default shell from `$SHELL` instead of hardcoded bash.",
+     "ja": "新しいスラッシュコマンド `/changelog` が CLI 内で最近のリリースノートを表示し、`!` のシェルエスケープはハードコードされた bash ではなく、`$SHELL` のデフォルトシェルを使います。"
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When the current model is unavailable, the CLI now suggests running `/model` to switch, unknown model IDs are sent to the backend rather than silently falling back, and the current model name is included in the agent's context.",
+     "ja": "現在のモデルが利用できないとき、CLI は `/model` での切り替えを案内し、未知のモデル ID は黙ってフォールバックせずバックエンドに送られ、現在のモデル名がエージェントのコンテキストに含まれます。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When MCP is disabled due to a profile API failure, actionable remediation steps now appear.",
+     "ja": "プロファイル API の失敗で MCP が無効になったとき、対処手順が表示されるようになりました。"
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP and agent fixes: MCP server environment variables are no longer overridden by shell environment variables, an infinite retry loop when invoking zero-argument MCP tools is fixed, knowledgeBase resources are no longer loaded as regular context files, and the knowledge store updates when you swap agents.",
+     "ja": "MCP とエージェントの修正です。MCP サーバーの環境変数がシェルの環境変数で上書きされなくなり、引数のない MCP ツールを呼び出すときの無限の再試行ループが修正され、knowledgeBase リソースが通常のコンテキストファイルとして読み込まれなくなり、エージェントを切り替えるとナレッジストアが更新されます。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e33",
+     "e34",
+     "e35"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Other fixes: `/clear` resets loaded skills to the frontmatter-only state, the `@` file picker honors nested `.gitignore` files, and built-in commands take priority over skills in slash command autocomplete.",
+     "ja": "その他の修正です。`/clear` が読み込み済みのスキルを frontmatter のみの状態に戻し、`@` のファイルピッカーが入れ子の `.gitignore` ファイルを尊重し、スラッシュコマンドの補完では組み込みコマンドがスキルより優先されます。"
+    },
+    "evidence_refs": [
+     "e26",
+     "e29",
+     "e32"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.4.1 fixes the `${VAR_NAME}` syntax not being recognized for environment variable expansion in MCP server configuration, and patch 2.4.2 fixes a crash on Windows caused by koffi/createRequire in terminal input handling.",
+     "ja": "パッチ 2.4.1 は、MCP サーバー設定の環境変数展開で `${VAR_NAME}` の構文が認識されない問題を修正し、パッチ 2.4.2 は、端末入力処理における koffi/createRequire による Windows でのクラッシュを修正します。"
+    },
+    "evidence_refs": [
+     "e38",
+     "e40"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service and no AWS-specific behavior, so no AWS developer impact can be stated from it.",
+     "ja": "このエントリーはAWSのサービスもAWS固有の動作も挙げていないため、AWS開発者への影響はここからは述べられません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/rewind` is useful when you want to explore an alternative approach or undo a direction the agent took without starting over from scratch.",
+     "ja": "`/rewind` は、別のアプローチを試したいときや、エージェントが選んだ方向を、最初からやり直さずに取り消したいときに役立ちます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: use `/rewind` to pick a turn, `/effort` to set the reasoning level, and `/settings` to change theme, keybindings or terminal options.",
+     "ja": "公式に案内された操作: ターンを選ぶには `/rewind`、推論レベルの設定には `/effort`、テーマ、キーバインド、端末オプションの変更には `/settings` を使います。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: when the current model is unavailable, run `/model` to switch models.",
+     "ja": "公式に案内された操作: 現在のモデルが利用できないときは、`/model` を実行してモデルを切り替えます。"
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The five effort levels are set per model with `/effort`, and lower effort gives faster, cheaper responses for straightforward tasks while higher effort gives more room for complex problems.",
+     "ja": "effort の5段階は `/effort` でモデルごとに設定します。effort を下げると単純なタスクで応答が速く安くなり、上げると複雑な問題により多くの思考を割けます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `!` shell escape uses `$SHELL`, so zsh and fish users get their expected environment.",
+     "ja": "`!` のシェルエスケープは `$SHELL` を使うため、zsh や fish のユーザーは期待どおりの環境になります。"
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/rewind` continues from the chosen turn in a new session, so the original thread stays unchanged.",
+     "ja": "`/rewind` は選んだターンから新しいセッションで続行するため、元のスレッドは変更されません。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `!` shell escape changes from hardcoded bash to your default shell from `$SHELL`, and unknown model IDs are now sent to the backend instead of silently falling back, which can change behavior for scripts that relied on the earlier handling.",
+     "ja": "`!` のシェルエスケープはハードコードされた bash から `$SHELL` のデフォルトシェルに変わり、未知のモデル ID は黙ってフォールバックせずバックエンドに送られます。以前の扱いに依存するスクリプトでは動作が変わる可能性があります。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e20"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry states no security or permission change in this release, so no security consideration can be stated from it.",
+     "ja": "このエントリーは、このリリースでのセキュリティや権限の変更を述べておらず、ここからセキュリティ上の考慮事項は述べられません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how the 88% startup figure was measured or on which platforms, so the figure applies as reported by the source.",
+     "ja": "88% の起動高速化の数値をどのように測定したか、どのプラットフォームでの値かは、このエントリーに書かれていないため、数値はソースの報告のとおりに扱います。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page link, latest patch label). They state no behavior change; the version and date are already in the record header.",
+    "ja": "リリースのメタデータ行(製品名、バージョン、公開日、正規ページのリンク、最新パッチ表記)です。動作の変更は述べておらず、バージョンと日付はレコードの見出しに既にあります。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The intro paragraph only summarizes the rewind, effort, settings and startup items that are analyzed one by one below it.",
+    "ja": "導入文は、以下で1件ずつ分析している rewind、effort、設定、起動の項目を要約しただけです。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u23"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Pattern search and rewrite are hardened against tree-sitter parser panics for unsupported languages; this guards an edge-case crash with no setting or workflow change.",
+    "ja": "対応していない言語での tree-sitter のパーサーパニックに対して、パターン検索と書き換えを強化しました。まれなクラッシュの防止で、設定や作業手順は変わりません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u25"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A spurious MallocStackLogging warning on macOS is fixed; it removes a harmless console message.",
+    "ja": "macOS での不要な MallocStackLogging の警告を修正しました。害のないコンソールメッセージの除去です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The error message shown when remote MCP server OAuth discovery fails is improved; this is wording only.",
+    "ja": "リモート MCP サーバーの OAuth 検出が失敗したときのエラーメッセージを改善しました。文言だけの変更です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The missing `--classic` flag is now listed in `--help` output; this is a documentation fix for an existing flag.",
+    "ja": "欠けていた `--classic` フラグが `--help` の出力に表示されます。既存フラグの案内の修正です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u29"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Validation errors such as image size exceeded now show user-friendly messages instead of raw reason codes; this is wording only.",
+    "ja": "画像サイズ超過などの検証エラーが、生の理由コードではなく分かりやすいメッセージで表示されます。文言だけの変更です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

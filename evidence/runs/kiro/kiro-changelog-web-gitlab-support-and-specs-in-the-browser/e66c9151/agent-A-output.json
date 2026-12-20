@@ -1,0 +1,269 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-web-gitlab-support-and-specs-in-the-browser",
+ "input_sha256": "f3309905258ebc56409ef5f6b409b08045b8980c22e7526db785e7e497eb504a",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-b565777288e9-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Web: GitLab repositories and browser Specs turn requests into reviewable requirements, design and task files",
+  "ja": "Kiro Web: GitLab リポジトリに対応し、ブラウザの Specs で要件・設計・タスクのファイルをレビューしてから実装できる"
+ },
+ "summary": {
+  "ja": "Kiro Web は GitHub に加えて GitLab に対応し、エージェントが GitLab のリポジトリをクローンしてコードを書き、マージリクエストを開きます。接続は個人アクセストークンで行い、GitLab と GitHub を 1 つのセッションで併用できます。ブラウザの Specs では、要件・設計・タスクのファイルをレビューしてから作業を始め、全タスクまたは選んだタスクを実行し、成果物をダウンロードできます。1 つの spec セッションは複数のリポジトリにまたがれます。",
+  "en": "Kiro Web now works with GitLab as well as GitHub: the agent clones GitLab repositories, writes code and opens merge requests, connected with a personal access token, and GitLab and GitHub repositories can be mixed in one session. Specs in the browser generate requirements, design and task files for review before work begins, let you run all tasks or selected ones, and let you download the artifacts. One spec session can span multiple repositories."
+ },
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "Connect with a personal access token, inspect existing merge requests and review issues without leaving the chat, and mix GitLab and GitHub repos in a single session"
+  },
+  {
+   "ref_id": "e7",
+   "quote": "Connect GitLab repos with a personal access token"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Kiro generates requirements, design, and task files for you to review before work begins. Edit the plan through chat, run every task or just the ones you select"
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントが GitLab のリポジトリをクローンし、コードを書き、利用者に代わってマージリクエストを開く。既存のマージリクエストやレビューの課題は、チャットを離れずに確認できる。",
+     "en": "The agent clones GitLab repositories, writes code and opens merge requests on your behalf. You can inspect existing merge requests and review issues without leaving the chat."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "GitLab の接続には個人アクセストークンを使い、1 つのセッションで GitLab と GitHub のリポジトリを併用できる。",
+     "en": "GitLab is connected with a personal access token, and GitLab and GitHub repositories can be mixed in a single session."
+    },
+    "evidence_refs": [
+     "e7",
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブラウザの Specs では、作りたいもの・直したいもの・計画したいものを説明すると、Kiro が要件・設計・タスクのファイルを生成し、作業開始前にレビューできる。",
+     "en": "In the browser, Specs lets you describe what to build, fix or plan, and Kiro generates requirements, design and task files that you review before work begins."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "計画はチャットで編集でき、全タスクまたは選んだタスクだけを実行でき、完了後に成果物をダウンロードできる。1 つの spec セッションは複数のリポジトリにまたがり、エージェントはそのすべてにわたって計画する。",
+     "en": "The plan can be edited through chat, every task or only selected tasks can be run, and the artifacts can be downloaded when done. A single spec session can span multiple repositories, and the agent plans across all of them."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS のサービスや AWS 固有の挙動を挙げていないため、AWS 開発者への影響は確認できない。",
+     "en": "The entry names no AWS service or AWS-specific behavior, so the impact on AWS developers cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "GitLab と GitHub の両方にあるリポジトリをまたぐ変更を、1 つの spec セッションで計画できる可能性がある。",
+     "en": "A change that touches repositories on both GitLab and GitHub may be plannable in a single spec session."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ],
+    "basis": "Basis: the entry says GitLab and GitHub repositories can be mixed in one session, and that one spec session can span multiple repositories. Premises: the repositories in question are connected to Kiro Web. Reasoning: the two statements, taken together, suggest a mixed-host spec session, but the entry never states that combination. Scope: teams with repositories on both hosts. Unverified: whether a spec session can actually span repositories from both hosts is not stated.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、1 つのセッションで GitLab と GitHub を併用でき、1 つの spec セッションが複数リポジトリにまたがれると述べている。 前提: 対象のリポジトリが Kiro Web に接続されていること。 推論: 2 つの記述を合わせると、ホストをまたぐ spec セッションが可能に見えるが、エントリはその組み合わせを明示していない。 適用範囲: GitLab と GitHub の両方にリポジトリを持つチーム。 未確認: 両方のホストのリポジトリにまたがる spec セッションが実際にできるかは書かれていない。",
+     "en": "Basis: the entry says GitLab and GitHub repositories can be mixed in one session, and that one spec session can span multiple repositories. Premises: the repositories in question are connected to Kiro Web. Reasoning: the two statements, taken together, suggest a mixed-host spec session, but the entry never states that combination. Scope: teams with repositories on both hosts. Unverified: whether a spec session can actually span repositories from both hosts is not stated."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] GitLab を使うには個人アクセストークンで接続する。",
+     "en": "[Official] To use GitLab, connect it with a personal access token."
+    },
+    "evidence_refs": [
+     "e7"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] Specs を使うときは、まず作りたいものを説明し、生成された要件・設計・タスクのファイルをレビューしてから、全タスクまたは選んだタスクを実行する。",
+     "en": "[Official] To use Specs, describe what you want, review the generated requirements, design and task files, and then run all tasks or the ones you select."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "GitLab 対応は、GitLab のリポジトリを使う利用者が対象で、接続には個人アクセストークンが前提になる。",
+     "en": "GitLab support applies to people who use GitLab repositories, and the connection assumes a personal access token."
+    },
+    "evidence_refs": [
+     "e7",
+     "e9"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "セルフマネージドの GitLab への対応や、トークンに必要な権限は、このエントリには書かれていない。",
+     "en": "The entry does not say whether self-managed GitLab is supported or which permissions the token needs."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "互換性への影響、移行手順、既存の設定への影響は、このエントリには書かれていない。",
+     "en": "The entry states no compatibility impact, migration steps or effect on existing settings."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "個人アクセストークンの保管方法や権限の範囲は、このエントリには書かれていない。",
+     "en": "The entry does not say how the personal access token is stored or how its permissions should be scoped."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "提供対象のプランや、Specs と GitLab 対応がプレビューかどうかは、このエントリには書かれていない。",
+     "en": "The entry does not say which plans get these features or whether they are in preview."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro Web が GitLab に対応し、エージェントがクローン、コーディング、マージリクエストの作成を行う。接続は個人アクセストークンで、GitHub と併用できる。",
+    "en": "Kiro Web supports GitLab: the agent clones, codes and opens merge requests, connected with a personal access token, and can be mixed with GitHub."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ブラウザの Specs で要件・設計・タスクのファイルを作業前にレビューでき、選んだタスクだけを実行できる。",
+    "en": "Specs in the browser provide requirements, design and task files to review before work, and allow running only selected tasks."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "GitLab と GitHub にまたがる spec セッションが可能かもしれないが、エントリは明示していない。",
+    "en": "A spec session across GitLab and GitHub may be possible, but the entry does not state it."
+   },
+   "claim_ids": [
+    "use-cases-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、公開日、正規 URL といったエントリのメタデータ行で、技術的な変更内容を含まない。",
+    "en": "Entry metadata lines (product, release date, canonical address) that carry no technical change."
+   }
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ]
+}

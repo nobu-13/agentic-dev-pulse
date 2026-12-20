@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "WP9 adapter: Markdown index and feed adapter for the kiro.dev sources (kiro-changelog-md, -ide-md, -cli-md, -web-md, kiro-changelog-feed, kiro-blog-feed) in kiro_cli._adapters over NetTransport and the Permission Gate; candidates for every category incl. non-version updates; sources REQUIRED, scope policy widened for ide/cli/web; site shows collection-first sources as Collection target / Excluded; tests with fake transports; dry plan and kiro-run DRY_RUN in /projects/sandbox/wp10-work/plan-all against the real sources.",
+  "status": "completed",
+  "steps": [
+    "Add src/adp/kiro_web.py and register it in kiro_cli._adapters, TransportClient and the cli plan/analyze-prepare adapter hook",
+    "Plan rules: web entry kinds are candidates, newest first",
+    "package.json roles REQUIRED, source_order, max_updates_per_session 300, initial_tag_pages 3; scope policy and declaration re-approved (WP9 instruction) with ide, cli, web approved",
+    "Site SourceView.display (Collection target / Excluded) and docs",
+    "Tests with fake transports; full pytest and site checks",
+    "Dry plan and kiro-run DRY_RUN in /projects/sandbox/wp10-work/plan-all"
+  ],
+  "acceptance_criteria": [
+    "pytest green",
+    "site build, astro check and npm test green",
+    "plan lists candidates for IDE, CLI, Web, Models, Crew, General, Extensions, Mobile and Blog"
+  ],
+  "verification": [
+    "pytest",
+    "npm run build (HOME writable)",
+    "npx astro check",
+    "npm test"
+  ],
+  "blocked_reason": null,
+  "findings": "pytest 6387 passed 1 skipped; site build OK, astro check 0 errors, vitest 834 passed. Live dry run (cwd repo, HOME=/root: HOME=/tmp/... breaks the gh wrapper with REMOTE_STATE_READ_FAILED, so use the site build HOME only for npm): plan --package kiro --repo nobu-13/agentic-dev-pulse --state-root wp10-work/plan-all/kiro-state --request-budget 80 --launch-cap 9 --manual-run --session-cap 3 -> COLLECTION_PARTIAL UPDATES to_process=304 of 492 candidates (3 min); kiro-run --mode DRY_RUN --manual-run --launch-cap 9 with docs/ops/scheduled-tasks/kiro.json -> AI_ANALYSIS_NEEDED analyses=3 (kiro-tag-v0.14.3, v0.15.0, v0.16.0), run-targets-verify OK; source_acquisition 35 of 80, state_check 64. Candidates per category (NEW): cli 72, ide 55, models 42, general 29, web 27, crew 18 (changelog), extensions 6, mobile 3, blog 25, Crew tags 27 (plus 188 excluded: 186 tags by existing rules, 2 supporting files); one entry mentions Powers in its title. See wp10-work/plan-all/candidates-by-category.txt. kiro-run is capped at KP.MAX_ANALYSES=3 per run (session cap above 3 is refused by cap_from_definition), so max_updates_per_session 300 only lifts the plan side. The ordering puts Crew tags before web entries, so the first analyses are Crew tags; AG.prepare/bundles for web entries are NOT built or tested (per-entry .md pages are not registry endpoints, bodies are not fetched). A full plan costs 16 source requests; the scheduled parameter value 10 is now too low for the scheduled task (REQUEST_BUDGET_EXHAUSTED) and was not changed. Tests: the Crew flow fixtures (kiro_flow_fx) disable the kiro.dev sources and make them AUXILIARY in memory; kiro_web_fx.py serves synthetic index/feed responses. Powers is not a division source (NOT_COVERED); models, extensions, mobile stay NOT_YET_BUILT in the scope declaration."
+}

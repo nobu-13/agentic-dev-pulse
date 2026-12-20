@@ -1,0 +1,538 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-9",
+ "input_sha256": "42f58a82eafc476d767d2175361f945ad42e0846b609935cc60c47eaa686f4fc",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.9.0: Long commands and subagents run as background jobs, and powers ship their own hooks",
+  "ja": "Kiro CLI 3.9.0: 長いコマンドとサブエージェントがバックグラウンドジョブとして動作、power がフックを同梱可能に"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.9.0 は、V3 セッションで長いシェルコマンドとほとんどのサブエージェントをバックグラウンドジョブとして実行し（`Ctrl+B` でコマンドを移し、`Ctrl+G` でジョブを監視する）、Agent Plugins 1.1 の power が独自のフックを持てるようにした。power のフックはインストール前に確認すること。`PreCompact` と `PostCompact` フックの `matcher` はコンパクションの理由を選択するようになり（以前は無視されていた）、`plugin.json` の対応するフィールドに無効な値がある power は読み込まれなくなる。ACP クライアント向けに `--workspace-trust=untrusted` を追加し、サンドボックスからの `.kiro` フォルダーへの書き込みを防ぎ、トークン更新の一時的な失敗で AWS Builder ID や IAM Identity Center からサインアウトされないようにした。",
+  "en": "Kiro CLI 3.9.0 runs long shell commands and most subagents as background jobs in V3 sessions (`Ctrl+B` moves a command, `Ctrl+G` watches jobs), and lets Agent Plugins 1.1 powers bring their own hooks, so review a power's hooks before installing it. A `matcher` on `PreCompact` and `PostCompact` hooks now selects the compaction reason (earlier versions ignored it), and a power with an invalid supported `plugin.json` value no longer loads. It also adds `--workspace-trust=untrusted` for ACP clients, protects the `.kiro` folders from sandboxed writes, and stops a temporary token refresh failure from signing you out of AWS Builder ID or IAM Identity Center."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 では、長いシェルコマンドとほとんどのサブエージェントがバックグラウンドジョブとして実行され、`Ctrl+B` でコマンドを移し、`Ctrl+G` でジョブとサブエージェントを監視できる。",
+    "en": "In V3, long shell commands and most subagents run as background jobs; `Ctrl+B` moves a command and `Ctrl+G` watches jobs and subagents."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Agent Plugins 1.1 の power はお使いのマシン上でコマンドを実行するフックを持てるため、power をインストールする前にそのフックを確認すること。",
+    "en": "Agent Plugins 1.1 powers can bring hooks that run commands on your machine, so review a power's hooks before you install it."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`PreCompact` と `PostCompact` フックの `matcher` はコンパクションの理由を選択するようになり、以前は無視されていた。すべてのコンパクションで実行するには削除するか `*` に設定する。",
+    "en": "A `matcher` on `PreCompact` and `PostCompact` hooks now selects the compaction reason and earlier versions ignored it; remove it or set it to `*` to run on every compaction."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Agent Plugins 1.1 の `plugin.json` の対応するフィールドに無効な値がある power は読み込まれない。",
+    "en": "A power whose Agent Plugins 1.1 `plugin.json` has an invalid value in a supported field does not load."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サンドボックス化されたコマンドは、そこへのファイル書き込みを確認なしで許可していない限り、`.kiro` の agents、hooks、workflows、powers フォルダーに書き込めない。",
+    "en": "Sandboxed commands cannot write the `.kiro` agents, hooks, workflows or powers folders unless you allow file writes there without asking."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`--workspace-trust=untrusted` は、フックを実行せず、ワークスペースのエージェントと MCP サーバーをスキップしてワークスペースを開く。",
+    "en": "`--workspace-trust=untrusted` opens a workspace without running hooks and skips its agents and MCP servers."
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "トークン更新の一時的な失敗で、AWS Builder ID や IAM Identity Center からサインアウトされなくなった。",
+    "en": "A temporary token refresh failure no longer signs you out of AWS Builder ID or IAM Identity Center."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "lets powers bring their own hooks"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Press `Ctrl+B` to move a running command yourself"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "review a power's hooks before you install it"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "run `/model edit`"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "pauses and resumes only that command, not Kiro CLI"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "work only on a `tasks.md` inside the workspace"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "unless you allow file writes there without asking"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Earlier versions ignored it"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "such as keeping one from loading"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "has an invalid value in a supported field does not load"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "uses only that authorization server"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "`--workspace-trust=untrusted`"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "an update that cannot finish keeps the installed version"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "no longer signs you out of AWS Builder ID or IAM Identity Center"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "the chat restarts it instead of refusing every prompt"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "no longer quits Kiro CLI"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "no longer declines the tool"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "no longer makes the agent stop early"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "now open for every user"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "reaches Kiro CLI without a restart"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "run for their full `timeout`"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "the agent is told when a tool is not allowed"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "no longer lets another terminal open the session early"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "reports an error when it cannot delete a stored credential"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "follow the server's `timeoutMs` setting"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "runs instead of reporting finished early"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、長いシェルコマンドとほとんどのサブエージェントがバックグラウンドジョブとして実行されるため、遅いビルドやテストの実行が会話を止めなくなった。長いコマンドは Kiro が自動でバックグラウンドへ移し、`Ctrl+B` で実行中のコマンドを自分で移し、`Ctrl+G` でジョブとサブエージェントを監視できる。",
+     "en": "In V3 sessions, long shell commands and most subagents now run as background jobs, which keeps a slow build or test run from blocking the conversation. Kiro backgrounds long commands automatically, `Ctrl+B` backgrounds a running command by hand, and `Ctrl+G` opens a view of your jobs and subagents."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、Agent Plugins 1.1 で作られた power が独自のフックを持てるようになり、セッションの開始、プロンプトの送信、ツールの実行、エージェントの停止の際にコマンドを実行できる。power の作者は `hooks.json` ファイルにフックを追加する。フックはお使いのマシン上でコマンドを実行するため、power をインストールする前にそのフックを確認すること。",
+     "en": "In a V3 session, a power built on Agent Plugins 1.1 can now bring its own hooks, so it can run commands when a session starts, a prompt is sent, a tool runs or the agent stops. Power authors add them in a `hooks.json` file. Hooks run commands on your machine, so review a power's hooks before you install it."
+    },
+    "evidence_refs": [
+     "e8",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックス化されたコマンドは、`.kiro` の agents、hooks、workflows、powers フォルダーに書き込めない。ただし、そこへのファイル書き込みを確認なしで許可している場合は除く。Linux では、サンドボックス化された MCP サーバーは、シンボリックリンク経由のパスで拒否されたファイルを読めない。",
+     "en": "Sandboxed commands cannot write your `.kiro` agents, hooks, workflows or powers folders, unless you allow file writes there without asking. On Linux, a sandboxed MCP server cannot read a denied file through a symlinked path."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`PreCompact` または `PostCompact` フックの `matcher` が、`/compact` の `manual` のようなコンパクションの理由を選択するようになった。以前のバージョンでは無視されていた。すべてのコンパクションでフックを実行し続けるには、`matcher` を削除するか `*` に設定する。手動の `/compact` での `PreCompact` と `PostCompact` フックは、`timeout` の全期間にわたって実行される。",
+     "en": "The `matcher` field of a `PreCompact` or `PostCompact` hook now chooses by compaction reason (for example `manual` for `/compact`); earlier versions did not use it. A hook that should run on every compaction needs its `matcher` removed or set to `*`. `PreCompact` and `PostCompact` hooks on a manual `/compact` also run for their full `timeout`."
+    },
+    "evidence_refs": [
+     "e18",
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Plugins で作られた power は、MCP サーバーに対する Kiro のオプション（たとえば読み込まないようにする設定）を指定できる。Agent Plugins 1.1 の `plugin.json` の、対応するフィールドに無効な値がある power は読み込まれない。",
+     "en": "A power built on Agent Plugins can set Kiro options for its MCP servers, such as keeping one from loading. A power whose Agent Plugins 1.1 `plugin.json` has an invalid value in a supported field does not load."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`mcp.json` で `oauth.issuer` を設定すると、MCP サーバーのブラウザーサインインはその認可サーバーだけを使う。ACP クライアントは `--workspace-trust=untrusted` でワークスペースを信頼しない状態で開け、Kiro はフックを実行せず、そのワークスペースのエージェントと MCP サーバーをスキップする。",
+     "en": "Setting `oauth.issuer` in `mcp.json` makes an MCP server's browser sign-in use only that authorization server. An ACP client can open a workspace as untrusted with `--workspace-trust=untrusted`, so Kiro runs no hooks and skips that workspace's agents and MCP servers."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/model` ピッカーが再設計され、使えるモデルを検索・並べ替えでき、`/model edit` でピッカーに表示するモデルを選べる。`!vim` のような全画面の `!` コマンド内では、`Ctrl+Z` は Kiro CLI ではなくそのコマンドだけを一時停止・再開する。スペックモードはスペック文書ごとに別のサブエージェントを起動しなくなり、そのタスクツールはワークスペース内の `tasks.md` だけを対象にする。",
+     "en": "The `/model` picker is redesigned: you can search and sort the models you can use, and `/model edit` chooses which models the picker lists. Inside a full-screen `!` command such as `!vim`, `Ctrl+Z` pauses and resumes only that command, not Kiro CLI. Spec mode no longer starts a separate subagent for each spec document, and its task tools work only on a `tasks.md` inside the workspace."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインインと更新の修正。トークン更新の一時的な失敗で、AWS Builder ID や IAM Identity Center からサインアウトされなくなった。`kiro-cli logout` は保存された認証情報を削除できない場合にエラーを報告する。Windows では、完了できない更新はインストール済みのバージョンを保ち、更新が待機中または失敗したときはセッションが通知する。",
+     "en": "Sign-in and update fixes: a temporary token refresh failure no longer signs you out of AWS Builder ID or IAM Identity Center; `kiro-cli logout` reports an error when it cannot delete a stored credential; and on Windows an update that cannot finish keeps the installed version, and sessions say when an update is waiting or failed."
+    },
+    "evidence_refs": [
+     "e25",
+     "e41",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントと承認の修正。エージェントエンジンが予期せず終了しても、チャットはすべてのプロンプトを拒否せず再起動する。ツール承認プロンプトで左矢印を押してもツールが拒否されなくなった（`Esc` は引き続き拒否する）。ツールの実行中に送ったメッセージで、エージェントがプレースホルダーの返信で早期に止まらなくなった。`--no-interactive` 実行では、ツールが許可されていない場合、エラーではなくその旨がエージェントに伝えられる。`!less`、`!top`、`/transcript` ページャー内の `Ctrl+C` で Kiro CLI が終了しなくなった。",
+     "en": "Agent and approval fixes: if the agent engine exits unexpectedly, the chat restarts it instead of refusing every prompt; pressing the left arrow in a tool approval prompt no longer declines the tool (`Esc` still does); a message sent while a tool runs no longer makes the agent stop early with a placeholder reply; in `--no-interactive` runs the agent is told when a tool is not allowed instead of getting an error; and `Ctrl+C` in `!less`, `!top` or the `/transcript` pager no longer quits Kiro CLI."
+    },
+    "evidence_refs": [
+     "e26",
+     "e31",
+     "e32",
+     "e39",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリ、セッション、V2 の修正。`/memories` のインポートとエクスポートがすべてのユーザーで開くようになった。同じマシンの Kiro IDE で行ったメモリ同期の選択は、再起動なしで Kiro CLI に反映される。エージェントがまだ停止中に終了しても、別の端末がセッションを早く開けなくなった。V2 エージェントハーネスでは、MCP ツール呼び出しがサーバーの `timeoutMs` 設定に従い、ターン終了直後に送ったプロンプトが、早期終了と報告されず実行される。",
+     "en": "Memory, session and V2 fixes: `/memories` import and export now open for every user; a memory sync choice made in Kiro IDE on the same machine reaches Kiro CLI without a restart; quitting while the agent is still stopping no longer lets another terminal open the session early; and in the V2 agent harness, MCP tool calls follow the server's `timeoutMs` setting and a prompt sent right after a turn ends runs instead of reporting finished early."
+    },
+    "evidence_refs": [
+     "e36",
+     "e37",
+     "e40",
+     "e42",
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "トークン更新の一時的な失敗で、AWS Builder ID や IAM Identity Center からサインアウトされなくなった。いずれかの ID 方式でサインインしている開発者は、短時間の更新失敗の間もセッションを維持できる。",
+     "en": "A temporary token refresh failure no longer signs you out of AWS Builder ID or IAM Identity Center, so a developer signed in through either identity method keeps the session through a short refresh failure."
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE",
+     "SECURITY"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "開発者は、遅いビルドやテストの実行がバックグラウンドで進む間も会話を続けられる。power の作者は power にフックを同梱でき、ACP クライアントは未検証のワークスペースを信頼しない状態で開ける。",
+     "en": "A developer can keep chatting while a slow build or test run proceeds in the background, a power author can ship hooks with a power, and an ACP client can open an unvetted workspace as untrusted."
+    },
+    "evidence_refs": [
+     "e10",
+     "e8",
+     "e22"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "すべてのコンパクションでコンパクションフックを実行し続けるには、`matcher` を削除するか `*` に設定する。フックを持つ power をインストールする前に、フックはお使いのマシン上でコマンドを実行するため、そのフックを確認する。",
+     "en": "To keep a compaction hook running on every compaction, remove its `matcher` or set it to `*`. Before installing a power that brings hooks, review its hooks, because they run commands on your machine."
+    },
+    "evidence_refs": [
+     "e18",
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーのブラウザーサインインを1つの認可サーバーに固定するには、`mcp.json` で `oauth.issuer` を設定する。ACP クライアントからワークスペースを信頼しない状態で開くには `--workspace-trust=untrusted` を使う。",
+     "en": "To pin an MCP server's browser sign-in to one authorization server, set `oauth.issuer` in `mcp.json`. To open a workspace as untrusted from an ACP client, use `--workspace-trust=untrusted`."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`hooks.json` の形式や、無効な `plugin.json` の値の直し方は変更履歴に書かれておらず、power のドキュメントを参照するよう案内されている。ここでは方法を確認していない。",
+     "en": "The entry does not say the `hooks.json` format or how to fix an invalid `plugin.json` value; it points to the powers documentation. The method is not confirmed here."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "バックグラウンドジョブと power のフックは V3 セッション向けと記載されており、power のフックには Agent Plugins 1.1 で作られた power が必要である。ワークスペースの信頼フラグは ACP クライアント向けである。より厳格な `plugin.json` の検査は、Agent Plugins 1.1 のマニフェストに適用される。",
+     "en": "The background jobs and power hooks are stated for V3 sessions, and power hooks need a power built on Agent Plugins 1.1. The workspace-trust flag is for ACP clients. The stricter `plugin.json` check applies to Agent Plugins 1.1 manifests."
+    },
+    "evidence_refs": [
+     "e10",
+     "e8",
+     "e20",
+     "e22"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "例外。サンドボックスは、そこへのファイル書き込みを確認なしで許可していない限り、`.kiro` フォルダーを書き込み禁止に保つ。コンパクションフックの `matcher` はコンパクションの理由を選択し、削除するか `*` に設定するとすべてのコンパクションでフックが動き続ける。`--workspace-trust=untrusted` ではフックは動かず、ワークスペースのエージェントと MCP サーバーはスキップされる。対応する `plugin.json` の値が無効な power は読み込まれない。",
+     "en": "Exceptions: the sandbox keeps the `.kiro` folders write-protected unless you allow file writes there without asking; a `matcher` on compaction hooks selects the compaction reason, and removing it or setting it to `*` keeps a hook on every compaction; `--workspace-trust=untrusted` means no hooks run and the workspace's agents and MCP servers are skipped; and a power with an invalid supported `plugin.json` value does not load."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e22",
+     "e20"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存の構成に影響しうる変更が2つある。`PreCompact` または `PostCompact` フックの `matcher` は以前は無視されていたが、コンパクションの理由で絞り込むようになったため、`matcher` を持つフックが一部のコンパクションで実行されなくなる場合がある。Agent Plugins 1.1 の `plugin.json` の対応するフィールドに無効な値がある power は、読み込まれなくなる。",
+     "en": "Two changes can alter existing setups. A `matcher` on `PreCompact` or `PostCompact` hooks was ignored before and now filters by compaction reason, so a hook with a `matcher` may stop running on some compactions. A power whose Agent Plugins 1.1 `plugin.json` has an invalid value in a supported field no longer loads."
+    },
+    "evidence_refs": [
+     "e18",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "フックを持つ power は自分の権限で動くコードであり、インストールするほかのコードと同様のレビューに値する。これは、power のフックを先に確認するという変更履歴の助言と合致する。`.kiro` フォルダーに関するサンドボックスの規則は、サンドボックス化されたコマンドがそこに追加できる内容を制限する。",
+     "en": "A power that brings hooks is code that runs with your permissions, so it deserves the same review as any other code you install, which matches the entry's advice to review a power's hooks first. The sandbox rule on the `.kiro` folders limits what sandboxed commands can add there."
+    },
+    "evidence_refs": [
+     "e12",
+     "e17"
+    ],
+    "basis": "Follows from the statements that hooks run commands on your machine and that sandboxed commands are barred from writing the `.kiro` hooks, agents, workflows and powers folders unless you allow it. Premise: a power with hooks can run code at session start, on a prompt, around a tool and at stop. Reasoning: a hook inside an installed power runs with your permissions, so the power is code you trust, and the sandbox rule keeps sandboxed commands from adding hooks to those folders. Scope: V3 sessions with Agent Plugins 1.1 powers. Unverified: whether hooks from a power are shown or confirmed at install time.",
+    "basis_i18n": {
+     "en": "Follows from the statements that hooks run commands on your machine and that sandboxed commands are barred from writing the `.kiro` hooks, agents, workflows and powers folders unless you allow it. Premise: a power with hooks can run code at session start, on a prompt, around a tool and at stop. Reasoning: a hook inside an installed power runs with your permissions, so the power is code you trust, and the sandbox rule keeps sandboxed commands from adding hooks to those folders. Scope: V3 sessions with Agent Plugins 1.1 powers. Unverified: whether hooks from a power are shown or confirmed at install time.",
+     "ja": "フックがお使いのマシン上でコマンドを実行すること、サンドボックス化されたコマンドが、許可しない限り `.kiro` の hooks、agents、workflows、powers フォルダーに書き込めないことに基づく。前提は、フックを持つ power が、セッション開始、プロンプト、ツール実行の前後、停止の際にコードを実行できること。推論は、インストール済みの power 内のフックは自分の権限で実行されるため、その power は信頼するコードであり、サンドボックスの規則により、サンドボックス化されたコマンドがそれらのフォルダーにフックを追加できなくなること。適用範囲は Agent Plugins 1.1 の power を使う V3 セッション。未確認事項は、power のフックがインストール時に表示または確認されるか。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`--workspace-trust=untrusted` でワークスペースを開くと、フックが実行されず、そのエージェントと MCP サーバーがスキップされるため、ACP クライアントが検証していないワークスペースに向く可能性がある。ほかに何が制限されるかは変更履歴に書かれていない。",
+     "en": "Opening a workspace with `--workspace-trust=untrusted` may suit a workspace the ACP client has not vetted, because no hooks run and its agents and MCP servers are skipped. The entry does not say what else is restricted."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "basis": "Follows from the statement that `--workspace-trust=untrusted` makes Kiro run no hooks and skip the workspace's agents and MCP servers. Premise: a workspace can carry hooks, agents and MCP servers that run code. Reasoning: opening it as untrusted keeps that code from running, which suits workspaces the client has not vetted. Scope: ACP clients. Unverified: what else is restricted in an untrusted workspace and whether the client sets the flag by default.",
+    "basis_i18n": {
+     "en": "Follows from the statement that `--workspace-trust=untrusted` makes Kiro run no hooks and skip the workspace's agents and MCP servers. Premise: a workspace can carry hooks, agents and MCP servers that run code. Reasoning: opening it as untrusted keeps that code from running, which suits workspaces the client has not vetted. Scope: ACP clients. Unverified: what else is restricted in an untrusted workspace and whether the client sets the flag by default.",
+     "ja": "`--workspace-trust=untrusted` により Kiro がフックを実行せず、ワークスペースのエージェントと MCP サーバーをスキップするという記述に基づく。前提は、ワークスペースがコードを実行するフック、エージェント、MCP サーバーを含みうること。推論は、信頼しない状態で開くことでそのコードの実行を防げるため、クライアントが検証していないワークスペースに向くこと。適用範囲は ACP クライアント。未確認事項は、信頼しないワークスペースでほかに何が制限されるか、クライアントが既定でフラグを設定するか。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "同時に実行できるバックグラウンドジョブの数、`Ctrl+G` 以外でのジョブ出力の表示方法、バックグラウンド実行から除かれるサブエージェントは、変更履歴に記載されていない。",
+     "en": "The entry does not say how many background jobs can run at once, how job output is shown beyond `Ctrl+G`, or which subagents are excluded from background running."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、バージョン、公開日、正規URLのメタデータ行で、ユーザーの挙動に関わる変更を含まないため。",
+    "en": "These lines are product, version, release date and canonical address metadata and carry no behavior change for users."
+   }
+  },
+  {
+   "unit_ids": [
+    "u25",
+    "u26",
+    "u27",
+    "u31",
+    "u32",
+    "u33"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "長い返信中の入力遅延、tmux や GNU screen での起動時のキー入力と表示、screen 内のマウス操作、貼り付け画像の表示、セッション一覧から開いたチャットの表示、折りたたまれたバッチ内の実行アニメーションといった端末の操作性と表示の修正で、権限、認証、終了コード、保存データの扱いには影響しないため。",
+    "en": "Terminal usability and display fixes: typing lag during a long reply, key input and stray text at startup in tmux or GNU screen, mouse use inside screen, pasted image display, replies shown in chats opened from the session list, and the running animation in a folded batch. None affects permissions, sign-in, exit codes or stored data handling."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

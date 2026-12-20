@@ -1,0 +1,332 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-9",
+ "input_sha256": "5246f97f1f1084b71c7fefd06c7a9454197e1bfc26526a8bb854d517fb27d3a6",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.9.0: Entra ID session refresh fix and no more approval loops for compound shell commands in V3",
+  "ja": "Kiro CLI 2.9.0: Entra ID のセッション更新の修正と、V3 での複合シェルコマンドの承認ループ解消"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.9.0 fixes session expiration for Entra ID (Azure AD) users by replaying scopes on external IdP token refresh. In V3, compound shell commands such as `git status && echo done` no longer loop on the approval prompt, and the trust exact-match and pattern options now target the gated sub-command. V3 sub-agent tool cards show a one-line prompt preview. No migration step is listed.",
+  "ja": "Kiro CLI 2.9.0 では、外部 IdP のトークン更新時にスコープを再送することで、Entra ID（Azure AD）ユーザーのセッション期限切れが修正されました。V3 では `git status && echo done` のような複合シェルコマンドが承認プロンプトでループしなくなり、信頼の完全一致とパターンの選択肢はゲート対象のサブコマンドを指すようになりました。V3 のサブエージェントのツールカードには1行のプロンプトプレビューが表示されます。移行手順は記載されていません。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "External IdP token refresh now replays scopes, fixing session expiration for Entra ID (Azure AD) users.",
+    "ja": "外部 IdP のトークン更新でスコープが再送され、Entra ID（Azure AD）ユーザーのセッション期限切れが修正されました。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In V3, compound shell commands no longer loop on the approval prompt, and the trust options target the gated sub-command.",
+    "ja": "V3 では複合シェルコマンドが承認プロンプトでループしなくなり、信頼のオプションはゲート対象のサブコマンドを指します。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Review trust entries created for compound commands in V3, because their scope may now be the sub-command.",
+    "ja": "V3 で複合コマンドに作成した信頼項目は、適用範囲がサブコマンドになる可能性があるため、見直してください。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 sub-agent tool cards show a one-line prompt preview, and duplicate agent-crew sub-agent activity is gone from the main conversation.",
+    "ja": "V3 のサブエージェントのツールカードは1行のプロンプトプレビューを表示し、agent-crew のサブエージェントの動作の重複表示はなくなりました。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "V3 tool cards now show a one-line prompt preview instead of full arguments"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "External IdP token refresh now replays scopes, fixing session expiration for Entra ID (Azure AD) users"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "no longer load a file twice when it is both listed in resources and matched by an inherited resource glob"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Arrow keys now navigate correctly in tool approval prompts instead of cancelling edit mode"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "no longer appears duplicated in the main conversation"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "now shows the credits column, matching v2"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "no longer loop on the approval prompt; the trust exact-match and pattern options now target the gated sub-command"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "External IdP token refresh now replays scopes, which fixes session expiration for Entra ID (Azure AD) users.",
+     "ja": "外部 IdP のトークン更新でスコープが再送されるようになり、Entra ID（Azure AD）ユーザーのセッション期限切れが修正されました。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In V3, compound shell commands such as `git status && echo done` no longer loop on the approval prompt. The trust exact-match and pattern options now target the gated sub-command.",
+     "ja": "V3 では、`git status && echo done` のような複合シェルコマンドが承認プロンプトでループしなくなりました。信頼の完全一致とパターンの選択肢は、ゲート対象のサブコマンドを指します。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Arrow keys now navigate correctly in tool approval prompts instead of cancelling edit mode.",
+     "ja": "ツール承認プロンプトで、矢印キーが編集モードを取り消さず、正しく移動できるようになりました。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 sub-agent tool cards now show a one-line prompt preview instead of full arguments, and V3 agent-crew sub-agent activity no longer appears duplicated in the main conversation.",
+     "ja": "V3 のサブエージェントのツールカードは、引数全体ではなく1行のプロンプトプレビューを表示します。V3 の agent-crew のサブエージェントの動作は、メインの会話で重複して表示されなくなりました。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Custom agents no longer load a file twice when it is both listed in resources and matched by an inherited resource glob, and the V3 `/model` picker now shows the credits column, matching v2.",
+     "ja": "カスタムエージェントは、リソースに列挙され、かつ継承されたリソースの glob にも一致するファイルを二重に読み込まなくなりました。V3 の `/model` ピッカーは v2 と同様にクレジット列を表示します。"
+    },
+    "evidence_refs": [
+     "e13",
+     "e16"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names Entra ID (Azure AD) as the external IdP and no AWS service, so no AWS impact is claimed.",
+     "ja": "エントリが挙げる外部 IdP は Entra ID（Azure AD）で、AWS サービスは挙げられていないため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry gives no use cases beyond the ones named in each change.",
+     "ja": "このエントリは、各変更に記載された以外の利用例を示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "(Conditional, INFERENCE) If your team had worked around the V3 approval loop for compound commands, retest the workflow on this version before keeping the workaround. The entry does not describe any workaround.",
+     "ja": "（条件付き・推論）V3 での複合コマンドの承認ループを回避する運用をしていた場合は、そのまま維持する前に、このバージョンで手順を再確認してください。エントリは回避策を記載していません。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "e17 says the loop is fixed; whether a team had a workaround is not stated, so the recommendation is conditional on that.",
+    "basis_i18n": {
+     "en": "e17 says the loop is fixed; whether a team had a workaround is not stated, so the recommendation is conditional on that.",
+     "ja": "e17 はループが修正されたと述べています。チームが回避策を使っていたかは記載がないため、この推奨はその条件付きです。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The approval-loop fix and the trust options concern V3 compound shell commands; the credits column and tool card changes also concern V3.",
+     "ja": "承認ループの修正と信頼オプションは V3 の複合シェルコマンドが対象です。クレジット列とツールカードの変更も V3 が対象です。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e16",
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The session fix targets users who sign in through an external IdP, named in the entry as Entra ID (Azure AD).",
+     "ja": "セッションの修正は、外部 IdP でサインインするユーザーが対象で、エントリは Entra ID（Azure AD）を挙げています。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state further exceptions beyond those given with each change.",
+     "ja": "このエントリは、各変更に付随する以外の例外を示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Trust choices made on a compound command may now apply to the sub-command that triggered the gate rather than to the whole command line. Review trust entries you create in V3 for compound commands.",
+     "ja": "複合コマンドで行った信頼の選択は、コマンドライン全体ではなく、ゲートを発生させたサブコマンドに適用されるようになる可能性があります。V3 で複合コマンドに対して作成した信頼の項目を見直してください。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "e17 says the exact-match and pattern options now target the gated sub-command; the effect on previously saved trust entries is not described, so the consequence is inferred.",
+    "basis_i18n": {
+     "en": "e17 says the exact-match and pattern options now target the gated sub-command; the effect on previously saved trust entries is not described, so the consequence is inferred.",
+     "ja": "e17 は完全一致とパターンの選択肢がゲート対象のサブコマンドを指すようになったと述べています。保存済みの信頼項目への影響は記載がないため、この影響は推論です。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Approval prompts for compound commands now target the gated sub-command, which may make trust decisions more precise. The entry gives no security rationale, and it does not say how earlier trust entries behave.",
+     "ja": "複合コマンドの承認プロンプトがゲート対象のサブコマンドを指すようになり、信頼の判断がより的確になる可能性があります。エントリにセキュリティ上の根拠の記載はなく、既存の信頼項目の挙動も記載がありません。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "The change is stated in e17; that it makes trust more precise is an inference from targeting a sub-command instead of the whole line.",
+    "basis_i18n": {
+     "en": "The change is stated in e17; that it makes trust more precise is an inference from targeting a sub-command instead of the whole line.",
+     "ja": "変更自体は e17 に記載があります。信頼がより的確になるという点は、行全体ではなくサブコマンドを対象にすることからの推論です。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how scopes were handled before this fix or how long a session lasted for Entra ID users.",
+     "ja": "この修正前にスコープがどう扱われていたか、Entra ID ユーザーのセッションがどれだけ続いたかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how trust entries saved before this release behave for compound commands.",
+     "ja": "このリリース前に保存された信頼項目が複合コマンドでどう動作するかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+    "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The release introduction paragraph restates the fixes and the improvement listed below and adds no separate change.",
+    "ja": "リリース冒頭の紹介文は、以下に挙げる修正と改善を要約したもので、独立した変更を加えるものではありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

@@ -1,0 +1,555 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-34",
+ "input_sha256": "8ad7ff672578256a50b7c6d34461ef8ba821c5dd59200dd4aa363162f8b75927",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.34.0: MCP elicitation forms, workflow controls and memory deletion in V3",
+  "ja": "Kiro CLI 2.34.0: V3 の MCP エリシテーションフォーム、ワークフロー制御、メモリ削除"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.34.0 lets local V3 sessions show a form or link when an MCP tool needs more information, adds a Workflow use setting (Only when asked, Only for large tasks, As much as possible), and lets you delete memories from `/memories` with `Ctrl+D`. V3 now denies shell commands it cannot parse instead of asking you to approve them, and V3 sub-agents no longer receive MCP servers declared inline by their parent agent. `--trust-workspace` skips the workspace trust prompt for one launch without saving the choice.",
+  "ja": "Kiro CLI 2.34.0 では、ローカルの V3 セッションで MCP ツールが追加情報を必要とするときにフォームやリンクが表示され、Workflow use 設定(Only when asked、Only for large tasks、As much as possible)が加わり、`/memories` で `Ctrl+D` を押してメモリを削除できます。V3 は構文を解析できないシェルコマンドを、承認を求めずに拒否するようになり、V3 のサブエージェントは親エージェントがインラインで宣言した MCP サーバーを受け取らなくなりました。`--trust-workspace` は、選択を保存せずに1回の起動だけワークスペース信頼のプロンプトを省略します。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Local V3 sessions let MCP tools pause and show a form or link when they need more information.",
+    "ja": "ローカルの V3 セッションでは、MCP ツールが追加情報を必要とするときに一時停止してフォームやリンクを表示できます。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 now denies shell commands it cannot parse instead of asking you to approve them, which can change existing agent behavior.",
+    "ja": "V3 は解析できないシェルコマンドを承認を求めずに拒否するため、既存のエージェントの挙動が変わる可能性があります。"
+   },
+   "claim_ids": [
+    "specific-changes-7"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 sub-agents no longer receive MCP servers declared inline by their parent agent, and headless mode no longer approves requests that name no trusted tool.",
+    "ja": "V3 のサブエージェントは親のインライン MCP サーバーを受け取らなくなり、ヘッドレスモードは信頼されたツールを指定しない要求を承認しなくなりました。"
+   },
+   "claim_ids": [
+    "specific-changes-8"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A new Workflow use setting controls when Kiro starts Workflows, and workflow plans can be revised before they start.",
+    "ja": "新しい Workflow use 設定で Kiro がワークフローを開始するタイミングを制御でき、ワークフロー計画は開始前に修正できます。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`--trust-workspace` skips the workspace trust prompt for one launch without saving the choice.",
+    "ja": "`--trust-workspace` は1回の起動に限りワークスペース信頼のプロンプトを省略し、選択を保存しません。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "pause and show a form or link when they need more information"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Kiro updates the plan before any steps run"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "without replanning or repeating completed steps"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "**Only when asked**, **Only for large tasks**, and **As much as possible**"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "press `Ctrl+D` to remove it"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Hidden models remain available by ID"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "to skip the workspace trust prompt without saving the choice"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "list **Allow once** and **Deny once** first"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "denies shell commands it cannot parse"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "V3 deny rules save at your selected scope"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "no longer receive MCP servers declared inline by their parent agent"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "approves requests that name no trusted tool"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "now reuses MCP sign-ins saved by interactive sessions"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "asks for confirmation before deleting a session"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "follow only same-origin redirects"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "shows enterprise overage status and consumed credits"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "preserve partial replies after a model refusal"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "forks at the right point"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "now loads the Skills declared by the agent you switch to"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "reads arrow keys as words"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "no longer shuts down while the agent is still running"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "work in the macOS sandbox"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "can delete files outside workspace folders on Windows"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "All eligible users now see the V3 offer"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In local V3 sessions, MCP tools can now pause and show a form or link when they need more information. You can enter the details, complete an action on another page, or decline, and the tool continues without restarting its call.",
+     "ja": "ローカルの V3 セッションでは、MCP ツールが追加情報を必要とするとき、一時停止してフォームやリンクを表示できます。詳細を入力する、別のページで操作を完了する、または辞退でき、ツールは呼び出しをやり直さずに続行します。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "You can type suggested changes into a V3 workflow plan approval so Kiro updates the plan before any steps run, and V3 Workflows resume after a restart without replanning or repeating completed steps.",
+     "ja": "V3 のワークフロー計画の承認に変更案を入力でき、Kiro はどのステップの実行前にも計画を更新します。V3 のワークフローは再起動後に、再計画や完了済みステップの繰り返しなしで再開します。"
+    },
+    "evidence_refs": [
+     "e13",
+     "e28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The new Workflow use setting offers Only when asked, Only for large tasks and As much as possible.",
+     "ja": "新しい Workflow use 設定では、Only when asked、Only for large tasks、As much as possible から選べます。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Open `/memories`, select a memory and press `Ctrl+D` to remove it.",
+     "ja": "`/memories` を開いてメモリを選び、`Ctrl+D` を押すと削除できます。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/model edit` hides models you do not use from the `/model` picker, and hidden models remain available by ID.",
+     "ja": "`/model edit` で使わないモデルを `/model` ピッカーから隠せます。隠したモデルも ID を指定すれば使えます。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Starting V3 with `--trust-workspace` skips the workspace trust prompt for that launch without saving the choice.",
+     "ja": "`--trust-workspace` を付けて V3 を起動すると、その起動に限りワークスペース信頼のプロンプトを省略し、選択は保存されません。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 approvals list Allow once and Deny once first, V3 denies shell commands it cannot parse instead of asking you to approve an unclear command, and V3 deny rules save at your selected scope.",
+     "ja": "V3 の承認では Allow once と Deny once が先頭に並び、V3 は構文を解析できないシェルコマンドを、承認を求めずに拒否し、V3 の拒否ルールは選んだスコープで保存されます。"
+    },
+    "evidence_refs": [
+     "e18",
+     "e20",
+     "e32"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 sub-agents no longer receive MCP servers declared inline by their parent agent, V3 headless mode no longer approves requests that name no trusted tool, and V3 headless mode reuses MCP sign-ins saved by interactive sessions.",
+     "ja": "V3 のサブエージェントは親エージェントがインラインで宣言した MCP サーバーを受け取らなくなり、V3 のヘッドレスモードは信頼されたツールを指定しない要求を承認しなくなり、保存済みの MCP サインインを対話セッションから再利用します。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e24",
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 remote MCP servers over HTTP follow only same-origin redirects, and the V3 session dashboard asks for confirmation before deleting a session.",
+     "ja": "HTTP 経由の V3 リモート MCP サーバーは同一オリジンのリダイレクトだけを辿り、V3 のセッションダッシュボードはセッションの削除前に確認を求めます。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e40"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Model and session fixes: V2's Rust engine and V3 keep partial replies after a model refusal and the fallback model continues from that point, `/usage` shows enterprise overage status and consumed credits, V3 `/rewind` forks at the right point for failed or unfinished turns, and V3 `/agent` loads the Skills declared by the agent you switch to.",
+     "ja": "モデルとセッションの修正です。V2 の Rust エンジンと V3 はモデルの拒否後も部分的な返信を保持してフォールバックモデルがその続きから再開し、`/usage` は企業向けの超過状況と消費クレジットを表示し、V3 の `/rewind` は失敗または未完了のターンでも正しい位置で分岐し、V3 の `/agent` は切り替えた先のエージェントが宣言したスキルを読み込みます。"
+    },
+    "evidence_refs": [
+     "e27",
+     "e29",
+     "e33",
+     "e37"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Terminal and platform fixes: with `chat.allowIcons` off the terminal reads arrow keys as words, V3 `kiro-cli acp` no longer shuts down while the agent is still running, `ssh` and `ssh-keygen` work in the macOS sandbox, and V3 can delete files outside workspace folders on Windows.",
+     "ja": "端末とプラットフォームの修正です。`chat.allowIcons` がオフのとき端末は矢印キーを言葉で読み上げ、V3 の `kiro-cli acp` はエージェントの実行中に終了せず、macOS のサンドボックスで `ssh` と `ssh-keygen` が使え、Windows で V3 がワークスペースのフォルダ外のファイルを削除できます。"
+    },
+    "evidence_refs": [
+     "e30",
+     "e35",
+     "e38",
+     "e39"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.34.2 shows the V3 offer to all eligible users when they start an interactive V2 chat.",
+     "ja": "パッチ 2.34.2 では、対象となるすべてのユーザーが対話型 V2 チャットを始めたときに V3 の案内を見られるようになりました。"
+    },
+    "evidence_refs": [
+     "e43"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service and no AWS-specific behavior, so no AWS developer impact can be stated from it.",
+     "ja": "このエントリーはAWSのサービスもAWS固有の動作も挙げていないため、AWS開発者への影響はここからは述べられません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Workflow plans can be revised before they start, and the Workflow use setting lets you choose when Kiro starts Workflows.",
+     "ja": "ワークフロー計画は開始前に修正でき、Workflow use 設定で Kiro がワークフローを開始するタイミングを選べます。"
+    },
+    "evidence_refs": [
+     "e13",
+     "e16"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: set Workflow use to Only when asked, Only for large tasks or As much as possible to control when Kiro starts Workflows.",
+     "ja": "公式に案内された操作: Kiro がワークフローを開始するタイミングは、Workflow use を Only when asked、Only for large tasks、As much as possible のいずれかに設定して制御します。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: run `/model edit` to hide unused models, open `/memories` and press `Ctrl+D` to remove a memory, and use `--trust-workspace` to skip the trust prompt for one launch.",
+     "ja": "公式に案内された操作: 使わないモデルを隠すには `/model edit` を実行し、メモリを削除するには `/memories` を開いて `Ctrl+D` を押し、1回の起動だけ信頼プロンプトを省略するには `--trust-workspace` を使います。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e15",
+     "e17"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how to run a shell command that V3 now denies as unparseable, so the method is unconfirmed here.",
+     "ja": "V3 が解析不能として拒否するようになったシェルコマンドをどう実行するかは、このエントリーに書かれていないため、ここでは手順は未確認です。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP elicitation applies to local V3 sessions, and `--trust-workspace` applies to V3 launches.",
+     "ja": "MCP エリシテーションが対象とするのはローカルの V3 セッションで、`--trust-workspace` は V3 の起動が対象です。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The partial-reply fix applies to V2's Rust engine and V3, and the unparseable-command denial applies to V3.",
+     "ja": "部分的な返信の修正は V2 の Rust エンジンと V3 が対象で、解析不能なコマンドの拒否は V3 が対象です。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The 2.34.2 patch makes the V3 offer visible to all eligible users who start an interactive V2 chat.",
+     "ja": "2.34.2 のパッチで、対話型 V2 チャットを始める対象ユーザー全員に V3 の案内が表示されます。"
+    },
+    "evidence_refs": [
+     "e43"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Hidden models stay available by ID, so `/model edit` changes the picker only and does not remove a model.",
+     "ja": "隠したモデルも ID を指定すれば使えるため、`/model edit` が変えるのはピッカーの表示だけで、モデル自体は無効になりません。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 now denies shell commands it cannot parse instead of asking for approval, and sub-agents no longer inherit inline MCP servers from the parent agent, so existing agents that relied on either behavior may change.",
+     "ja": "V3 は解析できないシェルコマンドを承認を求めずに拒否し、サブエージェントは親エージェントのインライン MCP サーバーを引き継がなくなったため、どちらかの動作に依存していた既存のエージェントでは挙動が変わる可能性があります。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e21"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 denies shell commands it cannot parse, V3 headless mode no longer approves requests that name no trusted tool, sub-agents no longer receive inline MCP servers of the parent, and remote MCP servers over HTTP follow only same-origin redirects.",
+     "ja": "V3 は解析できないシェルコマンドを拒否し、V3 のヘッドレスモードは信頼されたツールを指定しない要求を承認せず、サブエージェントは親のインライン MCP サーバーを受け取らず、HTTP 経由のリモート MCP サーバーは同一オリジンのリダイレクトだけを辿ります。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e24",
+     "e21",
+     "e40"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`--trust-workspace` skips the workspace trust prompt for one launch without saving the choice.",
+     "ja": "`--trust-workspace` は1回の起動に限りワークスペース信頼のプロンプトを省略し、選択を保存しません。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say what Kiro loads from a folder when the trust prompt is skipped with `--trust-workspace`, and it does not state which restriction applied before V3 could delete files outside workspace folders on Windows.",
+     "ja": "`--trust-workspace` で信頼プロンプトを省略したときにフォルダから何が読み込まれるかは、このエントリーに書かれておらず、Windows で V3 がワークスペースのフォルダ外のファイルを削除できるようになる前にどの制限があったかも述べられていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page link, latest patch label). They state no behavior change; the version and date are already in the record header.",
+    "ja": "リリースのメタデータ行(製品名、バージョン、公開日、正規ページのリンク、最新パッチ表記)です。動作の変更は述べておらず、バージョンと日付はレコードの見出しに既にあります。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The intro paragraph only summarizes the sections and bullets that are analyzed one by one below it.",
+    "ja": "導入文は、以下で1件ずつ分析している節と項目を要約しただけです。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A Working... label now appears while the agent prepares a tool call; this is a status display detail with no behavior or setting change.",
+    "ja": "エージェントがツール呼び出しを準備している間 Working... と表示されます。状態表示の細部で、動作や設定は変わりません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u24"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The V3 `/sessions` view opens and scrolls without freezing for users with many saved sessions; this is a responsiveness fix.",
+    "ja": "保存済みセッションが多い場合も V3 の `/sessions` が固まらずに開いてスクロールできます。応答性の修正です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u29",
+    "u32",
+    "u34"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Three display fixes (Mermaid rendering in more cases, monitor approval focus with `q` to close, and paste or dictation into menus); none changes a setting or a permission.",
+    "ja": "表示と入力の修正3件(Mermaid がより多くの場合で描画される、モニター承認の選択位置と `q` で閉じる動作、メニューへの貼り付けや音声入力)です。設定や権限は変わりません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u43"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Queued messages with blank lines now count as one pending message in the activity tray; this is a counter display detail.",
+    "ja": "空行を含むキュー済みメッセージがアクティビティトレイで1件の保留メッセージとして数えられます。件数表示の細部です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

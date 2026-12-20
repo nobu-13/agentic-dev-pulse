@@ -1,0 +1,366 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-116",
+ "input_sha256": "81da2f4dbae5c0f1cf0fae348e6c6af6b60c5581c692d584a5235d429e509103",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.116: Hooks fire on agent file writes and MCP servers sign in with OAuth automatically",
+  "ja": "Kiro IDE 1.0.116: エージェントのファイル書き込みでフックが実行され、MCP サーバーが OAuth で自動サインイン"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.116 makes hooks fire when the agent writes, creates or deletes files, but not on manual editor changes. MCP servers that answer with HTTP 401 start OAuth automatically, settings sync across windows, enterprise administrators can set an update endpoint by policy, and sessions are no longer silently deleted at 500 MB.",
+  "ja": "Kiro IDE 1.0.116 では、エージェントがファイルを書き込み、作成、削除したときにフックが実行されるようになった(手動のエディター操作では実行されない)。HTTP 401 で応答する MCP サーバーでは OAuth が自動的に開始され、設定がウィンドウ間で同期され、エンタープライズの管理者はポリシーで更新エンドポイントを設定でき、500 MB でセッションが黙って削除されることもなくなった。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "Hooks now trigger when the agent writes, creates, or deletes files. File hooks do not run for changes made manually in the editor"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "MCP servers that challenge with HTTP 401 on tool calls now trigger an OAuth flow automatically"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Config and mode changes (autopilot/supervised, model, effort level) now sync to all windows viewing the same session"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Admins can now set a custom update endpoint via policy, allowing organizations to stage and control which Kiro versions their teams receive"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Fixed sessions being silently deleted when storage exceeded 500 MB. Old sessions are now preserved"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Fixed sessions failing to connect for some users outside us-east-1"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Fixed the agent stopping without explanation during temporary service interruptions"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Hooks now fire when the agent writes, creates or deletes files. File hooks still do not run for changes a user makes manually in the editor, including saves, creates and deletes.",
+     "ja": "エージェントがファイルを書き込み、作成、削除したときにフックが実行されるようになった。ユーザーがエディターで手動で行った変更(保存、作成、削除を含む)では、ファイルフックは引き続き実行されない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP servers that answer a tool call with HTTP 401 now start an OAuth flow automatically, so tools that require sign-in work without manual re-authentication.",
+     "ja": "ツール呼び出しに HTTP 401 で応答する MCP サーバーに対し、OAuth フローが自動的に開始されるようになり、サインインが必要なツールを手動の再認証なしで使える。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Config and mode changes (autopilot or supervised, model, effort level) now sync to all windows that show the same session.",
+     "ja": "設定とモードの変更(autopilot か supervised か、モデル、エフォートレベル)が、同じセッションを表示しているすべてのウィンドウに同期されるようになった。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Enterprise administrators can set a custom update endpoint through policy, so an organization can stage and control which Kiro versions its teams receive.",
+     "ja": "エンタープライズの管理者はポリシーでカスタムの更新エンドポイントを設定でき、組織がチームに配信する Kiro のバージョンを段階的に制御できる。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Sessions are no longer silently deleted when storage exceeds 500 MB; old sessions are now preserved.",
+     "ja": "ストレージが 500 MB を超えてもセッションが黙って削除されなくなり、古いセッションが保持される。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: sessions failed to connect for some users outside us-east-1, and the agent stopped without explanation during temporary service interruptions.",
+     "ja": "修正: 一部のユーザーで us-east-1 以外からセッションに接続できない問題と、サービスの一時的な中断中にエージェントが理由の説明なく停止する問題。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service. It mentions us-east-1 only as a location outside which sessions failed to connect, without saying that it is an AWS region or how it relates to a user's AWS resources, so no AWS impact is derived.",
+     "ja": "このエントリは AWS のサービスに言及していない。us-east-1 は接続に失敗した場所として挙がっているだけで、AWS のリージョンであるとも、利用者の AWS リソースとの関係も述べていないため、AWS への影響は導けない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "An organization that stages Kiro rollouts may use the policy update endpoint to hold teams on an approved version before moving them forward.",
+     "ja": "Kiro の展開を段階的に行う組織は、ポリシーの更新エンドポイントを使い、承認済みのバージョンにチームを留めてから次へ進める運用ができる可能性がある。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "Basis: e17. Premise: the organization has an approved-version process. Reasoning: a custom endpoint that the admin controls decides which versions are offered. Scope: enterprise policy. Unverified: the policy key, hosting requirements and behavior when the endpoint is unreachable.",
+    "basis_i18n": {
+     "en": "Basis: e17. Premise: the organization has an approved-version process. Reasoning: a custom endpoint that the admin controls decides which versions are offered. Scope: enterprise policy. Unverified: the policy key, hosting requirements and behavior when the endpoint is unreachable.",
+     "ja": "根拠: e17。前提: 組織に承認済みバージョンの運用がある。推論: 管理者が制御するカスタムエンドポイントが、提供するバージョンを決める。適用範囲: エンタープライズのポリシー。未確認: ポリシーのキー、ホスティングの要件、エンドポイントに到達できない場合の動作。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To control which Kiro versions teams receive, an administrator sets the custom update endpoint through policy.",
+     "ja": "チームに配信する Kiro のバージョンを制御するには、管理者がポリシーでカスタムの更新エンドポイントを設定する。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The hook change applies to file changes made by the agent; changes made manually in the editor do not run file hooks.",
+     "ja": "フックの変更はエージェントによるファイル変更に適用され、エディターでの手動の変更ではファイルフックは実行されない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Automatic OAuth applies to MCP servers that challenge with HTTP 401 on tool calls.",
+     "ja": "自動の OAuth は、ツール呼び出しに HTTP 401 で応答する MCP サーバーに適用される。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The update endpoint setting is for enterprise administrators and is set by policy.",
+     "ja": "更新エンドポイントの設定はエンタープライズの管理者向けで、ポリシーで設定する。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "File hooks do not run for manual editor changes, so a hook meant to react to a user's own saves is not triggered by this change.",
+     "ja": "ファイルフックは手動のエディター操作では実行されないため、ユーザー自身の保存に反応させたいフックは、この変更では実行されない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "An existing file hook may now run when the agent writes, creates or deletes files, where it did not before. A user with such hooks should check that their commands are safe to run on agent changes. The entry does not say how earlier versions treated these events.",
+     "ja": "既存のファイルフックが、エージェントによるファイルの書き込み、作成、削除でも実行される可能性があり、以前は実行されなかった場合がある。そのようなフックを持つ利用者は、エージェントによる変更で実行されても問題がないかを確認するとよい。以前のバージョンでのこれらのイベントの扱いは、エントリに書かれていない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Basis: e12 (hooks now trigger on agent writes). Premise: the user has file hooks that were set up for manual edits. Reasoning: a hook that now fires more often can have side effects. Scope: file hooks. Unverified: earlier behavior and hook ordering.",
+    "basis_i18n": {
+     "en": "Basis: e12 (hooks now trigger on agent writes). Premise: the user has file hooks that were set up for manual edits. Reasoning: a hook that now fires more often can have side effects. Scope: file hooks. Unverified: earlier behavior and hook ordering.",
+     "ja": "根拠: e12(エージェントによる書き込みでフックが実行される)。前提: 利用者が手動の編集を想定してファイルフックを設定している。推論: 実行頻度が増えたフックは副作用を起こし得る。適用範囲: ファイルフック。未確認: 以前の挙動とフックの実行順序。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Lazy OAuth for MCP servers means a server's 401 response starts a sign-in flow without the user starting it. A user should confirm that the server is one they configured before completing the sign-in. The entry does not describe a confirmation step.",
+     "ja": "MCP サーバーの遅延 OAuth では、サーバーが返した 401 応答をきっかけに、利用者が開始していなくてもサインインのフローが始まる。サインインを完了する前に、そのサーバーが自分で設定したものであることを確認するとよい。確認の手順はエントリに書かれていない。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Basis: e13. Premise: the user has several MCP servers configured. Reasoning: an automatic flow begins from a server response. Scope: MCP servers that answer with HTTP 401. Unverified: whether Kiro shows the server identity before sign-in.",
+    "basis_i18n": {
+     "en": "Basis: e13. Premise: the user has several MCP servers configured. Reasoning: an automatic flow begins from a server response. Scope: MCP servers that answer with HTTP 401. Unverified: whether Kiro shows the server identity before sign-in.",
+     "ja": "根拠: e13。前提: 利用者が複数の MCP サーバーを設定している。推論: サーバーの応答から自動でフローが始まる。適用範囲: HTTP 401 で応答する MCP サーバー。未確認: サインインの前に Kiro がサーバーの身元を表示するかどうか。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state the policy key or file for the custom update endpoint, what happens when the endpoint is unreachable, or which users outside us-east-1 were affected by the connection fix.",
+     "ja": "エントリは、カスタム更新エンドポイントのポリシーのキーやファイル、エンドポイントに到達できない場合の動作、接続の修正で影響を受けた us-east-1 以外のユーザーの範囲を述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6",
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Notices about how updates are delivered (auto-updates enabled again, gradual rollout); they describe distribution of the release, not a change in product behavior.",
+    "ja": "更新の配信方法に関する通知(自動更新の再開、段階的な展開)。リリースの配布に関する内容で、製品の動作の変更ではない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates the improvements and fixes analyzed individually below.",
+    "ja": "以下で個別に分析している改善と修正を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u14",
+    "u16"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Interface polish (supervised mode approval layout, Agent Focus Mode menus and dialogs) and clearer enterprise profile error messages; none changes behavior, security or compatibility.",
+    "ja": "操作画面の細かな調整(supervised モードの承認の配置、Agent Focus Mode のメニューとダイアログ)と、エンタープライズのプロファイルエラーメッセージの改善。動作、セキュリティ、互換性は変わらない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Hooks now fire on agent file writes, creates and deletes, but not on manual editor changes; review existing file hooks.",
+    "ja": "フックはエージェントによるファイルの書き込み、作成、削除で実行されるようになったが、手動のエディター操作では実行されない。既存のファイルフックを確認すること。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP servers that answer with HTTP 401 now start OAuth automatically.",
+    "ja": "HTTP 401 で応答する MCP サーバーに対し、OAuth が自動的に開始されるようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Enterprise administrators can set a custom update endpoint through policy to control Kiro versions.",
+    "ja": "エンタープライズの管理者は、ポリシーでカスタムの更新エンドポイントを設定して Kiro のバージョンを制御できる。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Sessions are no longer deleted silently at 500 MB of storage.",
+    "ja": "ストレージが 500 MB に達してもセッションが黙って削除されなくなった。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

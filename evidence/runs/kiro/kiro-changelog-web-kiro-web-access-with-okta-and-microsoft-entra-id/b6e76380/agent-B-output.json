@@ -1,0 +1,221 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-web-kiro-web-access-with-okta-and-microsoft-entra-id",
+  "input_sha256": "166ebfa280f78d56c95029bf9fe9d090bcb74567717ffcf52bafa3742654dbee",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-b565777288e9-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Web: sign in through Okta or Microsoft Entra ID once an administrator adds a redirect URI",
+    "ja": "Kiro Web: 管理者がリダイレクトURIを追加すれば、OktaまたはMicrosoft Entra IDでサインイン可能に"
+  },
+  "summary": {
+    "en": "Teams can reach Kiro Web through the Okta or Microsoft Entra ID integration they already use. After an administrator configures access, users only need to sign in. The administrator adds the Kiro Web sign-in redirect URI to the existing Kiro OpenID Connect application (for Microsoft Entra ID under Single-page application, separate from the Mobile and desktop application redirects) and enables Cloud Sessions (Preview). The capability is available with Kiro Pro and above subscriptions. The entry does not say how existing sessions are affected.",
+    "ja": "チームは、すでに使っているOktaまたはMicrosoft Entra IDの連携を通じてKiro Webを利用できます。管理者がアクセスを設定した後は、ユーザーはサインインするだけです。管理者は、既存のKiro OpenID Connectアプリケーションに、Kiro Webのサインイン用リダイレクトURIを追加し(Microsoft Entra IDではモバイルとデスクトップアプリケーションのリダイレクトとは別に、シングルページアプリケーションの下に追加)、Cloud Sessions (Preview)を有効にします。この機能はKiro Pro以上のサブスクリプションで利用できます。既存のセッションへの影響は、エントリに記載がありません。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e7",
+      "quote": "After an administrator configures access, users only need to sign in. This capability is available with Kiro Pro and above subscriptions."
+    },
+    {
+      "ref_id": "e9",
+      "quote": "In Microsoft Entra ID, add the URI under **Single-page application**, separate from the **Mobile and desktop application** redirects. Then enable **Cloud Sessions (Preview)**."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Teams can access Kiro Web through the Okta or Microsoft Entra ID integration they already use. After an administrator configures access, users only need to sign in.",
+          "ja": "チームは、すでに使っているOktaまたはMicrosoft Entra IDの連携を通じてKiro Webにアクセスできます。管理者がアクセスを設定した後は、ユーザーはサインインするだけです。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The administrator adds the Kiro Web sign-in redirect URI, the address ending in `/signin/oauth` on the Kiro Web app host, to the existing Kiro OpenID Connect (OIDC) application. In Okta it is another Sign-in redirect URI. In Microsoft Entra ID it goes under Single-page application, separate from the Mobile and desktop application redirects.",
+          "ja": "管理者は、既存のKiro OpenID Connect (OIDC)アプリケーションに、Kiro Webのサインイン用リダイレクトURI(Kiro Webアプリのホスト上の、`/signin/oauth` で終わるアドレス)を追加します。Oktaでは追加のSign-in redirect URIとして追加します。Microsoft Entra IDでは、Mobile and desktop applicationのリダイレクトとは別に、Single-page applicationの下に追加します。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The administrator then enables Cloud Sessions (Preview). Cloud Sessions and API key generation can be enabled independently.",
+          "ja": "その後、管理者はCloud Sessions (Preview)を有効にします。Cloud SessionsとAPIキー生成は、それぞれ独立して有効にできます。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry names no AWS service and no AWS-specific behavior, so no AWS impact can be stated from it.",
+          "ja": "このエントリはAWSのサービスやAWS固有の挙動に触れていないため、ここからAWSへの影響は述べられません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN",
+        "aws_impact_class": "NOT_STATED"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "An organization that already signs in to Kiro through Okta or Microsoft Entra ID may let its members use Kiro Web without a separate account setup, because only the redirect URI is added.",
+          "ja": "すでにOktaまたはMicrosoft Entra IDでKiroにサインインしている組織は、リダイレクトURIの追加だけで済むため、メンバーが別のアカウント設定なしでKiro Webを使える可能性があります。"
+        },
+        "evidence_refs": [
+          "e7",
+          "e9"
+        ],
+        "basis": "Basis: The entry says the existing integration is used and users only need to sign in after an administrator configures access. Premises: the organization already has the Kiro OIDC application set up with Okta or Microsoft Entra ID. Reasoning: reusing the existing application avoids a second identity setup. Scope: organizations with that existing integration. Open items: whether any other sign-in or user assignment step is needed.",
+        "basis_i18n": {
+          "en": "Basis: The entry says the existing integration is used and users only need to sign in after an administrator configures access. Premises: the organization already has the Kiro OIDC application set up with Okta or Microsoft Entra ID. Reasoning: reusing the existing application avoids a second identity setup. Scope: organizations with that existing integration. Open items: whether any other sign-in or user assignment step is needed.",
+          "ja": "根拠: エントリは、既存の連携を使い、管理者がアクセスを設定した後はユーザーはサインインするだけだと述べている。 前提: 組織がすでにOktaまたはMicrosoft Entra IDでKiroのOIDCアプリケーションを設定している。 推論: 既存のアプリケーションを再利用すれば、2つ目のID設定が不要になる。 適用範囲: その既存の連携を持つ組織。 未確認: 他のサインイン手順やユーザー割り当ての手順が必要かどうか。"
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "An administrator adds the Kiro Web sign-in redirect URI to the existing Kiro OIDC application (Okta: another Sign-in redirect URI; Microsoft Entra ID: Single-page application) and then enables Cloud Sessions (Preview). The entry links to the Okta and Microsoft Entra ID documentation for the detailed steps.",
+          "ja": "管理者は、既存のKiro OIDCアプリケーションにKiro Webのサインイン用リダイレクトURIを追加し(Okta: 追加のSign-in redirect URI、Microsoft Entra ID: Single-page application)、その後Cloud Sessions (Preview)を有効にします。詳細な手順は、エントリからOktaとMicrosoft Entra IDの文書に案内されています。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "It applies to teams that use the Okta or Microsoft Entra ID integration, and it is available with Kiro Pro and above subscriptions.",
+          "ja": "OktaまたはMicrosoft Entra IDの連携を使うチームが対象で、Kiro Pro以上のサブスクリプションで利用できます。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "In Microsoft Entra ID the redirect URI must go under Single-page application and not under the Mobile and desktop application redirects.",
+          "ja": "Microsoft Entra IDでは、リダイレクトURIはMobile and desktop applicationのリダイレクトではなく、Single-page applicationの下に追加する必要があります。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say whether sign-in for Kiro IDE or Kiro CLI through the same application changes, or whether other identity providers are supported for Kiro Web.",
+          "ja": "同じアプリケーションを通じたKiro IDEやKiro CLIのサインインが変わるか、またKiro Web向けに他のIDプロバイダーが使えるかは、エントリに記載がありません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Adding the Kiro Web sign-in redirect URI widens the set of addresses the OIDC application accepts for sign-in. Add only the address named in the entry, and place it in the application type the entry names.",
+          "ja": "Kiro Webのサインイン用リダイレクトURIを追加すると、OIDCアプリケーションがサインインで受け付けるアドレスの範囲が広がります。エントリが示すアドレスだけを、エントリが示すアプリケーション種別の下に追加してください。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "basis": "Basis: The administrator adds a new redirect URI to the existing OIDC application. Premises: the application already trusts a list of redirect URIs. Reasoning: each added redirect target is a place where sign-in responses may be sent, so the list should stay minimal. Scope: administrators who edit the Okta or Microsoft Entra ID application. Open items: any further protection the identity provider applies, and the security review needed in each organization.",
+        "basis_i18n": {
+          "en": "Basis: The administrator adds a new redirect URI to the existing OIDC application. Premises: the application already trusts a list of redirect URIs. Reasoning: each added redirect target is a place where sign-in responses may be sent, so the list should stay minimal. Scope: administrators who edit the Okta or Microsoft Entra ID application. Open items: any further protection the identity provider applies, and the security review needed in each organization.",
+          "ja": "根拠: 管理者が既存のOIDCアプリケーションに新しいリダイレクトURIを追加する。 前提: アプリケーションがすでにリダイレクトURIの一覧を信頼している。 推論: 追加したリダイレクト先はサインインの応答が送られうる場所になるため、一覧は最小限に保つべきである。 適用範囲: OktaまたはMicrosoft Entra IDのアプリケーションを編集する管理者。 未確認: IDプロバイダーが適用する追加の保護、および各組織で必要なセキュリティレビュー。"
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "It is not stated what Cloud Sessions (Preview) includes beyond Kiro Web, or how long the Preview status lasts.",
+          "ja": "Cloud Sessions (Preview)がKiro Web以外に何を含むか、またPreviewの状態がいつまで続くかは、記載がありません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Entry header metadata (product, release date, canonical address). It states no change.",
+        "ja": "エントリのヘッダー情報(製品名、公開日、正規アドレス)であり、変更内容を述べていない。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u8"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "A line that only points to further documentation. It adds no change of its own.",
+        "ja": "追加ドキュメントへの案内のみの行であり、独自の変更内容を含まない。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ]
+}

@@ -1,0 +1,507 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-conductor-mode",
+ "input_sha256": "a7442ec97d63d6d6d0199dca4cb599b0d8081229a395d09b83004a920806bba4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro Crew の conductor mode: ledger と固定形式の報告でワーカーエージェントを監督し、検証後にのみ結果を受理",
+  "en": "Kiro Crew conductor mode: A conductor agent supervises worker agents through a ledger and accepts results only after verification"
+ },
+ "summary": {
+  "ja": "Kiro Crew に conductor mode が追加された。既定の Kiro Crew エージェントとグローバルメモリで動く conductor agent が、利用者が渡した目標をワーカーエージェントに分担させ、1 つのボードで進捗を示す。conductor はファイル編集ツールを持たず、ワーカーは `work_report` で固定形式の報告を行い、状態はチャットの外の crew log と ledger に保持される。結果は `accept_eval` で証拠を確認してから受理され、3 回失敗すると却下される。セキュリティ境界を緩める判断は人に回された例がある。ワーカー間の直接メッセージやタスク別のコスト内訳は未対応と述べられている。",
+  "en": "Conductor mode is added to Kiro Crew. A conductor agent, driven by the default Kiro Crew agent and global memory, splits a goal handed over by the user across worker agents and shows progress on one board. The conductor has no file-editing tool, workers report in a fixed format with `work_report`, and state is kept outside the chat in a crew log and ledgers. Results are accepted only after `accept_eval` checks evidence, and a task that fails three times is rejected. In one example a decision that would loosen a security boundary was sent to a person. The post says direct worker-to-worker messaging and per-task cost breakdown are not yet supported."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro Crew に conductor mode が追加。conductor agent が目標をワーカーに分担させ、1 つのボードで進捗を示す。bot は継続責任向け、conductor は並列に分けられる目標向け。",
+    "en": "Kiro Crew gains conductor mode: a conductor agent splits a goal across workers and shows progress on one board. Bots suit continuing responsibilities, conductor mode suits goals that split into parallel work."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "conductor はファイル編集ツールを持たず、ワーカーは `work_report` で固定形式の報告をし、状態は crew log と ledger に保持される。",
+    "en": "The conductor has no file-editing tool, workers report in a fixed format with `work_report`, and state lives in the crew log and ledgers."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "結果は `accept_eval` が証拠を確認してから受理され、3 回失敗すると却下される。巡回チェックは変化があるときだけモデルを使う。",
+    "en": "`accept_eval` checks evidence before a result is accepted and rejects a task after three failures; patrol checks use the model only when something changes."
+   },
+   "claim_ids": [
+    "specific-changes-8",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "使うには Kiro Crew のコンポーザーで conductor mode スイッチを入れ、目標と成功条件を書く。ワーカー間の直接メッセージとタスク別コストは未対応。",
+    "en": "To use it, turn on the conductor mode switch in the Kiro Crew composer and write a goal with success criteria. Direct worker messaging and per-task cost are not yet supported."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e17",
+   "quote": "it is driven by your default Kiro Crew agent and global memory to complete a goal you hand over"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "if the work splits into items that can run in parallel, choose conductor mode, which coordinates worker agents"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "seeing no failures there didn’t mean they were passing"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "It wrote up the tradeoff, a quick fix against a weaker security boundary, and sent it to a person to review."
+  },
+  {
+   "ref_id": "e28",
+   "quote": "the default conductor agent has no direct file-editing tool and delegates all changes to worker agents"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "`work_report` as progress, done, blocked, or question, with a link to evidence such as a pull request"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "an append-only crew log as the source of truth, with a work ledger"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "a small piece of code reads the work ledger first and skips a model turn when nothing needs attention"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Kiro Crew restarts its next turn in a fresh model session with the ledger snapshot and the latest messages"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "If a task fails the check three times, the procedure tells the conductor agent to close it as rejected."
+  },
+  {
+   "ref_id": "e44",
+   "quote": "assigning a worker agent now attempts to start a patrol check if none is running"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "worker agents can’t message each other directly"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "By default, a conductor agent can hold up to 32 open tasks."
+  },
+  {
+   "ref_id": "e49",
+   "quote": "We can’t yet break a goal’s cost down by task"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "turn on the conductor mode switch in the composer"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "create a Kiro bot"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "Have worker agents report in a structured record."
+  },
+  {
+   "ref_id": "e54",
+   "quote": "are open source in the [Kiro Crew repository on GitHub]"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "conductor mode は、単独の集中作業用のチャットと、期限のない継続責任を持つ Kiro bot の中間に位置する。利用者が渡した目標を、既定の Kiro Crew エージェントとグローバルメモリで動く conductor agent が完了させる。bot と同様にワーカーエージェントへ委任できるが、継続的な定期ジョブではない。",
+     "en": "Conductor mode sits between an isolated chat for one focused task and a Kiro bot with a continuing responsibility. A conductor agent driven by the default Kiro Crew agent and global memory completes a goal you hand over. It can delegate to worker agents like bots, but it is not a recurring job."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "選び方の目安は、繰り返しや終わりのない作業は bot、並列に実行できる項目に分かれる作業は conductor mode、分けられない集中作業はチャットとされる。",
+     "en": "The choice guide is: recurring or never-ending work goes to a bot, work that splits into parallel items goes to conductor mode, and one focused task goes to a chat."
+    },
+    "evidence_refs": [
+     "e19",
+     "e52"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既定の conductor agent には直接のファイル編集ツールがなく、すべての変更をワーカーエージェントに委任する。conductor 自身が小さな修正をするとその分、ワーカーの確認が弱まったため。",
+     "en": "The default conductor agent has no direct file-editing tool and delegates every change to worker agents, because fixing things itself weakened its checks on the workers."
+    },
+    "evidence_refs": [
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "各ワーカーエージェントは 1 つのタスクに紐づき、`work_report` で progress、done、blocked、question のいずれかを、プル リクエストなどの証拠へのリンクとともに報告する。conductor は `work_ledger_read` の 1 回の呼び出しでボード全体を読む。",
+     "en": "Each worker agent is tied to one task and reports with `work_report` as progress, done, blocked or question, with a link to evidence such as a pull request. The conductor reads the whole board with a single `work_ledger_read` call."
+    },
+    "evidence_refs": [
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "状態はチャットの外に置かれる。追記専用の crew log を信頼できる情報源とし、タスクと結果を持つ work ledger と、目標、次の手順、却下済みの方法を持つ session ledger を使う。接続が切れても保存した状態から再開できる。",
+     "en": "State is kept outside the chat: an append-only crew log is the source of truth, with a work ledger holding tasks and results and a session ledger holding the goal, next step and rejected approaches. After a dropped connection the conductor resumes from the saved state."
+    },
+    "evidence_refs": [
+     "e36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "巡回(patrol)チェックでは、小さなコードが先に work ledger を読み、注意が必要なものがなければモデルのターンを省略する。ワーカーが done、blocked、question を報告すると次の巡回が前倒しになる。ワーカーを割り当てたときに巡回が動いていなければ開始を試み、欠けている場合は Kiro Crew が知らせる。利用者が止めた巡回は上書きしない。",
+     "en": "In a patrol check, a small piece of code reads the work ledger first and skips the model turn when nothing needs attention, and a worker report of done, blocked or question brings the next patrol forward. Assigning a worker attempts to start a patrol if none is running, Kiro Crew flags a missing one, and a patrol you stopped yourself is not overridden."
+    },
+    "evidence_refs": [
+     "e38",
+     "e44"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "conductor mode のセッションが長くなりアイドルになった場合、Kiro Crew は ledger のスナップショットと直近のメッセージを持つ新しいモデルセッションで次のターンを再開する。既定の conductor では新しいセッションでの復旧に対応している。",
+     "en": "When a conductor mode session has grown long and been idle, Kiro Crew restarts the next turn in a fresh model session with the ledger snapshot and the latest messages, and fresh-session recovery is supported for the default conductor."
+    },
+    "evidence_refs": [
+     "e40",
+     "e48"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "結果は `accept_eval` が、タスクごとの完了条件(プル リクエストのチェック、必要なファイルの存在、人の承認待ちの要求など)に対する証拠をコードで確認してから受理される。3 回確認に失敗すると、conductor に却下としてクローズするよう指示する。",
+     "en": "A result counts only after `accept_eval` checks evidence in code against the task's completion condition, such as a pull request's checks, a required file or a pending request for a person's approval. If a task fails the check three times, the conductor is told to close it as rejected."
+    },
+    "evidence_refs": [
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事は Kiro Crew の設計を述べるもので、AWS のサービスや利用者の AWS 環境への影響は述べていない。",
+     "en": "The post describes the design of Kiro Crew and states no effect on AWS services or on the user's AWS environment."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "conductor mode は、複数の別々のタスクとして進めることになる目標を、成功の条件とともに渡す使い方が示されている。",
+     "en": "The post presents handing over a goal you would otherwise drive through several separate tasks, together with what success looks like."
+    },
+    "evidence_refs": [
+     "e51",
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "継続的な責任(CI を健全に保つなど)は bot が向いている。bot も同じ ledger を通じて大きな仕事をワーカーに任せる。",
+     "en": "An ongoing responsibility such as keeping CI healthy suits a bot, and bots hand bigger jobs to worker agents through the same ledger."
+    },
+    "evidence_refs": [
+     "e52"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "独自の conductor agent を作る場合の教訓として、conductor にコードを書かせない、ワーカーに構造化された記録で報告させる、計画と状態をチャットの外に置く、といった点が挙げられている。conductor agent、そのスキル、設計文書は Kiro Crew リポジトリでオープンソースとされる。",
+     "en": "As lessons for building your own conductor agent, the post lists keeping it from writing code itself, having workers report in a structured record and keeping the plan and state outside the chat. The conductor agent, its skills and the design documents are open source in the Kiro Crew repository."
+    },
+    "evidence_refs": [
+     "e53",
+     "e54"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew のチャットセッションで、コンポーザーの conductor mode スイッチを入れ、目標を説明し、成功した結果の条件を定義する。ボードには進捗と、利用者に必要な質問が表示される(公式の手順)。",
+     "en": "In a Kiro Crew chat session, turn on the conductor mode switch in the composer, describe a goal and define what a successful result looks like. The board shows progress and the questions that need you (official steps)."
+    },
+    "evidence_refs": [
+     "e51"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "conductor mode は Kiro Crew で利用できる。記事は他の Kiro クライアントでの提供には触れていない。",
+     "en": "Conductor mode is available in Kiro Crew. The post does not mention other Kiro clients."
+    },
+    "evidence_refs": [
+     "e51"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既定の conductor agent は最大 32 個のタスクを開いたまま保持できる。同時に実行される数は、利用できるリソースと利用者が設定したより低い上限で決まる。",
+     "en": "By default a conductor agent can hold up to 32 open tasks, and how many run at once depends on available resources and any lower limit you set."
+    },
+    "evidence_refs": [
+     "e48"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "現状ではワーカー同士が直接メッセージを送れず、conductor を経由する。目標のコストをタスクごとに分けることも、調整のコストと作業そのもののコストを分けることもまだできない。",
+     "en": "Currently worker agents cannot message each other directly, so messages pass through the conductor, and a goal's cost cannot yet be broken down by task or into coordination versus work."
+    },
+    "evidence_refs": [
+     "e47",
+     "e49"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "テスト運用では、conductor agent がメインブランチに失敗がないことを根拠に、ワーカーの変更が原因だと誤って伝えた例がある。メインブランチは同じテストを実行しておらず、失敗がないことは合格を意味しなかった。conductor は後で判断を訂正した。",
+     "en": "In a test run the conductor agent wrongly told a worker that failing checks came from its own changes because the main branch showed no failures, but the main branch did not run the same tests, so seeing no failures did not mean they passed. The conductor later corrected its judgment."
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "bot は同じ ledger を通じて大きな仕事をワーカーに任せるため、記事の設計は bot にも当てはまる。",
+     "en": "Bots hand bigger jobs to workers through the same ledger, so the design described applies to them too."
+    },
+    "evidence_refs": [
+     "e52"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "テスト運用の一例で、唯一の簡単な修正が、承認されていないスケジュール済みスクリプトすべてにキャッシュされた認証情報の読み取りを許すものだった。conductor agent はその変更をせず、トレードオフをまとめて人のレビューに回した。記事はセキュリティ境界を緩める判断を conductor に任せないとしている。",
+     "en": "In one test-run example, where the only quick fix would have let every unapproved scheduled script read cached credentials, the conductor agent made no change and sent the tradeoff to a person for review. The post says loosening a security boundary is not a decision it wants a conductor agent to make."
+    },
+    "evidence_refs": [
+     "e24"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "セキュリティ境界が緩められないことを実際にどの仕組みで強制しているかは、記事では「制御を保っている」と述べられるだけで、具体的な仕組みは説明されていない。",
+     "en": "The post says control is kept over security boundaries but does not explain the mechanism that enforces it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "conductor mode が提供開始された Kiro Crew のバージョンや、利用できるプランは記事に書かれていない。",
+     "en": "The Kiro Crew version in which conductor mode shipped and the plans that can use it are not stated in the post."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、製品区分、カテゴリ、正規 URL といった記事のメタデータで、技術的な内容を含まない。",
+    "en": "Publication date, authors, product tag, category and canonical URL are article metadata with no technical content."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7",
+    "u8",
+    "u9",
+    "u18",
+    "u31",
+    "u32"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "図の題名、キャプション、例示のシナリオ説明で、本文の内容を図にしたものに過ぎない。図の中身は「例示であって実際の進行ではない」と明記されている。",
+    "en": "Figure titles, captions and illustrative scenarios that visualize the body text; the figures state that they illustrate coordination and are not live results."
+   }
+  },
+  {
+   "unit_ids": [
+    "u10",
+    "u11",
+    "u12",
+    "u13",
+    "u14"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ブラウザ利用機能の開発経緯と conductor mode が生まれた動機の説明で、利用者が取る操作や条件を含まない。",
+    "en": "Background on the browser usage feature and why conductor mode was built; it states no user action or condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u29"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "節の見出し語で、内容は後続の項目で扱っている。",
+    "en": "Section label words whose content is in the following items."
+   }
+  },
+  {
+   "unit_ids": [
+    "u20"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "自分たちの未解決チケットを conductor に渡したテストの概要で、具体的な挙動は後続の項目(誤判断の例とセキュリティ境界の例)で扱っている。",
+    "en": "An overview of a test run on open tickets; the specific behaviors are covered in the later examples."
+   }
+  },
+  {
+   "unit_ids": [
+    "u24",
+    "u30",
+    "u44"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "設計判断の導入文、条件のない説明文、今後の課題への導入文で、独立した変更点や条件を含まない。",
+    "en": "Lead-ins and explanatory sentences without a separate change or condition."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "全チャンクを通して1つの分析にまとめた。",
+    "en": "All chunks were analyzed and merged in one integration pass."
+   }
+  }
+ }
+}

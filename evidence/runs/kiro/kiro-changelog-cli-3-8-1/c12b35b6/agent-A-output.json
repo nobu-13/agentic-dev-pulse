@@ -1,0 +1,325 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-8-1",
+ "input_sha256": "59f7a2850114791ead643eed2ca87a906f7bf5bb0f45241d1766cc07f9445045",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 3.8.1: Kiro reviewer (Preview) と、ファイル書き込みやエンドポイント変更を伴う AWS 呼び出しの承認",
+  "en": "Kiro CLI 3.8.1: Kiro reviewer (Preview) and approval for AWS calls that write files or change endpoints"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.8.1 は、設定を有効にするとプルリクエストを開く前に `/review` でブランチをレビューする Kiro reviewer (Preview) を追加します。V2 エージェントハーネスでは、引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながる可能性のある読み取り専用の AWS 呼び出しが、承認を求めるようになります。tmux でのコピー、入力の遅延、`/sessions` 検索、ACP の設定、ヘッドレス実行での MCP 起動の修正も含まれます。パッチ 3.8.2 はバグ修正と安定性の改善と説明されています。",
+  "en": "Kiro CLI 3.8.1 adds Kiro reviewer (Preview), which reviews your branch with `/review` before you open a pull request once its setting is on. In the V2 agent harness, read-only AWS calls whose arguments could write a local file or send the request to another endpoint now ask for approval. Fixes cover tmux copying, typing lag, `/sessions` search, ACP settings and MCP startup in headless runs. Patch 3.8.2 is described as bug fixes and stability improvements."
+ },
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "ask Kiro to review your branch before you open a pull request"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Then run `/review` in a git repository"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "a read-only AWS call asks for approval when its arguments could write a local file"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "now use your saved compaction and Tool Search settings"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "wait for MCP servers to connect before the first turn, up to `mcp.noInteractiveTimeout`"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "lists cloud sessions whose title matches"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "reaches your terminal's clipboard whatever your tmux `set-clipboard` setting is"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "says where the text went"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "bug fixes and stability improvements"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer (Preview) により、プルリクエストを開く前にブランチのレビューを Kiro に依頼できます。`/settings` の Features で Kiro Review (Preview) 設定を有効にして Kiro CLI を再起動し、git リポジトリで `/review` を実行します。",
+     "en": "Kiro reviewer (Preview) lets you ask Kiro to review your branch before you open a pull request. Turn on the Kiro Review (Preview) setting under Features in `/settings`, restart Kiro CLI, then run `/review` in a git repository."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 エージェントハーネスでは、読み取り専用の AWS 呼び出しの引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながる可能性がある場合（例えば `s3api get-object` の出力ファイルや `endpoint-url` パラメータ）、承認を求めるようになりました。",
+     "en": "In the V2 agent harness, a read-only AWS call now asks for approval when its arguments could write a local file or send the request to another endpoint, such as an `s3api get-object` output file or an `endpoint-url` parameter."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli acp` で開始した V3 セッションは、保存済みの圧縮と Tool Search の設定を使うようになりました。ローカルの V3 `--no-interactive` 実行は、最初のターンの前に MCP サーバーの接続を、`mcp.noInteractiveTimeout` を上限として待ちます。",
+     "en": "`kiro-cli acp` V3 sessions now use the saved compaction and Tool Search settings. Local V3 `--no-interactive` runs wait for MCP servers to connect before the first turn, up to `mcp.noInteractiveTimeout`."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "端末とセッションの修正です。tmux 3.2 以降でのコピーは、tmux の `set-clipboard` の設定にかかわらず端末のクリップボードに届き、ドラッグコピーの後は、通知がテキストの行き先、または tmux や Terminal.app でのコピー失敗の対処方法を示します。`/sessions` の検索は、多数のローカルセッションも一致する場合でも、タイトルが一致するクラウドセッションを一覧します。",
+     "en": "Terminal and session fixes: copying inside tmux 3.2 or later reaches the terminal's clipboard whatever the tmux `set-clipboard` setting is, and after a drag copy the notice says where the text went or how to fix a failed copy in tmux or Terminal.app. `/sessions` search lists cloud sessions whose title matches, even when many local sessions also match."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 3.8.2（2026-12-03）は、バグ修正と安定性の改善とのみ説明されています。",
+     "en": "Patch 3.8.2 (2026-12-03) is described only as bug fixes and stability improvements."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 エージェントハーネスでは、読み取り専用の AWS 呼び出しの引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながる可能性がある場合、承認を求めます。エントリは例として `s3api get-object` の出力ファイルと `endpoint-url` パラメータを挙げています。",
+     "en": "In the V2 agent harness, a read-only AWS call asks for approval when its arguments could write a local file or send the request to another endpoint. The entry gives an `s3api get-object` output file and an `endpoint-url` parameter as examples."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "SECURITY",
+     "HUMAN_GATE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`/review` は、プルリクエストを開く前にブランチの問題を見つける助けになる可能性があり、例えば人によるレビューの前に自動の一次確認を行いたいチームで使えます。レビューが何を確認するか、どの程度信頼できるかは、エントリに記載がありません。",
+     "en": "`/review` may help catch problems in a branch before the pull request is opened, for example in a team that wants a first automated pass before human review. The entry does not describe what the review checks or how reliable it is."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ],
+    "basis": "Follows from the line that says the review runs on your branch before you open a pull request; premise: the team reviews branches before merging; unverified: the review scope, output and accuracy.",
+    "basis_i18n": {
+     "ja": "プルリクエストを開く前にブランチをレビューするという行からの推論です。前提はチームがマージ前にブランチをレビューすることで、レビューの範囲、出力、精度は未確認です。",
+     "en": "Follows from the line that says the review runs on your branch before you open a pull request; premise: the team reviews branches before merging; unverified: the review scope, output and accuracy."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer (Preview) を使うには、`/settings` の Features で Kiro Review (Preview) 設定を有効にし、Kiro CLI を再起動して、git リポジトリで `/review` を実行します（公式に示された手順）。",
+     "en": "To use Kiro reviewer (Preview): turn on the Kiro Review (Preview) setting under Features in `/settings`, restart Kiro CLI, and run `/review` in a git repository (official)."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer (Preview) は、設定を有効にして Kiro CLI を再起動し、git リポジトリで `/review` を実行した場合に適用されます。AWS 呼び出しの承認は、V2 エージェントハーネスで、引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながる可能性のある読み取り専用の呼び出しに適用されます。`mcp.noInteractiveTimeout` の待機はローカルの V3 `--no-interactive` 実行に適用されます。",
+     "en": "Kiro reviewer (Preview) applies after the setting is on and Kiro CLI is restarted, and `/review` is run in a git repository. The AWS call approval applies in the V2 agent harness, to read-only calls whose arguments could write a local file or send the request to another endpoint. The `mcp.noInteractiveTimeout` wait applies to local V3 `--no-interactive` runs."
+    },
+    "evidence_refs": [
+     "e11",
+     "e12",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer はプレビュー機能で、設定を有効にして Kiro CLI を再起動するまで無効のままです。コピーの修正は tmux 3.2 以降が対象です。",
+     "en": "Kiro reviewer is a Preview feature that stays off until its setting is turned on and Kiro CLI is restarted. The copy fix covers tmux 3.2 or later."
+    },
+    "evidence_refs": [
+     "e11",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "出力ファイルや `endpoint-url` 引数を持つ読み取り専用の AWS 呼び出しを実行する V2 の自動化は、承認のために停止する可能性があり、無人のジョブがそのプロンプトで待機する場合があります（条件付き）。無人実行の扱いはエントリに記載がありません。",
+     "en": "A V2 automation that runs read-only AWS calls with an output file or an `endpoint-url` argument may now stop for approval, so an unattended V2 job could wait at that prompt (conditional). The entry does not say how an unattended run is handled."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Follows from the line that says such a call asks for approval; premise: the job runs unattended; unverified: whether and how an unattended V2 run is blocked.",
+    "basis_i18n": {
+     "ja": "そのような呼び出しが承認を求めるという行からの推論です。前提はジョブが無人で実行されることで、無人の V2 実行が止まるかどうか、どう止まるかは未確認です。",
+     "en": "Follows from the line that says such a call asks for approval; premise: the job runs unattended; unverified: whether and how an unattended V2 run is blocked."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながる可能性のある読み取り専用の AWS 呼び出しに対する承認プロンプトは、そのような呼び出しの実行前に人による確認を加えます。エントリは例として `endpoint-url` パラメータと `s3api get-object` の出力ファイルを挙げています。",
+     "en": "The approval prompt for read-only AWS calls whose arguments could write a local file or send the request to another endpoint adds a human check before such a call runs. The entry names the `endpoint-url` parameter and an `s3api get-object` output file as examples."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、Kiro reviewer が何を確認するか、出力がどのようなものか、パッチ 3.8.2 がバグ修正と安定性の改善以外に何を変えたかを述べていません。",
+     "en": "The entry does not say what Kiro reviewer checks, what its output looks like, or what patch 3.8.2 changed beyond bug fixes and stability improvements."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro reviewer (Preview) は、設定を有効にして Kiro CLI を再起動すると、プルリクエストを開く前に `/review` でブランチをレビューします。",
+    "en": "Kiro reviewer (Preview) reviews your branch with `/review` before you open a pull request, once its setting is on and Kiro CLI is restarted."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V2 エージェントハーネスでは、引数がローカルファイルへの書き込みや別の送信先へのリクエストにつながる可能性のある読み取り専用の AWS 呼び出しが、承認を求めるようになりました。",
+    "en": "In the V2 agent harness, read-only AWS calls whose arguments could write a local file or send the request elsewhere now ask for approval."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "このような AWS 呼び出しを使う無人の V2 ジョブは、承認プロンプトで待機する可能性があります。",
+    "en": "Unattended V2 jobs that use such AWS calls may now wait at an approval prompt."
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、最新パッチ、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, latest patch, canonical address) carry no behavior change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u14",
+    "u15"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "SSH 経由の tmux と長い返信のストリーミング中の入力の遅延の修正は、小さな使い勝手の修正です。",
+    "en": "Typing lag fixes over SSH in tmux and during long streamed replies are small usability fixes."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

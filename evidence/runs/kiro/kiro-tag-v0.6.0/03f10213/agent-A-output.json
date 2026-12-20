@@ -1,0 +1,951 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.6.0",
+ "input_sha256": "27bf15a0d6c7f49faa8821e519629e0756a067f2e516b39e9463075f71faf658",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-bb223b4d9b42-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.6.0: Python 3.12 floor, sandbox-based credential fence, selectable harnesses and AWS artifact publishing",
+  "ja": "Kiro Crew v0.6.0: Python 3.12 が下限、サンドボックスによる資格情報の遮断、選べるハーネス、AWS へのアーティファクト公開"
+ },
+ "summary": {
+  "ja": "この版は Python 3.12 を下限にし、資格情報のパスの遮断をコマンド文字列からサンドボックスの bind マスクに移した。アップグレード前に、Python のバージョン、agent.sandbox が off でないこと、無人プランの 2 時間停止を確認する。ハーネスの選択、リモート crew でのチャット、crew の顔はプレビューである。アーティファクトは AWS プロファイルと許可された公開先がある場合に自分の AWS アカウントへ公開できる。必要な IAM 権限は不明。",
+  "en": "This version sets Python 3.12 as the floor and moves the credential-path fence from command-text reading to the sandbox bind masks. Before upgrading, check the Python version, that agent.sandbox is not off, and the two-hour stop of unattended plans. Harness selection, chat on a remote crew and crew faces are previews. An artifact can be published to the user's own AWS account when an AWS profile and allowed destinations are set; the required IAM permissions are not stated."
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "a host on 3.10 or 3.11 must move up before"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "rather than using the system one, so pass `--system-python` if you"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "The command gate no longer fences credential paths"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "`agent.sandbox` in `config.json` is not `off` if you were relying on that"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "An unattended auto-run plan now stops after two hours"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "A tool pre-approved in Claude's own settings never reaches Crew's approval"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "the transcript stays local while every turn runs"
+  },
+  {
+   "ref_id": "e71",
+   "quote": "Session control is on by default**; set `agent.session_control` to false"
+  },
+  {
+   "ref_id": "e75",
+   "quote": "rises from 7200 to 14400 seconds"
+  },
+  {
+   "ref_id": "e80",
+   "quote": "now reaches 1000, where the ceiling was 200."
+  },
+  {
+   "ref_id": "e111",
+   "quote": "`kirocrew app dev <name> --confirm-out-of-install-root` grants it."
+  },
+  {
+   "ref_id": "e115",
+   "quote": "each with its own URL; the app ships off,"
+  },
+  {
+   "ref_id": "e124",
+   "quote": "local registry entry and its consent grants, never anything in AWS."
+  },
+  {
+   "ref_id": "e144",
+   "quote": "section that lists your AWS profiles without opening a secret."
+  },
+  {
+   "ref_id": "e145",
+   "quote": "Deny rules survive re-spelling, and ordinary work stops being refused**:"
+  },
+  {
+   "ref_id": "e152",
+   "quote": "fail closed unless you set `agent.sandbox` to `off`"
+  },
+  {
+   "ref_id": "e156",
+   "quote": "denied-command list are sealed"
+  },
+  {
+   "ref_id": "e176",
+   "quote": "`telemetry.enabled` set to true (off by default)."
+  },
+  {
+   "ref_id": "e188",
+   "quote": "lists stored values still holding a superseded default"
+  },
+  {
+   "ref_id": "e192",
+   "quote": "commands only from a marker file this user cannot rewrite."
+  },
+  {
+   "ref_id": "e199",
+   "quote": "Automatic knowledge folders are gone**: a folder enters the Library only"
+  },
+  {
+   "ref_id": "e211",
+   "quote": "the agent as \"the user denied this\"."
+  },
+  {
+   "ref_id": "e217",
+   "quote": "An artifact can be published to a public HTTPS URL in your own AWS"
+  },
+  {
+   "ref_id": "e219",
+   "quote": "`capabilities.publish` and `publish.allowed_destinations`"
+  },
+  {
+   "ref_id": "e236",
+   "quote": "Credentials are redacted before long text is shortened"
+  },
+  {
+   "ref_id": "e247",
+   "quote": "A script job can perform state-mutating tool calls"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【アップグレード前に確認】Python 3.12 が下限になった。Python 3.10 または 3.11 のホストは、インストールまたは更新の前に移行する必要がある。システムのパッケージマネージャーに 3.12 がない場合、すべてのインストーラーが 3.12 を自分で用意する。インストーラーのスクリプトは、システムの Python ではなく固定された CPython を用意するようになり、意図的にシステムの Python に対してビルドする場合は --system-python を渡す。",
+     "en": "[Check before upgrading] Python 3.12 is now the floor: a host on 3.10 or 3.11 must move up before installing or updating, and every installer provisions 3.12 itself when the system package manager has none. The installer script now provisions a pinned CPython rather than using the system one, so pass --system-python if you deliberately build against yours."
+    },
+    "evidence_refs": [
+     "e10",
+     "e15",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【アップグレード前に確認】コマンドゲートは、コマンド文字列を読んで資格情報のパスを遮ることをやめた。遮る役目はサンドボックスの bind マスクが担う。この文字列ゲートに頼っていた場合は、config.json の agent.sandbox が off でないことを確認する。無人の自動実行プランは 2 時間で停止するようになった。orchestrator.max_plan_duration_seconds で上げられ、0 にすると上限がなくなるが、段階ゲート付きのプランは打ち切られない。",
+     "en": "[Check before upgrading] The command gate no longer fences credential paths by reading the command text; the sandbox's bind masks are the fence now, so check that agent.sandbox in config.json is not off if you were relying on that text gate. An unattended auto-run plan now stops after two hours; orchestrator.max_plan_duration_seconds raises it and 0 removes the ceiling, and a stage-gated plan is never cut."
+    },
+    "evidence_refs": [
+     "e17",
+     "e19",
+     "e21",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プレビューとして、Claude Code、Codex、KAS をセッションを動かすハーネスとして選べる。Settings → Developer の Developer Mode（既定ではオフ）をオンにして Developer → Agent Backend で選び、各選択肢にインストール済み、このマシンにない、ゲートウェイの再起動待ちのいずれかが表示される。モニターループ、プロジェクトの変更、フォローアップカード、会話のリセットは、Kiro CLI 以外では安全側に失敗していたが、すべてのバックエンドで動く。",
+     "en": "As a preview, Claude Code, Codex and KAS are selectable harnesses for running sessions: turn on Developer Mode in Settings, Developer (off by default), then pick one under Developer, Agent Backend, where each option says whether it is installed, missing on this machine, or waiting on a gateway restart. Monitor loops, project changes, follow-up cards and conversation reset now work on every backend, where they previously failed closed outside Kiro CLI."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プレビューとして、接続した別の crew でチャットを実行できる。config.json の instances.enabled と Feature Previews の Chat on a crew（どちらも既定ではオフ）をオンにし、サイドバーの新規チャットメニューの New chat on crew でピアを選ぶ。トランスクリプトはローカルに残り、各ターンはその crew で実行される。リモートで動くセッションにはサーバーのバッジと crew の名前が付き、crew は読み込み時とタブのフォーカス時に自動接続する（既定でオン、Settings → Remote Instances → Auto-connect crews で切り替え可能）。",
+     "en": "As a preview, a chat can run on another connected crew: turn on instances.enabled in config.json and Chat on a crew in Feature Previews (both off by default), then pick the peer under New chat on crew in the sidebar's new-chat menu. The transcript stays local while every turn runs on that crew. A session that runs elsewhere carries a server badge and the crew's name, and crews connect themselves on app load and tab focus (on by default, switchable at Settings, Remote Instances, Auto-connect crews)."
+    },
+    "evidence_refs": [
+     "e38",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットでは、差分が最初は折りたたまれてファイル名と +N/-M のチップになる（Settings → Chat → Plain diffs で平文のモノスペース表示に切り替えられ、既定はオフ）。コンポーザーにはスケッチパッドと、返信を PNG にして共有する操作が加わり、フッターにはプロジェクトのブランチと未コミットのファイル数が表示される。コンテキストのしきい値スライダーは、そのセッションだけの圧縮設定になる。",
+     "en": "In chat, diffs start folded as a chip naming the file and +N/-M counts (Settings, Chat, Plain diffs, off by default, renders plain monospace text instead). The composer gains a sketch pad and a Share as image action, its footer shows the project's branch and uncommitted file count, and the context threshold slider sets compaction for that session alone."
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションでは、サイドバーの検索で、バッジの PR、レビュー、Issue からも探せる。再開したセッションは、メモリ、レッスン、スキルのブロック全体を再注入しなくなり、休止していたセッションが圧縮に達するのがかなり遅くなる。フォルダーは中で始めたチャットに自動でタグを付けられる。Collapse dormant sessions の既定は 2 日から 7 日になった。",
+     "en": "For sessions, sidebar search also finds them by the pull request, review or issue on their badge. A resumed session no longer re-injects its full memory, lessons and skills block, so an idle session that comes back reaches compaction far later. Folders can auto-tag chats started in them, and the Collapse dormant sessions picker now defaults to 7 days instead of 2."
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントは、ダッシュボード、Slack スレッド、Discord DM から自分のセッションの監視ループを開始、修正、停止できる。1 つの PR を指定したループは、その PR が動いたときだけエージェントを起こす。crew メンバーは自分のスレッドから、Claude と KAS のバックエンドでワーカーセッションに作業を振り分け、各ワーカーは作成者の信頼設定を引き継ぐ。セッション制御は既定でオンで、config.json の agent.session_control を false にするとすべてのエージェントから取り除かれる。",
+     "en": "An agent can start, revise and stop a monitoring loop on its own session from the dashboard, a Slack thread or a Discord DM, and a loop that names one pull request wakes the agent only when that pull request moves. Crew members dispatch work into worker sessions from their own thread on the Claude and KAS backends, and each worker inherits its creator's trust posture. Session control is on by default; setting agent.session_control to false in config.json withdraws it from every agent at once."
+    },
+    "evidence_refs": [
+     "e71",
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "長時間の作業の上限が上がった。agent.chat_turn_timeout_secs は 7200 から 14400 秒になり、チャットのターンは最大 4 時間動く。サブエージェントは 3 時間（agent.subagent_timeout_secs は 1800 から 10800）、最大 1000 回のツール呼び出し（agent.subagent_max_turns の上限は 200 から 1000）を使える。モニターループはゴールチップにサイクル上限を表示し、承認待ちで止まった後に再度有効になり、KAS バックエンドでも実際に有効になる。",
+     "en": "Limits for long work rose: agent.chat_turn_timeout_secs goes from 7200 to 14400 seconds so a chat turn runs up to four hours, and a sub-agent gets three hours (agent.subagent_timeout_secs from 1800 to 10800) and up to 1000 tool calls (agent.subagent_max_turns ceiling from 200 to 1000). A monitor loop shows its cycle cap on the goal chip, re-arms after stopping on an unanswered approval, and now arms on the KAS backend."
+    },
+    "evidence_refs": [
+     "e75",
+     "e80",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プレビューとして、crew に反応する顔（ゴーストのアバターを特徴ごとに作る、または画像をアップロードし、作業中、完了、失敗ごとの目、口、効果音を設定）を付けられる。Crew Members ページのメンバーのドロワーは、最近の活動、自動パトロール、起こせるスケジュールと webhook を表示する。Crew はプレビューのオプトインで、Developer Mode と Feature Previews の Crew をオンにする。",
+     "en": "As a preview, a crew can get a face that reacts: build its ghost avatar trait by trait or upload a picture, then set per-state eyes, mouth and a sound cue for working, done and failed. The member drawer on the Crew Members page shows recent activity, its auto patrol and the schedules and webhooks that can wake it. Crew is a preview opt-in: turn on Developer Mode and then Crew in Feature Previews."
+    },
+    "evidence_refs": [
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "インストール済みアプリは、Apps → Library の Launchpad グリッドに表示される。アプリはマニフェストで、permissions.jobs（画面を離れても続くサーバー側の実行）、contributes.commands（コマンドバーの行）、contributes.sessionControls（エージェントとプロジェクトのチップの隣に最大 2 つのライブコントロール）を宣言できる。アプリのインストール先の外にある UI フォルダーの開発モードは、ダッシュボードと API では拒否され、ターミナルで --confirm-out-of-install-root を付けた kirocrew app dev <name> だけが許可する。",
+     "en": "Installed apps show as a Launchpad grid under Apps, Library. An app manifest can declare permissions.jobs (server-side runs that continue when you navigate away), contributes.commands (rows in the Command Bar) and contributes.sessionControls (up to two live controls beside the agent and project chips). Dev mode for a UI folder outside an app's install is refused by the dashboard and the API, and only kirocrew app dev <name> --confirm-out-of-install-root in the terminal grants it."
+    },
+    "evidence_refs": [
+     "e111",
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "拒否された操作の扱いが変わった。ブロックされたツール呼び出しは先へ進む方法を説明し、エージェントが同じ形を再試行し続けないようにする。kirocrew doctor は Credentials セクションを表示する。拒否ルールは、引用符、エスケープ、コマンド置換、ワイルドカード表記のプログラム名で書き換えても、以前は逃れていたルールに当たる。一方、ワークツリーに対する再帰的な grep、cd に続くパイプ、バッククォートを含むヒアドキュメントは、ブロックされずに実行される。",
+     "en": "Refusals behave differently: a blocked tool call now explains the way forward so the agent stops retrying the same blocked shape, and kirocrew doctor prints a Credentials section. Deny rules reach what they used to dodge through quoting, escapes, command substitution and wildcard-spelled program names, while a recursive grep over a worktree, a cd followed by a pipe and a heredoc carrying backticks now run instead of being blocked."
+    },
+    "evidence_refs": [
+     "e145",
+     "r14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスできないホスト（armv7l、riscv64、ppc64le、s390x の Linux、prctl のない libc、Kiro CLI の内部サンドボックスをオフにした Windows）では、エージェントが実行を拒否し、安全側に失敗する。config.json で agent.sandbox を off にするか agent.sandbox_allow_unsandboxed_exec を true にした場合は除く。サンドボックス内のコマンドは、セキュリティポリシー、承認ポリシー、プロファイル、拒否コマンドの一覧を書き換えられない（すべてのサンドボックスモードで読み取り専用に封印される）。再起動で自動承認の付与が失われたときはその旨が表示される。",
+     "en": "A host that cannot sandbox refuses to run the agent and fails closed (armv7l, riscv64, ppc64le and s390x Linux, a libc without prctl, and Windows with Kiro CLI's internal sandbox off) unless agent.sandbox is set to off or agent.sandbox_allow_unsandboxed_exec to true in config.json. A sandboxed command can no longer rewrite the ceiling: the security policy, admission policy, profiles and denied-command list are sealed read-only in every sandbox mode. A restart says when it dropped an auto-approve grant."
+    },
+    "evidence_refs": [
+     "e152",
+     "e156",
+     "r14",
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "端末は 16 色の ANSI カラーをテーマから描画し、config.json の dashboard.terminal.completion.enabled を false にするとインライン補完が止まる。テーマパックはブランド（製品名、ロゴ、ファビコン）まで含めてシェル全体を置き換えられる。アーティファクトの保存時に色が固定値だと警告が出て、kirocrew artifact save は --slug で正確なハンドルを指定でき、使用済みのハンドルは名前を変えずに拒否する。",
+     "en": "The built-in terminal draws all sixteen ANSI colours from the theme, and setting dashboard.terminal.completion.enabled to false in config.json silences its inline completion menus. An installed theme pack can rebrand the whole shell, including product name, logo and favicon. Saving an artifact warns when its colours are hardcoded, and kirocrew artifact save takes --slug for an exact handle and refuses a taken one instead of renaming it."
+    },
+    "evidence_refs": [
+     "r16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "性能と計測では、すべてのターンが cron、heartbeat、サブエージェント、ワークフロー、メッセージングチャネルにわたってトークン、費用、レイテンシーを報告する（Developer Mode を有効にした Developer → Telemetry）。レイテンシーと障害率のグラフには telemetry.enabled を true にする必要があり、既定ではオフ。セマンティックメモリは約 1.2 GB 少なくなり、大きなストアでのセッション一覧は 2 倍超速くなり、資格情報のスキャンは 2.6〜2.9 倍速くなる。",
+     "en": "Every turn reports its tokens, spend and latency across cron, heartbeat, subagents, workflows and every messaging channel (Developer, Telemetry, with Developer Mode on); the latency and fault-rate charts also need telemetry.enabled set to true, off by default. Semantic memory uses about 1.2 GB less, the session list is over twice as fast on a large store, and credential scanning is 2.6 to 2.9 times faster. These are the changelog's figures and were not measured here."
+    },
+    "evidence_refs": [
+     "e176",
+     "r17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セットアップは、エージェントセッションに古すぎる Kiro CLI を検出し、Update Kiro CLI ボタンで更新を実行する。kirocrew config defaults は、置き換えられた旧デフォルトのままの保存値を一覧し、--adopt で新しいデフォルトを採用、--keep で現在の値を意図的なものとして記録する。デスクトップアプリは警告と承認の OS 通知を出し、外部管理のインストールは、このユーザーが書き換えられないマーカーファイルからのみ更新コマンドを読む。",
+     "en": "Setup catches a Kiro CLI too old for agent sessions and an Update Kiro CLI button runs the update. kirocrew config defaults lists stored values still holding a superseded default, --adopt takes the new defaults and --keep records yours as intentional. The desktop app raises OS notifications for alerts and approvals, and an externally managed install reads its update commands only from a marker file this user cannot rewrite."
+    },
+    "evidence_refs": [
+     "e188",
+     "e192",
+     "r18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自動のナレッジフォルダーはなくなり、フォルダーは追加して確認したときだけ Library に入る。古いインストールが自動登録したフォルダーは、確認するまで保留になる。ダッシュボードの各ページは失敗を明示し、再試行と Ask the agent の導線を出す。エージェント、推論強度、プロジェクト、ワークスペースの切り替えが失敗したときは、成功と報告して古い値を保つ代わりに失敗を示す。承認のタイムアウト、ターン予算の枯渇、Slack 配信の失敗は、エージェントに「ユーザーが拒否した」として届かなくなった。",
+     "en": "Automatic knowledge folders are gone: a folder enters the Library only when you add and confirm it, and a folder an older install registered by itself is held pending until you do. Every page now names a failure with Retry and an Ask the agent hand-off. Changing the agent, reasoning effort, project or workspace on a chat now says when it failed instead of reporting success and keeping the old value. An approval that timed out, an exhausted turn budget or a failed Slack delivery no longer reaches the agent as the user having denied the call."
+    },
+    "evidence_refs": [
+     "e199",
+     "e211",
+     "r19",
+     "r20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Meetings の議事録はその場で編集でき、カレンダーを設定すると開始直前の会議が準備される。MCP サーバーの保存は Kiro CLI 2.10.0 以降でセッションをリセットしなくなる。エージェントは send_message で名前を指定してチャネルにメッセージを送れ、Slack、Discord、Telegram、WhatsApp、Webex、Teams、iMessage、Feishu に届く。Telegram では /sessions で自分のセッションを検索できる。",
+     "en": "Meeting minutes are editable in place, and Meetings prepares the meeting about to start once a calendar is set. Saving an MCP server no longer resets the session on Kiro CLI 2.10.0 or newer. An agent can message a channel by name with send_message, reaching Slack, Discord, Telegram, WhatsApp, Webex, Teams, iMessage and Feishu, and /sessions in a Telegram direct message searches sessions."
+    },
+    "evidence_refs": [
+     "r12",
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "音声入力は macOS のデスクトップインストールで再び動き、ソースからのインストールは Settings → Voice → Download decoder で検証済みのデコーダーを取得できる。ダッシュボードの設定は、ポートやチャネルを変えてもリセットされないよう、ホスト側にミラーされる。",
+     "en": "Dictation works again on a macOS desktop install, and a source install can fetch a verified decoder from Settings, Voice, Download decoder. Dashboard settings are mirrored on the host so a port change or a channel switch no longer resets them."
+    },
+    "evidence_refs": [
+     "r21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正では、資格情報はあらゆる場所で長い文字列を切り詰める前に伏せ字処理されるため、切断位置にまたがる鍵が残らなくなった。拒否した場合は、そのツール呼び出しだけが拒否される。サンドボックス内のコマンドは、権限のない名前空間を制限するホストでも動き、資格情報の変数に触れるだけの通常のコマンドも実行される。スクリプトジョブは状態を変更するツール呼び出しを行える。ゲートウェイは、パッケージの更新で実行中のインストールが削除されたときに自動で再起動する。",
+     "en": "Fixes: credentials are redacted before long text is shortened anywhere, so a key straddling the cut no longer survives. Denying one tool call denies only that call. Sandboxed commands run on hosts that restrict unprivileged namespaces, and ordinary commands that merely mention a credential variable now run. A script job can perform state-mutating tool calls. The gateway restarts itself when a package update prunes the running install."
+    },
+    "evidence_refs": [
+     "e236",
+     "e247",
+     "r22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "導入文は、ハーネスを選べること、接続した別の crew でチャットを始められること、crew メンバーが自分のワーカーを振り分けられること、折りたたまれた差分と文脈を再読み込みしない再開セッション、拒否されたコマンドがエージェントに許される操作を伝えること、Python 3.12 が新しい下限であることを主な変更として挙げる。",
+     "en": "The introduction names a choice of harness, starting a chat on another connected crew, crew members dispatching workers of their own, folded diffs, resumed sessions that stop re-reading their own context, refused commands that tell the agent what it may do, and Python 3.12 as the new floor."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アーティファクトは、Publish メニューから利用者自身の AWS アカウントの公開 HTTPS URL に公開できる。これには AWS プロファイルと capabilities.publish、publish.allowed_destinations が必要で、既定の公開先にはならない。",
+     "en": "An artifact can be published to a public HTTPS URL in the user's own AWS account from its Publish menu. This needs an AWS profile plus capabilities.publish and publish.allowed_destinations, and it is never the default destination."
+    },
+    "evidence_refs": [
+     "e217",
+     "e219",
+     "r23"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "HUMAN_GATE",
+     "OPS_AUTOMATION"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "AWS Control は Overview から始まり、アカウント、キーの状態、ドライブ使用量、当月の費用、ライブリンク、バックアップのスケジュールを示す。このアプリは既定でオフで、Apps → Library から有効にする。間違って登録したアカウントは行のメニューから外せるが、削除されるのはローカルのレジストリエントリと同意の付与だけで、AWS 側には何も及ばない。",
+     "en": "AWS Control opens on an Overview naming accounts, key health, drive use, month-to-date spend, live links and the backup schedule. The app ships off and is enabled from Apps, Library. An account registered by mistake can be removed from its row's menu, which drops only the local registry entry and its consent grants, never anything in AWS."
+    },
+    "evidence_refs": [
+     "e115",
+     "e124",
+     "r11"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "IAC",
+     "OPS_AUTOMATION"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "kirocrew doctor の Credentials セクションは、秘密を開かずに AWS プロファイルを一覧する。",
+     "en": "The Credentials section of kirocrew doctor lists AWS profiles without opening a secret."
+    },
+    "evidence_refs": [
+     "e144"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "大きな目標を複数のワーカーに分けたい場合や、数時間かかる実行を任せたい場合に、ワーカーの振り分けと引き上げられた時間上限が使える。複数のマシンの crew を 1 つのダッシュボードから使いたい場合は、プレビューの Chat on a crew が候補になる。",
+     "en": "Dispatching workers and the raised time limits suit splitting a large goal or leaving a run for hours, and the preview Chat on a crew is a candidate for people who want crews on several machines from one dashboard."
+    },
+    "evidence_refs": [
+     "r7",
+     "e75",
+     "e38"
+    ],
+    "basis": "Basis: the cited lines describe worker dispatch, the four-hour turn limit and the peer-crew chat. Premise: the user has such workloads or several machines. Reasoning: the features address those cases. Scope: as described; the remote chat is a preview behind two switches. Unverified: reliability over long runs.",
+    "basis_i18n": {
+     "ja": "根拠：引用箇所は、ワーカーの振り分け、4 時間のターン上限、ピア crew でのチャットを述べる。前提：利用者にそのような作業や複数のマシンがある。推論：これらの機能はその場面に対応する。適用範囲：記載どおり。リモートチャットは 2 つのスイッチの後ろにあるプレビュー。未確認：長時間実行での信頼性。",
+     "en": "Basis: the cited lines describe worker dispatch, the four-hour turn limit and the peer-crew chat. Premise: the user has such workloads or several machines. Reasoning: the features address those cases. Scope: as described; the remote chat is a preview behind two switches. Unverified: reliability over long runs."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】Python 3.10 または 3.11 のホストは、インストールまたは更新の前に Python 3.12 以上へ移行する。",
+     "en": "[Official] A host on Python 3.10 or 3.11 must move up to 3.12 or newer before installing or updating."
+    },
+    "evidence_refs": [
+     "e10",
+     "r2"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】意図的にシステムの Python に対してビルドする場合は、インストーラーに --system-python を渡す。",
+     "en": "[Official] If you deliberately build against the system Python, pass --system-python to the installer."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】コマンドゲートの文字列による遮断に頼っていた場合は、config.json の agent.sandbox が off でないことを確認する。",
+     "en": "[Official] If you relied on the command gate's text-based fence, check that agent.sandbox in config.json is not off."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】無人の自動実行プランが 2 時間で止まるのを変えるには、config.json の orchestrator.max_plan_duration_seconds を使う。段階ゲート付きのプランは打ち切られない。",
+     "en": "[Official] To change the two-hour stop of an unattended auto-run plan, use orchestrator.max_plan_duration_seconds in config.json; a stage-gated plan is never cut."
+    },
+    "evidence_refs": [
+     "e21",
+     "r2"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】置き換えられたデフォルトのままの保存値は kirocrew config defaults で一覧でき、--adopt で新しいデフォルトを採用、--keep で現在の値を意図的なものとして記録できる。",
+     "en": "[Official] kirocrew config defaults lists stored values still holding a superseded default; --adopt takes the new defaults and --keep records yours as intentional."
+    },
+    "evidence_refs": [
+     "e188"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】アーティファクトの AWS への公開を使うには AWS プロファイルと capabilities.publish、publish.allowed_destinations が必要である。",
+     "en": "[Official] Publishing an artifact to AWS needs an AWS profile plus capabilities.publish and publish.allowed_destinations."
+    },
+    "evidence_refs": [
+     "e217",
+     "e219"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "【方法は未確認】agent.sandbox_allow_unsandboxed_exec を true にする、または agent.sandbox を off にする設定は、サンドボックスできないホストでエージェントを動かすための記載されたオプションだが、保護を外す設定である。使う場合は、保護がなくなることを理解した上で、対象のホストだけに限る。具体的な推奨はこのエントリには書かれていない。",
+     "en": "[Method unconfirmed] Setting agent.sandbox_allow_unsandboxed_exec to true or agent.sandbox to off is the documented way to run the agent on a host that cannot sandbox, but it removes a protection. If used, limit it to the host concerned and understand that the protection is gone; the entry gives no further recommendation."
+    },
+    "evidence_refs": [
+     "e152",
+     "r14"
+    ],
+    "basis": "Basis: the quoted line states the host fails closed unless one of these settings is applied. Premise: a host that cannot sandbox must still run the agent. Reasoning: the settings remove sandbox protection, so scope and awareness matter. Scope: hosts that cannot sandbox. Unverified: any compensating control the entry recommends.",
+    "basis_i18n": {
+     "ja": "根拠：引用行は、いずれかの設定を適用しない限りホストが安全側に失敗すると述べる。前提：サンドボックスできないホストでもエージェントを動かす必要がある。推論：これらの設定はサンドボックスの保護を外すので、適用範囲の限定と理解が重要になる。適用範囲：サンドボックスできないホスト。未確認：エントリが推奨する代替の統制。",
+     "en": "Basis: the quoted line states the host fails closed unless one of these settings is applied. Premise: a host that cannot sandbox must still run the agent. Reasoning: the settings remove sandbox protection, so scope and awareness matter. Scope: hosts that cannot sandbox. Unverified: any compensating control the entry recommends."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "4 時間のターン上限とサブエージェントの上限は、config.json の agent.chat_turn_timeout_secs、agent.subagent_timeout_secs、agent.subagent_max_turns を使う構成に関係する。",
+     "en": "The four-hour turn limit and the sub-agent limits concern setups that use agent.chat_turn_timeout_secs, agent.subagent_timeout_secs and agent.subagent_max_turns in config.json."
+    },
+    "evidence_refs": [
+     "e75",
+     "e80"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ハーネスの選択、リモート crew でのチャット、crew の顔は、Developer Mode や Feature Previews をオンにした場合のプレビューで、既定ではオフ。AWS Control も既定ではオフ。",
+     "en": "Harness selection, chat on a remote crew and crew faces are previews that apply once Developer Mode or Feature Previews is on, and AWS Control also ships off."
+    },
+    "evidence_refs": [
+     "r3",
+     "e38",
+     "e115",
+     "r9",
+     "r11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Claude の設定で事前承認されたツールは Crew の承認経路に届かないため、その呼び出しには Crew の拒否ルールと監査ログが及ばない。Codex はサンドボックスがオフのとき起動を拒否する。",
+     "en": "A tool pre-approved in Claude's own settings never reaches Crew's approval path, so Crew's deny rules and audit log do not see that call; Codex refuses to start while the sandbox is off."
+    },
+    "evidence_refs": [
+     "e29",
+     "r3"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "AWS への公開は既定の公開先ではなく、公開先は publish.allowed_destinations で許可されたものに限られる。",
+     "en": "Publishing to AWS is never the default destination, and destinations are limited to those allowed by publish.allowed_destinations."
+    },
+    "evidence_refs": [
+     "e219",
+     "r21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Dev mode の外部 UI フォルダーは、ダッシュボードと API からは許可できず、ターミナルのコマンドだけが許可する。",
+     "en": "Dev mode for an out-of-install UI folder cannot be granted from the dashboard or the API, only from the terminal command."
+    },
+    "evidence_refs": [
+     "e111"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "互換性に影響する変更：Python 3.12 が下限、インストーラーが固定の CPython を用意、コマンドゲートの文字列による遮断の廃止、無人プランの 2 時間停止、ターンとサブエージェントの上限の引き上げ、自動ナレッジフォルダーの廃止、置き換えられたデフォルト、サンドボックスできないホストでの実行拒否。",
+     "en": "Compatibility-relevant changes: Python 3.12 floor, the installer's pinned CPython, the text-based credential fence removed, the two-hour stop of unattended plans, raised turn and sub-agent limits, automatic knowledge folders removed, superseded defaults, and refusal to run on hosts that cannot sandbox."
+    },
+    "evidence_refs": [
+     "r2",
+     "r8",
+     "r14",
+     "e199",
+     "r18"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保護が弱まる、または変わる点：コマンドゲートが文字列で資格情報のパスを遮ることをやめ、サンドボックスの bind マスクに移った。agent.sandbox を off にすると、この遮断は働かない。Claude で事前承認されたツールは Crew の承認経路を通らない。",
+     "en": "Protections that weaken or change: the command gate no longer fences credential paths by text and relies on the sandbox bind masks, which do not apply when agent.sandbox is off, and a tool pre-approved in Claude's own settings bypasses Crew's approval path."
+    },
+    "evidence_refs": [
+     "e17",
+     "e19",
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保護が強まる点：サンドボックス内のコマンドはセキュリティポリシーと拒否コマンドを書き換えられず、拒否ルールは書き換えた表記でも当たり、サンドボックスできないホストは実行を拒否し、資格情報は切り詰め前に伏せ字処理され、承認拒否はそのツール呼び出しだけに及ぶ。",
+     "en": "Protections strengthened: sandboxed commands cannot rewrite the security policy or denied-command list, deny rules reach re-spelled commands, hosts that cannot sandbox refuse to run, credentials are redacted before truncation, and a denial applies only to that tool call."
+    },
+    "evidence_refs": [
+     "e156",
+     "e145",
+     "e152",
+     "e236"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "アーティファクトの AWS への公開に必要な IAM 権限、公開先のリソース、費用、公開の取り消し方法は、このエントリには書かれていない。",
+     "en": "The IAM permissions, the target resources, the cost and the way to unpublish for AWS artifact publishing are not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "無人プランの上限を 0 にした場合の影響や、他の保護との関係は、このエントリからは判断できない。",
+     "en": "The effect of setting the unattended-plan ceiling to 0, and its relation to other protections, cannot be determined from this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Claude Code、Codex、KAS の各ハーネスで、どの Crew の保護が効かなくなるかの全体像は、挙げられた例以外は判断できない。",
+     "en": "Beyond the examples given, the full set of Crew protections that do not apply on the Claude Code, Codex and KAS harnesses cannot be determined from this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "各チャンクを順に分析し、最後に変更点と条件を統合した。",
+    "en": "Each chunk was analyzed in turn and the changes and conditions were merged in a final pass."
+   }
+  }
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 5,
+   "last_line": 11,
+   "range_sha256": "91a177808755ca24ae4db0c38d37b3fd950999968e13b3d59cf0b1b73f8f2ef9"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 13,
+   "last_line": 28,
+   "range_sha256": "ff601c2144501f98d4c31b2b64aa8f917c728f1a7c674a28e1782f45b1553cf5"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 30,
+   "last_line": 40,
+   "range_sha256": "a698f614611ac2a95de23332c67e3bc315d40212f89e01088e01d7122a8f9c8d"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 42,
+   "last_line": 52,
+   "range_sha256": "f2542041131d5751306eade9eb4dfceb0a08b67bb1237aa3f6b2df0b57a8c1be"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 54,
+   "last_line": 65,
+   "range_sha256": "6f1345899803c2f6ac42b03a3fef4c8ab6fe1b4edf46f817d5e64e8bbc3ba6f0"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 67,
+   "last_line": 75,
+   "range_sha256": "4986b9b2b32274ae0f60c3f70f92e3d6ae527f000da9b5814da766efc3b5eeb3"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 77,
+   "last_line": 87,
+   "range_sha256": "1e58acb68964ec6d4d2bb24caf766fb4379f50e011009c910b874ba86bc0d1a7"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 89,
+   "last_line": 100,
+   "range_sha256": "cbec8d9fad82f0cc3d1f55172a03f2e201b8222deda4af03056650bc2a021e74"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 102,
+   "last_line": 115,
+   "range_sha256": "4a728eebaaa896d48eeecbac3392a37a342424f786a6c6ac41a8e4cdcfec4c17"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 117,
+   "last_line": 132,
+   "range_sha256": "9ea586c2896ce117917966a6125e3e8b1e6919561a4ad7b4655a88c784028f1a"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 134,
+   "last_line": 147,
+   "range_sha256": "6713d7d9ec69d5623a27951ec85a770a6be584b0e4cf675f8f6f9c70db5002e3"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 149,
+   "last_line": 157,
+   "range_sha256": "4f561e22a18e784a95d6a32f0a3e44988f3cd5c52ce969799a62d687f1e0a15a"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 159,
+   "last_line": 167,
+   "range_sha256": "7638aa4cf91eaf7ddb95ebed811fd6c439373e5ba725e785de7884c63145aed5"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 169,
+   "last_line": 182,
+   "range_sha256": "e2b82b219f4f687c117d5c8bdc96abc9a899c6431423271b1bf2013fbe9b8fc7"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 184,
+   "last_line": 192,
+   "range_sha256": "26a599d5f58c5316604d263edecd8994a51d8e8d9843f2e7fd54b8ae69aeb582"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 194,
+   "last_line": 204,
+   "range_sha256": "55199cbb672c5daff94de32bfa66bec5c81808dbbf1d129a9a41d02b32e78252"
+  },
+  {
+   "ref_id": "r17",
+   "source": "changelog",
+   "first_line": 206,
+   "last_line": 217,
+   "range_sha256": "4ecd5a6cb94f84cad39da4853e59e3097c7c61515eb1dead3d7c26e4adae8c1e"
+  },
+  {
+   "ref_id": "r18",
+   "source": "changelog",
+   "first_line": 219,
+   "last_line": 229,
+   "range_sha256": "eb229754d02c09c244b67998dc32d9dc8b73f1a20579c148b5d397eb4d4bb624"
+  },
+  {
+   "ref_id": "r19",
+   "source": "changelog",
+   "first_line": 231,
+   "last_line": 240,
+   "range_sha256": "3db5bba2ffd37bc29701430694d279c4adaffbc81ea6cb92f217226fabf01b05"
+  },
+  {
+   "ref_id": "r20",
+   "source": "changelog",
+   "first_line": 242,
+   "last_line": 252,
+   "range_sha256": "40d6f52eab5a1f5ccf31d6f7f4dff9a70455b24396c4fc0572bfa305caf410fd"
+  },
+  {
+   "ref_id": "r21",
+   "source": "changelog",
+   "first_line": 254,
+   "last_line": 266,
+   "range_sha256": "7401c3f775694031245c43c8f08f5520eccf4e2feba1ae0f36f3d89462959cfb"
+  },
+  {
+   "ref_id": "r22",
+   "source": "changelog",
+   "first_line": 268,
+   "last_line": 313,
+   "range_sha256": "fea612ff3c9aef84641ae6c4db771f6fb6ce419c800c1de417ae714cfa471169"
+  },
+  {
+   "ref_id": "r23",
+   "source": "changelog",
+   "first_line": 260,
+   "last_line": 263,
+   "range_sha256": "f4a0b312e07e0d9e7e8db3cc8d5f801e412cf68708e420da68ba4c7542edc6f1"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Python 3.12 が下限になった。3.10 または 3.11 のホストは、インストールまたは更新の前に移行する。インストーラーは固定の CPython を用意する。",
+    "en": "Python 3.12 is now the floor: hosts on 3.10 or 3.11 must move up before installing or updating, and the installer provisions a pinned CPython."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "コマンドゲートは文字列で資格情報のパスを遮らなくなり、サンドボックスの bind マスクが担う。agent.sandbox が off でないか確認する。",
+    "en": "The command gate no longer fences credential paths by text; the sandbox bind masks do. Check that agent.sandbox is not off."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-3",
+    "security-considerations-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "無人の自動実行プランは 2 時間で停止する。orchestrator.max_plan_duration_seconds で変更でき、段階ゲート付きは打ち切られない。",
+    "en": "An unattended auto-run plan now stops after two hours; orchestrator.max_plan_duration_seconds changes it and a stage-gated plan is never cut."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サンドボックスできないホストではエージェントの実行が拒否される。off などの設定で回避できるが、保護が外れる。",
+    "en": "A host that cannot sandbox refuses to run the agent; settings can override this but remove the protection."
+   },
+   "claim_ids": [
+    "specific-changes-12",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "アーティファクトは、AWS プロファイルと許可された公開先がある場合に、自分の AWS アカウントの公開 HTTPS URL に公開できる。既定の公開先ではない。",
+    "en": "An artifact can be published to a public HTTPS URL in the user's own AWS account when an AWS profile and allowed destinations are set; it is never the default."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "how-to-use-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "AWS Control は既定でオフで、Apps → Library から有効にする。アカウントを外してもローカルの登録と同意だけが消え、AWS 側には何も及ばない。",
+    "en": "AWS Control ships off and is enabled from Apps, Library; removing an account drops only the local entry and consent grants, never anything in AWS."
+   },
+   "claim_ids": [
+    "aws-developer-impact-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "チャットターンは最大 4 時間、サブエージェントは 3 時間・1000 回のツール呼び出しまで動く。",
+    "en": "A chat turn runs up to four hours and a sub-agent up to three hours and 1000 tool calls."
+   },
+   "claim_ids": [
+    "specific-changes-8"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

@@ -1,0 +1,403 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-7-43",
+ "input_sha256": "f167ebb328c9052c71b091ccaa69016c572137bb9d614c9256d8394d448a58e3",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-556903ba3ac2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.7.43: Dev container reopen offer, all-memory view, MCP call time limits and sandbox rule change",
+  "ja": "Kiro IDE 1.7.43: dev container の再オープン提案、全メモリー表示、MCP 呼び出しの制限時間、サンドボックスのルール変更"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.7.43 offers Reopen in Container as soon as a dev container configuration appears, lists every stored memory in the Memories view (filter Applies to to This workspace to narrow it), ends unresponsive MCP tool calls with an error (`requestTimeout` sets the limit), and adds the `kiroAgent.steering.sizeWarnings` setting. With the sandbox on, a `.env.*` deny or ask rule no longer keeps sandboxed shell commands out of the workspace, and those commands can read matching files.",
+  "ja": "Kiro IDE 1.7.43 では、dev container の設定が現れるとすぐに Reopen in Container を提案し、Memories ビューに保存済みのすべてのメモリーを表示します (Applies to を This workspace にすると絞り込めます)。応答しない MCP ツール呼び出しはエラーで終了し (`requestTimeout` で制限を設定)、`kiroAgent.steering.sizeWarnings` 設定も追加されました。サンドボックスが有効な場合、`.env.*` の deny または ask ルールがサンドボックス内のシェルコマンドをワークスペースから締め出すことはなくなり、それらのコマンドは該当ファイルを読み取れます。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "If Docker Desktop isn't running, Kiro can start it for you and keep opening the container."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "lists every memory Kiro has stored, including memories for repositories that aren't open in the window"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "An MCP tool call that stops responding now ends with an error instead of holding your turn, and the server stays connected."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Hide the warning about large always-included steering files with the `kiroAgent.steering.sizeWarnings` setting"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "no longer forces a consent screen that some tenants refuse"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "now asks for the scopes in `oauthScopes`"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Kiro now asks you to sign in"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "also tells the MCP server to cancel the tool call it's running"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "now appear instead of being cancelled"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "no longer makes every chat request fail"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "now starts at that version"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "no longer stays open after its chat's agent restarts"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "no longer marks a spec task complete while one of its required sub-tasks is open"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Trusting a workspace now applies to chats already open in that window"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "no longer keeps shell commands out of the whole workspace. The rule still applies to Kiro's file tools, but sandboxed shell commands can read matching files."
+  },
+  {
+   "ref_id": "e28",
+   "quote": "keeps the stopped prompt and any partial reply in the conversation"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "開いているフォルダーに dev container の設定が現れると、Kiro の agent や他のツールがウィンドウを開いた後にそのファイルを書いた場合でも、Kiro はすぐに Reopen in Container を提案します。Docker Desktop が起動していない場合、Kiro はそれを起動してコンテナーを開く処理を続けられます。それでも Docker が応答しない場合は、確認できた内容を伝え、次の手順を 1 つ提案します。",
+     "en": "When a dev container configuration appears in an open folder, Kiro now offers Reopen in Container right away, even when Kiro's agent or another tool wrote the file after the window opened. If Docker Desktop is not running, Kiro can start it and keep opening the container; if Docker still does not answer, Kiro says what it found and offers one next step."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Memories ビューに、ウィンドウで開いていないリポジトリのものを含め、Kiro が保存したすべてのメモリーが表示されるようになり、1 か所で確認と削除ができます。Applies to フィルターを This workspace に設定すると、現在のウィンドウが使うメモリーのみが表示されます。",
+     "en": "The Memories view now lists every memory Kiro has stored, including memories for repositories that are not open in the window, so you can review and delete them in one place. Setting the Applies to filter to This workspace shows only the memories the current window uses."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "応答しなくなった MCP ツール呼び出しは、ターンを占有せずエラーで終了し、サーバーの接続は維持されます。サーバーの `requestTimeout` で制限を指定できます。`kiroAgent.steering.sizeWarnings` 設定で、常時含める大きな steering ファイルに関する警告を非表示にできます。",
+     "en": "An MCP tool call that stops responding now ends with an error instead of holding your turn, and the server stays connected. `requestTimeout` on a server sets its limit. The `kiroAgent.steering.sizeWarnings` setting hides the warning about large always-included steering files."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP のサインインと呼び出しの修正: Microsoft Entra ID のマルチテナント認証局へのサインインが強制的な同意画面なしで完了します。サーバーが別のスコープを示していても、サインインは `oauthScopes` のスコープを要求します。サーバーが保存済みのサインインを受け付けなくなると、Kiro はサインインを求めます。ターンを停止すると実行中のツール呼び出しのキャンセルが MCP サーバーに伝わります。Power の MCP サーバーが呼び出し中に求めるフォームやリンクは、キャンセルされず表示されます。チャットのエージェントが再起動した後に質問カードが開いたままになることもなくなりました。",
+     "en": "MCP sign-in and call fixes: a Microsoft Entra ID multi-tenant authority sign-in completes without a forced consent screen; sign-in asks for the scopes in `oauthScopes` even when the server names different scopes; Kiro asks you to sign in when a server no longer accepts a saved sign-in; stopping a turn tells the MCP server to cancel the running tool call; forms and links that a Power's MCP server asks for during a call appear instead of being cancelled; and a question card no longer stays open after its chat's agent restarts."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e19",
+     "e20",
+     "e21",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "複数の形を組み合わせた入力スキーマを持つ MCP ツールが、すべてのチャットリクエストを失敗させることはなくなりました。パッケージのバージョンをレジストリが示す MCP サーバーは、そのバージョンで起動します。",
+     "en": "An MCP tool whose input schema combines several shapes no longer makes every chat request fail, and an MCP server from a registry that lists a version for its package now starts at that version."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "必須のサブタスクが未完了の間、Kiro は spec タスクを完了としてマークしなくなりました。ワークスペースを信頼する設定が、そのウィンドウで既に開いているチャットにも適用されます。ターンを停止して新しいメッセージを送った後も、停止したプロンプトと部分的な応答が会話に残ります。",
+     "en": "Kiro no longer marks a spec task complete while one of its required sub-tasks is open. Trusting a workspace now applies to chats already open in that window. After you stop a turn and send a new message, Kiro keeps the stopped prompt and any partial reply in the conversation."
+    },
+    "evidence_refs": [
+     "e25",
+     "e26",
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスが有効な場合、`.env.*` などのファイル名パターンに対する deny または ask ルールが、シェルコマンドをワークスペース全体から締め出すことはなくなりました。このルールは Kiro のファイルツールには引き続き適用されますが、サンドボックス内のシェルコマンドは該当するファイルを読み取れます。",
+     "en": "With the sandbox on, a deny or ask rule for a file name pattern such as `.env.*` no longer keeps shell commands out of the whole workspace. The rule still applies to Kiro's file tools, but sandboxed shell commands can read matching files."
+    },
+    "evidence_refs": [
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーには AWS のサービス名がありません。Docker Desktop、Microsoft Entra ID、MCP の変更は AWS との関連なしに説明されており、エントリーから AWS への影響は判断できません。",
+     "en": "The entry names no AWS service. Docker Desktop, Microsoft Entra ID and the MCP changes are described without an AWS link, so no AWS impact is determined from the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Memories ビューの変更は、各リポジトリを開かずに、他のリポジトリ向けに保存されたメモリーを 1 か所で確認し削除するのに役立ちます。",
+     "en": "The Memories view change helps you review and delete memories stored for other repositories in one place without opening each repository."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式に記載された操作: MCP サーバーのツール呼び出しの制限を選ぶには `requestTimeout` を設定し、steering サイズの警告を隠すには `kiroAgent.steering.sizeWarnings` を設定し、現在のウィンドウが使うメモリーだけを表示するには Applies to フィルターを This workspace に設定します。",
+     "en": "Official action: set `requestTimeout` on an MCP server to choose its tool call limit, set `kiroAgent.steering.sizeWarnings` to hide the steering size warning, and set the Applies to filter to This workspace to see only the memories the current window uses."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "方法は未確認: このエントリーは、サンドボックス内で実行するシェルコマンドに対して `.env.*` などのファイル名パターンルールを有効に保つ方法も、`kiroAgent.steering.sizeWarnings` に設定する値も示していません。",
+     "en": "Method unconfirmed: the entry does not say how to keep a file name pattern rule such as `.env.*` effective for shell commands that run in the sandbox, nor the value to set for `kiroAgent.steering.sizeWarnings`."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`.env.*` の変更は、サンドボックスが有効な場合のみ適用され、ファイル名パターンに対する deny または ask ルールが対象です。メモリーのフィルター変更は Memories ビューの Applies to フィルターに関するものです。dev container の提案は、開いているフォルダーに dev container の設定が現れた場合に適用されます。",
+     "en": "The `.env.*` change applies only with the sandbox on and concerns deny or ask rules for file name patterns. The Memories filter change applies to the Applies to filter in the Memories view. The dev container offer applies when a dev container configuration appears in an open folder."
+    },
+    "evidence_refs": [
+     "e27",
+     "e12",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`.env.*` などのパターンに対する deny または ask ルールは Kiro のファイルツールには引き続き適用されますが、サンドボックスが有効な場合、サンドボックス内のシェルコマンドは該当ファイルを読み取れます。したがって、サンドボックス内で実行するシェルコマンドに対しては、このルールは遮断になりません。",
+     "en": "A deny or ask rule for a pattern such as `.env.*` still applies to Kiro's file tools, but with the sandbox on, sandboxed shell commands can read matching files. The rule is therefore not a barrier for shell commands run in the sandbox."
+    },
+    "evidence_refs": [
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "サンドボックス内のシェルコマンドによる `.env.*` ファイルの読み取りを deny または ask ルールで防いでいるプロジェクトでは、エントリーにサンドボックス内のシェルコマンドが該当ファイルを読み取れると書かれているため、別の対策が必要になる可能性があります。",
+     "en": "Projects that rely on a deny or ask rule for `.env.*` files to stop sandboxed shell commands from reading them may need another control, because the entry says sandboxed shell commands can read matching files."
+    },
+    "evidence_refs": [
+     "e27"
+    ],
+    "basis": "Basis: the entry line on the sandbox and file name pattern rules. Premise: a project uses such a rule to keep secret files from shell commands. Reasoning: if sandboxed shell commands can read matching files, the rule no longer protects them from those commands. Scope: shell commands run with the sandbox on. Unverified: which alternative control is available.",
+    "basis_i18n": {
+     "ja": "根拠: サンドボックスとファイル名パターンルールに関するエントリーの行。前提: プロジェクトが機密ファイルをシェルコマンドから守るためにこのようなルールを使っている。推論: サンドボックス内のシェルコマンドが該当ファイルを読み取れるなら、このルールはそのコマンドに対する保護になりません。範囲: サンドボックスを有効にして実行するシェルコマンド。未確認: 利用できる代替の対策。",
+     "en": "Basis: the entry line on the sandbox and file name pattern rules. Premise: a project uses such a rule to keep secret files from shell commands. Reasoning: if sandboxed shell commands can read matching files, the rule no longer protects them from those commands. Scope: shell commands run with the sandbox on. Unverified: which alternative control is available."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスが有効な場合、サンドボックス内のシェルコマンドは `.env.*` の deny または ask ルールに該当するファイルを読み取れます。ルール自体は Kiro のファイルツールには引き続き適用されます。ワークスペースを信頼する設定は、そのウィンドウで既に開いているチャットにも適用されます。",
+     "en": "With the sandbox on, sandboxed shell commands can read files matching a `.env.*` deny or ask rule, although the rule still applies to Kiro's file tools. Trusting a workspace now applies to chats already open in that window."
+    },
+    "evidence_refs": [
+     "e27",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーは、MCP サーバーの既定のツール呼び出し制限も、サンドボックスの変更が `.env.*` などのファイル名パターン以外のルールにも当てはまるかどうかも述べていません。",
+     "en": "The entry does not give the default tool call limit for MCP servers, and does not say whether the sandbox change applies to rules other than file name patterns such as `.env.*`."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースのヘッダー行 (製品、バージョン、公開日、正規アドレス) で、利用者の挙動を変える内容はありません。",
+    "en": "Release header lines (product, version, release date, canonical address) carry no behavior change for a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "概要の文は後続の節で詳しく説明される変更を言い換えたもので、新しい条件を追加していません。",
+    "en": "The overview sentence restates the changes that the following sections describe in detail and adds no new condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u27",
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "レイアウトの修正 (2 つ以上のビューがある場合のセカンダリーサイドバーのタイトルとタブ、更新保留中の Agent Focus ボタンの位置) で、動作、権限、既定値は変わりません。",
+    "en": "Layout corrections (the secondary side bar title and tabs with two or more views, and the Agent Focus button position with an update pending) change no behavior, permission or default."
+   }
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "With the sandbox on, sandboxed shell commands can read files matching a `.env.*` deny or ask rule; the rule still applies to Kiro's file tools.",
+    "ja": "サンドボックスが有効な場合、サンドボックス内のシェルコマンドは `.env.*` の deny または ask ルールに該当するファイルを読み取れます。ルールは Kiro のファイルツールには引き続き適用されます。"
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Unresponsive MCP tool calls now end with an error and `requestTimeout` sets the limit per server.",
+    "ja": "応答しない MCP ツール呼び出しはエラーで終了し、`requestTimeout` でサーバーごとに制限を設定できます。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The Memories view lists all stored memories; Applies to set to This workspace shows only the current window's memories.",
+    "ja": "Memories ビューには保存済みのすべてのメモリーが表示され、Applies to を This workspace にすると現在のウィンドウのメモリーだけが表示されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro offers Reopen in Container as soon as a dev container configuration appears in an open folder.",
+    "ja": "開いているフォルダーに dev container の設定が現れると、Kiro はすぐに Reopen in Container を提案します。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

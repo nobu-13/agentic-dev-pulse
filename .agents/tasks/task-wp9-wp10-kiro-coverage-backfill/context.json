@@ -1,0 +1,28 @@
+{
+  "project_type": "Python CLI pipeline (adp) + static site, Agentic Dev Pulse",
+  "language": "Python 3.11",
+  "build_system": "none; run with PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src from repo root",
+  "test_framework": "pytest (pytest.ini, conftest.py, tests/)",
+  "build_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -m adp.cli --help (no build step); site checks per .github/workflows/build.yml",
+  "test_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src timeout 1800 python3 -m pytest -q -x (~6472 passed, 1 skipped at 97af330; run as one foreground call)",
+  "verification_instructions": "Follow .github/workflows/build.yml jobs python, site, publication-check",
+  "snapshot_or_generated_files": "data/site-data and docs/ops results dirs; see README/docs/ops",
+  "setup_instructions": "none beyond python3.11",
+  "environment_constraints": "Branch feat/phase2-kiro-information-pipeline; commit locally, no amend/force/push. Do not touch main, production, AI-DLC sources/config/data/scheduled tasks. Never read or print tokens; tests use fake runners, never real gh. Background processes die when tool call returns. Protected read-only dirs: wp8b-pilot1-run*, wp8b-pilot2-run*, wp8b-offline-check, p2cfg, wp8b-budgetfix-check, wp8b-evsel-check. kiro.dev reachable by HTTP in this sandbox.",
+  "contribution_requirements": "No new audit infra/ledger/receipt/trust anchor; keep Quality/Candidate/Delivery/Human gates; no falsified permission records",
+  "key_patterns": "sources.json registry, packages/kiro/package.json, src/adp/kiro_cli.py, backfill.py + backfill-* CLI, net_transport.py, github_source.GitHubSourceClient",
+  "relevant_files": [
+    "sources.json",
+    "packages/kiro/package.json",
+    "packages/kiro/scope-policy.json",
+    "src/adp/kiro_cli.py",
+    "src/adp/backfill.py",
+    "src/adp/generator_contracts.py",
+    "docs/design/phase-2/source-classification.md",
+    "docs/design/phase-2/collection-policy.md",
+    "docs/ops/wp8b-pilot1-terms-check.md",
+    "docs/ops/scheduled-task-parameters/kiro.json",
+    "docs/ops/agentic-analysis-instructions.md"
+  ],
+  "directory_structure": "src/adp, tests, docs/{design,ops,evidence}, packages/kiro, data, site"
+}

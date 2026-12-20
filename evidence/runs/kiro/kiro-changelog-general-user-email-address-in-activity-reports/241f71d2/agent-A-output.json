@@ -1,0 +1,222 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-general-user-email-address-in-activity-reports",
+ "input_sha256": "be0f8d1d39cdecf5a2649cb9564c62d9715e7bccdb3e356756c2307f8b66ba29",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-424837be59d7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro daily user activity report adds a User_Email column, so admins no longer map user IDs to emails by hand",
+  "ja": "Kiro の日次ユーザーアクティビティレポートに User_Email 列が追加、管理者がユーザー ID とメールを手作業で突き合わせる必要が減少"
+ },
+ "summary": {
+  "ja": "日次ユーザーアクティビティレポートに、各ユーザーのメールアドレスを示す `User_Email` 列が加わりました。S3 バケットへ届く CSV で、`UserId`、`Subscription_Tier`、`Total_Messages` などの既存の項目と並びます。企業の管理者は、ユーザー ID を別のディレクトリと突き合わせる必要がなくなります。",
+  "en": "The daily user activity report now includes a `User_Email` column with each user's email address, shown next to fields such as `UserId`, `Subscription_Tier` and `Total_Messages` in the CSV delivered to your S3 bucket. Enterprise admins no longer need to cross-reference user IDs with a separate directory."
+ },
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "The email appears alongside existing fields like `UserId`, `Subscription_Tier`, and `Total_Messages` in the CSV delivered to your S3 bucket."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "日次ユーザーアクティビティレポートに、各ユーザーのメールアドレスを示す `User_Email` 列が加わりました。",
+     "en": "The daily user activity report now includes a `User_Email` column containing each user's email address."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メールアドレスを含むレポートは、自分の S3 バケットへ CSV として届くため、そのバケットが個人情報の置き場所になります。",
+     "en": "The report with the email address is delivered as a CSV to your own S3 bucket, so that bucket becomes a place where the email addresses are stored."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "SECURITY"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アクティビティを行ったユーザーを、メールアドレスで直接特定する用途です。",
+     "en": "The use is to identify the user behind specific activity directly by email address."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "方法は未確認: 新しい列の有効化が必要か、自動で付くかは、このエントリには記載がありません。「付く」と記載されているのみで、操作手順はドキュメントに委ねられています。",
+     "en": "Method unconfirmed: whether the new column needs to be enabled or appears automatically is not stated beyond the report now including it. Any steps are left to the documentation."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対象は企業の管理者です。特定の活動を誰が行ったかを、別のディレクトリとユーザー ID を突き合わせずに特定できます。",
+     "en": "The audience is enterprise admins, who no longer need to cross-reference user IDs with a separate directory to identify who generated specific activity."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メールアドレスは、`UserId`、`Subscription_Tier`、`Total_Messages` などの既存の項目と並んで、S3 バケットへ届く CSV に現れます。",
+     "en": "The email appears alongside existing fields such as `UserId`, `Subscription_Tier` and `Total_Messages` in the CSV delivered to your S3 bucket."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "既存の CSV に列が 1 つ増えるため、列の位置や数が固定だと仮定してレポートを読む処理は、見直しが必要になるかもしれません。列名で参照する処理は影響を受けにくいと考えられます。",
+     "en": "Because the CSV gains a column, processing that reads the report by fixed column position or count may need review. Processing that refers to columns by name is less likely to be affected."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "basis": "Basis: The entry says the existing CSV gains a `User_Email` column. Premises: Automated processing reads the report. Reasoning: An added column can affect processing that depends on position or count. Scope: Only where the CSV is processed automatically. Unverified: The position of the new column and whether past reports gain it.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、既存の CSV に `User_Email` 列が加わると述べています。 前提: レポートを機械的に読み込む処理がある場合です。 推論: 列が増えると、位置や数に依存する処理は影響を受け得ます。 適用範囲: CSV を機械的に処理している場合に限ります。 未確認: 新しい列の位置、過去のレポートに列が付くかどうか。",
+     "en": "Basis: The entry says the existing CSV gains a `User_Email` column. Premises: Automated processing reads the report. Reasoning: An added column can affect processing that depends on position or count. Scope: Only where the CSV is processed automatically. Unverified: The position of the new column and whether past reports gain it."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "レポートにメールアドレスという個人情報が含まれるため、配信先の S3 バケットのアクセス権限と、レポートの共有範囲を見直す価値があります。",
+     "en": "Because the report now holds email addresses, which are personal data, it can be worth reviewing the access permissions of the S3 bucket that receives it and who the report is shared with."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "basis": "Basis: The entry says the email appears in the CSV delivered to your S3 bucket. Premises: An email address identifies a person. Reasoning: A file holding personal data needs suitable access management where it is stored. Scope: Only where the report is received in an S3 bucket. Unverified: The current bucket permissions, whether the column can be excluded, and the retention policy.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、メールアドレスが S3 バケットへ届く CSV に含まれると述べています。 前提: メールアドレスは個人を識別できる情報です。 推論: 個人情報を含むファイルの置き場所には、適切なアクセス管理が必要です。 適用範囲: レポートを S3 バケットで受け取っている場合に限ります。 未確認: バケットの現在の権限、列を除外する設定の有無、保持の方針。",
+     "en": "Basis: The entry says the email appears in the CSV delivered to your S3 bucket. Premises: An email address identifies a person. Reasoning: A file holding personal data needs suitable access management where it is stored. Scope: Only where the report is received in an S3 bucket. Unverified: The current bucket permissions, whether the column can be excluded, and the retention policy."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`User_Email` 列の位置、メールアドレスが無いユーザーの扱い、過去のレポートへの反映は、このエントリには記載がありません。",
+     "en": "The position of the `User_Email` column, how users without an email are shown, and whether past reports are updated are not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "日次ユーザーアクティビティレポートに、メールアドレスを示す `User_Email` 列が加わりました。S3 バケットへ届く CSV に既存の項目と並びます。",
+    "en": "The daily user activity report now has a `User_Email` column, shown beside existing fields in the CSV delivered to your S3 bucket."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "列が増えるため、列の位置や数に依存する処理は見直しが必要かもしれません。",
+    "en": "The added column may require review of processing that depends on column position or count."
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "メールアドレスは個人情報のため、受け取る S3 バケットのアクセス権限の見直しを検討してください。",
+    "en": "Email addresses are personal data, so consider reviewing the access permissions of the receiving S3 bucket."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリのメタデータ行(製品名、公開日、正規 URL)や、動画・詳細ページへのリンクだけの行、見出し行で、利用者の技術判断に影響する変更内容を含まないため。",
+    "en": "These lines are entry metadata (product, date, canonical link), a video or documentation link only, or a heading, and carry no change that affects a technical decision."
+   }
+  }
+ ]
+}

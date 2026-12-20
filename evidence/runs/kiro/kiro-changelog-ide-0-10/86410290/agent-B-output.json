@@ -1,0 +1,566 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-10",
+ "input_sha256": "cc500917c1ae498db4c88ac12ded901708f5d1733ef710048f238784510188e9",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-56e4cdca50ed-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.10: Design-first and bugfix specs, hunk-level review and pre/post task hooks",
+  "ja": "Kiro IDE 0.10: デザインファースト/バグ修正スペック、ハンク単位のレビュー、タスク前後のフック"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.10 (2026-02-18) adds a Design-First feature spec workflow and a Bugfix spec workflow, hunk-level review in supervised mode, Pre and Post Task Execution hook triggers, and MCP prompts, resource templates and elicitation. Patches through 0.10.78 add a context usage breakdown and fix supervised mode falling back to autopilot silently, session history loss, hooks not firing and a Chromium security issue (CVE-2026-2441).",
+  "ja": "Kiro IDE 0.10(2026-02-18)では、デザインファーストの機能スペックとバグ修正スペックのワークフロー、監視モードでのハンク単位のレビュー、タスク実行前後のフックトリガー、MCP のプロンプト・リソーステンプレート・elicitation が加わった。0.10.78 までのパッチでは、コンテキスト使用量の内訳が追加され、監視モードが気づかれないままオートパイロットに戻る問題、セッション履歴の消失、フックが動かない問題、Chromium のセキュリティ問題(CVE-2026-2441)が修正された。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "デザインファーストとバグ修正のスペックワークフローが新しくなり、監視モードで変更がハンク単位で表示される。",
+    "en": "Design-First and Bugfix spec workflows are new, and supervised mode shows hunk-level changes."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Pre と Post の Task Execution フックトリガー、および MCP のプロンプト、リソーステンプレート、elicitation が追加された。",
+    "en": "Pre and Post Task Execution hook triggers and MCP prompts, resource templates and elicitation are added."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "監視モードを使うユーザーは、気づかれないオートパイロット化を修正したパッチ 0.10.78 以降を検討するとよい。",
+    "en": "Supervised-mode users should consider patch 0.10.78 or later, which fixes silent fallback to autopilot."
+   },
+   "claim_ids": [
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 0.10.78 でコンテキスト使用量の内訳とカテゴリごとの 30% 警告が加わり、Chromium のセキュリティパッチ(CVE-2026-2441)が適用された。",
+    "en": "Patch 0.10.78 adds a context usage breakdown with a 30% per-category warning and applies a Chromium security patch (CVE-2026-2441)."
+   },
+   "claim_ids": [
+    "specific-changes-9",
+    "specific-changes-10"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "バグ修正スペックの用語がパッチ 0.10.78 で `Fault Condition` から `Bug Condition` に変わった。",
+    "en": "The bugfix spec term changes from `Fault Condition` to `Bug Condition` in patch 0.10.78."
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "start a feature spec from technical architecture instead of requirements"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Specs now include a dedicated Bugfix workflow"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "presents file changes as individual hunks instead of full-file diffs"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Two new hook triggers let you automate work around spec task execution"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "MCP servers can now provide prompts and resource templates"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "can now be activated from slash commands in chat"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "runCommand hooks now support configurable time limits"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "detects when a terminal command is waiting for user input"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "made during supervised review are now always saved"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Fixed PreToolUse and PostToolUse hooks not firing"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Full-line comments are now stripped from terminal commands"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "Fixed checkpoint revert not restoring deleted files"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "A warning appears when any single category (such as MCP tools or steering files) exceeds 30% of available context"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "Fixed session history loss on window reload"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "Applied a critical Chromium security patch (CVE-2026-2441)"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "Fixed a race condition with supervised mode silently falling back to autopilot"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "Standardized bugfix spec documents terminology (`Fault Condition` --> `Bug Condition`)"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "Fixed subagents skipping spec tasks or marking them complete prematurely"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "the agent could not write or modify files during spec and task execution"
+  },
+  {
+   "ref_id": "e61",
+   "quote": "Fixed MCP tools not invoking during spec task execution"
+  },
+  {
+   "ref_id": "e63",
+   "quote": "routing to the home directory instead of the workspace root"
+  },
+  {
+   "ref_id": "e65",
+   "quote": "$USER_PROMPT environment variable returning empty in promptSubmit hook commands"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デザインファーストのワークフローにより、要件ではなく技術アーキテクチャから機能スペックを始められる。高レベルまたは低レベルの設計、擬似コード、システム図を与えると、Kiro がそこから要件を導く。",
+     "en": "A Design-First workflow lets you start a feature spec from technical architecture instead of requirements: you provide a high-level or low-level design, pseudocode or a system diagram, and Kiro derives requirements from it."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スペックにバグ修正専用のワークフローが加わった。問題を説明すると、Kiro が根本原因の分析、修正設計、回帰防止を案内し、現在の挙動、期待する挙動、変更してはならない点をまとめた `bugfix.md` を作る。",
+     "en": "Specs include a dedicated Bugfix workflow: you describe the issue and Kiro walks through root cause analysis, fix design and regression prevention, producing a `bugfix.md` with current behavior, expected behavior and what must remain unchanged."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "監視モードでは、ファイルの変更がハンク単位で表示される。各ハンクは個別に承認、却下、またはインラインチャットで相談でき、ファイル単位やすべてを一度に承認することもできる。",
+     "en": "Supervised mode shows file changes as hunks. Each hunk can be accepted, rejected or discussed with inline chat, and changes can also be accepted per file or all at once."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しいフックトリガーが2つある。Pre Task Execution はスペックのタスク開始前に、Post Task Execution は完了後に発火する。既存のフックアクションと組み合わせて使える。",
+     "en": "Two hook triggers are new: Pre Task Execution fires before a spec task begins and Post Task Execution fires after it completes. They combine with the existing hook actions."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーは、チャットの `#` コンテキストプロバイダーのメニューに表示されるプロンプトとリソーステンプレートを提供でき、ツール実行中に elicitation を通じて追加の入力を求めることもできる。",
+     "en": "MCP servers can provide prompts and resource templates that appear in the `#` context provider menu, and servers can request more input from you during tool execution through elicitation."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スキルと自動で含まれるステアリングファイルを、チャットのスラッシュコマンドから有効化できる。`runCommand` フックでは時間制限を設定できる。",
+     "en": "Skills and auto-included steering files can be activated from slash commands in chat, and `runCommand` hooks support configurable time limits."
+    },
+    "evidence_refs": [
+     "e21",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ターミナルのコマンドがユーザー入力を待っている状態を Kiro が検出し、UI に警告を表示する。",
+     "en": "Kiro detects when a terminal command is waiting for user input and shows a warning in the UI."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "0.10 の修正: 監視モードのレビュー中に行ったインラインチャットと手動編集が常に保存される。PreToolUse と PostToolUse のフックが動作する。チャットから実行するターミナルコマンドでは行全体のコメントが取り除かれる。チェックポイントの復元で削除されたファイルが戻る。",
+     "en": "Fixes in 0.10: inline chat and manual edits made during supervised review are always saved, PreToolUse and PostToolUse hooks fire, full-line comments are stripped from terminal commands run from chat, and checkpoint revert restores deleted files."
+    },
+    "evidence_refs": [
+     "e33",
+     "e35",
+     "e38",
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 0.10.78(2026-03-05)で、コンテキスト使用量の内訳が表示され、MCP ツールやステアリングファイルなど1つのカテゴリが利用可能なコンテキストの 30% を超えると警告が出る。",
+     "en": "Patch 0.10.78 (2026-03-05) shows a breakdown of context usage and warns when one category, such as MCP tools or steering files, exceeds 30% of available context."
+    },
+    "evidence_refs": [
+     "e47"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 0.10.78 では、ウィンドウの再読み込み時のセッション履歴の消失、監視モードが気づかれないままオートパイロットに戻る競合状態、サブエージェントがスペックのタスクを飛ばす、または早く完了扱いにする問題も修正され、Chromium のセキュリティパッチ(CVE-2026-2441)が適用された。",
+     "en": "Patch 0.10.78 also fixes session history loss on window reload, a race condition where supervised mode silently fell back to autopilot, subagents skipping spec tasks or completing them early, and applies a Chromium security patch (CVE-2026-2441)."
+    },
+    "evidence_refs": [
+     "e50",
+     "e52",
+     "e56",
+     "e51"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "それ以前のパッチでは、スペックとタスクの実行中にエージェントがファイルを書き込めない問題(0.10.32)、スペックのタスク実行中に MCP ツールが呼び出されない問題(0.10.16)、Linux で `.kiro/` のパスがワークスペースのルートではなくホームディレクトリに解決される問題、promptSubmit フックのコマンドで `$USER_PROMPT` が空になる問題(後の2件は 0.10.10)が修正された。",
+     "en": "Earlier patches fix the agent being unable to write or modify files during spec and task execution (0.10.32), MCP tools not invoking during spec task execution (0.10.16), `.kiro/` paths on Linux resolving to the home directory instead of the workspace root, and an empty `$USER_PROMPT` in promptSubmit hook commands (both 0.10.10)."
+    },
+    "evidence_refs": [
+     "e59",
+     "e61",
+     "e63",
+     "e65"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは AWS のサービス、ツール、ワークフローに言及しておらず、AWS 固有の影響は述べられない。",
+     "en": "The entry names no AWS service, AWS tool or AWS workflow, so no AWS-specific effect can be stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "デザインファーストは、既存の設計や厳しい非機能の制約から始める作業に向く。バグ修正ワークフローは、編集の前に現在と期待の挙動を書き出したい変更に向く。新しいタスクフックは、スペックの各タスクの前後で準備と検証を行う用途に向く。",
+     "en": "Design-First suits work that starts from an existing design or strict non-functional constraints; the Bugfix workflow suits changes where current and expected behavior must be written down before editing; the new task hooks suit setup and verification around each spec task."
+    },
+    "evidence_refs": [
+     "e11",
+     "e13",
+     "e17"
+    ],
+    "basis": "Follows from the purposes the entry states for each feature (ideal for strict constraints or a design to port, guardrails before code is written, setup and validation around tasks). No usage data is given.",
+    "basis_i18n": {
+     "en": "Follows from the purposes the entry states for each feature (ideal for strict constraints or a design to port, guardrails before code is written, setup and validation around tasks). No usage data is given.",
+     "ja": "各機能についてエントリが述べる目的(厳しい制約や移植する設計に最適、コードを書く前の指針、タスク前後の準備と検証)からの読み取り。利用データは示されていない。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの対応: 監視モードに頼っている場合は、監視モードが気づかれないままオートパイロットに戻る問題がパッチ 0.10.78 で修正されているため、0.10.78 以降を使う。更新方法はエントリに記載がない。",
+     "en": "Conditional action: if you rely on supervised mode, use 0.10.78 or later, because that patch fixes supervised mode silently falling back to autopilot. The entry does not describe how to update."
+    },
+    "evidence_refs": [
+     "e52"
+    ],
+    "basis": "The fix is listed under patch 0.10.78. The entry does not state which earlier builds were affected or how often the fallback happened.",
+    "basis_i18n": {
+     "en": "The fix is listed under patch 0.10.78. The entry does not state which earlier builds were affected or how often the fallback happened.",
+     "ja": "この修正はパッチ 0.10.78 の項に記載されている。どの以前のビルドが影響を受けたか、どの程度の頻度で発生したかはエントリに記載がない。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの対応: バグ修正スペックの文書を解析またはテンプレート化している場合は、パッチ 0.10.78 で `Fault Condition` が `Bug Condition` に変わった見出し用語を確認する。",
+     "en": "Conditional action: if you parse or template bugfix spec documents, check for the heading term change from `Fault Condition` to `Bug Condition` introduced in patch 0.10.78."
+    },
+    "evidence_refs": [
+     "e55"
+    ],
+    "basis": "The patch note states the terminology change in bugfix spec documents. Whether any tool depends on the old term is unknown.",
+    "basis_i18n": {
+     "en": "The patch note states the terminology change in bugfix spec documents. Whether any tool depends on the old term is unknown.",
+     "ja": "パッチの記述は、バグ修正スペック文書の用語変更を述べている。旧用語に依存するツールがあるかは不明である。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ハンク単位のレビューは監視モードで適用される。コンテキスト使用量の警告は、1つのカテゴリが利用可能なコンテキストの 30% を超えたときに表示される。",
+     "en": "Hunk-level review applies in supervised mode. The context usage warning appears when one category exceeds 30% of available context."
+    },
+    "evidence_refs": [
+     "e15",
+     "e47"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Pre と Post の Task Execution トリガーはスペックのタスク実行の前後に適用され、時間制限が加わるのは `runCommand` フックである。",
+     "en": "Pre and Post Task Execution triggers apply around spec task execution; `runCommand` hooks are the ones that gain time limits."
+    },
+    "evidence_refs": [
+     "e17",
+     "e25"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、デザインファーストとバグ修正のワークフローについて、対応するプロジェクトの種類など、制限や例外を述べていない。",
+     "en": "The entry states no limits or exceptions for the Design-First and Bugfix workflows, for example which project types they support."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "バグ修正スペックの文書の用語が、パッチ 0.10.78 で `Fault Condition` から `Bug Condition` に変わった。",
+     "en": "Bugfix spec documents change terminology from `Fault Condition` to `Bug Condition` in patch 0.10.78."
+    },
+    "evidence_refs": [
+     "e55"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "制御と安全性に関わる変更が複数ある。ハンク単位のレビューで監視モードの承認が細かくなり、監視モードが気づかれないままオートパイロットになる問題が修正され、レビュー中の編集が常に保存され、CVE-2026-2441 向けの Chromium パッチが適用された。",
+     "en": "Several changes bear on control and safety: hunk-level review gives finer approval in supervised mode, a fix stops supervised mode from silently becoming autopilot, edits made during review are always saved, and a Chromium patch for CVE-2026-2441 is applied."
+    },
+    "evidence_refs": [
+     "e15",
+     "e52",
+     "e33",
+     "e51"
+    ],
+    "basis": "Read from the supervised-mode items and the patch 0.10.78 fixes. How exposed earlier builds were to CVE-2026-2441 or to the autopilot fallback is not stated.",
+    "basis_i18n": {
+     "en": "Read from the supervised-mode items and the patch 0.10.78 fixes. How exposed earlier builds were to CVE-2026-2441 or to the autopilot fallback is not stated.",
+     "ja": "監視モードに関する項目とパッチ 0.10.78 の修正からの読み取り。以前のビルドが CVE-2026-2441 や自動のオートパイロット化にどれだけさらされていたかは記載がない。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記載なし: ハンクのまとめ方、監視モードからオートパイロットへの競合状態があったビルド、CVE-2026-2441 の詳細、モデルに応じた推定という以外のコンテキスト使用量の算出方法。",
+     "en": "Not stated: how hunks are grouped, which builds had the supervised-to-autopilot race, details of CVE-2026-2441, and how the context usage estimate is computed beyond being model-aware."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u20",
+    "u21",
+    "u22",
+    "u25",
+    "u26",
+    "u27",
+    "u28",
+    "u29"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "利便性と細部の改善(エクスポート内容、フック作成フォームのボタン、フックの削除、コードツールの調整、スペックのナビバーとプレビューのボタン、Web 取得とマークダウン表示)で、設定、条件、必須の対応が加わるものではない。",
+    "en": "Convenience and polish items (export content, hook form buttons, hook delete, code tool tuning, spec navbar and preview buttons, web fetch and markdown rendering) that add no setting, condition or required action."
+   }
+  },
+  {
+   "unit_ids": [
+    "u32",
+    "u34",
+    "u35",
+    "u37",
+    "u38",
+    "u39"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "範囲の狭いバグ修正(スペック生成プロンプトの履歴、フック作成のイベント種別、フックカード、外部 IDP でのインラインチャット、プロキシ配下での拡張機能の検証、macOS のチャットパネルのグレー表示)で、ユーザーの対応なしに本来の動作へ戻る。",
+    "en": "Narrow bug fixes (spec prompt history, hook creation event types, hook cards, external IDP inline chat, extension verification behind proxies, grey chat panel on macOS) that restore intended behavior with no user action."
+   }
+  },
+  {
+   "unit_ids": [
+    "u43",
+    "u46",
+    "u51",
+    "u52",
+    "u55"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "パッチ 0.10.78 の導入文、ターミナルのフォーカス、スペックエクスプローラーの更新、ターミナル表示オプション、コンテキスト選択ショートカットの修正で、細かな操作の修正でありユーザーの対応は不要である。",
+    "en": "Patch 0.10.78 intro line, terminal focus, spec explorer refresh, show terminal option and context shortcut fixes; small interaction fixes that need no user action."
+   }
+  },
+  {
+   "unit_ids": [
+    "u62"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "新規セッション開始時や手動フックの実行時にチャットメッセージが表示されない問題の修正で、ユーザーの対応は不要である。",
+    "en": "Chat messages not showing when starting a new session or triggering a manual hook; a display fix with no user action."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "後続の節を要約しただけの導入文であり、個々の変更はそれぞれの項目で分析している。",
+    "en": "Introductory sentence that restates the sections below; each change is analyzed in its own item."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ見出しの行(製品、バージョン、リリース日、最新パッチ、正規アドレス)はメタデータであり、変更内容を述べていない。",
+    "en": "Entry header lines (product, version, release date, latest patch, canonical address) are metadata and describe no change."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Both chunks were read and merged into one analysis.",
+    "ja": "両方のチャンクを読み、1つの分析にまとめた。"
+   }
+  }
+ }
+}

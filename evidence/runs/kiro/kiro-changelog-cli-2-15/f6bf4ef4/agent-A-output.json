@@ -1,0 +1,355 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-15",
+ "input_sha256": "0347db7b38ee0a9e41c9145596302ae0ef5042e11115e80dd7aeff89cd544968",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.15.0: Plan mode runs approved plans automatically and /spec new asks for a description first",
+  "ja": "Kiro CLI 2.15.0: Plan モードで承認済みプランが自動実行され、/spec new が先に説明を尋ねる"
+ },
+ "summary": {
+  "ja": "バージョン 2.15.0(V3)では、`/spec new` が要件の作成前に仕様の対象範囲を尋ねるようになり、Plan モードではプランを承認するとすぐに実行が始まります。パッチ 2.15.2 では IT 管理者が管理対象の `update.baseUrl` ポリシーで更新を向け直せるようになり、パッチ 2.15.1 では V3 でポリシーエンジンがあらゆる深さの `.kiroignore` へのエージェントによる書き込みをブロックします。",
+  "en": "Version 2.15.0 (V3) makes `/spec new` ask what the spec should cover before drafting requirements, and makes Plan mode start execution as soon as you approve a plan. Patch 2.15.2 lets IT admins redirect updates with a managed `update.baseUrl` policy, and patch 2.15.1 blocks agent writes to `.kiroignore` at any depth in V3."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の Plan モードでは、プランを承認すると手動でモードを切り替えずに実行がすぐに始まります。",
+    "en": "In V3 Plan mode, approving a plan starts execution immediately with no manual mode switch."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "承認と同時に実行が始まるため、承認する前にプランを確認する必要があります。",
+    "en": "Because execution starts on approval, review the plan before approving it."
+   },
+   "claim_ids": [
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/spec new` は仕様の対象範囲を尋ね、その説明を要件の根拠として使います。",
+    "en": "`/spec new` asks what the spec should cover and uses your description as the basis for the requirements."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "IT 管理者は、macOS の MDM プロファイルまたは Windows のグループポリシーで配布する管理対象の `update.baseUrl` ポリシーで更新を向け直せます(パッチ 2.15.2)。",
+    "en": "IT admins can redirect updates with a managed `update.baseUrl` policy deployed through a macOS MDM profile or Windows Group Policy (patch 2.15.2)."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 では、ポリシーエンジンがあらゆる深さの `.kiroignore` へのエージェントによる書き込みをブロックします(パッチ 2.15.1)。",
+    "en": "In V3 the policy engine blocks agent writes to `.kiroignore` at any depth (patch 2.15.1)."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "makes Plan mode execute your approved plan automatically without a manual mode switch"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "`/spec new` now asks what the spec should cover before drafting requirements"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "approving a plan now kicks off execution immediately. You no longer need to manually switch modes"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "`chat.showThinkingTips` setting lets you hide the tip displayed below the thinking indicator"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Fixed `@prompt` references occasionally being sent as plain text instead of loading the referenced prompt file"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Fixed the trust prompt's permission-override warning in `--classic` mode applying to all previously trusted tools instead of just the newly trusted one"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "IT admins can redirect updates to their own server with a managed `update.baseUrl` policy, deployed through a macOS MDM profile or Windows Group Policy"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "`login` and `logout` now explain that the `KIRO_API_KEY` environment variable must be unset to sign out"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Hooks now support `confirmCommand` for dynamic confirmation options"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Workspace-scope policy rules now persist correctly across different path formats"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "The policy engine now blocks agent writes to `.kiroignore` at any depth"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、`/spec new` が要件を作成する前に仕様の対象範囲を尋ねるようになり、エージェントは仕様名だけから推測する代わりに、入力された説明を要件生成の根拠として使います。",
+     "en": "In V3, `/spec new` now asks what the spec should cover before drafting requirements, and the agent uses your description as the basis for the requirements it generates instead of guessing from the spec name alone."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の Plan モードでは、プランを承認すると実行がすぐに始まり、承認後にモードを手動で切り替える必要がなくなりました。",
+     "en": "In V3 Plan mode, approving a plan now starts execution immediately, so you no longer need to switch modes manually after accepting the plan."
+    },
+    "evidence_refs": [
+     "e13",
+     "e9"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しい `chat.showThinkingTips` 設定で、思考インジケーターの下に表示されるヒントを非表示にできます。",
+     "en": "The new `chat.showThinkingTips` setting lets you hide the tip shown below the thinking indicator."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正: 参照先のプロンプトファイルを読み込まずにプレーンテキストとして送られることがあった `@prompt` の参照、および `--classic` モードのトラストプロンプトで、権限上書きの警告が新しく信頼したツールだけでなく以前に信頼したすべてのツールに適用されていた問題。",
+     "en": "Fixes: `@prompt` references that were occasionally sent as plain text instead of loading the referenced prompt file, and a trust prompt in `--classic` mode whose permission-override warning applied to all previously trusted tools instead of only the newly trusted one."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.15.2 では、IT 管理者が管理対象の `update.baseUrl` ポリシー(macOS の MDM プロファイルまたは Windows のグループポリシーで配布)によって、更新を自社のサーバーへ向け直せるようになりました。`login` と `logout` は、サインアウトするには環境変数 `KIRO_API_KEY` の設定を解除する必要があると説明するようになりました。",
+     "en": "Patch 2.15.2 lets IT admins redirect updates to their own server with a managed `update.baseUrl` policy, deployed through a macOS MDM profile or Windows Group Policy. `login` and `logout` now explain that the `KIRO_API_KEY` environment variable must be unset to sign out."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.15.1(V3)では、フックが動的な確認オプション用の `confirmCommand` に対応し、ワークスペーススコープのポリシールールが異なるパス形式でも正しく保持されるようになりました。",
+     "en": "Patch 2.15.1 (V3) adds `confirmCommand` support to hooks for dynamic confirmation options, and makes workspace-scope policy rules persist correctly across different path formats."
+    },
+    "evidence_refs": [
+     "e24",
+     "e26"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このリリースのエントリには AWS サービスへの言及がなく、AWS 固有の影響は判断できません。",
+     "en": "The entry names no AWS service in this release, so an AWS-specific effect cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリには、説明されたフロー以外の具体的な利用場面の記載がありません。",
+     "en": "The entry does not give a concrete use case beyond the described flows."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`KIRO_API_KEY` が設定されている状態でサインアウトするには、`login` と `logout` が案内するとおり、先に環境変数 `KIRO_API_KEY` の設定を解除します。",
+     "en": "To sign out when `KIRO_API_KEY` is set, unset the `KIRO_API_KEY` environment variable first, as `login` and `logout` now explain."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理対象の `update.baseUrl` ポリシーは、macOS の MDM プロファイルまたは Windows のグループポリシーで配布する IT 管理者向けです。ガイド付きの `/spec new`、Plan の自動実行、`confirmCommand` のフック、`.kiroignore` への書き込みブロックは V3 の項目です。",
+     "en": "The managed `update.baseUrl` policy is for IT admins who deploy it through a macOS MDM profile or Windows Group Policy. Guided `/spec new`, Plan auto-execution, `confirmCommand` hooks and the `.kiroignore` write block are V3 items."
+    },
+    "evidence_refs": [
+     "e21",
+     "e11",
+     "e13",
+     "e24",
+     "e28"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Plan モードでプランを承認した後は、実行前に別の確認段階があるとは限らないため、承認する前にプランを確認する必要があります。",
+     "en": "After approving a plan in Plan mode you cannot assume a review step before execution starts, so review the plan before you approve it."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "basis": "The entry says approving a plan kicks off execution immediately and removes the manual mode switch. Whether any further confirmation exists is not stated, so reviewing before approval is a precaution derived from this behavior.",
+    "basis_i18n": {
+     "ja": "エントリはプランの承認で実行がすぐに始まり、手動のモード切り替えが不要になると述べています。それ以外の確認があるかは記載がなく、承認前の確認はこの動作から導いた予防策です。",
+     "en": "The entry says approving a plan kicks off execution immediately and removes the manual mode switch. Whether any further confirmation exists is not stated, so reviewing before approval is a precaution derived from this behavior."
+    }
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このバージョン以前に作成した仕様やプランへの影響は、エントリに記載がありません。",
+     "en": "The entry does not state how existing specs or plans created before this version are affected."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、ポリシーエンジンがあらゆる深さの `.kiroignore` へのエージェントによる書き込みをブロックするようになりました(パッチ 2.15.1)。",
+     "en": "In V3, the policy engine now blocks agent writes to `.kiroignore` at any depth (patch 2.15.1)."
+    },
+    "evidence_refs": [
+     "e28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`--classic` のトラストプロンプトの警告は、新しく信頼したツールにのみ適用され、以前に信頼したすべてのツールには適用されなくなりました。",
+     "en": "The `--classic` trust prompt warning now applies only to the newly trusted tool and no longer to all previously trusted tools."
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`update.baseUrl` に指定したサーバーをクライアントがどう検証するか、またそのサーバーに到達できない場合にどうなるかは、エントリに記載がありません。",
+     "en": "The entry does not say how a client verifies the server named in `update.baseUrl`, or what happens when that server is unreachable."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These header lines only state the product, version number, release date, latest patch date and canonical address of the entry. They carry no behavior change for users.",
+    "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、最新パッチの日付、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u23",
+    "u25"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These two V3 fixes concern GPT models returning `invalid_union` errors for `todo_list` array parameters and the `/tools` listing refresh after tool discovery. They repair narrow edge cases with no setting or migration step.",
+    "ja": "この2件の V3 修正は、`todo_list` の配列パラメーターで GPT モデルが `invalid_union` エラーを返す問題と、ツール検出後の `/tools` 一覧の更新に関するものです。設定や移行手順を伴わない限定的な不具合の修正です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

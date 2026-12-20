@@ -1,0 +1,541 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-4-121",
+ "input_sha256": "eae55bef22dd2aceeb6f62267356ff32545d7ce5609e510f0ef81c8b0b028e8b",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-2a437b6304a5-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.4.121: Pre and Post Compaction Hooks, workflow run search, and read-only Memory for sub-agents",
+  "ja": "Kiro IDE 1.4.121: 圧縮前後の Hook、ワークフロー実行の検索、サブエージェント向けの読み取り専用 Memory"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.4.121 adds Pre Compaction and Post Compaction Hook triggers. A Pre Compaction Hook can cancel compaction by exiting with code 2, and neither trigger takes a matcher. It also adds workflow run search, web fetches that ask for Markdown, and read-only Memory access for sub-agents. Fixes include a Pre Tool Use Hook with exit code 2 blocking the tool call with empty stderr, no new sign-in after a failed MCP token refresh, literal dollar-sign sequences in file edits and unfinished sub-agent work being reported.",
+  "ja": "Kiro IDE 1.4.121 は、Pre Compaction と Post Compaction の Hook トリガーを追加した。Pre Compaction Hook は終了コード 2 で終了すると圧縮を取り消せ、どちらのトリガーもマッチャーを取らない。あわせて、ワークフロー実行の検索、Markdown を要求する Web 取得、サブエージェントの読み取り専用 Memory アクセスが加わった。修正には、stderr が空でも終了コード 2 の Pre Tool Use Hook がツール呼び出しをブロックすること、MCP のトークン更新失敗後に新しいサインインが始まらないこと、ファイル編集でドル記号を含む並びがそのまま書き込まれること、サブエージェントの未完了作業が報告されることが含まれる。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "New Pre Compaction and Post Compaction Hook triggers run when Kiro compacts a conversation automatically. A Pre Compaction Hook can cancel the compaction by exiting with code 2. Neither trigger takes a matcher.",
+    "ja": "新しい Pre Compaction と Post Compaction の Hook トリガーは、Kiro が会話を自動的に圧縮するときに実行される。Pre Compaction Hook は終了コード 2 で終了すると圧縮を取り消せる。どちらのトリガーもマッチャーを取らない。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Make sure a Pre Compaction Hook returns exit code 2 only when you want to stop compaction.",
+    "ja": "Pre Compaction Hook は、圧縮を止めたいときにのみ終了コード 2 を返すようにする。"
+   },
+   "claim_ids": [
+    "how-to-use-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A Pre Tool Use Hook that exits with code 2 now blocks the tool call even with empty stderr. Sub-agents read memories without changing them and report unfinished work to the parent agent.",
+    "ja": "終了コード 2 で終了する Pre Tool Use Hook は、stderr が空でもツール呼び出しをブロックするようになった。サブエージェントは記憶を変更せずに読み取り、未完了の作業を親エージェントに報告する。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-4",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "File edits now write dollar-sign sequences literally, and a failed MCP token refresh no longer starts a new sign-in.",
+    "ja": "ファイル編集でドル記号を含む並びがそのまま書き込まれるようになり、MCP のトークン更新に失敗しても新しいサインインは始まらなくなった。"
+   },
+   "claim_ids": [
+    "specific-changes-8",
+    "specific-changes-6",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "adds Pre Compaction and Post Compaction Hook triggers"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "can cancel the compaction by exiting with code 2, with its error output shown as the reason"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "filter runs by name, status, or recorded duration"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "it asks the site for Markdown or HTML"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "It cannot add, change, or delete them."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "its card now shows the reason instead of only the Starting workflow title"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Agent Focus no longer stalls while refreshing when an editor window's agent does not finish connecting"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "no longer makes Kiro start a new sign-in. The tool call fails and the server stays signed in."
+  },
+  {
+   "ref_id": "e22",
+   "quote": "A Pre Tool Use Hook that exits with code 2 now blocks the tool call even when it writes nothing to stderr."
+  },
+  {
+   "ref_id": "e23",
+   "quote": "File edits now write dollar-sign sequences literally instead of expanding them as replacement patterns."
+  },
+  {
+   "ref_id": "e24",
+   "quote": "A turn now ends cleanly when the model returns no text after its final tool call instead of repeatedly retrying."
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Very large sessions now open instead of failing with an internal error."
+  },
+  {
+   "ref_id": "e26",
+   "quote": "now reports its unfinished work to the parent agent instead of returning an empty result that looked like success"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "now shows a sign-in message right away instead of starting a turn that fails with an authentication error"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Two new Hook triggers, Pre Compaction and Post Compaction, appear in the Compaction Hooks group of the Hook editor. They run a Hook when Kiro compacts a conversation automatically. A Pre Compaction Hook runs before the summary is written and can cancel the compaction by exiting with code 2, and its error output is shown as the reason. A Post Compaction Hook runs after the summary replaces the older history, and its output is added to the conversation so the agent keeps what the summary left out.",
+     "ja": "Hook エディターの Compaction Hooks グループに、Pre Compaction と Post Compaction の 2 つの新しい Hook トリガーが加わった。Kiro が会話を自動的に圧縮するときに Hook を実行する。Pre Compaction Hook は要約が書き込まれる前に実行され、終了コード 2 で終了すると圧縮を取り消せ、そのエラー出力が理由として表示される。Post Compaction Hook は要約が古い履歴を置き換えた後に実行され、その出力が会話に追加されるため、要約から漏れた内容をエージェントが保持できる。"
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "With Workflows turned on, the Search workflows field above the run list filters runs by name, status or recorded duration. Clear search or Escape restores the full list.",
+     "ja": "Workflows を有効にしていると、実行一覧の上の Search workflows 欄で、実行を名前、状態、記録された所要時間で絞り込める。Clear search を選ぶか Escape を押すと、完全な一覧に戻る。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When Kiro fetches a web page, it asks the site for Markdown or HTML, so sites that offer Markdown can preserve code blocks and links.",
+     "ja": "Kiro は Web ページを取得するとき、サイトに Markdown または HTML を要求する。そのため、Markdown を提供するサイトでは、コードブロックとリンクが保たれる。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A sub-agent that Kiro dispatches can read the local memories available to its parent session. It cannot add, change or delete them.",
+     "ja": "Kiro が起動するサブエージェントは、親セッションで利用できるローカルの記憶を読み取れる。記憶を追加、変更、削除することはできない。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: a Pre Tool Use Hook that exits with code 2 now blocks the tool call even when it writes nothing to stderr.",
+     "ja": "修正: 終了コード 2 で終了する Pre Tool Use Hook は、stderr に何も書き込まなくても、ツール呼び出しをブロックするようになった。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: an MCP server whose token refresh fails because its token endpoint is unreachable or returns an error no longer makes Kiro start a new sign-in. The tool call fails and the server stays signed in.",
+     "ja": "修正: トークンエンドポイントに到達できない、またはエラーを返すためにトークンの更新に失敗した MCP サーバーで、Kiro が新しいサインインを開始しなくなった。ツール呼び出しは失敗し、サーバーはサインイン済みのままになる。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: a sub-agent that reaches its turn limit before finishing now reports its unfinished work to the parent agent, instead of returning an empty result that looked like success.",
+     "ja": "修正: 完了前にターン上限に達したサブエージェントが、成功したように見える空の結果を返す代わりに、未完了の作業を親エージェントに報告するようになった。"
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: file edits now write dollar-sign sequences literally instead of expanding them as replacement patterns.",
+     "ja": "修正: ファイル編集で、ドル記号を含む並びが置換パターンとして展開されず、そのまま書き込まれるようになった。"
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: Agent Focus no longer stalls while refreshing when an editor window's agent does not finish connecting. Very large sessions now open instead of failing with an internal error.",
+     "ja": "修正: エディターウィンドウのエージェントが接続を完了しない場合でも、Agent Focus が更新中に停止しなくなった。非常に大きなセッションも、内部エラーで失敗せずに開くようになった。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: a turn now ends cleanly when the model returns no text after its final tool call, instead of repeatedly retrying. When a workflow fails to start, its card now shows the reason. When you are signed out, sending a prompt shows a sign-in message right away.",
+     "ja": "修正: 最後のツール呼び出しの後にモデルがテキストを返さない場合、ターンは再試行を繰り返さずに正常に終了する。ワークフローの開始に失敗すると、そのカードに理由が表示される。サインアウト中にプロンプトを送ると、すぐにサインインを促すメッセージが表示される。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e17",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service. An effect on AWS development is not stated.",
+     "ja": "このエントリは AWS のサービスを挙げていない。AWS 開発への影響は述べられていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A team can use a Post Compaction Hook to add output to the conversation after compaction, so the agent keeps what the summary left out.",
+     "ja": "チームは Post Compaction Hook を使って、圧縮後の会話に出力を追加し、要約から漏れた内容をエージェントに保持させられる。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Official] To run a Hook around compaction, choose a trigger from the Compaction Hooks group in the Hook editor. For a Pre Compaction Hook, exit with code 2 to cancel the compaction.",
+     "ja": "[公式] 圧縮の前後に Hook を実行するには、Hook エディターの Compaction Hooks グループからトリガーを選ぶ。Pre Compaction Hook で圧縮を取り消すには、終了コード 2 で終了する。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Official] To filter workflow runs, type in the Search workflows field. Select Clear search or press Escape to restore the full list.",
+     "ja": "[公式] ワークフロー実行を絞り込むには、Search workflows 欄に入力する。完全な一覧に戻すには、Clear search を選ぶか Escape を押す。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "[Conditional] If you add a Pre Compaction Hook, check that it exits with code 2 only when you want to stop the compaction, because that exit code cancels it.",
+     "ja": "[条件付き] Pre Compaction Hook を追加する場合は、終了コード 2 が圧縮を取り消すため、圧縮を止めたいときにのみ終了コード 2 で終了するようにする。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: the entry says a Pre Compaction Hook can cancel the compaction by exiting with code 2. Premises: your Hook script can return exit code 2 by design or by accident. Reasoning: an unintended exit code 2 would cancel compaction. Scope: Pre Compaction Hooks only. Unverified: what happens when compaction is cancelled repeatedly and how other exit codes are handled.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、Pre Compaction Hook が終了コード 2 で終了すると圧縮を取り消せると述べている。前提: Hook スクリプトが設計上または偶然に終了コード 2 を返し得る。推論: 意図しない終了コード 2 は圧縮を取り消す。適用範囲: Pre Compaction Hook のみ。未確認: 圧縮の取り消しが繰り返された場合の動作と、他の終了コードの扱い。",
+     "en": "Basis: the entry says a Pre Compaction Hook can cancel the compaction by exiting with code 2. Premises: your Hook script can return exit code 2 by design or by accident. Reasoning: an unintended exit code 2 would cancel compaction. Scope: Pre Compaction Hooks only. Unverified: what happens when compaction is cancelled repeatedly and how other exit codes are handled."
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Method unconfirmed] The entry does not show a Hook definition or script for compaction Hooks, so no example is given here.",
+     "ja": "[方法未確認] エントリは圧縮 Hook の定義やスクリプトの例を示していないため、ここでは例を示さない。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Compaction Hooks run when Kiro compacts a conversation automatically. Neither trigger takes a matcher.",
+     "ja": "Compaction Hooks は、Kiro が会話を自動的に圧縮するときに実行される。どちらのトリガーもマッチャーを取らない。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Workflow run search applies when Workflows is turned on.",
+     "ja": "ワークフロー実行の検索は、Workflows を有効にしている場合に適用される。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Sub-agents read the local memories that are available to their parent session.",
+     "ja": "サブエージェントは、親セッションで利用できるローカルの記憶を読み取る。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The MCP token refresh fix applies to a server whose token refresh fails because its token endpoint is unreachable or returns an error.",
+     "ja": "MCP のトークン更新の修正は、トークンエンドポイントに到達できない、またはエラーを返すためにトークンの更新に失敗するサーバーに適用される。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A Pre Compaction Hook can cancel compaction only by exiting with code 2. Neither compaction trigger takes a matcher.",
+     "ja": "Pre Compaction Hook が圧縮を取り消せるのは、終了コード 2 で終了した場合のみである。どちらの圧縮トリガーもマッチャーを取らない。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Sub-agent access to memories is read only: a sub-agent cannot add, change or delete them.",
+     "ja": "サブエージェントによる記憶へのアクセスは読み取り専用で、追加、変更、削除はできない。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "File edits now write dollar-sign sequences literally. Content that relied on their expansion as replacement patterns behaves differently, and the entry presents the change as a fix.",
+     "ja": "ファイル編集で、ドル記号を含む並びがそのまま書き込まれるようになった。置換パターンとしての展開に頼っていた内容は動作が変わる。エントリはこの変更を修正として扱っている。"
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry states no breaking change. New Hook triggers are additive.",
+     "ja": "このエントリは互換性を壊す変更を述べていない。新しい Hook トリガーは追加機能である。"
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether a Pre Compaction Hook that fails with another exit code lets compaction continue.",
+     "ja": "このエントリは、Pre Compaction Hook が終了コード 2 以外で失敗した場合に圧縮が続行されるかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A Pre Tool Use Hook that exits with code 2 now blocks the tool call even when it writes nothing to stderr.",
+     "ja": "終了コード 2 で終了する Pre Tool Use Hook は、stderr に何も書き込まなくても、ツール呼び出しをブロックするようになった。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Sub-agents can read memories but cannot add, change or delete them. A failed MCP token refresh no longer starts a new sign-in, and the tool call fails.",
+     "ja": "サブエージェントは記憶を読み取れるが、追加、変更、削除はできない。MCP のトークン更新に失敗しても新しいサインインは始まらず、ツール呼び出しが失敗する。"
+    },
+    "evidence_refs": [
+     "e15",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not describe other security effects of the compaction Hooks, such as what a Post Compaction Hook output may contain.",
+     "ja": "このエントリは、Post Compaction Hook の出力に何が含まれ得るかなど、圧縮 Hook のその他のセキュリティ上の影響を述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say what a Post Compaction Hook output may contain or how large it can be.",
+     "ja": "このエントリは、Post Compaction Hook の出力に何を含められるか、どの程度の大きさにできるかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These four lines only repeat the entry's product, version, release date and canonical address. They describe no behavior a user must act on.",
+    "ja": "この 4 行は、エントリの製品名、バージョン、リリース日、正規 URL を繰り返しているだけで、利用者が対応すべき動作を述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u11",
+    "u16"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These are display changes: the layout and hover controls of run cards, and the status labels of a paused workflow run. Neither changes a command, a setting or behavior a user must act on.",
+    "ja": "これらは表示の変更である。実行カードのレイアウトとホバー時の操作部品、および一時停止したワークフロー実行の状態ラベルが対象で、コマンド、設定、利用者が対応すべき動作は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u18"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "This is a Windows internal change in how autocomplete reads power state and how extension loading runs. The entry names no setting or visible behavior to act on.",
+    "ja": "これは、Windows で自動補完が電源状態を読み取る方法と拡張機能の読み込み方法に関する内部的な変更である。エントリは、対応すべき設定や目に見える動作を挙げていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "This fixes the Kiro Logs and Kiro - MCP Logs views losing history when another window opens. It affects diagnostics display only, with no action for a user.",
+    "ja": "これは、別のウィンドウを開いたときに Kiro Logs と Kiro - MCP Logs ビューの履歴が失われる問題の修正である。診断表示のみに影響し、利用者が対応すべきことはない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

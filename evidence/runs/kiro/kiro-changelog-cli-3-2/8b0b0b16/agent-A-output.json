@@ -1,0 +1,396 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-2",
+ "input_sha256": "29142a3226089002b04fe72550e0497afc939f7692ffd0c2db3db3c8586a3aec",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.2.0: Full-screen Mermaid diagram viewer and MCP sign-in without client registration",
+  "ja": "Kiro CLI 3.2.0: 全画面の Mermaid 図ビューアーと、クライアント登録なしの MCP サインイン"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.2.0 adds a full-screen viewer for wide Mermaid diagrams and automatic sign-in to MCP servers that offer Client ID Metadata Documents without dynamic client registration. It also adds approval for `XDG_CONFIG_HOME` and `HOME` prefixed shell commands in the V2 harness and stops file search from following symlinks.",
+  "ja": "Kiro CLI 3.2.0 は、幅の広い Mermaid 図の全画面ビューアーと、動的クライアント登録のない Client ID Metadata Documents 対応 MCP サーバーへの自動サインインを追加します。V2 ハーネスでの `XDG_CONFIG_HOME` と `HOME` を前置したシェルコマンドの承認追加と、ファイル検索がシンボリックリンクをたどらなくなる変更も含まれます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A `/diagram` viewer (`Ctrl+]`) opens wide Mermaid diagrams on their own screen.",
+    "ja": "`/diagram` ビューアー(`Ctrl+]`)で、幅の広い Mermaid 図を専用画面で開けます。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro signs in to MCP servers that offer Client ID Metadata Documents but no dynamic client registration without an `oauth` block; a configured `clientId` or `clientMetadataUrl` still takes priority.",
+    "ja": "Kiro は、動的クライアント登録のない Client ID Metadata Documents 対応 MCP サーバーに `oauth` ブロックなしでサインインします。設定済みの `clientId` または `clientMetadataUrl` が引き続き優先されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In the V2 agent harness, shell commands prefixed with `XDG_CONFIG_HOME` or `HOME` now ask for approval.",
+    "ja": "V2 エージェントハーネスでは、`XDG_CONFIG_HOME` または `HOME` を前置したシェルコマンドが承認を求めるようになりました。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "File search no longer follows symlinks, and a session open in another program refuses prompts from a second Kiro process.",
+    "ja": "ファイル検索はシンボリックリンクをたどらなくなり、別のプログラムで開かれているセッションは 2 つ目の Kiro プロセスからのプロンプトを拒否します。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Press `Ctrl+]` or run `/diagram` to open the newest wide diagram on its own screen"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "sign in with no `oauth` block in your configuration"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "run one more iteration, or mark the loop complete and continue the run"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Kiro tells you that workflows do not run there instead of passing the request on"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "File search no longer follows symlinks"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "a shell command prefixed with `XDG_CONFIG_HOME` or `HOME` asks for approval before it runs, even when read-only commands are allowed automatically"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "A session that is open in another program refuses prompts from a second Kiro process"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "A bundled workflow step runs with another model when the model it asks for is not available to you"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "no longer marks a task done when its sub-agent stopped at the turn limit"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "An instruction that a `UserPromptSubmit` Hook adds to your prompt stays with it when you fork the session"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "give the agent the same operating system and working directory context"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "warns on stderr when it ignores an `acp.agentEngine` value it does not recognize"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "端末に収まらない幅の、対応済みの Mermaid 図が返信に含まれる場合、Kiro は通知とともにソースを表示します。`Ctrl+]` または `/diagram` で最新の幅広い図を全幅の専用画面で開き、`Tab` で古い図に移動し、`Esc` で下書きを保ったままチャットに戻ります。キーは `chat.keybindings.viewDiagram` で変更できます。",
+     "en": "When an otherwise supported Mermaid diagram in a reply is too wide for the terminal, Kiro shows the source with a notice. `Ctrl+]` or `/diagram` opens the newest wide diagram on its own full-width screen, `Tab` steps to older diagrams, `Esc` returns to the chat with the draft intact, and `chat.keybindings.viewDiagram` changes the key."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、Client ID Metadata Documents に対応しているが動的クライアント登録を提供しない MCP サーバーに、独自にホストするクライアントメタデータドキュメントでサインインするようになり、設定に `oauth` ブロックは不要です。動的クライアント登録のあるサーバーは引き続きそれを使い、設定済みの `clientId` または `clientMetadataUrl` が引き続き優先されます。",
+     "en": "Kiro now signs in to MCP servers that support Client ID Metadata Documents but offer no dynamic client registration, using its own hosted client metadata document, so no `oauth` block is needed in the configuration. Servers with dynamic client registration keep using it, and a configured `clientId` or `clientMetadataUrl` still takes priority."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "すべての反復を使い切って一時停止したワークフローのループでは、もう 1 回反復を実行するか、ループを完了としてワークフローの実行を続けるかを選べます。",
+     "en": "A workflow loop that pauses after using all its iterations offers two choices: run one more iteration, or mark the loop complete and continue the run."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自律モードでワークフローを要求すると、Kiro は要求を渡す代わりに、ワークフローがそこでは実行されないことを伝えます。",
+     "en": "When a workflow is requested in autonomous mode, Kiro now says that workflows do not run there instead of passing the request on."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ファイル検索はシンボリックリンクをたどらなくなり、壊れたリンクやリンクのループで遅くならず、無視されるフォルダーへのリンク経由でしか到達できないファイルは一覧に出ません。",
+     "en": "File search no longer follows symlinks, so a broken symlink or a symlink loop no longer slows it down, and files reachable only through a symlink into an ignored folder are not listed."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 エージェントハーネスでは、`XDG_CONFIG_HOME` または `HOME` を前置したシェルコマンドは、読み取り専用コマンドが自動許可されている場合でも、実行前に承認を求めます。",
+     "en": "In the V2 agent harness, a shell command prefixed with `XDG_CONFIG_HOME` or `HOME` asks for approval before it runs, even when read-only commands are allowed automatically."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "別のプログラムで開かれているセッションは、2 つ目の Kiro プロセスからのプロンプトを拒否し、保持しているプログラムを示すため、2 つが 1 つのトランスクリプトに書き込むことはなくなります。",
+     "en": "A session open in another program now refuses prompts from a second Kiro process and names the program that holds it, so the two no longer write into one transcript."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "主な修正: sub-agent がターン上限で停止した場合にタスクが完了扱いにならない。`UserPromptSubmit` フックが追加した指示が `/tangent` や `/rewind` でのセッション分岐後も保持される。ワークフローの組み込みステップは、要求されたモデルが使えない場合に別のモデルで実行される。`kiro-cli acp` は CLI セッションと同じ OS と作業ディレクトリのコンテキストをエージェントに渡し、認識できない `acp.agentEngine` の値を stderr で警告する。",
+     "en": "Fixes include: no task is marked done when its sub-agent stopped at the turn limit; a `UserPromptSubmit` Hook instruction stays with the prompt when the session is forked with `/tangent` or `/rewind`; a bundled workflow step uses another model when its requested model is unavailable; and `kiro-cli acp` gives the agent the same operating system and working directory context as a CLI session and warns on stderr about an unrecognized `acp.agentEngine` value."
+    },
+    "evidence_refs": [
+     "e23",
+     "e25",
+     "e21",
+     "e29",
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴エントリには、このリリースに関する AWS サービスや AWS 固有の挙動の記載がなく、AWS 開発者への影響は変更履歴だけからは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior for this release, so an AWS developer impact cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Client ID Metadata Documents に対応するが動的クライアント登録のないホスト型 MCP サーバーへのサインインが、OAuth 設定なしのサーバーエントリだけで可能になる場合があります。",
+     "en": "Sign-in to hosted MCP servers that offer Client ID Metadata Documents but no dynamic client registration can now work from a bare server entry without OAuth configuration."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Basis: e13 states that Kiro signs in with its own hosted client metadata document so no `oauth` block is needed, for servers that support those documents but not dynamic registration. Premises: the target server supports Client ID Metadata Documents. Reasoning: this removes the need for manual OAuth configuration for such servers. Scope: MCP servers in that category. Unverified: which servers beyond the one named in the entry fall into the category.",
+    "basis_i18n": {
+     "ja": "根拠: e13 は、これらのドキュメントに対応するが動的登録のないサーバーに、Kiro が独自にホストするクライアントメタデータドキュメントでサインインするため `oauth` ブロックが不要になると述べています。前提: 対象サーバーが Client ID Metadata Documents に対応しています。推論: このようなサーバーでは手動の OAuth 設定が不要になります。適用範囲: その区分の MCP サーバー。未検証: エントリで挙げられたサーバー以外でこの区分に当たるもの。",
+     "en": "Basis: e13 states that Kiro signs in with its own hosted client metadata document so no `oauth` block is needed, for servers that support those documents but not dynamic registration. Premises: the target server supports Client ID Metadata Documents. Reasoning: this removes the need for manual OAuth configuration for such servers. Scope: MCP servers in that category. Unverified: which servers beyond the one named in the entry fall into the category."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "幅の広い図を専用画面で開くには、`Ctrl+]` を押すか `/diagram` を実行し、矢印キーまたはマウスホイールで移動します。",
+     "en": "To open a wide diagram on its own screen, press `Ctrl+]` or run `/diagram`; use the arrow keys or mouse wheel to move around it."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "一時停止したワークフローのループを続けるには、ワークフローモニターまたは一時停止した行の下で、もう 1 回反復するか、ループを完了にして続行するかを選びます。",
+     "en": "To continue a paused workflow loop, choose in the workflow monitor or under the paused row: run one more iteration, or mark the loop complete and continue."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`XDG_CONFIG_HOME` と `HOME` の承認は V2 エージェントハーネスが対象で、クライアントメタデータによる自動サインインは、動的クライアント登録を持たず Client ID Metadata Documents を提供する MCP サーバーが対象です。",
+     "en": "The `XDG_CONFIG_HOME` and `HOME` approval applies to the V2 agent harness, and the automatic client-metadata sign-in applies to MCP servers that offer Client ID Metadata Documents without dynamic client registration."
+    },
+    "evidence_refs": [
+     "e18",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "幅広図ビューアーの対象は、対応済みで端末に収まらない Mermaid 図に限られ、設定済みの `clientId` または `clientMetadataUrl` は新しい MCP サインインより引き続き優先されます。",
+     "en": "The wide-diagram viewer applies only to otherwise supported Mermaid diagrams that are too wide for the terminal, and a configured `clientId` or `clientMetadataUrl` still takes priority over the new MCP sign-in."
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "動的クライアント登録を提供するサーバーは引き続きそれを使い、設定済みの `clientId` または `clientMetadataUrl` が優先されるため、既存の MCP OAuth 設定は置き換えられません。",
+     "en": "Servers that offer dynamic client registration keep using it, and a configured `clientId` or `clientMetadataUrl` keeps priority, so existing MCP OAuth setups are not replaced."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 エージェントハーネスでは、読み取り専用コマンドが自動許可されていても、`XDG_CONFIG_HOME` と `HOME` の前置に承認が必要になり、ファイル検索は無視フォルダーへのシンボリックリンク経由でしか到達できないファイルを一覧に出さなくなりました。",
+     "en": "The `XDG_CONFIG_HOME` and `HOME` prefixes now require approval in the V2 agent harness even when read-only commands are auto-allowed, and file search no longer lists files reachable only through a symlink into an ignored folder."
+    },
+    "evidence_refs": [
+     "e18",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、例として挙げたホスト型サーバー以外に、動的クライアント登録なしで Client ID Metadata Documents を提供する MCP サーバーがどれかを述べていません。",
+     "en": "The entry does not say which MCP servers other than the hosted example it mentions offer Client ID Metadata Documents without dynamic client registration."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u7",
+    "u35"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "他の箇所または別エントリで扱う内容を示す導入文とパッチ(3.2.1)への案内行で、ここでは独立した変更はありません。",
+    "en": "Introductory paragraph and a patch pointer line (3.2.1) that name the topics covered elsewhere or in a separate entry; they add no separate change here."
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u20",
+    "u22",
+    "u25",
+    "u26",
+    "u28",
+    "u30",
+    "u31",
+    "u32"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "細かな正確性の修正です(カスタムエージェントでの停止後のターン、`/rewind` 後のツール出力、サブエージェントの要約呼び出し、ナレッジベースの更新、大きな書き込みのストリーミング、ヘルプ文、`/context` のスクロール、仕様画面のエスケープシーケンス、クリップボードの代替手段)。想定どおりの動作に戻すもので、操作や設定は不要です。",
+    "en": "Smaller correctness fixes (stopped turns with custom agents, tool output after `/rewind`, sub-agent summary calls, knowledge base refresh, streaming of large writes, help text, `/context` scrolling, escape sequences in spec views, clipboard fallbacks). They restore expected behavior and need no action or configuration."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, dates, canonical page address). They restate what the title and the release record already carry and describe no change.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)です。タイトルとリリース記録が既に示している内容の繰り返しで、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

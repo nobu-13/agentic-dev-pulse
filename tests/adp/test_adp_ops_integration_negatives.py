@@ -45,12 +45,18 @@ def test_no_python_module_launches_an_ai_run_so_the_launch_gate_is_the_prompt_or
     users = _subprocess_users()
     # every process start in the package is git or the adapters' own fetch helper; none can start an analysis role
     assert set(users) <= {"adapters.py", "approval_check.py", "deploy_guard.py", "generator_contracts.py", "publish_check.py", "scheduled.py",
-                          "trust.py", "handoff_delivery.py"}, users
+                          "trust.py", "handoff_delivery.py", "evidence_guard.py"}, users
     # trust.py and handoff_delivery.py (PR #21) run argv through one helper each; every argv they build is git
     git_runners = {"adapters.py", "trust.py", "handoff_delivery.py"}
     for name, calls in users.items():
         if name not in git_runners:
             assert all("git" in c for c in calls), (name, calls)
+    # evidence_guard.py (PR #18) is a test-time and CI check, not part of the runtime: its two process starts build a literal ["git", "-C", ...] argv,
+    # and no runtime module, script or CLI imports it, so it adds no launch path for an AI run and no Evidence Guard step to the scheduled task
+    guard_src = (SRC / "evidence_guard.py").read_text(encoding="utf-8")
+    assert re.findall(r"subprocess\.run\((\[[^\]]*\])", guard_src) == ['["git", "-C", str(root)]'] * 2
+    importers = [p for p in list(SRC.glob("*.py")) + list((ROOT / "scripts").glob("*.py")) if re.search(r"\bevidence_guard\b", p.read_text(encoding="utf-8")) and p.name != "evidence_guard.py"]
+    assert importers == [], importers
     trust_src = (SRC / "trust.py").read_text(encoding="utf-8")
     assert re.findall(r"\brun\(\[\"(\w+)\"", trust_src) and set(re.findall(r"\brun\(\[\"(\w+)\"", trust_src)) == {"git"}
     assert 'args[0] != "git"' in (SRC / "handoff_delivery.py").read_text(encoding="utf-8")

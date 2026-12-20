@@ -1,0 +1,402 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-2-20",
+  "input_sha256": "270e3f32d90720b462f006307388d03f677ae6230ccb2c2649c6636910567161",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-14513963285c-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 2.20.0: Full-screen V3 spec task view and a scrollback-preserving display toggle",
+    "ja": "Kiro CLI 2.20.0: V3 の spec タスクをフルスクリーンで実行する画面と、スクロールバックを保持する表示設定"
+  },
+  "summary": {
+    "ja": "Kiro CLI 2.20.0 は、V3 の spec 実行向けにフルスクリーンのタスク実行画面(`/spec run` で開く)と、`/settings display` の Preserve scrollback トグルを追加します。修正は主に V3 の再開チャットと V3 の MCP サインインに関するものです。パッチ 2.20.1 と 2.20.2 では `/powers` コマンド(V3)の追加、`app.disableAutoupdates` 設定時に Windows のインストーラーが蓄積しないようにする修正、V3 の停止や認証情報に関する修正が入りました。移行手順や破壊的変更は記載されていません。",
+    "en": "Kiro CLI 2.20.0 adds a full-screen task execution view for V3 spec runs (opened with `/spec run`) and a Preserve scrollback toggle in `/settings display`. Fixes mostly concern resumed V3 chats and V3 MCP sign-in. Patches 2.20.1 and 2.20.2 add the `/powers` command (V3), stop Windows installers from piling up when `app.disableAutoupdates` is set, and fix several V3 stall and credential cases. The entry states no migration step and no breaking change."
+  },
+  "evidence": [
+    {
+      "ref_id": "e9",
+      "quote": "V3 spec runs a full-screen task execution view"
+    },
+    {
+      "ref_id": "e11",
+      "quote": "Run a spec with `/spec run` to open the dedicated full-screen task execution view"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "a new toggle in `/settings display` retains terminal history"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "Resumed chats now restore complete turns"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "Oversized requests trigger automatic conversation compaction and retry. If a single message still cannot fit, the error now explains the limit more clearly"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "V3 sign-in errors show the underlying cause"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "V3 MCP OAuth sign-in continues reliably after reconnecting"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "V3 MCP servers added from a registry retain their configured credentials"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "Fixed feedback surveys appearing in every session"
+    },
+    {
+      "ref_id": "e29",
+      "quote": "The new `/powers` command lists installed Powers (V3)"
+    },
+    {
+      "ref_id": "e31",
+      "quote": "`app.disableAutoupdates` now prevents Windows update downloads"
+    },
+    {
+      "ref_id": "e33",
+      "quote": "Authentication no longer fails after the CLI upgrades itself"
+    },
+    {
+      "ref_id": "e35",
+      "quote": "V3 `/chat load` and `/chat save` accept paths that start with `~`"
+    },
+    {
+      "ref_id": "e36",
+      "quote": "V3 can now write JSON files that contain remote `$schema` references"
+    },
+    {
+      "ref_id": "e37",
+      "quote": "V3 refreshes credentials that expire mid-request"
+    },
+    {
+      "ref_id": "e38",
+      "quote": "V3 recovers automatically from a stalled model response"
+    },
+    {
+      "ref_id": "e39",
+      "quote": "V3 times out a stalled subagent"
+    },
+    {
+      "ref_id": "e40",
+      "quote": "`chat.historyMode` is now accepted by `kiro-cli settings`"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 の spec 実行に、専用のフルスクリーンのタスク実行画面が追加されました。`/spec run` で開き、進捗がリアルタイムに表示され、実行前にタスクの範囲を選べます。",
+          "en": "V3 spec runs get a dedicated full-screen task execution view. `/spec run` opens it, progress is shown in real time, and the task scope is chosen before execution begins."
+        },
+        "evidence_refs": [
+          "e9",
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/settings display` に新しい Preserve scrollback トグルが加わり、出力のオーバーフローやリサイズによる再描画の間も端末の履歴が保持されます。",
+          "en": "A new Preserve scrollback toggle in `/settings display` keeps terminal history available through overflow and resize redraws."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "再開したチャットは、中断されたツールやツール出力を含む完全なターンを復元します。大きすぎるリクエストでは会話の自動圧縮と再試行が行われ、1 件のメッセージがそれでも収まらない場合は、エラーが上限をより分かりやすく説明します。",
+          "en": "Resumed chats restore complete turns, including interrupted tools and tool output. Oversized requests now trigger automatic conversation compaction and a retry; if one message still cannot fit, the error explains the limit more clearly."
+        },
+        "evidence_refs": [
+          "e15",
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 のサインインエラーが、汎用メッセージではなく根本原因を示すようになりました。V3 の MCP OAuth サインインは再接続後も継続し、レジストリから追加した MCP サーバーは設定済みの認証情報を保持します。",
+          "en": "V3 sign-in errors now show the underlying cause. V3 MCP OAuth sign-in continues after reconnecting, and MCP servers added from a registry keep their configured credentials."
+        },
+        "evidence_refs": [
+          "e19",
+          "e21",
+          "e22"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.20.1 で、インストール済みの Powers を一覧表示する `/powers` コマンド(V3)が追加されました。`app.disableAutoupdates` を設定すると Windows の更新ダウンロードが行われなくなり、temp ディレクトリにインストーラーが蓄積しません。長時間のセッション中にバックグラウンドで CLI が自己アップグレードした後も、認証が失敗しなくなりました。",
+          "en": "Patch 2.20.1 adds the `/powers` command, which lists installed Powers (V3). With `app.disableAutoupdates` set, Windows update downloads are now prevented so installers no longer accumulate in the temp directory. Authentication no longer fails after the CLI upgrades itself in the background during a long session."
+        },
+        "evidence_refs": [
+          "e29",
+          "e31",
+          "e33"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.20.1 は V3 の動作も変更します。`/chat load` と `/chat save` が `~` で始まるパスを受け付け、リモートの `$schema` 参照を含む JSON ファイルを書き込め、リクエスト中に期限切れになる認証情報は更新され、停止したモデル応答や停止したサブエージェントでターンが固まらなくなります。",
+          "en": "Patch 2.20.1 also changes V3 behavior: `/chat load` and `/chat save` accept paths starting with `~`, JSON files with remote `$schema` references can be written, credentials that expire mid-request are refreshed, and a stalled model response or a stalled subagent no longer hangs the turn."
+        },
+        "evidence_refs": [
+          "e35",
+          "e36",
+          "e37",
+          "e38",
+          "e39"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`chat.historyMode` が `kiro-cli settings` で無効として拒否されず、受け付けられるようになりました。パッチ 2.20.2 では、Kiro がアンケート履歴を保存できない場合に、フィードバックのアンケートが毎回のセッションで表示される問題が修正されました。",
+          "en": "`chat.historyMode` is now accepted by `kiro-cli settings` instead of being rejected as invalid. Patch 2.20.2 fixes feedback surveys appearing in every session when Kiro cannot save survey history."
+        },
+        "evidence_refs": [
+          "e40",
+          "e26"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや AWS 固有の動作が記載されていないため、AWS への影響は述べられません。",
+          "en": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "長い V3 の spec タスク一覧を実行するチームは、1 つの画面で進捗をリアルタイムに追えます。セッション中に端末や tmux のペインをリサイズする人は、Preserve scrollback を使うと以前の出力を参照し続けられる可能性があります。",
+          "en": "Teams that run long V3 spec task lists can follow progress live in one view. Anyone who resizes a terminal or tmux pane during a session may want Preserve scrollback so earlier output stays reachable."
+        },
+        "evidence_refs": [
+          "e11",
+          "e13"
+        ],
+        "basis": "Follows from the stated real-time progress and the stated retention of history through resize redraws. Premise: the user works in a terminal where resize and overflow occur. Scope: interactive V3 use. Not verified: how the view behaves in a given terminal or multiplexer.",
+        "basis_i18n": {
+          "ja": "記載されたリアルタイム進捗と、リサイズ再描画中の履歴保持から導いた考察です。前提は、リサイズやオーバーフローが起きる端末で作業していることです。適用範囲は対話的な V3 の利用です。特定の端末やマルチプレクサでの挙動は未確認です。",
+          "en": "Follows from the stated real-time progress and the stated retention of history through resize redraws. Premise: the user works in a terminal where resize and overflow occur. Scope: interactive V3 use. Not verified: how the view behaves in a given terminal or multiplexer."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/spec run` で spec を実行するとフルスクリーンのタスク実行画面が開き、実行前にタスクの範囲を選べます。Preserve scrollback トグルは `/settings display` にあります。",
+          "en": "Run a spec with `/spec run` to open the full-screen task execution view, and choose the task scope before execution begins. Open `/settings display` to find the Preserve scrollback toggle."
+        },
+        "evidence_refs": [
+          "e11",
+          "e13"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "フルスクリーンのタスク実行画面は V3 の spec 実行向けです。修正とパッチのうち V3 と記された項目は V3 にのみ適用されます。",
+          "en": "The full-screen task execution view is for V3 spec runs. Items marked V3 in the fixes and patches apply to V3 only."
+        },
+        "evidence_refs": [
+          "e9",
+          "e38"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`app.disableAutoupdates` の修正は、Windows の更新ダウンロードについて記載されています。",
+          "en": "The `app.disableAutoupdates` fix is described for Windows update downloads."
+        },
+        "evidence_refs": [
+          "e31"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "大きすぎるリクエストには自動圧縮と再試行が行われますが、それでも収まらない 1 件のメッセージは受け付けられません。変更点はエラーが分かりやすくなることのみです。",
+          "en": "Automatic compaction and retry cover oversized requests, but a single message that still cannot fit is not accepted; the change only makes the error clearer."
+        },
+        "evidence_refs": [
+          "e16"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、このリリースの破壊的変更、非推奨、移行手順は記載されていません。",
+          "en": "The entry states no breaking change, deprecation or migration step for this release."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリにはセキュリティ上の注意や権限の変更は記載されていません。認証情報に関する記述は、動作の修正(期限切れ認証情報の更新、自己アップグレード後の認証)に限られます。",
+          "en": "The entry states no security advisory or permission change. Credential handling appears only as behavior fixes (refresh of expiring credentials, authentication after self-upgrade)."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "Preserve scrollback の既定値がオンかオフかは、エントリに記載されていません。",
+          "en": "The entry does not say whether Preserve scrollback is on or off by default."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u15",
+        "u16",
+        "u18",
+        "u21",
+        "u25",
+        "u28",
+        "u30",
+        "u32"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "再開した V3 チャットの表示や再生の正確性、起動速度、ペインのスクロールに関する修正です。期待どおりの動作に戻すものであり、利用者の対応は不要です。",
+        "en": "Display and replay correctness fixes in resumed V3 chats, startup speed and terminal-pane scrolling. They restore expected behavior and ask nothing of the user."
+      }
+    },
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "エントリのヘッダー行(製品、バージョン、日付、正規ページ)、ここで分析した各節を要約した導入文、またはリンクのみの行です。それ自体に変更内容はありません。",
+        "en": "Entry header lines (product, version, dates, canonical page), the introductory paragraph that restates the sections analyzed here, or link-only lines. They carry no change of their own."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "V3 の spec 実行にフルスクリーンのタスク実行画面が加わりました(`/spec run`)。進捗のリアルタイム表示とタスク範囲の選択ができます。",
+        "en": "V3 spec runs get a full-screen task execution view, opened with `/spec run`, with real-time progress and task scope selection."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`/settings display` の Preserve scrollback で、オーバーフローやリサイズ再描画の間も端末の履歴が保持されます。",
+        "en": "Preserve scrollback in `/settings display` keeps terminal history through overflow and resize redraws."
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`app.disableAutoupdates` を設定した Windows では更新のダウンロードが行われなくなり、temp ディレクトリにインストーラーが蓄積しません(パッチ 2.20.1)。",
+        "en": "On Windows with `app.disableAutoupdates` set, update downloads no longer happen, so installers stop accumulating in the temp directory (patch 2.20.1)."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "applicability-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "破壊的変更や移行手順は記載されていません。修正の多くは V3 の再開、MCP サインイン、停止の問題に関するものです。",
+        "en": "No breaking change or migration step is stated; most fixes concern V3 resume, MCP sign-in and stalls."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "specific-changes-4"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

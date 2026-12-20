@@ -1,0 +1,333 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.14.1",
+ "input_sha256": "b0a2c70aea1b467a428961c5cf339f0070bd37cfdaae899400d1d741e1511394",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-556903ba3ac2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.14.1: Headless runs exit 1 on unobtainable approvals, plus MCP startup and gateway CPU fixes",
+  "ja": "Kiro Crew v0.14.1: 承認を得られないヘッドレス実行は終了コード 1、MCP 起動とゲートウェイ CPU の修正"
+ },
+ "summary": {
+  "en": "Kiro Crew v0.14.1 (a tag-only hot patch for 0.14.0) makes a headless `kirocrew run` exit 1 instead of passing a step whose tool calls needed an approval it could not get, so scripts that check the exit code may start failing. It also reduces chat startup timeouts, lowers gateway CPU use by default on Linux machines with many cores, and leaves out only the allow rule for kiro-cli's AWS tool on Kiro's agent engine, naming it in the session-start notice.",
+  "ja": "Kiro Crew v0.14.1 (0.14.0 向けのタグのみのホットパッチ) では、承認が必要なのに得られなかったツール呼び出しを含むステップを、ヘッドレスの `kirocrew run` が成功扱いにせず終了コード 1 で終了するため、終了コードを確認するスクリプトが失敗し始める可能性があります。チャット起動のタイムアウトの削減、コア数の多い Linux マシンでのゲートウェイの既定の CPU 使用量の低減、Kiro のエージェントエンジンで kiro-cli の AWS ツールの許可ルールのみを除外してセッション開始時の通知に名前を表示する変更も含まれます。"
+ },
+ "evidence": [],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ヘッドレスの `kirocrew run` は、承認が必要なのに得られなかったツール呼び出しを含むステップを成功扱いにしなくなり、代わりに終了コード 1 で終了します。",
+     "en": "A headless `kirocrew run` no longer passes a step when a tool call needed an approval it could not get, and exits 1 instead."
+    },
+    "evidence_refs": [
+     "r4",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro のエージェントエンジンで、kiro-cli の AWS ツールに対する許可ルールが原因で、そのエージェントの残りの権限ルールが使われなくなる問題が解消されました。除外されるのはその許可ルールのみで、セッション開始時の通知にその名前が表示されます。また、その許可ルールと AWS ツールの付与設定が、Edit bot > Abilities > Add abilities でのエージェントの能力のコピーを妨げることもなくなりました。",
+     "en": "On Kiro's agent engine, an allow rule for kiro-cli's AWS tool no longer makes the rest of an agent's permission rules go unused. That rule alone is left out, and the session-start notice names it. That allow rule and the AWS tool's grant settings also no longer stop you from copying the agent's abilities under Edit bot > Abilities > Add abilities."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットと MCP の修正: Kiro のエージェントエンジンの新しいチャットは、スリープ中の時間を差し引き、MCP の起動キューが進んでいる間はより長く待ち、`waitForReady` が付いたサーバーを一覧のどの位置にあってもエージェントの他のサーバーより先に起動します。MCP ゲートウェイデーモンがループで再起動しなくなり、デーモンの再起動後もチャットは Kiro Crew 自身のツールを保持し、プラットフォームプロファイルが enterprise のホストでは、対象となる外部 stdio MCP サーバーがチャットごとに 1 つずつではなくチャット間で再び共有されます。",
+     "en": "Chat and MCP fixes: a new chat on Kiro's agent engine discounts time spent asleep, waits longer while the MCP startup queue keeps moving, and starts a server marked `waitForReady` ahead of the agent's other servers wherever it is listed. The MCP gateway daemon no longer restarts in a loop, a chat keeps Kiro Crew's own tools when the daemon restarts, and on a host whose platform profile is enterprise, eligible external stdio MCP servers are shared between chats again instead of one copy per chat."
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コア数の多い Linux マシンでは、ゲートウェイがベクトルを比較する際の CPU 使用量が既定で減り、自分で設定した `OPENBLAS_NUM_THREADS` は引き続きプールサイズを決めます。バックグラウンドでのセッション開始がオン (既定) の場合、履歴のあるチャットでエージェントを切り替えると、次の返信までの待ち時間が短くなることがあります。",
+     "en": "On Linux machines with many cores, the gateway uses less CPU by default when it compares vectors, and an `OPENBLAS_NUM_THREADS` you set yourself still decides the pool size. With background session starts on (the default), switching agents in a chat with history can shorten the wait for your next reply."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブラウザーの変更: Windows で Settings > Browser の Automatic を選ぶと、Chrome のポリシーがデバッグを許可しているのに Chrome が接続を拒否する場合は Kiro の Chromium より先に Edge を試し、Edge 自身のポリシーがデバッグをブロックしている場合は Edge をスキップします。Settings > Browser でエディションのサインインがオンの場合、Kiro の Chromium はコンソールから別の承認済み HTTPS サイトへのリダイレクトをたどることができ、対応するエディションでは承認済みデータサービスにサインインできます。ブロックされたサインインリクエストによりページの一部が読み込まれない可能性があることを、エージェントに警告することもできます。",
+     "en": "Browser changes: on Windows, choosing Automatic under Settings > Browser tries Edge before Kiro's Chromium when Chrome's policy allows debugging but Chrome refuses the connection, and skips Edge if its own policy blocks debugging. With the edition's sign in turned on under Settings > Browser, Kiro's Chromium can follow a console's redirect to another approved HTTPS site and, in editions that support it, sign in to an approved data service. It can also warn the agent that a blocked sign-in request may keep part of the page from loading."
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Settings > Browser で Show the live view in chat がオンの場合、エージェントがブラウザーを使うと Claude Code のチャットにブラウザーのライブビューカードが表示されます。リモートクルーへの接続がそのマシンの停止を報告した場合、Kiro Crew は `ssh_host` を示す代わりに、マシンを起動して再接続するよう案内します。",
+     "en": "Claude Code chats show the browser live view card when the agent uses the browser and Show the live view in chat is on under Settings > Browser. When the connection to a remote crew reports that its machine is stopped, Kiro Crew tells you to start the machine and connect again, instead of pointing at `ssh_host`."
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro のエージェントエンジンでは、kiro-cli の AWS ツールの許可ルールが、エージェントの権限ルールの中で唯一除外されるルールで、セッション開始時の通知にその名前が表示されます。ユーザー自身の AWS リソースへの影響はエントリーに記載されていません。",
+     "en": "On Kiro's agent engine, an allow rule for kiro-cli's AWS tool is the one rule left out of an agent's permission rules, and the session-start notice names it. The entry does not describe an effect on the user's own AWS resources."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kirocrew run` をヘッドレスで実行する CI ジョブは、承認が必要なのに得られなかったツール呼び出しを含むステップで、成功扱いにならず明確に失敗します。",
+     "en": "A CI job that runs `kirocrew run` headless now fails visibly at a step whose tool call needed an approval it could not get, instead of passing."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの対応: パイプラインで `kirocrew run` をヘッドレス実行している場合は、承認が必要なのに得られなかったステップが終了コード 1 で終わるようになるため、更新前にパイプラインが終了コード 1 をどう扱うかを確認します。",
+     "en": "Conditional action: if you run `kirocrew run` headless in a pipeline, check the pipeline's handling of exit 1 before updating, because a step that needed an approval it could not get now ends with exit 1."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "basis": "Basis: the entry line on the headless run exiting 1. Premise: a pipeline runs `kirocrew run` headless and reacts to its exit code. Reasoning: a step that passed before can now fail. Scope: headless runs only. Unverified: which pipelines are affected.",
+    "basis_i18n": {
+     "ja": "根拠: ヘッドレス実行が終了コード 1 で終わるというエントリーの行。前提: パイプラインが `kirocrew run` をヘッドレスで実行し、その終了コードに反応する。推論: 以前は成功していたステップが失敗する可能性がある。範囲: ヘッドレス実行のみ。未確認: どのパイプラインが影響を受けるか。",
+     "en": "Basis: the entry line on the headless run exiting 1. Premise: a pipeline runs `kirocrew run` headless and reacts to its exit code. Reasoning: a step that passed before can now fail. Scope: headless runs only. Unverified: which pipelines are affected."
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "方法は未確認: エントリーは、ヘッドレス実行に不足している承認を与える方法も、除外された kiro-cli の AWS ツールの許可ルールを復元する方法も述べていません。",
+     "en": "Method unconfirmed: the entry does not say how to provide the missing approval to a headless run, or how to restore the left-out allow rule for kiro-cli's AWS tool."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog",
+     "release-metadata"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "終了コード 1 は、承認が必要なのに得られなかったツール呼び出しがある `kirocrew run` に適用されます。MCP の共有はプラットフォームプロファイルが enterprise のホストに、CPU の変更はコア数の多い Linux マシンについて記載されています。",
+     "en": "The headless exit code 1 applies to a `kirocrew run` where a tool call needed an approval it could not get. The enterprise-profile MCP sharing applies on a host whose platform profile is enterprise, and the CPU change is described for Linux machines with many cores."
+    },
+    "evidence_refs": [
+     "r4",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro のエージェントエンジンでは kiro-cli の AWS ツールの許可ルールは除外されるため、効力を持たず、セッション開始時の通知にその名前が表示されます。エージェントの残りの権限ルールは引き続き使われます。",
+     "en": "The allow rule for kiro-cli's AWS tool is left out on Kiro's agent engine, so it does not take effect, and the session-start notice names it. The rest of the agent's permission rules stay in use."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "承認されなかったツール呼び出しがあってもヘッドレスの `kirocrew run` を成功と見なしていたパイプラインは、終了コード 1 を受け取るようになる可能性があり、終了コードを確認するスクリプトが更新後に失敗し始めることがあります。",
+     "en": "A pipeline that treated a headless `kirocrew run` as passing despite an unapproved tool call may now see exit 1, so scripts that check the exit code could start failing after the update."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "basis": "Basis: the entry line on the headless run exiting 1. Premise: some pipelines previously received a passing result for such a step. Reasoning: a changed exit code changes the result of scripts that check it. Scope: headless `kirocrew run` where a tool call needed an approval it could not get. Unverified: which earlier versions passed such steps in a given pipeline.",
+    "basis_i18n": {
+     "ja": "根拠: ヘッドレス実行が終了コード 1 で終わるというエントリーの行。前提: 一部のパイプラインは、そのようなステップで従来は成功の結果を受け取っていた。推論: 終了コードが変わると、それを確認するスクリプトの結果も変わる。範囲: 承認が必要なのに得られなかったツール呼び出しがあるヘッドレスの `kirocrew run`。未確認: 個々のパイプラインでどの以前のバージョンがそのようなステップを成功扱いにしていたか。",
+     "en": "Basis: the entry line on the headless run exiting 1. Premise: some pipelines previously received a passing result for such a step. Reasoning: a changed exit code changes the result of scripts that check it. Scope: headless `kirocrew run` where a tool call needed an approval it could not get. Unverified: which earlier versions passed such steps in a given pipeline."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ヘッドレス実行は、承認が必要なのに得られなかったツール呼び出しを含むステップを成功扱いにしません。Kiro のエージェントエンジンでは、kiro-cli の AWS ツールの許可ルールは名前付きの通知とともに除外され、他の権限ルールが黙って無効になることはありません。",
+     "en": "A headless run no longer passes a step whose tool calls needed an approval it could not get. The allow rule for kiro-cli's AWS tool is left out on Kiro's agent engine with a named notice, instead of silently disabling the other permission rules."
+    },
+    "evidence_refs": [
+     "r4",
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このタグにはバンドル内に GitHub Release がなく、エントリーはタグのみの変更履歴です。エントリーは、このツールがどの AWS 操作を対象とするかも、除外された許可ルールを別の方法で設定できるかどうかも述べていません。",
+     "en": "The tag has no GitHub Release in the bundle, so the entry is a tag-only changelog entry. The entry does not say which AWS operations the tool covers or whether the left-out allow rule can be set another way."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog",
+     "release-metadata"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 7,
+   "range_sha256": "bb2ff46c1c8c35bc1dc9c5ab7e15f5ee95a0756c32f339bce4d8444362681e03",
+   "note": "hot patch overview"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 11,
+   "last_line": 11,
+   "range_sha256": "dc14c0f1c55403f5a18bc316706f404ad184d0ff0cf0e4d48906f2f0b6539bd0",
+   "note": "Chats and MCP servers"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 13,
+   "last_line": 13,
+   "range_sha256": "f32fcba18f2d8bc1fe9fe60714887705684f851c5422994afbf208489e1a64e5",
+   "note": "Agents and Bots, AWS tool allow rule"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 15,
+   "last_line": 15,
+   "range_sha256": "37594afba1d595b1826bb77b77bf1b2eb36cc081f5c75c5edbd3d3bfc22bd889",
+   "note": "Gateway and runs, headless exit 1"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 17,
+   "last_line": 17,
+   "range_sha256": "572908c752a1a505e572ac97c38c241faf9c43dd7909ed9f9ef59a9094de5985",
+   "note": "Browser on Windows and sign-in"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 19,
+   "last_line": 19,
+   "range_sha256": "515e2c3e588ecca65fdc5a9dd9f71bf2d9dba06cc8d4b61ef22b107d181e8d89",
+   "note": "Claude Code harness and remote crews"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A headless `kirocrew run` exits 1 instead of passing a step whose tool calls needed an approval it could not get.",
+    "ja": "承認が必要なのに得られなかったツール呼び出しを含むステップを、ヘッドレスの `kirocrew run` は成功扱いにせず終了コード 1 で終了します。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Scripts that check the exit code of a headless run may start failing after the update.",
+    "ja": "ヘッドレス実行の終了コードを確認するスクリプトは、更新後に失敗し始める可能性があります。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "On Kiro's agent engine only the allow rule for kiro-cli's AWS tool is left out, and the session-start notice names it.",
+    "ja": "Kiro のエージェントエンジンでは kiro-cli の AWS ツールの許可ルールのみが除外され、セッション開始時の通知にその名前が表示されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A new chat starts a server marked `waitForReady` ahead of the agent's other servers, and the MCP gateway daemon no longer restarts in a loop.",
+    "ja": "新しいチャットは `waitForReady` が付いたサーバーをエージェントの他のサーバーより先に起動し、MCP ゲートウェイデーモンはループで再起動しなくなりました。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

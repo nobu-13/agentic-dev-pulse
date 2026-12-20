@@ -1,0 +1,355 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-3",
+ "input_sha256": "c2f5191b6fc646947e6f4f0ea37fcbb8357dfd4ed19d8efdf42d93c8e9db52b2",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-14513963285c-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.3.0: oauth.clientId for MCP servers, KIRO_HOME to relocate state and remappable V2 TUI keys",
+  "ja": "Kiro CLI 2.3.0: MCP サーバーの oauth.clientId、状態の場所を変える KIRO_HOME、V2 TUI のキー割り当て変更"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.3.0 では、MCP の設定に事前登録済みの oauth.clientId を指定することで、Dynamic Client Registration に対応していない HTTP ベースの MCP サーバーへ接続できます。起動前に KIRO_HOME を設定すると、グローバルなエージェント、プロンプト、skill、steering、設定、セッションの置き場所を別のディレクトリにできます。V2 TUI のキャンセル、メニューを閉じる、終了の各キーを割り当て直せ、エージェントが実行するシェル コマンドは、AGENT_DISPLAY_OUT と AGENT_CONTEXT_OUT の 2 つの新しいチャネルでも出力を流せます。標準出力はこれまでどおり使えます。",
+  "en": "Kiro CLI 2.3.0 lets you connect to HTTP-based MCP servers that do not support Dynamic Client Registration by setting a pre-registered oauth.clientId in your MCP config. Setting KIRO_HOME before launch points Kiro at a different directory for global agents, prompts, skills, steering, settings and sessions. The V2 TUI cancel, close-menu and quit keys can be remapped, and shell commands run by the agent can stream output through two new channels, AGENT_DISPLAY_OUT and AGENT_CONTEXT_OUT, while stdout keeps working as before."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "MCP の設定に事前登録済みの oauth.clientId を指定すると、Dynamic Client Registration に対応していない HTTP ベースの MCP サーバーへ接続できます。",
+    "en": "A pre-registered oauth.clientId in the MCP config lets Kiro connect to HTTP-based MCP servers without Dynamic Client Registration."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "起動前に設定する KIRO_HOME で、グローバルなエージェント、プロンプト、skill、steering、設定、セッションの場所を別のディレクトリにできます。",
+    "en": "KIRO_HOME, set before launch, points Kiro at a different directory for global agents, prompts, skills, steering, settings and sessions."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V2 TUI のキャンセル、メニューを閉じる、終了のキーを割り当て直せ、シェル コマンドは AGENT_DISPLAY_OUT と AGENT_CONTEXT_OUT で出力を流せます。",
+    "en": "V2 TUI cancel, close-menu and quit keys can be remapped, and shell commands can stream output through AGENT_DISPLAY_OUT and AGENT_CONTEXT_OUT."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "AGENT_CONTEXT_OUT へ書いたテキストは agent_notes を通じてエージェントに届くため、ラッパー スクリプトはエージェントに見せてよい内容だけを書くようにしてください。",
+    "en": "Text written to AGENT_CONTEXT_OUT reaches the agent through agent_notes, so a wrapper script should write only what the agent is meant to see."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Connect to HTTP-based MCP servers that don't support Dynamic Client Registration by setting a pre-registered `oauth.clientId` in your MCP config"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Point Kiro at a different directory for global agents, prompts, skills, steering, settings, and sessions by setting `KIRO_HOME` before launching"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Remap the cancel, close-menu, and quit actions in the V2 TUI to keys that fit your muscle memory"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Write to `$AGENT_DISPLAY_OUT` to show rich progress in the TUI without bloating the agent's context, and write to `$AGENT_CONTEXT_OUT` to surface lines"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Press `Tab` on a collapsed paste chip to expand it back into inline editable text"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "New slash command prints the current session ID, and a resume hint now appears on exit"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "The V2 TUI now shows the tool name, attempted arguments, and the real failure reason"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Invoking a skill slash command whose body has no `$ARGUMENTS` or `${N}` placeholder now passes any trailing text as context to the skill"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Fixed npm and pypi MCP registry servers failing when the package identifier already contains a version tag"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Fixed user prompts disappearing from conversation history after cancelling a turn with `Ctrl+C`"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Fixed `/mcp add` changes not persisting across sessions"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP の設定に事前登録済みの oauth.clientId を指定すると、Dynamic Client Registration に対応していない HTTP ベースの MCP サーバーに Kiro から接続でき、独自のプロキシを動かさずにそれらの MCP サーバーを使えます。",
+     "en": "A pre-registered oauth.clientId in the MCP config lets Kiro connect to HTTP-based MCP servers that do not support Dynamic Client Registration, so their MCP servers can be used without running your own proxy."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "起動前に KIRO_HOME を設定すると、グローバルなエージェント、プロンプト、skill、steering、設定、セッションの場所を別のディレクトリにできます。",
+     "en": "Setting KIRO_HOME before launching points Kiro at a different directory for global agents, prompts, skills, steering, settings and sessions."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 TUI のキャンセル、メニューを閉じる、終了の各操作を別のキーに割り当て直せます。たとえば Ctrl+C や Esc が tmux のプレフィックスや端末のキー割り当てと衝突する場合に使えます。",
+     "en": "The cancel, close-menu and quit actions in the V2 TUI can be remapped to other keys, for example when Ctrl+C and Esc conflict with a tmux prefix or terminal bindings."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントが実行するシェル コマンドは、2 つの追加チャネルで出力を流せます。AGENT_DISPLAY_OUT へ書くとエージェントのコンテキストを膨らませずに TUI へ詳しい進捗を表示し、AGENT_CONTEXT_OUT へ書くとツール結果の agent_notes フィールドに行が現れます。標準出力はこれまでどおり動作します。",
+     "en": "Shell commands the agent runs can stream output through two extra channels: writing to AGENT_DISPLAY_OUT shows rich progress in the TUI without bloating the agent's context, and writing to AGENT_CONTEXT_OUT surfaces lines in the tool result's agent_notes field. Stdout keeps working as before."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "折りたたまれた貼り付けチップで Tab を押すと、インラインで編集できるテキストに展開されます。現在のセッション ID を表示する新しいスラッシュ コマンドが加わり、終了時には再開のヒントが表示されます。本文に ARGUMENTS や番号付きのプレースホルダーがない skill のスラッシュ コマンドは、後続のテキストを skill へのコンテキストとして渡します。",
+     "en": "Pressing Tab on a collapsed paste chip expands it into inline editable text. A new slash command prints the current session ID, and a resume hint appears on exit. Skill slash commands whose body has no ARGUMENTS or numbered placeholder now pass trailing text as context to the skill."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 TUI は、ツール呼び出しが失敗したときに、ツール名、試みた引数、実際の失敗理由を表示します。修正として、パッケージ識別子にすでにバージョン タグが含まれる npm と pypi の MCP レジストリ サーバー、Ctrl+C でのキャンセル後にプロンプトが消える問題、/mcp add の変更がセッションをまたいで保持されない問題が解消されます。",
+     "en": "The V2 TUI now shows the tool name, attempted arguments and the real failure reason when a tool call fails. Fixes cover npm and pypi MCP registry servers whose package identifier already has a version tag, prompts that disappeared after cancelling with Ctrl+C, and /mcp add changes that did not persist across sessions."
+    },
+    "evidence_refs": [
+     "e21",
+     "e27",
+     "e28",
+     "e30"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴の項目には AWS のサービスや AWS 固有の動作が書かれておらず、AWS 開発への影響はこの情報だけでは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior, so an effect on AWS development cannot be established from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "KIRO_HOME により、チームは仕事用と個人用の Kiro のプロファイルを分けたり、コンテナーで Kiro の状態を分離したりでき、ラッパー スクリプトは 2 つの出力チャネルで、表示用のテキストとエージェントに渡すテキストを分けられる可能性があります。",
+     "en": "KIRO_HOME may let a team keep separate work and personal Kiro profiles or isolate Kiro state in a container, and wrapper scripts may use the two output channels to separate display text from text meant for the agent."
+    },
+    "evidence_refs": [
+     "e12",
+     "e16"
+    ],
+    "basis": "Follows from e12 (a different directory for global agents, prompts, settings and sessions) and e16 (display and agent-context channels). Premise: the team runs several profiles, containers or wrapper scripts. Scope: Kiro CLI 2.3.0. Unverified: how the two channels behave in non-TUI runs.",
+    "basis_i18n": {
+     "ja": "グローバルなエージェント、プロンプト、設定、セッションを別のディレクトリに置ける e12 と、表示用とエージェントのコンテキスト用のチャネルがある e16 から導きました。前提は、チームが複数のプロファイル、コンテナー、ラッパー スクリプトを使うことです。適用範囲は Kiro CLI 2.3.0 です。未検証は、TUI 以外の実行で 2 つのチャネルがどう動くかです。",
+     "en": "Follows from e12 (a different directory for global agents, prompts, settings and sessions) and e16 (display and agent-context channels). Premise: the team runs several profiles, containers or wrapper scripts. Scope: Kiro CLI 2.3.0. Unverified: how the two channels behave in non-TUI runs."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro のグローバルな状態の場所を変えるには、Kiro を起動する前に KIRO_HOME を設定します。事前登録済みの OAuth クライアントを MCP サーバーで使うには、MCP の設定に oauth.clientId を指定します。",
+     "en": "To relocate Kiro's global state, set KIRO_HOME before launching Kiro. To use a pre-registered OAuth client with an MCP server, set oauth.clientId in the MCP config."
+    },
+    "evidence_refs": [
+     "e12",
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントのコンテキストを増やさずに進捗を表示するには、シェル コマンドから AGENT_DISPLAY_OUT へ書きます。ツール結果の agent_notes フィールドに行を渡すには、AGENT_CONTEXT_OUT へ書きます。",
+     "en": "To show progress without adding to the agent's context, write to AGENT_DISPLAY_OUT from a shell command. To pass lines into the tool result's agent_notes field, write to AGENT_CONTEXT_OUT."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "oauth.clientId の設定は、Dynamic Client Registration に対応していない HTTP ベースの MCP サーバーが対象です。キーの再割り当ては V2 TUI が対象です。",
+     "en": "The oauth.clientId setting is for HTTP-based MCP servers that do not support Dynamic Client Registration. The key remapping applies to the V2 TUI."
+    },
+    "evidence_refs": [
+     "e10",
+     "e14"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KIRO_HOME は Kiro を起動する前に設定する必要があります。skill のスラッシュ コマンドが後続のテキストをコンテキストとして渡すのは、本文に ARGUMENTS や番号付きのプレースホルダーがない場合に限られます。",
+     "en": "KIRO_HOME must be set before launching Kiro. A skill slash command passes trailing text as context only when its body has no ARGUMENTS or numbered placeholder."
+    },
+    "evidence_refs": [
+     "e12",
+     "e23"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この項目には互換性を壊す変更は書かれていません。KIRO_HOME を新しい場所に設定した場合に、既存のグローバル ディレクトリがどう移行されるかは記載されていません。",
+     "en": "The entry lists no breaking change. It does not say how an existing global directory is migrated when KIRO_HOME is set to a new location."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "AGENT_CONTEXT_OUT へ書いたテキストはツール結果の agent_notes フィールドを通じてエージェントに届くため、ラッパー スクリプトはエージェントに見せてよい内容だけを書くようにしてください。",
+     "en": "Text written to AGENT_CONTEXT_OUT reaches the agent through the agent_notes field of the tool result, so a wrapper script should write only content that the agent is meant to see."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Follows from e16, which says AGENT_CONTEXT_OUT lines surface in agent_notes in the tool result. Premise: whatever is in the tool result is visible to the agent. Scope: shell commands run by the agent. Unverified: whether the entry applies any filtering or size limit to these lines.",
+    "basis_i18n": {
+     "ja": "AGENT_CONTEXT_OUT の行がツール結果の agent_notes に現れると述べる e16 から導きました。前提は、ツール結果の内容がエージェントから見えることです。適用範囲はエージェントが実行するシェル コマンドです。未検証は、これらの行にフィルタリングやサイズ制限があるかどうかです。",
+     "en": "Follows from e16, which says AGENT_CONTEXT_OUT lines surface in agent_notes in the tool result. Premise: whatever is in the tool result is visible to the agent. Scope: shell commands run by the agent. Unverified: whether the entry applies any filtering or size limit to these lines."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "oauth.clientId がどの OAuth フローやスコープに対応するか、クライアント シークレットがある場合の扱いは記載されていません。",
+     "en": "The entry does not say which OAuth flows or scopes an oauth.clientId supports, or how the client secret, if any, is handled."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata, an overview sentence or a documentation pointer. It states no change of its own beyond the sections that are analyzed.",
+    "ja": "リリースのメタデータ、概要文、またはドキュメントへの案内です。個別に分析した各節以上の変更は述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u20",
+    "u23",
+    "u24",
+    "u27"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual rendering, SSH, LSP file pattern and HTTP retry-warning improvements and a cursor-position fix that change no documented setting, command or migration step beyond the analyzed claims.",
+    "ja": "描画、SSH、LSP のファイル パターン、HTTP の再試行警告に関する個別の改善とカーソル位置の修正で、分析した主張以外にドキュメント化された設定、コマンド、移行手順は変わりません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

@@ -1,0 +1,549 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-web-model-fallback-and-workflow-updates",
+ "input_sha256": "f63098f9590263e231843c44b9a35067bb3e86eace3fe70ac8728a10cfb3af7f",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e951d044d78b-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Web: Fallback model, per-step workflow models and loop recovery keep long sessions moving",
+  "ja": "Kiro Web: フォールバックモデル、ワークフローのステップ別モデル、ループの復旧で長いセッションを継続できる"
+ },
+ "summary": {
+  "en": "Kiro Web adds a fallback model chosen under Settings > Model. If the selected model is unavailable, the fallback answers only that turn. If the selected model refuses a request, the conversation stays on the fallback for the rest of the session. With Workflows turned on, each step can use its own model after you stop the step. A workflow loop that hit its iteration cap can be extended by 1 to 1,000 iterations or stopped. A repeated `/kiro` mention inside other text no longer starts an unintended session.",
+  "ja": "Kiro Web に、Settings > Model で選ぶフォールバックモデルが加わった。選択したモデルが利用できない場合、フォールバックはそのターンだけ応答する。選択したモデルが要求を拒否した場合は、セッションの残りの間、会話はフォールバックのままになる。Workflows を有効にすると、ステップを停止した後でステップごとにモデルを変えられる。反復回数の上限に達したワークフローのループは、1 から 1,000 回まで追加するか、停止できる。また、区切りのない `/kiro` による意図しないセッション開始が修正された。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Settings > Model でフォールバックモデルを設定できる。選択したモデルが利用できない場合は該当ターンのみ、要求を拒否した場合はセッションの残りの間、フォールバックが応答する。",
+    "en": "A fallback model can be set under Settings > Model. It answers only the current turn when the selected model is unavailable, and stays for the rest of the session when the selected model refuses a request."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Workflows を有効にすると、ステップを停止してからそのモデルを変更できる。選択はそのステップにのみ適用される。上限に達したループは Run N more(1 から 1,000)で延長するか、停止できる。",
+    "en": "With Workflows turned on, stop a step and then change its model. The choice applies only to that step. A loop at its iteration cap can be extended with Run N more (1 to 1,000) or stopped."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-4",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "セッションを開くかメッセージを送信すると、90 日の保持期間が再び始まる。",
+    "en": "Opening a session or sending a message restarts its 90-day retention period."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/kiro` は、コメントの先頭または空白の後にあり、直後に英字、数字、アンダースコアが続かない場合にのみ認識される。",
+    "en": "`/kiro` is now recognized only at the start of a comment or after whitespace, with no letter, number or underscore after it."
+   },
+   "claim_ids": [
+    "specific-changes-10",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "セッションの保持期間が終わったときの扱いは記載がない。",
+    "en": "What happens when a session's retention period ends is not stated."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "choose a fallback model and change the model a workflow step runs on."
+  },
+  {
+   "ref_id": "e8",
+   "quote": "recover a workflow loop that hit its iteration cap, and sessions you keep using stay available."
+  },
+  {
+   "ref_id": "e10",
+   "quote": "the conversation stays on the fallback for the rest of the session."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Stop the step before changing its model, then send a message to continue."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "the complete history replaces the preview"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "**Run N more** accepts a whole number from 1 to 1,000"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "restarts its 90-day retention period"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "can reduce a large image to that model's limits when needed."
+  },
+  {
+   "ref_id": "e20",
+   "quote": "**Save** is available once the syntax is valid"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "now shows the `.agents` folder"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "clones with `git`, `gh`, or `glab`"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "includes **New group**"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "merge into one **Session setup** group"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Fixed long prompts overflowing onto the model selector row"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Fixed reloaded sessions showing \"Fetching your learnings"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Select a file inside it"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Fixed the **Artifacts** tab failing to load before the agent writes its first artifact"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Fixed the sidebar's green dot appearing on idle sessions"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "Fixed the **Workflows** panel header overlapping the step breadcrumb"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "Fixed the **Upgrade plan** button on subscription-gated pages"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "It now offers **Sign out and use** the requested provider"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "only at a comment's start or after whitespace, with no letter, number, or underscore after it."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Settings > Model でフォールバックモデルを選べる。選択したモデルが利用できない場合、フォールバックはそのターンだけ応答する。選択したモデルが要求を拒否した場合は、セッションの残りの間、会話はフォールバックのままになる。フォールバックはいつでも削除できる。",
+     "en": "You can choose a fallback model under Settings > Model. If the selected model is unavailable, the fallback answers only that turn. If the selected model refuses a request, the conversation stays on the fallback for the rest of the session. A fallback can be removed at any time."
+    },
+    "evidence_refs": [
+     "e7",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows を有効にすると、選択したステップの入力欄にモデルピッカーが表示され、モデルが対応していれば effort と Thinking も選べる。この選択はそのステップにのみ適用される。",
+     "en": "With Workflows turned on, the selected step's composer has a model picker, including effort and Thinking when the model supports them. The choice applies only to that step."
+    },
+    "evidence_refs": [
+     "e7",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスが停止したセッションを再度開くと、サンドボックスの起動中は保存済みの会話のプレビューが表示される。サンドボックスの準備ができると、完全な履歴がプレビューに置き換わる。",
+     "en": "When you reopen a session whose sandbox has stopped, Kiro Web shows a preview of the saved conversation while the sandbox starts. When the sandbox is ready, the complete history replaces the preview."
+    },
+    "evidence_refs": [
+     "e7",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフローの繰り返しが反復回数の上限で一時停止したとき、Run N more は指定した数(1 から 1,000 の整数)の反復を追加し、Stop looping and continue は繰り返しを終了して次のステップに進む。",
+     "en": "When a repeat in a workflow pauses at its iteration cap, Run N more grants that many extra iterations (a whole number from 1 to 1,000), and Stop looping and continue ends the repeat and moves to the next step."
+    },
+    "evidence_refs": [
+     "e8",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションを開くかメッセージを送信すると、そのセッションの 90 日の保持期間が再び始まる。",
+     "en": "Opening a session or sending a message now restarts its 90-day retention period."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、リクエスト時にサポートされる画像を選択中のモデルに合わせ、大きな画像をモデルの上限まで縮小することがある。モデルを変更すると画像を再調整する。画像に非対応のモデルにはプレースホルダが渡され、元のモデルに戻すと画像が再び送られる。",
+     "en": "Kiro fits supported images to the selected model at request time and can reduce a large image to the model's limits. After a model change it refits the image. A model without image support receives a placeholder, and switching back sends the image again."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Settings > Workflows でアップロード済みの JSON または YAML のワークフローレシピを編集できる。構文が有効になると Save が使え、保存に失敗しても下書きは保持される。",
+     "en": "You can edit an uploaded JSON or YAML workflow recipe under Settings > Workflows. Save is available once the syntax is valid, and a failed save keeps your draft."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションの Files ツリーに `.agents` フォルダが表示されるようになった。その他の隠しファイルと隠しフォルダは引き続き非表示である。エージェントが `git`、`gh`、`glab` でクローンしたリポジトリは、セッションのリポジトリに表示される。",
+     "en": "The session Files tree now shows the `.agents` folder while other hidden files and folders stay hidden. A repository the agent clones with `git`, `gh` or `glab` now appears with the session's repositories."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Move to Group メニューに New group が加わった。セッションやサンドボックスの再起動後に繰り返されるセットアップの実行は、1 つの Session setup グループにまとめられる。",
+     "en": "The Move to Group menu now includes New group, and repeated setup runs after a session or sandbox restart merge into one Session setup group."
+    },
+    "evidence_refs": [
+     "e23",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正: `/kiro` が単独のコマンドとして区切られていない GitHub の issue コメントが、意図しないセッションを開始していた。Kiro は、コメントの先頭または空白の後にあり、直後に英字、数字、アンダースコアが続かない `/kiro` のみを認識する。",
+     "en": "Fixed: GitHub issue comments started unintended sessions when `/kiro` lacked standalone command boundaries. Kiro now recognizes `/kiro` only at the start of a comment or after whitespace, with no letter, number or underscore after it."
+    },
+    "evidence_refs": [
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コンポーザー、セッションセットアップの行、フォルダリンク、Artifacts タブ、サイドバーの状態表示、Workflows パネルのヘッダーの表示が修正された。",
+     "en": "Display fixes in the composer, session setup rows, folder links, the Artifacts tab, the sidebar status dot and the Workflows panel header."
+    },
+    "evidence_refs": [
+     "e26",
+     "e27",
+     "e28",
+     "e29",
+     "e30",
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブスクリプションのない利用者に対する、サブスクリプション必須ページの Upgrade plan ボタンと、Kiro CLI のデバイスサインインが修正された。後者は、要求されたプロバイダーを使うために Sign out and use を提示する。",
+     "en": "Fixed the Upgrade plan button on subscription-gated pages for users without a subscription, and Kiro CLI device sign-in, which now offers Sign out and use the requested provider."
+    },
+    "evidence_refs": [
+     "e32",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS のサービスやリソースに言及していないため、AWS 開発との関連は元の情報からは判断できない。",
+     "en": "The entry names no AWS service or AWS resource, so a link to AWS development cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "優先モデルが利用できないとき、または要求を拒否したときに、別のモデルで作業を続けられる。ただし以降は別のモデルで進むことになる。",
+     "en": "A fallback model can keep work going when the preferred model is unavailable or refuses a request, at the cost of continuing on a different model."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: the entry describes the fallback answering when the selected model is unavailable or refuses. Premise: the fallback model fits the task. Reasoning: continuing on another model avoids a stop. Scope: sessions with a fallback set. Unverified: answer quality of the fallback.",
+    "basis_i18n": {
+     "en": "Basis: the entry describes the fallback answering when the selected model is unavailable or refuses. Premise: the fallback model fits the task. Reasoning: continuing on another model avoids a stop. Scope: sessions with a fallback set. Unverified: answer quality of the fallback.",
+     "ja": "根拠: エントリは、選択したモデルが利用できないか拒否した場合にフォールバックが応答すると述べている。前提: フォールバックのモデルが作業に適している。推論: 別のモデルで続ければ中断を避けられる。範囲: フォールバックを設定したセッション。未確認: フォールバックの回答品質。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ワークフローのステップごとにモデルを選べるため、実装とレビューなどステップに合わせてモデルを使い分けられる可能性がある。",
+     "en": "Choosing a model per workflow step may let you match the model to the step, for example a different model for review than for implementation."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Basis: the entry says each selected step has its own model picker. Premise: steps differ in what they need. Reasoning: per-step models allow matching. Scope: workflows with several steps. Unverified: effect on cost or quality.",
+    "basis_i18n": {
+     "en": "Basis: the entry says each selected step has its own model picker. Premise: steps differ in what they need. Reasoning: per-step models allow matching. Scope: workflows with several steps. Unverified: effect on cost or quality.",
+     "ja": "根拠: エントリは、選択したステップごとにモデルピッカーがあると述べている。前提: ステップごとに必要なものが異なる。推論: ステップごとに選べれば合わせられる。範囲: 複数ステップのワークフロー。未確認: コストや品質への影響。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: Settings > Model を開き、一覧からモデルを選び、そのフォールバックを選ぶ。フォールバックはいつでも削除できる。",
+     "en": "Official: open Settings > Model, choose a model from the list, and pick its fallback. You can remove a fallback at any time."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: ワークフローのステップのモデルを変えるには、ステップを停止し、モデルを変更して、メッセージを送り続行する。",
+     "en": "Official: to change the model of a workflow step, stop the step, change the model, and send a message to continue."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: 反復回数の上限では、1 から 1,000 の整数を指定した Run N more か、Stop looping and continue を選ぶ。",
+     "en": "Official: at an iteration cap choose Run N more with a whole number from 1 to 1,000, or Stop looping and continue."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: アップロード済みのワークフローレシピを編集するには、Settings > Workflows で開き、構文が有効になってから保存する。",
+     "en": "Official: to edit an uploaded workflow recipe, open it under Settings > Workflows and save once the syntax is valid."
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "選択したモデルが利用できない場合、フォールバックが応答するのはそのターンのみである。選択したモデルが要求を拒否した場合は、セッションの残りの間フォールバックが続く。",
+     "en": "The fallback answers only the turn when the selected model is unavailable. It stays for the rest of the session when the selected model refuses a request."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフローのステップのモデルピッカーを使うには、Workflows を有効にする必要がある。モデルを変更する前にステップを停止し、続行するにはメッセージを送る。",
+     "en": "The workflow step model picker needs Workflows turned on. Stop the step before changing its model, then send a message to continue."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "会話のプレビューが表示されるのは、サンドボックスが停止したセッションを再度開いたときに限る。",
+     "en": "The conversation preview appears only when you reopen a session whose sandbox has stopped."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "復旧の選択肢は、ワークフローの繰り返しが反復回数の上限で一時停止したときに使える。",
+     "en": "The recovery choices apply when a repeat in a workflow pauses at its iteration cap."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフローのステップで選んだモデルは、そのステップにのみ適用される。",
+     "en": "The model choice for a workflow step applies only to that step."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "画像に非対応のモデルには、画像の代わりにプレースホルダが渡される。",
+     "en": "A model without image support receives a placeholder instead of the image."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "これらの区切りがない `/kiro` を含むコメントは、セッションを開始しなくなった。`/kiro` はコメントの先頭または空白の後に書き、直後に英字、数字、アンダースコアを置かない。",
+     "en": "Comments where `/kiro` lacks these boundaries no longer start a session. Write `/kiro` at the start of a comment or after whitespace, with no letter, number or underscore right after it."
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "90 日の保持期間が終わったときにセッションがどうなるかは、エントリに記載がない。",
+     "en": "The entry does not state what happens to a session when its 90-day retention period ends."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "どのモデルをフォールバックにできるか、Auto のフォールバックの扱い、提供プランはエントリに記載がない。",
+     "en": "The entry does not state which models can serve as a fallback, how a fallback is chosen for Auto, or plan availability."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "モデルごとの画像の上限と、画像が縮小されるサイズは記載がない。",
+     "en": "The image limits per model and the size at which an image is reduced are not stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、公開日、正規リンクを示すメタデータ行で、利用者に影響する変更ではない。",
+    "en": "Metadata lines that give the product, the release date and the canonical link. They are not a user-facing change."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

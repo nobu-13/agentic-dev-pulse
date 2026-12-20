@@ -19,6 +19,7 @@ from adp import registry as R
 from adp.util import read_json
 
 import pathlib
+from adp_helpers import KIRO_DEV_ENABLED
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -80,7 +81,7 @@ def test_release_notes_docs_issues_and_prs_stay_disabled(doc):
     by = {s["source_id"]: s for s in doc["sources"]}
     for sid in ("aidlc-release-notes", "aidlc-pages", "aidlc-third-party", "aidlc-github-atom", "kiro-docs", "kiro-github-issues"):
         assert by[sid]["enabled"] is False, sid
-    assert {s["source_id"] for s in doc["sources"] if s["enabled"]} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags", SID}
+    assert {s["source_id"] for s in doc["sources"] if s["enabled"]} == {"aidlc-git-files", "aidlc-release-meta", "aidlc-tags", SID, "kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # + the two Crew sources enabled by the owner (2026-12-19)
 
 
 @pytest.mark.parametrize("path,commit", [
@@ -181,7 +182,9 @@ def test_existing_entries_are_byte_identical_to_the_pre_tdc_registry(doc):
     if r.returncode != 0:
         pytest.skip("pre-TDC tag not available in this checkout")
     old = json.loads(r.stdout)
-    assert [s for s in doc["sources"] if s["source_id"] != SID] == old["sources"]
+    crew = ("kiro-crew-git-files", "kiro-crew-git-tags")  # the owner's enablement of 2026-12-19 changed only these two entries (enablement record and permission evidence text)
+    crew = crew + tuple(KIRO_DEV_ENABLED)  # WP9 (2026-12-19) changed the kiro.dev feed entries and added the .md index entries (tests/adp/test_adp_wp9_kiro_sources.py checks them)
+    assert [s for s in doc["sources"] if s["source_id"] != SID and s["source_id"] not in crew] == [s for s in old["sources"] if s["source_id"] not in crew]
     assert doc["schema_version"] == old["schema_version"]
 
 

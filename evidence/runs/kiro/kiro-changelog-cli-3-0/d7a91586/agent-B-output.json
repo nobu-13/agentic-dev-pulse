@@ -1,0 +1,493 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-0",
+ "input_sha256": "803aa67559cbf8830eaeb6572d1b5736a1d7fd1b6787a108d5641aaa8b59c934",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.0.0: V3 becomes the default harness, and the Classic interface, desktop app and inline autocomplete are retired",
+  "ja": "Kiro CLI 3.0.0: V3 が既定のハーネスになり、Classic インターフェース、デスクトップアプリ、インライン補完が廃止"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.0.0 makes V3 the default agent harness for interactive sessions on hosts that can run it. Existing V2 users are asked first, headless scripts that use `--trust-all-tools` start on V3 while other scripts stay on V2, and new ACP clients start on V3. Breaking changes: the Classic interface no longer runs, the desktop app is no longer shipped, and the `autocomplete`, `inline`, `translate`, `theme` and `dashboard` commands are unavailable. `kiro-cli --v2` keeps the V2 agent. Check scripts and CI jobs before upgrading.",
+  "ja": "Kiro CLI 3.0.0 では、V3 を実行できるホストの対話セッションで V3 が既定のエージェントハーネスになります。既存の V2 利用者には先に確認が表示され、`--trust-all-tools` を使うヘッドレスのスクリプトは V3 で起動し、それ以外のスクリプトは V2 のままで、新しい ACP クライアントは V3 で起動します。破壊的変更として、Classic インターフェースは動作せず、デスクトップアプリは同梱されず、`autocomplete`、`inline`、`translate`、`theme`、`dashboard` の各コマンドは使えません。V2 のエージェントを維持するには `kiro-cli --v2` を使います。アップグレード前にスクリプトと CI ジョブを確認してください。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 is the default harness for interactive sessions on hosts that can run it; existing V2 users are asked first.",
+    "ja": "V3 を実行できるホストの対話セッションでは V3 が既定になります。既存の V2 利用者には先に確認が表示されます。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Headless scripts that use `--trust-all-tools` and new ACP clients start on V3 by default; other scripts and existing ACP clients stay on V2.",
+    "ja": "`--trust-all-tools` を使うヘッドレスのスクリプトと新しい ACP クライアントは既定で V3 で起動し、それ以外のスクリプトと既存の ACP クライアントは V2 のままです。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Breaking: the Classic interface no longer runs, the desktop app is not shipped, and five commands are unavailable. `kiro-cli --v2` keeps the V2 agent.",
+    "ja": "破壊的変更: Classic インターフェースは動作せず、デスクトップアプリは同梱されず、5つのコマンドが使えません。`kiro-cli --v2` で V2 のエージェントを維持できます。"
+   },
+   "claim_ids": [
+    "compatibility-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Remove `autocomplete`, `inline`, `translate`, `theme` and `dashboard` from scripts; `kiro-cli doctor` now points to `kiro-cli diagnostic` or `kiro-cli issue`.",
+    "ja": "スクリプトから `autocomplete`、`inline`、`translate`、`theme`、`dashboard` を取り除いてください。`kiro-cli doctor` は `kiro-cli diagnostic` または `kiro-cli issue` を案内します。"
+   },
+   "claim_ids": [
+    "how-to-use-2",
+    "how-to-use-3"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Inventory headless and ACP callers before upgrading, including CI jobs, because the harness may change without any change to the job.",
+    "ja": "アップグレード前に、CI ジョブを含むヘッドレスと ACP の呼び出し元を洗い出してください。ジョブ側を変えなくてもハーネスが変わる可能性があります。"
+   },
+   "claim_ids": [
+    "how-to-use-5",
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/autonomous on` runs tasks without per-command approval with sandboxing on, while deny, ask and allow rules still decide first for Approve for me.",
+    "ja": "`/autonomous on` はサンドボックス有効下でコマンドごとの承認なしにタスクを実行します。Approve for me では拒否、確認、許可のルールが引き続き先に判断します。"
+   },
+   "claim_ids": [
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "Existing V2 users are asked before the default applies, and Kiro upgrades custom agents still in the V2 format unless you turn that off."
+  },
+  {
+   "ref_id": "e9",
+   "quote": "`/autonomous on` runs tasks without per-command approval with sandboxing on"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "scripts ignore the selection. To keep the V2 agent, run `kiro-cli --v2`."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Existing macOS desktop app installs switch to the standalone `kiro-cli` on their next update check."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "The `autocomplete`, `inline`, `translate`, `theme`, and `dashboard` commands are unavailable; remove them from your scripts."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "V3 is now the default. You no longer need `--v3`."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "New sessions start on V3. If you already use V2, you'll be asked first."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "scripts using `--trust-all-tools` start on V3. Other scripts stay on V2."
+  },
+  {
+   "ref_id": "e18",
+   "quote": "By default, new clients start on V3. Existing clients stay on V2 unless already supported."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 is now the default agent harness for interactive Kiro CLI sessions on hosts that can run it, so `--v3` is no longer needed. Existing V2 users are asked before the default applies.",
+     "ja": "V3 を実行できるホストでは、対話セッションの既定のエージェントハーネスが V3 になり、`--v3` は不要になりました。既存の V2 利用者には、既定を適用する前に確認が表示されます。"
+    },
+    "evidence_refs": [
+     "e8",
+     "e15",
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "By default, headless scripts that use `--trust-all-tools` start on V3 and other scripts stay on V2. New ACP clients start on V3, and existing ACP clients stay on V2 unless already supported.",
+     "ja": "ヘッドレスでは、`--trust-all-tools` を使うスクリプトは既定で V3 で起動し、それ以外のスクリプトは V2 のままです。新しい ACP クライアントは V3 で起動し、既存の ACP クライアントは、すでに対応している場合を除き V2 のままです。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro upgrades custom agents that are still in the V2 format unless you turn that off.",
+     "ja": "Kiro は、まだ V2 形式のカスタムエージェントを、無効にしない限りアップグレードします。"
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The Classic (V1) interactive experience no longer runs. If a command, alias or setting still selects it, Kiro offers Continue with V3 at chat start, and scripts ignore the selection.",
+     "ja": "Classic（V1）の対話体験は動作しなくなりました。コマンド、エイリアス、設定が Classic を選んでいる場合、チャット開始時に Continue with V3 が提示され、スクリプトはその選択を無視します。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro CLI no longer ships the desktop app. Existing macOS desktop app installs switch to the standalone `kiro-cli` on their next update check.",
+     "ja": "Kiro CLI はデスクトップアプリを同梱しなくなりました。既存の macOS のデスクトップアプリのインストールは、次の更新確認でスタンドアロンの `kiro-cli` に切り替わります。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Inline shell autocomplete and inline suggestions are retired with the desktop app and have no standalone replacement. The `autocomplete`, `inline`, `translate`, `theme` and `dashboard` commands are unavailable, and `kiro-cli doctor` now points to `kiro-cli diagnostic` or `kiro-cli issue`.",
+     "ja": "インラインのシェル補完とインライン提案は、デスクトップアプリとともに廃止され、スタンドアロン版に代替はありません。`autocomplete`、`inline`、`translate`、`theme`、`dashboard` の各コマンドは使えず、`kiro-cli doctor` は `kiro-cli diagnostic` または `kiro-cli issue` を案内するようになりました。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 adds cloud sessions that can be resumed later from `/sessions`, Memory, Approve for me, `/sandbox` and Workflows. Memory and Approve for me work once enabled, and Workflows are turned on under `/settings` > Features.",
+     "ja": "V3 では、`/sessions` から後で再開できるクラウドセッション、Memory、Approve for me、`/sandbox`、Workflows が加わります。Memory と Approve for me は有効化した場合に動作し、Workflows は `/settings` > Features で有効にします。"
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Pipelines that call `kiro-cli` headless with `--trust-all-tools`, for example on a CI service hosted on AWS, may start on V3 after the upgrade, because those scripts start on V3 by default.",
+     "ja": "CI サービスなどで `kiro-cli` を `--trust-all-tools` 付きでヘッドレス実行するパイプラインは、そのようなスクリプトが既定で V3 で起動するため、アップグレード後に V3 で起動する可能性があります。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e11"
+    ],
+    "basis": "e17 states the headless default and e11 states that `kiro-cli --v2` keeps the V2 agent; the CHANGELOG names no AWS service, so the AWS link is an assumption about where such scripts are hosted.",
+    "basis_i18n": {
+     "en": "e17 states the headless default and e11 states that `kiro-cli --v2` keeps the V2 agent; the CHANGELOG names no AWS service, so the AWS link is an assumption about where such scripts are hosted.",
+     "ja": "e17 はヘッドレスの既定を、e11 は `kiro-cli --v2` で V2 のエージェントを維持できることを述べています。AWS サービスは記載がないため、AWS との関連はスクリプトの実行場所についての仮定です。"
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "contextual": {
+     "reasoning": {
+      "en": "Automation that calls the CLI in a pipeline may change harness without a code change in the pipeline, which can alter approval and permission behavior.",
+      "ja": "パイプライン内で CLI を呼ぶ自動化は、パイプライン側のコードを変えなくてもハーネスが変わる可能性があり、承認や権限の挙動が変わるおそれがあります。"
+     },
+     "assumed_aws_context": {
+      "en": "The CLI is invoked from a pipeline on AWS, such as a build or deployment job.",
+      "ja": "AWS 上のパイプライン（ビルドやデプロイのジョブなど）から CLI が呼び出されている。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "The pipeline calls `kiro-cli` headless with `--trust-all-tools` and takes the new version.",
+       "ja": "パイプラインが `kiro-cli` を `--trust-all-tools` 付きでヘッドレス実行し、新バージョンを取り込む。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "Whether any specific AWS service or job type is affected.",
+       "ja": "特定の AWS サービスやジョブの種類が影響を受けるかどうか。"
+      },
+      {
+       "en": "How V3 approval and permission behavior differs in such a job; the entry does not describe it.",
+       "ja": "そのようなジョブで V3 の承認や権限の挙動がどう異なるか。エントリには記載がありません。"
+      }
+     ]
+    },
+    "perspectives": [
+     "CI_CD",
+     "OPS_AUTOMATION"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry gives cloud sessions as a way to disconnect and resume later, and Workflows as a way to see the plan before a run starts.",
+     "ja": "エントリは、クラウドセッションを切断して後で再開する手段として、Workflows を実行前に計画を確認する手段として挙げています。"
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To keep the V2 agent, run `kiro-cli --v2`; the entry gives this in the context of a command, alias or setting that selects the Classic interface.",
+     "ja": "（公式）V2 のエージェントを維持するには `kiro-cli --v2` を実行します。エントリはこれを、Classic を選ぶコマンド、エイリアス、設定の文脈で示しています。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) Remove the `autocomplete`, `inline`, `translate`, `theme` and `dashboard` commands from your scripts, because they are unavailable.",
+     "ja": "（公式）`autocomplete`、`inline`、`translate`、`theme`、`dashboard` の各コマンドは使えないため、スクリプトから取り除きます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) Where a script ran `kiro-cli doctor`, note that it now directs to `kiro-cli diagnostic` or `kiro-cli issue`.",
+     "ja": "（公式）`kiro-cli doctor` を実行しているスクリプトでは、このコマンドが `kiro-cli diagnostic` または `kiro-cli issue` を案内するようになった点に留意します。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To use Workflows, turn them on under `/settings` > Features.",
+     "ja": "（公式）Workflows を使うには、`/settings` > Features で有効にします。"
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "(Conditional, INFERENCE) Before upgrading, list the scripts and automation jobs that call `kiro-cli` headless or through ACP, and check which harness each will start on. Do this when they use `--trust-all-tools` or an ACP client, since those start on V3 by default.",
+     "ja": "（条件付き・推論）アップグレード前に、`kiro-cli` をヘッドレスまたは ACP 経由で呼ぶスクリプトと自動化ジョブを洗い出し、それぞれがどのハーネスで起動するか確認してください。`--trust-all-tools` や ACP クライアントを使う場合は既定で V3 になります。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ],
+    "basis": "e17 and e18 define which callers start on V3 by default; an inventory step is a reasoned precaution for a breaking release and is not in the entry.",
+    "basis_i18n": {
+     "en": "e17 and e18 define which callers start on V3 by default; an inventory step is a reasoned precaution for a breaking release and is not in the entry.",
+     "ja": "e17 と e18 は、どの呼び出し元が既定で V3 になるかを定めています。棚卸しは破壊的なリリースに対する推論上の予防策で、エントリには記載がありません。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state how to stop the automatic upgrade of V2-format custom agents beyond saying it can be turned off, so the method is unconfirmed.",
+     "ja": "V2 形式のカスタムエージェントの自動アップグレードについて、オフにできるとあるだけで止め方は記載がなく、方法は未確認です。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The V3 default applies to interactive sessions on hosts that can run V3. The entry does not list which hosts cannot.",
+     "ja": "V3 の既定は、V3 を実行できるホストの対話セッションに適用されます。実行できないホストの一覧はエントリにありません。"
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The headless default depends on `--trust-all-tools`: only scripts that use it start on V3. For ACP, new clients start on V3 and existing clients stay on V2 unless already supported.",
+     "ja": "ヘッドレスの既定は `--trust-all-tools` によって決まり、使うスクリプトのみが V3 で起動します。ACP では、新しいクライアントは V3 で起動し、既存のクライアントは、すでに対応している場合を除き V2 のままです。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The desktop app change applies to existing macOS desktop app installs.",
+     "ja": "デスクトップアプリに関する変更は、既存の macOS のデスクトップアプリのインストールが対象です。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Approve for me approves routine actions only once enabled, and your deny, ask and allow rules still decide first. `/autonomous on` runs tasks without per-command approval with sandboxing on.",
+     "ja": "Approve for me は有効化した場合にのみ定型の操作を承認し、拒否、確認、許可のルールが引き続き先に判断します。`/autonomous on` は、サンドボックスを有効にしたうえで、コマンドごとの承認なしでタスクを実行します。"
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Breaking changes: the Classic (V1) experience no longer runs, the desktop app is no longer shipped, and the commands `autocomplete`, `inline`, `translate`, `theme` and `dashboard` are unavailable with no standalone replacement for inline autocomplete.",
+     "ja": "破壊的変更: Classic（V1）の体験は動作せず、デスクトップアプリは同梱されず、`autocomplete`、`inline`、`translate`、`theme`、`dashboard` の各コマンドは使えません。インライン補完にスタンドアロン版の代替はありません。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12",
+     "e13"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Scripts and automation written against V2 behavior may behave differently on V3, because the default harness changes for headless scripts that use `--trust-all-tools` and for new ACP clients.",
+     "ja": "`--trust-all-tools` を使うヘッドレスのスクリプトと新しい ACP クライアントでは既定のハーネスが変わるため、V2 の挙動を前提にしたスクリプトや自動化は、V3 で挙動が異なる可能性があります。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ],
+    "basis": "e17 and e18 state the changed defaults; the entry does not list V2 behaviors that differ in V3, so the effect on a given script is inferred.",
+    "basis_i18n": {
+     "en": "e17 and e18 state the changed defaults; the entry does not list V2 behaviors that differ in V3, so the effect on a given script is inferred.",
+     "ja": "e17 と e18 は既定の変更を述べています。V3 で異なる V2 の挙動の一覧はエントリになく、個々のスクリプトへの影響は推論です。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "The entry pairs `/autonomous on` with sandboxing and keeps deny, ask and allow rules ahead of Approve for me. Before enabling autonomous runs, check that the sandbox is on, since approval is otherwise skipped per command.",
+     "ja": "エントリは `/autonomous on` をサンドボックスと組み合わせて示し、Approve for me より先に拒否、確認、許可のルールが判断するとしています。自律実行を有効にする前に、コマンドごとの承認が省かれるため、サンドボックスが有効か確認してください。"
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "basis": "e9 says autonomous runs skip per-command approval with sandboxing on and that rules decide first; the advice to verify the sandbox is a precaution inferred from that.",
+    "basis_i18n": {
+     "en": "e9 says autonomous runs skip per-command approval with sandboxing on and that rules decide first; the advice to verify the sandbox is a precaution inferred from that.",
+     "ja": "e9 は、自律実行がサンドボックス有効下でコマンドごとの承認なしに動作し、ルールが先に判断すると述べています。サンドボックスの確認という助言は、そこからの推論による予防策です。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which hosts cannot run V3, or how a V2 user can decline the V3 default permanently.",
+     "ja": "V3 を実行できないホストがどれか、V2 の利用者が V3 の既定を恒久的に断る方法は、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not describe what Memory stores, how Approve for me decides, or how the sandbox isolates commands.",
+     "ja": "Memory が何を保存するか、Approve for me がどう判断するか、サンドボックスがコマンドをどう隔離するかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+    "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u17"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A link line to the agent harness documentation with no change text of its own.",
+    "ja": "エージェントハーネスのドキュメントへのリンクだけの行で、独自の変更内容はありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

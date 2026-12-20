@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""WP7.2 final hardening (FEAT-005, Track G) mutation check, harness r4. It contains the 45 mutations of kiro_mutation_check_r3.py.txt
+unchanged (same texts, same test sets) and adds mutations for the controls introduced or changed in FEAT-002 to FEAT-004 and Track E of the final
+hardening: pre-Request Request Budget check, Revision verification Pipeline wiring, mandatory reanalysis Artifact, Artifact Hash recomputation,
+Availability (release status) contradiction rejection, Preview suppression on a no-update run, and the hardened I-1 guard (static scan plus
+dynamic write recording). The 19 mutations of kiro_mutation_check.py.txt (old harness) are NOT part of this file; its 2 NOT_APPLIED entries are
+mapped to successor mutations in docs/design/phase-2/wp7-2/mutation-mapping-r4.md. Old 19/19 is not claimed.
+
+Non-mutating harness: the repository is never modified. For every mutation the files the tests need are copied to a fresh directory under the
+system temp directory, ONE textual mutation is applied to the copy, the named tests run there and at least one must fail.
+`KILLED` = a test failed, `SURVIVED` = every test passed (a gap), `NOT_APPLIED` = the text to mutate was not found exactly once (stale harness).
+It refuses to run when the temporary directory is inside the repository. No network, no model.
+
+Usage: python3 docs/evidence/phase-2/wp7-2/kiro_mutation_check_r4.py.txt [--json OUT.json]   (OUT must be outside the repository)
+Exit code 0 when every mutation was KILLED, 1 otherwise.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+COPY = ("src", "schemas", "tests/adp", "scripts/poc-04d", "sources.json", "pytest.ini")
+T = "tests/adp/"
+GATE_TESTS = [T + "test_adp_wp72_review.py", T + "test_adp_wp72_review_fixes.py", T + "test_adp_wp72_e2e.py", T + "test_adp_wp72_completion.py"]
+GH_TESTS = [T + "test_adp_wp72_github_e2e.py"]
+UD_TESTS = [T + "test_adp_wp72_update_detect.py", T + "test_adp_wp72_e2e.py"]
+PROV_TESTS = [T + "test_adp_wp72_provenance.py", T + "test_adp_wp72_review.py", T + "test_adp_wp72_review_fixes.py"]
+REL_TESTS = [T + "test_adp_wp72_completion.py", T + "test_adp_wp72_github_e2e.py", T + "test_adp_wp72_review_fixes.py"]
+D = "src/adp/kiro_dryrun.py"
+REL = "src/adp/kiro_release.py"
+COL = "src/adp/kiro_collect.py"
+UDF = "src/adp/kiro_update_detect.py"
+RC = "src/adp/kiro_revision_compat.py"
+AN = "src/adp/kiro_analysis.py"
+BUD_TESTS = [T + "test_adp_wp72_budget.py", T + "test_adp_wp72_github_e2e.py"]
+REVW_TESTS = [T + "test_adp_wp72_revision_wiring.py", T + "test_adp_wp72_provenance.py", T + "test_adp_wp72_github_e2e.py"]
+AVAIL_TESTS = [T + "test_adp_wp72_availability.py", T + "test_adp_wp72_completion.py", T + "test_adp_wp72_review_fixes.py"]
+NOUP_TESTS = [T + "test_adp_wp72_noupdate.py", T + "test_adp_wp72_availability.py"]
+HARD_TESTS = [T + "test_adp_wp72_hardening_r4.py"]
+I1_TESTS = [T + "test_adp_wp72_i1_guard.py", T + "test_adp_wp72_provenance.py"]
+# The baseline run (no mutation) uses ALL_TESTS.
+ALL_TESTS = sorted(set(GATE_TESTS + GH_TESTS + UD_TESTS + PROV_TESTS + REL_TESTS + BUD_TESTS + REVW_TESTS + AVAIL_TESTS + NOUP_TESTS + I1_TESTS + HARD_TESTS))
+
+# (control, file, old text, new text, tests)
+MUTATIONS = [
+    # default gate enforcement and preview bypass guard (FEAT-002)
+    ("gate enforced in run_dry (no REVIEW continue)", D, 'if not elig["allowed"]:\n        _review_package(r, step', 'if False:\n        _review_package(r, step', GATE_TESTS),
+    ("gate refusal raises the stop (successor of old 'strict preview stop in dry run')", D, '        raise _Stop(step, elig["code"], ",".join(res.get("reason_codes", [])) if isinstance(res, dict) else "")', "        pass", GATE_TESTS),
+    ("binding refusal raises the stop (successor of old 'binding check at preview time')", D, '        raise _Stop(15, "PREVIEW_BINDING_REFUSED" if gate_res is not None else "GATE_MISSING", ",".join(codes))', "        pass", GATE_TESTS),
+    ("strict_preview=False opt-out refused", D, "if strict_preview is not True:", "if False:", GATE_TESTS),
+    ("preview authorization at write time", D, '    if codes:\n        if isinstance(gate_res, dict):\n            _review_package(r, 15', '    if False:\n        if isinstance(gate_res, dict):\n            _review_package(r, 15', GATE_TESTS),
+    ("preview: gate result on disk must equal the binding", D, "if disk_gate != gate_res:", "if False:", GATE_TESTS),
+    ("preview writer calls the authorization", D, "    _authorize_preview(r)\n    r.preview_authorized = True", "    r.preview_authorized = True", GATE_TESTS),
+    # release_status evidence binding (FEAT-002, FEAT-003)
+    ("release status: contradicting statements -> unknown", REL, "if len({f[2] for f in found}) > 1:", "if False:", REL_TESTS),
+    ("release status: basis statement must be in the source", REL, 'errs.append("RELEASE_STATUS_BASIS_NOT_IN_SOURCE")', "pass", REL_TESTS),
+    ("release status: basis statement hash", REL, 'errs.append("RELEASE_STATUS_BASIS_HASH")', "pass", REL_TESTS),
+    ("release status: basis product/version target", REL, 'errs.append("RELEASE_STATUS_BASIS_TARGET")', "pass", REL_TESTS),
+    ("release status: statement scope (product/version) filter", REL,
+     'if ("product" in q and q["product"].lower() != str(product).lower()) or ("version" in q and q["version"] != str(version)):\n            continue',
+     "if False:\n            continue", REL_TESTS),
+    ("release status: contradiction BLOCK overlay", REL, '    out["verdict"] = "BLOCK"\n', '    out["verdict"] = result.get("verdict")\n', REL_TESTS),
+    ("release status: stable never inferred from release flags", COL, 'if flag in ("prerelease", "draft"):', "if flag:", GH_TESTS),
+    # GitHub wiring (FEAT-003)
+    ("GitHub resume replay of fetched pages", COL, "if endpoint in self.replay:", "if False:", GH_TESTS),
+    ("GitHub conditional GET (pin and validators)", D, '        if "/contents/" not in path or pin is None or not (pin.get("etag") or pin.get("last_modified")):\n            continue',
+     "        if False:\n            continue", GH_TESTS),
+    ("GitHub cyclic pagination refused", COL, 'raise AdapterError("PARSE_ERROR", "CYCLIC_PAGINATION")', "pass; return None", GH_TESTS),
+    # RSS / HTML / meta change detection (FEAT-004)
+    ("change detect: content hash per source", UDF, 'if pm[k]["content_sha256"] != cm[k]["content_sha256"]:', "if False:", UD_TESTS),
+    ("change detect: analytic metadata", UDF, 'if pm[k]["analytic_sha256"] != cm[k]["analytic_sha256"]:', "if False:", UD_TESTS),
+    ("change detect: source removed", UDF, "if set(pm) - set(cm):", "if False:", UD_TESTS),
+    ("change detect: source added", UDF, "if set(cm) - set(pm):", "if False:", UD_TESTS),
+    ("change detect: evidence changed", UDF, 'if prev["evidence_sha256"] != cur["evidence_sha256"]:', "if False:", UD_TESTS),
+    ("change detect: sources conflict -> REVIEW", UDF, 'if cur["conflict"]:\n        add(SOURCES_CONFLICT', 'if False:\n        add(SOURCES_CONFLICT', UD_TESTS),
+    ("change detect: undecidable input change -> REVIEW", UDF, 'if prev["input_sha256"] != cur["input_sha256"] and not explained:', "if False:", UD_TESTS),
+    ("change detect: REVIEW stops before agents", D, 'if det["action"] == UD.REVIEW:\n            raise _Stop(11, "UPDATE_REVIEW_REQUIRED"', 'if False:\n            raise _Stop(11, "UPDATE_REVIEW_REQUIRED"', UD_TESTS),
+    ("change detect: revision hash replaces body hash", D, "        rev = UD.revision_hash(cur)\n", "        rev = rec.content_sha256\n", UD_TESTS),
+    ("analysis: validator detects a duplicated quote", AN, 'e("QUOTE_DUPLICATED", "%s repeats %s" % (aid, seen_quotes[_norm(q)]))', "pass", UD_TESTS + [T + "test_adp_wp5_analysis.py"]),
+    ("analysis: integration dedupes anchors by normalized quote", AN, 'if _norm(v["quote"]) == _norm(q["quote"])), None)', 'if False), None)', UD_TESTS),
+    # provenance binding and self-assertion (FEAT-004)
+    ("provenance: self-asserted flag ignored", RC, "    awaiting = needs  # never cleared here", "    awaiting = needs and not (current.get('independent_reanalysis') is True)  # never cleared here", PROV_TESTS),
+    ("provenance: independence never verified", RC, '"independence_verified": False, "independence_blocker"', '"independence_verified": True, "independence_blocker"', PROV_TESTS),
+    ("provenance: flag excluded from revision hash", RC, 'if k != "independent_reanalysis"})', "if True})", PROV_TESTS),
+    ("provenance: record hash", RC, 'codes.add("RECORD_HASH_MISMATCH")', "pass", PROV_TESTS),
+    ("provenance: record id binding", RC, 'codes.add("RECORD_ID_MISMATCH")', "pass", PROV_TESTS),
+    ("provenance: previous revision binding", RC, 'codes.add("STALE_PREVIOUS_REVISION")', "pass", PROV_TESTS),
+    ("provenance: current revision binding", RC, 'codes.add("STALE_CURRENT_REVISION")', "pass", PROV_TESTS),
+    ("provenance: analysis input binding", RC, 'codes.add("ANALYSIS_INPUT_MISMATCH")', "pass", PROV_TESTS),
+    ("provenance: evidence binding", RC, 'codes.add("EVIDENCE_MISMATCH")', "pass", PROV_TESTS),
+    ("provenance: prompt contract binding", RC, 'codes.add("PROMPT_CONTRACT_MISMATCH")', "pass", PROV_TESTS),
+    ("provenance: artifact distinct from analysis", RC, 'codes.add("ARTIFACT_NOT_DISTINCT")', "pass", PROV_TESTS),
+    ("provenance: artifact hash", RC, 'codes.add("ARTIFACT_HASH_MISMATCH")\n        except', 'pass\n        except', PROV_TESTS),  # r3 text matched once; FEAT-003 added a second occurrence, so the text now carries its context
+    ("provenance: hand edit is not reanalysis", RC, 'codes.add("HAND_EDIT_NOT_REANALYSIS")', "pass", PROV_TESTS),
+    ("provenance: no verified-identity claim", RC, 'codes.add("REVIEWER_CLAIM_UNSUPPORTED")', "pass", PROV_TESTS),
+    # merge-stable Phase 1.1 read-only guard (I-1)
+    ("Phase 1.1 guard: compat module must not import revision_contract", RC, "import re\nimport unicodedata\n", "import re\nimport unicodedata\ntry:\n    from . import revision_contract\nexcept ImportError:\n    revision_contract = None\n", PROV_TESTS),
+    ("Phase 1.1 guard: compat module must not write files", RC, "import re\nimport unicodedata\n", "import re\nimport unicodedata\nimport subprocess\n", PROV_TESTS),
+    ("Phase 1.1 mapping never claims verified independence", RC, '"independence_verified": False}', '"independence_verified": True}', PROV_TESTS),
+    # --- r4 additions (final hardening) ---
+    # pre-request budget check (FEAT-002)
+    ("budget: pre-request check_budget refuses at zero remaining", COL, "and self.budget.remaining() <= 0:", "and False:", BUD_TESTS),
+    ("budget: atomic reserve refuses beyond the limit", COL, "            if self.used >= self.limit:\n                return False", "            if False:\n                return False", BUD_TESTS),
+    ("budget: reserve before the transport call", COL, "        if self.budget is not None and not self.budget.reserve():\n            raise AdapterError(\"ENDPOINT_NOT_ALLOWED\", BUDGET_EXCEEDED)", "        pass", BUD_TESTS),
+    ("budget: adapter guard calls the client's pre-request check", "src/adp/adapters.py", "        if pre is not None:\n            pre(endpoint)", "        if False:\n            pre(endpoint)", BUD_TESTS),
+    ("budget: a replayed page costs no request", COL, "if self.budget is not None and endpoint not in self.replay and", "if self.budget is not None and", BUD_TESTS),
+    # revision verification pipeline wiring (FEAT-003)
+    ("revision pipeline: classify_revision is called per analysed record", D, "            res = RC.classify_revision(prev, cur, record, artifact, require_binding=True)", "            res = {\"awaiting_independent_reanalysis\": False, \"scenarios\": [], \"independence\": \"NOT_PROVEN\"}", REVW_TESTS),
+    ("revision pipeline: step 13 runs the verification", D, "revisions=_verify_revisions(r, st))", "revisions={})", REVW_TESTS),
+    ("revision pipeline: unverified reanalysis stops the run", D, '            raise _Stop(13, "REVISION_REANALYSIS_UNVERIFIED", "%s %s: %s" % (rid, ",".join(res["scenarios"]), ",".join(codes)))', "            pass", REVW_TESTS),
+    ("revision pipeline: independence stays blocked (no trust anchor)", D, '        raise _Stop(13, "REVISION_INDEPENDENCE_BLOCKED", "%s %s" % (rid, res["independence_blocker"]))', "        pass", REVW_TESTS),
+    ("revision pipeline: missing previous state stops the run", D, '                raise _Stop(13, "REVISION_PREVIOUS_UNAVAILABLE", rid, "FAILED")', "                pass", REVW_TESTS + HARD_TESTS),
+    ("revision pipeline: require_binding is demanded", D, "RC.classify_revision(prev, cur, record, artifact, require_binding=True)", "RC.classify_revision(prev, cur, record, artifact)", REVW_TESTS),
+    # mandatory reanalysis artifact (FEAT-003)
+    ("artifact: mandatory (ARTIFACT_MISSING)", RC, '        codes.add("ARTIFACT_MISSING")', "        pass", REVW_TESTS),
+    ("artifact: stale artifact of another revision (ARTIFACT_STALE)", RC, 'codes.add("ARTIFACT_STALE")', "pass", REVW_TESTS),
+    ("artifact: must name its binding fields in the pipeline (ARTIFACT_UNBOUND)", RC, "                    if require_binding:\n                        codes.add(\"ARTIFACT_UNBOUND\")", "                    if False:\n                        codes.add(\"ARTIFACT_UNBOUND\")", REVW_TESTS),
+    ("artifact: non-object artifact is unbound", RC, '        if not isinstance(artifact, dict):\n            codes.add("ARTIFACT_UNBOUND")', '        if False:\n            codes.add("ARTIFACT_UNBOUND")', REVW_TESTS + HARD_TESTS),
+    # artifact hash recomputation (FEAT-003)
+    ("artifact hash: recomputed from the actual artifact", RC, "            if sha256_text(canonical_json(artifact)) != record[\"reanalysis_artifact_sha256\"]:", "            if False:", REVW_TESTS),
+    ("artifact hash: unhashable artifact is a mismatch", RC, "        except (TypeError, ValueError):\n            codes.add(\"ARTIFACT_HASH_MISMATCH\")", "        except (TypeError, ValueError):\n            pass", REVW_TESTS + HARD_TESTS),
+    # availability contradiction rejection (FEAT-004)
+    ("availability: derive refuses a status that conflicts with other sentences", REL, "    c = _conflicts(members, product, version, applicable[0][2])\n    if c:\n        return _unknown(*c)", "    c = None", AVAIL_TESTS),
+    ("availability: stable statement vs release preview marker", REL, '    if status == "stable" and pre["release"]:', "    if False:", AVAIL_TESTS),
+    ("availability: prerelease/draft statement vs GA marker", REL, '    if status in ("prerelease", "draft") and ga["release"]:', "    if False:", AVAIL_TESTS),
+    ("availability: preview and GA markers across sources", REL, '    if pre["release"] and ga["release"]:', "    if False:", AVAIL_TESTS),
+    ("availability: statement vs retired marker", REL, '    if status in ("stable", "prerelease") and retired:', "    if False:", AVAIL_TESTS),
+    ("availability: unclear-subject preview marker is REVIEW", REL, '    if status == "stable" and pre["unclear"]:', "    if False:", AVAIL_TESTS),
+    ("availability: unclear-subject GA marker is REVIEW", REL, '    if status in ("prerelease", "draft") and ga["unclear"]:', "    if False:", AVAIL_TESTS),
+    ("availability: generic subject (the feature, it) is unclear", REL, '    if _GENERIC.search(sentence) and not _RELEASE.search(sentence):\n        return "unclear"', "    if False:\n        return \"unclear\"", AVAIL_TESTS),
+    ("availability: limited vs for-all is ambiguous", REL, "        if k in limited:\n            return AMBIGUOUS", "        if False:\n            return AMBIGUOUS", AVAIL_TESTS),
+    ("availability: basis conflict rejected at verification", REL, '    if _conflicts(members, product, version, release_status):\n        errs.append("RELEASE_STATUS_BASIS_CONFLICT")', "    if False:\n        errs.append(\"RELEASE_STATUS_BASIS_CONFLICT\")", AVAIL_TESTS),
+    # preview suppression on no-update (FEAT-004)
+    ("no-update: a run without fresh records writes no new preview", D, "    if not r.fresh:  # NO_UPDATES (Track D)", "    if False:  # NO_UPDATES (Track D)", NOUP_TESTS),
+    ("no-update: changed view without update stops", D, "        if not same_file or last[\"view_sha256\"] != r.preview_sha256:", "        if False:", NOUP_TESTS),
+    ("no-update: recorded preview file must match its hash", D, "same_file = sha256_bytes(f.read()) == last[\"view_sha256\"]", "same_file = True", NOUP_TESTS + HARD_TESTS),
+    ("no-update: gate over zero update files authorizes nothing", D, '        if not any(n.startswith("updates/") for n in files):', "        if False:", NOUP_TESTS),
+    ("no-update: only a NEW preview is recorded as last_preview", D, "and not getattr(r, \"preview_reused\", False):  # a NEW preview", "):  # a NEW preview", NOUP_TESTS),
+    ("no-update: no earlier preview writes none", D, '        if last is None:\n            r.log(15, preview=None', '        if False:\n            r.log(15, preview=None', NOUP_TESTS),
+    # hardened I-1 guard (Track E)
+    ("I-1 guard: dynamic import (importlib) in compat is flagged", RC, "import re\nimport unicodedata\n", "import re\nimport unicodedata\nimport importlib\n", I1_TESTS),
+    ("I-1 guard: __import__ in compat is flagged", RC, "import re\nimport unicodedata\n", "import re\nimport unicodedata\n_X = __import__('json')\n", I1_TESTS),
+    ("I-1 guard: exec in compat is flagged", RC, "import re\nimport unicodedata\n", "import re\nimport unicodedata\nexec('pass')\n", I1_TESTS),
+    ("I-1 guard: transitive import of the Phase 1.1 contract is flagged", "src/adp/util.py", "import hashlib\n", "import hashlib\ntry:\n    from . import revision_contract\nexcept ImportError:\n    revision_contract = None\n", I1_TESTS),
+    ("I-1 dynamic: a write outside the run output is detected", D, "def _step15(r):\n", "def _step15(r):\n    open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'stray.txt'), 'w').close()\n", I1_TESTS),
+    ("I-1 dynamic: a write into the Phase 1.1 sentinel tree is detected", RC, "def revision_sha256(state):", "def revision_sha256(state):\n    open('src/adp/revision_contract.py', 'a').close() if __import__('os').path.exists('src/adp/revision_contract.py') else None", I1_TESTS),
+]
+
+
+
+def _copy(dst):
+    for rel in COPY:
+        src = os.path.join(ROOT, rel)
+        out = os.path.join(dst, rel)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        if os.path.isdir(src):
+            shutil.copytree(src, out, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+        else:
+            shutil.copy2(src, out)
+
+
+def _pytest(cwd, tests):
+    p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"] + tests, cwd=cwd, capture_output=True, text=True,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    return p.returncode, p.stdout.strip().splitlines()[-1] if p.stdout.strip() else p.stderr.strip()[-200:]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json")
+    a = ap.parse_args(argv)
+    tmp = os.path.realpath(tempfile.gettempdir())
+    if tmp == ROOT or tmp.startswith(ROOT + os.sep):
+        print("refused: the temporary directory is inside the repository")
+        return 2
+    if a.json and os.path.realpath(a.json).startswith(ROOT + os.sep):
+        print("refused: --json must be outside the repository")
+        return 2
+    results = []
+    base_dir = tempfile.mkdtemp(prefix="kiro-mut-base-")
+    try:
+        _copy(base_dir)
+        rc, line = _pytest(base_dir, ALL_TESTS)
+        results.append({"control": "BASELINE (no mutation)", "result": "PASSED" if rc == 0 else "BASELINE_FAILED", "detail": line})
+        if rc != 0:
+            print(json.dumps(results, indent=1))
+            return 1
+    finally:
+        shutil.rmtree(base_dir, ignore_errors=True)
+    for control, rel, old, new, tests in MUTATIONS:
+        d = tempfile.mkdtemp(prefix="kiro-mut-")
+        try:
+            _copy(d)
+            path = os.path.join(d, rel)
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            if text.count(old) != 1:
+                results.append({"control": control, "file": rel, "result": "NOT_APPLIED", "detail": "mutation text found %d times" % text.count(old)})
+                continue
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text.replace(old, new))
+            rc, line = _pytest(d, tests)
+            results.append({"control": control, "file": rel, "result": "KILLED" if rc != 0 else "SURVIVED", "detail": line})
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+    out = json.dumps(results, indent=1, ensure_ascii=False)
+    print(out)
+    if a.json:
+        with open(a.json, "w", encoding="utf-8") as f:
+            f.write(out + "\n")
+    return 0 if all(r["result"] in ("KILLED", "PASSED") for r in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

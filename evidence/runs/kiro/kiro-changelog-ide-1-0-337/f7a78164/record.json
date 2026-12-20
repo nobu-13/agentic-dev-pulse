@@ -1,0 +1,906 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/ide/1-0-337",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "File and text search now check every result against your read permissions and ignore rules, so ignored paths and matching content no longer appear in results.",
+        "ja": "ファイル検索とテキスト検索は、すべての結果を読み取り権限と無視ルールに照らして確認するようになり、無視されるパスと一致した内容は結果に表示されない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Filesystem permission rules: directory patterns such as `src/` and `src/**` now cover the directory and its descendants, absolute paths and patterns beginning with `~/` match correctly, and code actions that modify files use write permissions.",
+        "ja": "ファイルシステムの権限ルール: `src/` や `src/**` のようなディレクトリパターンがディレクトリとその配下を対象にし、絶対パスと `~/` で始まるパターンが正しく一致し、ファイルを変更するコードアクションは書き込み権限を使う。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro hides Always allow and Always deny when it cannot verify that a saved rule will work, and explains why. Chained `cmd.exe` commands are parsed more accurately, which reduces unnecessary prompts and rules that fail to match.",
+        "ja": "保存したルールが機能することを確認できない場合、Kiro は Always allow と Always deny を非表示にして理由を説明する。連結された `cmd.exe` コマンドの解析も正確になり、不要な確認と一致しないルールが減る。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e13"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "On Windows, agent commands now run in your default terminal profile, including Git Bash and WSL, and Kiro reuses agent terminals only when their shell matches your profile.",
+        "ja": "Windows では、エージェントのコマンドが Git Bash や WSL を含む既定のターミナルプロファイルで実行され、Kiro はシェルがプロファイルと一致するエージェントターミナルのみを再利用する。"
+      }
+    },
+    {
+      "basis": "Line e10 states that search results are checked against read permissions and ignore rules. The entry names no AWS service, so the AWS link is an inference.",
+      "basis_i18n": {
+        "en": "Line e10 states that search results are checked against read permissions and ignore rules. The entry names no AWS service, so the AWS link is an inference.",
+        "ja": "e10 は検索結果が読み取り権限と無視ルールで確認されると述べている。CHANGELOG は AWS サービスに触れていないため、AWS との関係は推論である。"
+      },
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Only when those files are actually covered by Kiro ignore rules.",
+            "ja": "該当ファイルが実際に Kiro の無視ルールの対象として設定されている場合に限る。"
+          },
+          {
+            "en": "How to set the rules is not in the entry text and has to be checked in the linked documentation.",
+            "ja": "設定方法は CHANGELOG の本文にはなく、リンク先の文書で確認する必要がある。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "The assumed context is a workspace where an AWS developer excludes credential, environment or deployment files with ignore rules.",
+          "ja": "AWS 開発者が認証情報、環境設定、デプロイ用ファイルなどを無視ルールで除外しているワークスペースを想定する。"
+        },
+        "reasoning": {
+          "en": "Because ignore rules now apply to search results, one path by which content of ignored sensitive files could surface through search is narrower.",
+          "ja": "無視ルールの適用が検索結果に及ぶので、無視対象に置いた機密ファイルの内容が検索経由で表示される経路が狭まると考えられる。"
+        },
+        "unverified_items": [
+          {
+            "en": "The exact ignore rule syntax, and how content read through paths other than search is treated, are not confirmed.",
+            "ja": "無視ルールの具体的な書き方と、検索以外の経路で内容が読まれる場合の扱いは未確認である。"
+          },
+          {
+            "en": "Behavior in an AWS environment was not checked.",
+            "ja": "AWS 環境での動作は確認していない。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "SECURITY",
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "For an AWS developer who lists credential or local configuration files in ignore rules, the search change may reduce how often that content shows up in results.",
+        "ja": "無視ルールで除外したパスの内容が検索結果に出なくなることは、認証情報やローカル設定を無視対象にしている AWS 開発者の作業に関係する可能性がある。"
+      }
+    },
+    {
+      "basis": "Basis: search results are checked against read permissions and ignore rules; commands run in the default terminal profile. Premises: the user has ignore rules or a non-default shell profile. Reasoning: the stated behavior matches those setups. Scope: users with such configuration. Unverified: which file types are covered by the ignore rules and any exceptions.",
+      "basis_i18n": {
+        "en": "Basis: search results are checked against read permissions and ignore rules; commands run in the default terminal profile. Premises: the user has ignore rules or a non-default shell profile. Reasoning: the stated behavior matches those setups. Scope: users with such configuration. Unverified: which file types are covered by the ignore rules and any exceptions.",
+        "ja": "根拠: 検索結果は読み取り権限と無視ルールに照らして確認され、コマンドは既定のターミナルプロファイルで実行される。前提: 利用者が無視ルールや既定以外のシェルプロファイルを持つ。推論: 記載の動作はそれらの構成に合う。適用範囲: そのような設定を持つ利用者。未検証: 無視ルールの対象となるファイルの種類と例外。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e10",
+        "e13"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Developers who keep generated files, secrets or local configuration in ignored paths may find that agent search no longer shows them, and Windows users of Git Bash or WSL may find agent commands run in the shell they expect.",
+        "ja": "生成ファイル、シークレット、ローカル設定を無視されるパスに置いている開発者は、エージェントの検索にそれらが表示されなくなると考えられ、Git Bash や WSL を使う Windows の利用者は、期待するシェルでエージェントコマンドが動くと考えられる。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Official: when a permission rule names a directory, the forms `src/` and `src/**` apply to that directory and its contents.",
+        "ja": "公式: 権限ルールにディレクトリを指定するときは、`src/` または `src/**` の形がそのディレクトリと配下に適用される。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "When Always allow and Always deny are hidden for a command, Kiro explains why it cannot verify that a saved rule would work; no persistent rule is offered for that command.",
+        "ja": "コマンドに対して Always allow と Always deny が非表示になった場合、保存したルールが機能することを確認できない理由を Kiro が説明する。そのコマンドには永続的なルールは提示されない。"
+      }
+    },
+    {
+      "basis": "Line e13 says commands run in the default terminal profile. The premise is that the user used a shell other than the default on Windows. The entry gives no checking procedure, so the method is unconfirmed.",
+      "basis_i18n": {
+        "en": "Line e13 says commands run in the default terminal profile. The premise is that the user used a shell other than the default on Windows. The entry gives no checking procedure, so the method is unconfirmed.",
+        "ja": "e13 は、コマンドが既定のターミナルプロファイルで実行されると述べている。前提は、利用者が Windows で既定以外のシェルを使ってきたこと。確認手順そのものはエントリにないため、方法は未確認である。"
+      },
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e13"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional: if agent terminal behavior on Windows looks different after updating, check which default terminal profile is set.",
+        "ja": "条件付き: Windows でエージェント端末の挙動が変わったと気づいた場合は、既定のターミナルプロファイルがどれかを確認する。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Official: to keep ignored files out of search, rely on read permissions and ignore rules; the entry points to its kiroignore documentation for details.",
+        "ja": "公式: 検索で無視ファイルを出したくない場合は、読み取り権限と無視ルールを設定する。設定の詳細は、エントリが示す kiroignore の文書を参照する。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say how to rewrite a command or rule so that Always allow becomes available again; that method is not confirmed here.",
+        "ja": "エントリは、Always allow が再び使えるようにコマンドやルールをどう書き換えるかを述べておらず、方法はここでは確認できていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Always allow and Always deny are hidden only for commands where Kiro cannot confirm a saved rule will work.",
+        "ja": "Always allow と Always deny が隠れるのは、保存したルールの動作を確認できないコマンドの場合だけである。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e13"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The terminal change concerns Windows users only and uses the default terminal profile. Terminal reuse happens only when the shell matches.",
+        "ja": "Windows のエージェント端末の変更は Windows の利用者にだけ関係し、既定のターミナルプロファイルを使う。端末の再利用はシェルが一致する場合に限られる。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Kiro hides the persistent Always allow and Always deny choices when it cannot verify that a saved rule will work.",
+        "ja": "保存したルールが機能することを Kiro が確認できない場合、永続的な Always allow と Always deny の選択肢は非表示になる。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "constraints-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The list of commands that cause Always allow and Always deny to be hidden is not stated in the entry.",
+        "ja": "Always allow と Always deny が隠れるコマンドの具体的な条件の一覧は、エントリに記載がない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Basis: the entry describes corrected matching for directory, absolute and home-relative patterns. Premises: existing rules use these pattern forms. Reasoning: corrected matching can change which paths a rule covers. Scope: users with saved filesystem permission rules. Unverified: whether any current rule loses or gains coverage.",
+      "basis_i18n": {
+        "en": "Basis: the entry describes corrected matching for directory, absolute and home-relative patterns. Premises: existing rules use these pattern forms. Reasoning: corrected matching can change which paths a rule covers. Scope: users with saved filesystem permission rules. Unverified: whether any current rule loses or gains coverage.",
+        "ja": "根拠: エントリは、ディレクトリ、絶対パス、ホーム相対のパターンの一致の修正を説明している。前提: 既存のルールがこれらの形式のパターンを使っている。推論: 一致の修正により、ルールが対象とするパスが変わりうる。適用範囲: 保存済みのファイルシステム権限ルールを持つ利用者。未検証: 現在のルールの対象が増減するか。"
+      },
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Permission matching changed: patterns such as `src/` and `src/**` now cover descendants, and `~/` and absolute paths match correctly. Existing rules may therefore match a different set of paths than before.",
+        "ja": "権限の一致の仕組みが変わった。`src/` や `src/**` のようなパターンは配下も対象にし、`~/` と絶対パスは正しく一致する。そのため既存のルールが以前と異なるパスの集合に一致する可能性がある。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e10",
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Search now respects read permissions and ignore rules for every result, and code actions that modify files use write permissions, so ignored content is not exposed through search results and file edits are subject to write permissions.",
+        "ja": "検索はすべての結果で読み取り権限と無視ルールに従い、ファイルを変更するコードアクションは書き込み権限を使うため、無視された内容が検索結果から見えることはなく、ファイルの編集は書き込み権限の対象になる。"
+      }
+    },
+    {
+      "basis": "Line e10 describes checks on search results only and does not mention other routes. The premise is that the rules are set correctly, and the scope is the search feature. Reads outside search are unverified.",
+      "basis_i18n": {
+        "en": "Line e10 describes checks on search results only and does not mention other routes. The premise is that the rules are set correctly, and the scope is the search feature. Reads outside search are unverified.",
+        "ja": "e10 は検索結果に対する確認を述べるだけで、他の経路には触れていない。前提は、ルールが正しく設定されていること。範囲は検索機能に限る。未確認なのは検索以外の読み取り経路である。"
+      },
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because search results are filtered by both read permissions and ignore rules, the chance that ignored file content shows up in search is likely lower. However, whether it can be read by other routes cannot be judged from this entry.",
+        "ja": "検索結果が読み取り権限と無視ルールの両方で絞り込まれるため、無視対象のファイルの内容が検索に出る可能性は下がると考えられる。ただし他の経路で読まれる可能性は、このエントリからは読み取れない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry names no AWS service and no migration step. Whether extra steps are needed when updating is not stated.",
+        "ja": "エントリは AWS サービスや移行手順に触れていない。更新時に追加手順が必要かどうかは記載がない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say what search showed before this change, so whether ignored content previously appeared in results is not stated.",
+        "ja": "エントリはこの変更の前に検索が何を表示していたかを述べておらず、無視された内容が以前の結果に出ていたかどうかは記載されていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "f7a781641d3234b5fe4b75c4a58813aa9b1125a8ad3148fc258ff87059a3c309",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-ide-1-0-337",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "check every result against your read permissions and ignore rules",
+      "file_line": 16,
+      "locator": "ENTRY.md:section-line-11",
+      "quote_sha256": "22adc7c5dbb4458d4a9e42a0abdbe0b571cd0dc45b53177da916ddcf8d248cc2",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "e397ef605aa35145d2ce06c3d2ca5acca369fd5e20acab9edfbe6190b937aa2f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "df3365b79f08d6b7fa1b4ce799ed9ee6149053ca73a4aeade1ac3dbf2844a0b8",
+      "update_id": "kiro-changelog-ide-1-0-337",
+      "url": "https://kiro.dev/changelog/ide/1-0-337"
+    },
+    {
+      "excerpt": "Directory patterns such as `src/` and `src/**` now cover the directory and its descendants",
+      "file_line": 17,
+      "locator": "ENTRY.md:section-line-12",
+      "quote_sha256": "9c78b2d6b16f929e95cd2ece01335ee8ca9110817ff2656ebfdc903a917b5147",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "e397ef605aa35145d2ce06c3d2ca5acca369fd5e20acab9edfbe6190b937aa2f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "884a00f7cfea4800d5031a719c8bdca642bccb442a70f5a1722d02e6b25b2930",
+      "update_id": "kiro-changelog-ide-1-0-337",
+      "url": "https://kiro.dev/changelog/ide/1-0-337"
+    },
+    {
+      "excerpt": "Kiro hides Always allow and Always deny when it cannot verify that a saved rule will work",
+      "file_line": 18,
+      "locator": "ENTRY.md:section-line-13",
+      "quote_sha256": "523dc343303e94f2dd36783108f022616a2f3ab57a265c74f6def535cac3ae10",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "e397ef605aa35145d2ce06c3d2ca5acca369fd5e20acab9edfbe6190b937aa2f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ce0401d24d6c02bbd41102b7f64e6a2aff3d6a21fbfdf216ffa21540102c6bcd",
+      "update_id": "kiro-changelog-ide-1-0-337",
+      "url": "https://kiro.dev/changelog/ide/1-0-337"
+    },
+    {
+      "excerpt": "Agent commands now run in your default terminal profile on Windows, including Git Bash and WSL. Kiro reuses agent terminals only when their shell matches your profile.",
+      "file_line": 19,
+      "locator": "ENTRY.md:section-line-14",
+      "quote_sha256": "f1dba58491ccb67823a0a8de48f966f8faa6c2d0ea9ca9bbed78ac2524f9dcc0",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "e397ef605aa35145d2ce06c3d2ca5acca369fd5e20acab9edfbe6190b937aa2f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b9070cfc34f15a01c3da1a7a37a77318357e6df27ad948708a5c2349072b1129",
+      "update_id": "kiro-changelog-ide-1-0-337",
+      "url": "https://kiro.dev/changelog/ide/1-0-337"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-08-18"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T03:44:54Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "e4e08fc54cf2b059b130de741d16b3ebe6589fb259d13e1e43ae2c891fd8f632",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "60067d4ed201ca1e65fb2c98bd4072b5e6188bd04e67e095ba932a2378364380",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Search results are now filtered by read permissions and ignore rules, so ignored paths and content stay out of them.",
+            "ja": "検索結果は読み取り権限と無視ルールで絞り込まれ、無視されたパスと内容は結果に表示されない。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The `src/` and `src/**` patterns now cover everything below, and `~/` and absolute paths match correctly.",
+            "ja": "`src/` と `src/**` のパターンが配下全体に適用され、`~/` と絶対パスも正しく一致する。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "compatibility-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Corrected permission pattern matching may change which paths existing rules cover.",
+            "ja": "権限パターンの一致の修正により、既存のルールが対象とするパスが変わる可能性がある。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Always allow and Always deny are hidden when a saved rule cannot be verified.",
+            "ja": "保存したルールを確認できない場合、Always allow と Always deny は非表示になる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-4",
+            "applicability-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "On Windows, agent commands run in the default terminal profile, and terminals are reused only when the shell matches.",
+            "ja": "Windows のエージェントコマンドは既定のターミナルプロファイルで動き、シェルが一致する端末だけ再利用される。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "security-considerations-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "If sensitive files are listed in ignore rules, exposure through search is likely narrower, but other read routes are unknown.",
+            "ja": "無視ルールに機密ファイルを入れている場合、検索経由での露出が狭まると考えられるが、他の経路は不明である。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 4,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "This overview line only restates the improvements listed below it, each of which is analyzed in its own claim.",
+            "ja": "この概要行は、下に並ぶ改善を言い換えたもので、それぞれ個別の項目で分析している。"
+          },
+          "unit_ids": [
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "These lines give the product, version, release date and canonical address. They are metadata, not changes that affect a user.",
+            "ja": "製品名、版数、公開日、正規 URL を示すメタデータ行であり、利用者に影響する変更ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 5,
+      "not_analyzed": 0,
+      "units_total": 9,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1455,
+        "first_line": 5,
+        "last_line": 19,
+        "lines": 11
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1455,
+        "first_line": 5,
+        "last_line": 20,
+        "nonblank_lines": 11
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "5c6714a753eba897f2515765e7604b485b665209b8cf7f128d27fc92a9f31a64",
+          "run_id": "dual-767ee013d6cf-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b1884f4c8420f1f6a955a4b018d4d501681e2520141c80e6be12735826b8e126",
+          "run_id": "dual-767ee013d6cf-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "9248508f4dd6338d28beab91271fcd0563a9e7c32572ca184e1711582c22f24e",
+          "run_id": "dual-767ee013d6cf-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 4,
+        "A_ONLY": 4,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 4,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-767ee013d6cf",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "e4e08fc54cf2b059b130de741d16b3ebe6589fb259d13e1e43ae2c891fd8f632",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 9,
+            "numerator": 4
+          },
+          "analyzed_cited": 4,
+          "disposition_coverage": {
+            "denominator": 9,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 9
+          },
+          "high_priority": {
+            "cited": 4,
+            "minor": [
+              "u6"
+            ],
+            "not_analyzed": [],
+            "total": 5,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 5,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 411,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u6"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 9,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 1,
+            "P2": 1,
+            "P3": 10,
+            "P4": 0,
+            "entries_before_grouping": 14,
+            "total": 12
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "an unknown/unclear statement appears in en only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "For an AWS developer who lists credential or local configuration files in ignore rules, the search change may reduce how"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "Developers who keep generated files, secrets or local configuration in ignored paths may find that agent search no longe"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "Conditional: if agent terminal behavior on Windows looks different after updating, check which default terminal profile "
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "The entry does not say how to rewrite a command or rule so that Always allow becomes available again; that method is not"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "constraints-2",
+              "text": "The list of commands that cause Always allow and Always deny to be hidden is not stated in the entry."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "Permission matching changed: patterns such as `src/` and `src/**` now cover descendants, and `~/` and absolute paths mat"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "Because search results are filtered by both read permissions and ignore rules, the chance that ignored file content show"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry names no AWS service and no migration step. Whether extra steps are needed when updating is not stated."
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "95c9265a9767e4b8c08fcb9fde75e38dd746a918372f10323f5dd7a23e800735",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in en only",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6",
+        "where": "change_coverage"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "f7a781641d3234b5fe4b75c4a58813aa9b1125a8ad3148fc258ff87059a3c309",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-ide-md",
+      "url": "https://kiro.dev/changelog/ide/1-0-337.md"
+    },
+    {
+      "content_sha256": "f7a781641d3234b5fe4b75c4a58813aa9b1125a8ad3148fc258ff87059a3c309",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/ide/1-0-337.md"
+    },
+    {
+      "content_sha256": "e397ef605aa35145d2ce06c3d2ca5acca369fd5e20acab9edfbe6190b937aa2f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/ide/1-0-337.md",
+      "raw_sha256": "e397ef605aa35145d2ce06c3d2ca5acca369fd5e20acab9edfbe6190b937aa2f",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/ide/1-0-337.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/ide/1-0-337.md",
+  "summary": {
+    "en": "Kiro IDE 1.0.337 checks every file and text search result against read permissions and ignore rules, makes directory, absolute and `~/` permission patterns match correctly (existing rules may match differently), hides Always allow and Always deny when a saved rule cannot be verified, and runs agent commands in your default terminal profile on Windows, including Git Bash and WSL.",
+    "ja": "Kiro IDE 1.0.337 では、ファイル検索とテキスト検索のすべての結果を読み取り権限と無視ルールに照らして確認し、ディレクトリ、絶対パス、`~/` の権限パターンが正しく一致する(既存のルールの一致対象が変わる可能性がある)。保存したルールを確認できない場合は Always allow と Always deny を非表示にし、Windows では Git Bash や WSL を含む既定のターミナルプロファイルでエージェントコマンドを実行する。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro IDE 1.0.337: Search honors read permissions and ignore rules, tighter permission matching, agent commands in your Windows shell",
+    "ja": "Kiro IDE 1.0.337: 検索が読み取り権限と無視ルールに従い、権限の一致が正確になり、Windows のシェルでエージェントコマンドを実行"
+  },
+  "update_id": "kiro-changelog-ide-1-0-337",
+  "updated_date": null,
+  "version": "1.0.337"
+}

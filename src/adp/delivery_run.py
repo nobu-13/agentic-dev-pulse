@@ -14,6 +14,7 @@ publication or human_review (record_problems refuses it).
 """
 import json
 import os
+import shutil
 import tempfile
 
 from . import analysis as AN
@@ -23,7 +24,7 @@ from . import gate as G
 from . import publish_check as PC
 from . import record as Rec
 from . import sitedata as S
-from .util import branch_name, iso, read_json
+from .util import branch_name, iso, read_json, write_json
 
 RESULT_SCHEMA = "adp-delivery-result/v1"
 SITE_INDEX_PATH = "data/site-data/index.json"
@@ -125,6 +126,26 @@ def pr_body(rec, gate_result, files):
     return "\n".join(lines)
 
 
+def batch_title(recs):
+    return "Add %d updates in one batch: %s (AI draft, human review required)" % (len(recs), ", ".join(r["update_id"] for r in recs))
+
+
+def batch_body(recs, gate_result, files):
+    """One PR for several records (Historical Backfill). Each record keeps its own section; the review rules are those of pr_body."""
+    lines = ["Batched delivery: %d records in ONE Draft PR. Each record passed the per-record Quality Gate and Candidate Gate checks below." % len(recs), ""]
+    for r in recs:
+        lines += ["- `%s` (version %s), content_sha256 `%s`" % (r["update_id"], r.get("version"), r["content_sha256"])]
+    lines += ["", "Quality Gate (whole run directory): %s (%s)" % (gate_result.get("verdict"), ", ".join(gate_result.get("reason_codes") or []) or "no reason codes"),
+              "",
+              "These are unreviewed AI drafts. The agent that wrote them also cross-checked them; that is not an independent or human check.",
+              "Files: " + ", ".join("`%s`" % p for p in sorted(files)),
+              "",
+              "Review and approval: this PR is the review. Every record carries the PR_MERGE marker written by the delivery code (approval by `github-pr-merge`).",
+              "Until the merge, `publish-check --merge-context pr` reports PENDING_MERGE. Merging into main is the human approval of ALL records in this PR; do not merge if a claim is wrong.",
+              "To drop one record, remove its three files and its entry from `data/site-data/index.json`, or close the PR and deliver the records again."]
+    return "\n".join(lines)
+
+
 def load_accepted(out_dir):
     """Records accepted by analyze-ingest: [(record, problems)] in update_id order, and the ingest summary."""
     summ = read_json(os.path.join(out_dir, "ingest-summary.json"))
@@ -161,13 +182,39 @@ def record_problems(rec, uid, execute, out_dir=None, expect_dual=False):
     return errs
 
 
-def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False, state_dir=None, package=None):
+def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execute=False, base_tip=None, expect_dual=False, state_dir=None, package=None, state_keys=None,
+                 quality_gate=None, batch=False, only_ids=None, extra_dirs=None):
     """Returns the result dict (also the content of delivery-result.json). Never writes to a remote unless execute is True
     and the remote itself allows writes. remote: SimulatedRemote or GhApiRemote with read_main_file.
     state_dir (with package): committed run state root. The PR of an update then also carries its persisted state (adp.run_state.delivery_files);
-    an update without a complete, consistent state is REFUSED_RECORD with a STATE_* reason code. Default None: unchanged behavior."""
+    an update without a complete, consistent state is REFUSED_RECORD with a STATE_* reason code. Default None: unchanged behavior.
+    state_keys (re-analysis under a newer prompt generation only): {update_id: run-state key} for an update whose state lives under a target hash while its record, branch and data
+    path keep the content hash of the record; an id that is not listed uses the record's own hash (every AI-DLC call).
+    quality_gate: passed to adp.candidate_gate.run_candidate_gate (None: adp.gate.run_gate; a package entry point may pass its scoped gate).
+    batch (default False: unchanged, one update per run): the selected records (only_ids, default every accepted record; at least two) go into ONE branch and ONE Draft PR
+    (adp.delivery.batch_branch_name). Every record still passes record_problems, the run-wide Candidate Gate, the Gate binding and the already-on-main re-check; the
+    main-tip check, the open-PR carry-over, the read-back and the post-check are those of a single update. All or nothing: one refused record delivers nothing.
+    extra_dirs (batch only): further run directories (restored archives of one category). Their accepted records join the batch; each record is checked against its own
+    directory (record_problems, dual evidence), the Candidate Gate runs once over the union of the selected stored records (plan.json of out_dir). An id accepted in several
+    directories is delivered from the last one (list a revision archive after the original); the ids are reported as superseded_ids."""
     from . import run_state as RUNS  # lazy: run_state imports dual and input_manifest, which import agentic, which imports this module
     summ, loaded = load_accepted(out_dir)
+    owner, superseded = {}, []
+    if extra_dirs:
+        if not batch:
+            return {"schema_version": RESULT_SCHEMA, "package": summ.get("package"), "generated_at": iso(now), "mode": "EXECUTE" if execute else "DRY_RUN", "overall": "REFUSED",
+                    "exit_code": EXIT_CANNOT_START, "gate_verdict": None, "local_dry_run": False,
+                    "results": [{"update_id": None, "state": "REFUSED_RECORD", "reason_code": "EXTRA_OUT_NEEDS_BATCH", "branch": None}]}
+        owner = {u: out_dir for u, _ in loaded}
+        recs_by = dict(loaded)
+        for d in extra_dirs:
+            s2, l2 = load_accepted(d)
+            summ["local_dry_run"] = bool(summ.get("local_dry_run") or s2.get("local_dry_run"))
+            for u, r in l2:
+                if u in owner:
+                    superseded.append(u)  # an id accepted in several directories is delivered from the LAST one (a revision archive after the original)
+                owner[u], recs_by[u] = d, r
+        loaded = sorted(recs_by.items())
     res = {"schema_version": RESULT_SCHEMA, "package": summ.get("package"), "generated_at": iso(now),
            "mode": "EXECUTE" if execute else "DRY_RUN", "overall": None, "exit_code": None, "gate_verdict": None,
            "results": [], "local_dry_run": bool(summ.get("local_dry_run"))}
@@ -181,6 +228,22 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         return finish("REFUSED", EXIT_CANNOT_START)
     if not loaded:
         return finish("NOTHING_TO_DELIVER", EXIT_FAILED)
+    if only_ids is not None and not batch:
+        res["results"].append({"update_id": None, "state": "REFUSED_RECORD", "reason_code": "UPDATE_ID_NEEDS_BATCH", "branch": None})
+        return finish("REFUSED", EXIT_CANNOT_START)
+    if batch:
+        if only_ids is not None:
+            wanted = list(only_ids)
+            have = {u for u, _ in loaded}
+            missing = sorted(set(wanted) - have)
+            if missing or len(set(wanted)) != len(wanted):
+                res["results"].append({"update_id": None, "state": "REFUSED_RECORD", "reason_code": "UPDATE_ID_NOT_ACCEPTED" if missing else "UPDATE_ID_REPEATED",
+                                       "branch": None})
+                return finish("REFUSED", EXIT_CANNOT_START)
+            loaded = [(u, r) for u, r in loaded if u in set(wanted)]
+        if len(loaded) < 2:
+            res["results"].append({"update_id": None, "state": "REFUSED_RECORD", "reason_code": "BATCH_NEEDS_TWO_RECORDS", "branch": None})
+            return finish("REFUSED", EXIT_CANNOT_START)
     from . import generator_contracts as GC  # lazy: generator_contracts imports agentic
     try:
         GC.require_current_prompt_contract()
@@ -188,14 +251,29 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         res["results"].append({"update_id": None, "state": "REFUSED_RECORD", "reason_code": e.code, "branch": None})
         return finish("REFUSED", EXIT_CANNOT_START)
     # Gate again over the stored run directory: it proves the records still equal what the validator accepted.
+    if extra_dirs:
+        res["superseded_ids"] = sorted(set(superseded))
     delivering = {uid: r for uid, r in loaded if isinstance(r, dict)}
     pub = {u: v for u, v in (published or {}).items()
            if not (u in delivering and v.get("content_sha256") == delivering[u].get("content_sha256"))}
     own = {branch_name(u, r["content_sha256"]) for u, r in delivering.items() if "content_sha256" in r}
     # Candidate Gate: Quality Gate plus publication-contract/2; correction candidates are compared with their approved base on main.
-    gate = CG.run_candidate_gate(os.path.join(out_dir, "run"), reg, gate_cfg, pub, set(open_prs or ()) - own, now,
-                                 base_records=CG.base_records_from_main(remote, list(delivering.values())))
+    gate_args = (reg, gate_cfg, pub, set(open_prs or ()) - own, now)
+    gate_kw = dict(base_records=CG.base_records_from_main(remote, list(delivering.values())), **({"quality_gate": quality_gate} if quality_gate is not None else {}))
+    if extra_dirs:
+        with tempfile.TemporaryDirectory() as td:  # <td>/prepare-summary.json and <td>/run/{plan.json,updates}: the layout of a run directory, holding the selected records only
+            os.makedirs(os.path.join(td, "run", "updates"))
+            shutil.copyfile(os.path.join(out_dir, "prepare-summary.json"), os.path.join(td, "prepare-summary.json"))
+            for u, _ in loaded:  # an unselected record may be on main already and would only add a dedupe finding
+                shutil.copyfile(os.path.join(owner[u], "run", "updates", u + ".json"), os.path.join(td, "run", "updates", u + ".json"))
+            write_json(os.path.join(td, "run", "plan.json"), _union_plan(out_dir, owner, [u for u, _ in loaded]))
+            gate = CG.run_candidate_gate(os.path.join(td, "run"), *gate_args, **gate_kw)
+    else:
+        gate = CG.run_candidate_gate(os.path.join(out_dir, "run"), *gate_args, **gate_kw)
     res["gate_verdict"] = gate["verdict"]
+    if batch:
+        return _run_batch(res, finish, loaded, gate, remote, open_prs, execute, base_tip, expect_dual, out_dir, now, state_dir, package or summ.get("package"),
+                          state_keys, RUNS, owner)
     failed = False
     taken = False
     for uid, rec in loaded:
@@ -219,7 +297,7 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
             main_index = json.loads(raw.decode("utf-8")) if raw is not None else None
             files = build_files(rec, main_index, now)
             if state_dir:
-                files.update(RUNS.delivery_files(state_dir, package or summ.get("package"), uid, rec["content_sha256"]))
+                files.update(RUNS.delivery_files(state_dir, package or summ.get("package"), uid, (state_keys or {}).get(uid, rec["content_sha256"])))
             out = D.deliver(remote, uid, rec["content_sha256"], files, gate, pr_title(rec), pr_body(rec, gate, files),
                             dry_run=not execute, enabled=execute, base_tip=base_tip)
         except RUNS.RunStateError as e:
@@ -245,5 +323,92 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
         refused = all(s in ("REFUSED_GATE", "REFUSED_INPUT", "REFUSED_RECORD", "NOT_ATTEMPTED") for s in states)
         return finish("REFUSED" if refused else "FAILED_DELIVERY", EXIT_FAILED)
     if all(s in PENDING_STATES + ("CARRIED_OVER",) for s in states):
+        return finish("PENDING", EXIT_OK)
+    return finish("DELIVERED" if execute else "DRY_RUN_OK", EXIT_OK)
+
+
+def _union_plan(out_dir, owner, ids):
+    """plan.json for the Candidate Gate over several run directories: the plan of out_dir, with the candidate of each selected id taken from the plan of the directory
+    that holds its record (decision NEW there) and every other NEW or CONTENT_UPDATE candidate set back to PENDING. The counts follow the decisions."""
+    plan = read_json(os.path.join(out_dir, "run", "plan.json"))
+    own = {}
+    for u in ids:
+        if owner[u] not in own:
+            own[owner[u]] = {c["update_id"]: c for c in read_json(os.path.join(owner[u], "run", "plan.json"))["candidates"]}
+    want = set(ids)
+    cands = []
+    for c in plan["candidates"]:
+        if c["update_id"] in want:
+            c = own[owner[c["update_id"]]][c["update_id"]]
+        elif c["decision"] in ("NEW", "CONTENT_UPDATE"):
+            c = dict(c, decision="PENDING", reason_code="NOT_SELECTED_FOR_AGENTIC_ANALYSIS")
+        cands.append(c)
+    n = lambda d: sum(1 for c in cands if c["decision"] == d)
+    counts = dict(plan["counts"], new=n("NEW"), content_update=n("CONTENT_UPDATE"), pending=n("PENDING"))
+    counts["to_process"] = counts["new"] + counts["content_update"]
+    lim = dict(plan.get("limits") or {})
+    if "this_run" in lim:  # each directory held its own analysis session (own cap); the union is a delivery, so the cap only has to cover its size
+        lim.update(this_run=sorted(want), carried_over=sorted(c["update_id"] for c in cands if c["decision"] in ("NEW", "CONTENT_UPDATE") and c["update_id"] not in want))
+        if isinstance(lim.get("effective_session_cap"), int):
+            lim["effective_session_cap"] = max(lim["effective_session_cap"], len(want))
+    return dict(plan, candidates=cands, counts=counts, **({"limits": lim} if lim else {}))
+
+
+def _run_batch(res, finish, loaded, gate, remote, open_prs, execute, base_tip, expect_dual, out_dir, now, state_dir, package, state_keys, RUNS, owner=None):
+    """The batched delivery of run_delivery: ONE branch, ONE Draft PR for all `loaded` records. All or nothing."""
+    items = []
+    for uid, rec in loaded:
+        item = {"update_id": uid, "state": None, "reason_code": None, "branch": None, "files": [], "pr_url": None}
+        items.append(item)
+        res["results"].append(item)
+    bad = False
+    for item, (uid, rec) in zip(items, loaded):
+        probs = record_problems(rec, uid, execute, (owner or {}).get(uid, out_dir), expect_dual)
+        if probs:
+            item.update(state="REFUSED_RECORD", reason_code=probs[0])
+            bad = True
+    if bad:
+        for item in items:
+            if item["state"] is None:
+                item.update(state="NOT_ATTEMPTED", reason_code="BATCH_MEMBER_REFUSED")
+        return finish("REFUSED", EXIT_FAILED)
+    members = [(uid, rec["content_sha256"]) for uid, rec in loaded]
+    mine = D.batch_branch_name(members)
+    if set(open_prs or ()) - {mine}:
+        for item in items:
+            item.update(state="CARRIED_OVER", reason_code=CARRY_OPEN_PR, branch=mine)
+        return finish("PENDING", EXIT_OK)
+    recs = [rec for _, rec in loaded]
+    try:
+        raw = remote.read_main_file(SITE_INDEX_PATH)
+        index = json.loads(raw.decode("utf-8")) if raw is not None else None
+        files, per = {}, {}
+        for uid, rec in loaded:  # the index of each record is built on the index of the previous one, so the last one holds every item
+            f = build_files(rec, index, now)
+            index = json.loads(f[SITE_INDEX_PATH].decode("utf-8"))
+            if state_dir:
+                f.update(RUNS.delivery_files(state_dir, package, uid, (state_keys or {}).get(uid, rec["content_sha256"])))
+            per[uid] = sorted(p for p in f if p != SITE_INDEX_PATH)
+            files.update(f)
+        out = D.deliver(remote, members[0][0], members[0][1], files, gate, batch_title(recs), batch_body(recs, gate, files),
+                        dry_run=not execute, enabled=execute, base_tip=base_tip, members=members)
+    except RUNS.RunStateError as e:
+        for item in items:
+            item.update(state="REFUSED_RECORD", reason_code="STATE_" + e.code)
+        return finish("REFUSED", EXIT_FAILED)
+    except (D.DeliveryError, ValueError) as e:
+        for item in items:
+            item.update(state="FAILED_REMOTE", reason_code=getattr(e, "code", "BAD_INPUT"), branch=mine, branch_may_exist=execute)
+        return finish("FAILED_DELIVERY", EXIT_FAILED)
+    url = out["pr"].get("html_url") if isinstance(out.get("pr"), dict) else None
+    for item in items:
+        item.update(state=out["state"], reason_code=out["reason_code"], branch=out["branch"], files=per[item["update_id"]] + [SITE_INDEX_PATH], pr_url=url)
+        if execute and out["state"] in ("FAILED_READBACK", "FAILED_UNEXPECTED_PATHS", "DUPLICATE_PR_DETECTED"):
+            item["branch_may_exist"] = True
+    res["batch"] = {"branch": out["branch"], "members": [u for u, _ in members]}
+    if out["state"] not in OK_STATES:
+        refused = out["state"] in ("REFUSED_GATE", "REFUSED_INPUT")
+        return finish("REFUSED" if refused else "FAILED_DELIVERY", EXIT_FAILED)
+    if out["state"] in PENDING_STATES:
         return finish("PENDING", EXIT_OK)
     return finish("DELIVERED" if execute else "DRY_RUN_OK", EXIT_OK)

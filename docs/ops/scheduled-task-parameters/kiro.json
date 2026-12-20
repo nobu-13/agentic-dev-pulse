@@ -1,0 +1,73 @@
+{
+  "schema_version": "adp-scheduled-task-product-parameters/v1",
+  "package": "kiro",
+  "status": "NOT_REGISTERED",
+  "enabled": false,
+  "note": "Product-specific parameters that a Kiro run adds to the common definition (run-prompt.md and kiro.json). The common definition and the AI-DLC definition (aidlc.json) are unchanged: a package without this file runs exactly as before. Nothing here registers, enables or starts a Scheduled Task, and no Kiro source is enabled by it. Where a parameter below differs from the common step, the Kiro run uses this one.",
+  "state_root": {
+    "path": "<WORK>/kiro-state",
+    "reason": "kiro-run, plan --package kiro and analyze-prepare --package kiro require a state root named kiro-*. It holds the Kiro Run State (request budget, request counts, 403/429 stop) and, below runs/, the committed run state. Step 4 seeds <WORK>/kiro-state/runs from evidence/runs/ the same way it seeds <WORK>/state for AI-DLC; <WORK>/state is not used for package kiro.",
+    "every_command": [
+      "plan",
+      "analyze-prepare",
+      "kiro-run"
+    ],
+    "argument": "--state-root <WORK>/kiro-state"
+  },
+  "request_budget": {
+    "value": 40,
+    "argument": "--request-budget 40",
+    "sizing": "A full plan of the Kiro sources costs 16 source requests (measured 2026-12-19 with initial_tag_pages 3: the kiro.dev Markdown indexes and feeds, the Crew tag pages, CHANGELOG.md and README.md). The kiro-run bundle stage collects again and reads each analysed entry (the pinned CHANGELOG.md of a tag, or the per-entry .md page of a kiro.dev entry): the measured Run with 3 tag analyses used 35 source requests (plan 16 plus bundle stage 19), at most 3 analyses per scheduled run. 40 covers one plan, one bundle stage with 3 analyses (35 measured) and a small retry margin; the daily tag pages value is 1 (packages/kiro/package.json initial_tag_pages), which makes a plan cheaper than the 16 measured with 3. The one-off WP9/WP10 backfill needs more and does not use this value: it passes --request-budget 100 explicitly on a manual run (packages/kiro/package.json `backfill`, docs/ops/wp9-wp10-resume.md). The value was 10 (the Pilot 1 cap), which could not cover even the plan.",
+    "rule": "The value is the SOURCE-ACQUISITION hard limit of the Run (requests to the Kiro sources): it is not a limit on all requests. state_check and delivery requests are counted apart, and agent launches and credits are separate figures (kiro-run.json usage_report, NOT_MEASURED unless measured). ONE Run budget. The first process that sends a request stores it in the Kiro Run State. A later CLI process cannot change it: a different --request-budget is refused (BUDGET_CONFLICT, exit 2); no --request-budget means the stored value. requests_total is the sum of the measured request classes and is for reporting only; the transport starts its source count from the stored source_acquisition count alone (adp.kiro_net_state.open_run) and checks it against the limit before each source request, so earlier state_check and delivery requests never use up the source budget. Only source requests are stopped BEFORE they are sent. state_check and delivery counts are recorded after the fact, so a run can end with requests_total above the limit; that is reported (requests_total and the limit are both in kiro-run.json), it is not prevented.",
+    "reuses": "kiro_run_state requests_total and the existing BLOCKED_ACCESS stop; no new ledger, receipt or file"
+  },
+  "request_classes": {
+    "source_acquisition": "requests of the Kiro transport to the Kiro source repositories (plan, analyze-prepare, kiro-run bundle stage). Measured.",
+    "state_check": "own-repository REST reads of the plan and analyze-prepare commands (open PRs, orphan branches, published data). Measured only for those commands; reads that the orchestrator makes itself with gh api (step 2 to 4, CI status) are NOT_MEASURED.",
+    "delivery": "gh api calls of the deliver command. Measured only when the delivery code records them (adp.kiro_cli.deliver with a net state root); otherwise NOT_MEASURED.",
+    "report": "kiro-run.json request_scopes lists the measured and the NOT_MEASURED classes. The API_REQUESTS item of the 14-item report is a number only when all three classes are measured; otherwise it is NOT_MEASURED, never 0 and never a partial sum. kiro-run.json usage_report lists source_acquisition_hard_limit, source_acquisition_requests, state_check_requests, delivery_requests, agent_launches and credits as separate fields (kiro-run --agent-launches N --credits X when measured, else NOT_MEASURED)."
+  },
+  "cli_arguments": {
+    "plan": "--package kiro --out <WORK>/plan --repo <OWNER/NAME> --data-dir data --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state --request-budget 40",
+    "analyze-prepare": "--package kiro ... --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state (budget absent: the stored one)",
+    "kiro-run": "--plan <WORK>/plan/plan.json --state-root <WORK>/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --out <WORK>/kiro-out (--open-pr-branch <branch> for each open PR branch, budget absent: the stored one)",
+    "deliver": "--package kiro --out <dir> --repo <OWNER/NAME> --expect-dual --state-keys-plan <WORK>/kiro-out/kiro-plan.json --state-dir <WORK>/kiro-state/runs"
+  },
+  "execution_order": [
+    "step 1 to 4: clone, Runtime Gate, CI of TARGET_SHA, seed <WORK>/kiro-state/runs",
+    "step 5: plan with the arguments above (source_acquisition and state_check requests are counted)",
+    "step 6: kiro-run (Decision, Permission Gate, targets, run-targets-verify); any adp/ open PR branch carries every analysis over; NO_UPDATES is a normal end",
+    "steps 7 to 13: analyze-prepare for ANALYZE items, independent Agent A, Agent B, Integration Agent, validation, Quality Gate, Candidate Gate",
+    "step 14: deliver (dry run, then --execute only with the Delivery Gate); at most 1 delivery",
+    "steps 15 to 17: Human Gate, operations log, credit record"
+  ],
+  "backfill": {
+    "note": "Not a scheduled parameter. Values of the manual, human-started WP9/WP10 backfill, kept apart so a daily run never inherits them. The code reads max_updates_per_session and initial_tag_pages from packages/kiro/package.json `backfill` (adp.package.run_view) only for manual runs; the request budget is passed on the command line.",
+    "max_updates_per_session": 300,
+    "initial_tag_pages": 3,
+    "request_budget": 100,
+    "batch_size": 10
+  },
+  "limits": {
+    "max_analyses": 3,
+    "max_deliveries": 1,
+    "no_updates": "NORMAL_TERMINATION",
+    "human_approval": "required; the human merge of the Draft PR is the approval"
+  },
+  "gates_kept": [
+    "Runtime Gate",
+    "Decision",
+    "run-targets-verify",
+    "independent Agent A and Agent B",
+    "Integration Agent",
+    "Quality Gate",
+    "Candidate Gate",
+    "Delivery Gate"
+  ],
+  "prompt_additions": {
+    "applies_to": "package kiro only. run-prompt.md, aidlc.json and kiro.json role prompts are not changed, so an AI-DLC run is asked nothing new. The Kiro run appends these sentences to the Agent A, Agent B and Integration agent prompts it sends (step 8, 9 and 11).",
+    "reading_list": "Also read section T and section U of docs/ops/agentic-analysis-instructions.md (the article title; pipeline status lines and basis_i18n).",
+    "agent": "In the optional top-level `title` object write the article title in en and ja per section T of the instructions: it names the product and the version and states the main confirmed change and its technical value, taken only from the bundle evidence, never invented and never only a version or a product name. If the sources do not give enough information for such a title, do not write an article: set status INSUFFICIENT_SOURCES and omit `title`. Section U of the same instructions applies: cite a pipeline status line (bundle entry e2, any locator ending in status-and-date, release classification) only as a LINK reference or as classification wording, never as a QUOTE; and give every INFERENCE and CONTEXTUAL_IMPACT `basis` a `basis_i18n` with both ja and en.",
+    "integration": "Write the final `title` {en, ja} per section T of the instructions (the confirmed main change and its technical value, from verified evidence only, never only a version or a product name; omit it and use status INSUFFICIENT_SOURCES when the sources are not enough). Section U applies: a pipeline status line (e2, status-and-date) is cited as a LINK or classification, never as a QUOTE; every kept INFERENCE or CONTEXTUAL_IMPACT `basis` has `basis_i18n` with ja and en."
+  }
+}

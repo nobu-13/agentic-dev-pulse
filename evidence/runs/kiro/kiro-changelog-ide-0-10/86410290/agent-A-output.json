@@ -1,0 +1,501 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-10",
+ "input_sha256": "cc500917c1ae498db4c88ac12ded901708f5d1733ef710048f238784510188e9",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-56e4cdca50ed-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.10: Design-first and bugfix specs, hunk-level review in supervised mode, task hooks and MCP prompts",
+  "ja": "Kiro IDE 0.10: デザインファーストと bugfix の spec、監督モードの hunk 単位レビュー、タスクフック、MCP プロンプト"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.10 adds a Design-First spec workflow, a Bugfix spec workflow, hunk-level review in supervised mode, Pre and Post Task Execution hooks, and MCP prompts, resource templates and elicitation in chat. Patch 0.10.78 applies a Chromium security patch (CVE-2026-2441), fixes a race condition in which supervised mode silently fell back to autopilot, and adds a warning when one context category exceeds 30% of available context. Smaller patches fix spec task execution and hook issues.",
+  "ja": "Kiro IDE 0.10 では、デザインファーストの spec ワークフロー、Bugfix の spec ワークフロー、監督モードでの hunk 単位のレビュー、タスク実行の前後に動く hooks(Pre / Post Task Execution)、チャットでの MCP のプロンプト、リソーステンプレート、elicitation が加わった。パッチ 0.10.78 では Chromium のセキュリティパッチ(CVE-2026-2441)の適用、監督モードが黙って autopilot に切り替わる競合状態の修正、1 つのコンテキスト区分が利用可能なコンテキストの 30% を超えたときの警告が加わった。小さなパッチで spec のタスク実行と hooks の問題も修正された。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "start a feature spec from technical architecture instead of requirements"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Specs now include a dedicated Bugfix workflow"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "presents file changes as individual hunks instead of full-file diffs"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Two new hook triggers let you automate work around spec task execution"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "MCP servers can now provide prompts and resource templates"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "can now be activated from slash commands in chat"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "runCommand hooks now support configurable time limits"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "detects when a terminal command is waiting for user input"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "made during supervised review are now always saved"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Fixed PreToolUse and PostToolUse hooks not firing"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "Fixed checkpoint revert not restoring deleted files"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "exceeds 30% of available context"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "Applied a critical Chromium security patch (CVE-2026-2441)"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "supervised mode silently falling back to autopilot"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "Standardized bugfix spec documents terminology (`Fault Condition` --> `Bug Condition`)"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "subagents skipping spec tasks or marking them complete prematurely"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "agent could not write or modify files during spec and task execution"
+  },
+  {
+   "ref_id": "e61",
+   "quote": "Fixed MCP tools not invoking during spec task execution"
+  },
+  {
+   "ref_id": "e63",
+   "quote": "incorrectly routing to the home directory instead of the workspace root"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "A Design-First workflow lets you start a feature spec from technical architecture instead of requirements. Kiro derives feasible requirements from the design you provide.",
+     "ja": "Design-First ワークフローにより、要件ではなく技術アーキテクチャから機能 spec を始められる。Kiro は与えられた設計から実現可能な要件を導く。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Specs include a dedicated Bugfix workflow with root cause analysis, fix design and regression prevention. The result is a bugfix.md that records current behavior, expected behavior and what must remain unchanged.",
+     "ja": "spec に専用の Bugfix ワークフローが加わった。根本原因の分析、修正の設計、回帰の防止を行い、現在の動作、期待する動作、変更してはならない点を記録する bugfix.md が得られる。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Supervised mode presents file changes as individual hunks instead of full-file diffs. Each hunk can be accepted, rejected or discussed with inline chat, and changes can also be accepted per file or all at once.",
+     "ja": "監督モードでは、ファイル全体の差分ではなく個々の hunk として変更が示される。各 hunk は個別に承認、拒否、インラインチャットでの相談ができ、ファイル単位や一括での承認もできる。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Two new hook triggers run around spec task execution: Pre Task Execution fires before a task begins and Post Task Execution fires after a task completes.",
+     "ja": "spec のタスク実行の前後で動く 2 つの hook トリガーが加わった。Pre Task Execution はタスクの開始前に、Post Task Execution はタスクの完了後に実行される。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "MCP servers can provide prompts and resource templates that appear in the context provider menu opened with #, and servers can request additional input through elicitation, which Kiro supports.",
+     "ja": "MCP サーバーは、# で開くコンテキストプロバイダーのメニューに表示されるプロンプトとリソーステンプレートを提供できる。サーバーは elicitation で追加の入力を求めることもでき、Kiro はこれに対応する。"
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Skills and auto-included steering files can be activated from slash commands in chat, and runCommand hooks support configurable time limits.",
+     "ja": "スキルと自動で含まれる steering ファイルをチャットのスラッシュコマンドから有効にでき、runCommand hooks では時間制限を設定できる。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Kiro detects when a terminal command is waiting for user input and shows a warning in the UI.",
+     "ja": "端末のコマンドがユーザー入力を待っていることを Kiro が検出し、UI に警告を表示する。"
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.10.78 shows a context usage breakdown and warns when any single category, such as MCP tools or steering files, exceeds 30% of available context.",
+     "ja": "パッチ 0.10.78 では、コンテキスト使用量の内訳が表示され、MCP ツールや steering ファイルなど 1 つの区分が利用可能なコンテキストの 30% を超えると警告が出る。"
+    },
+    "evidence_refs": [
+     "e47"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Fixes listed include: inline chat and manual edits made during supervised review are now always saved; PreToolUse and PostToolUse hooks not firing; subagents skipping spec tasks or marking them complete prematurely (patch 0.10.78); and .kiro file path resolution on Linux that routed to the home directory instead of the workspace root (patch 0.10.10).",
+     "ja": "修正として、監督モードのレビュー中に行ったインラインチャットと手動編集が常に保存されること、PreToolUse と PostToolUse の hooks が実行されない問題、サブエージェントが spec タスクを飛ばす、または早すぎる完了にする問題(パッチ 0.10.78)、Linux で .kiro のファイルパスがワークスペースルートではなくホームディレクトリに解決される問題(パッチ 0.10.10)が挙げられている。"
+    },
+    "evidence_refs": [
+     "e33",
+     "e35",
+     "e56",
+     "e63"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service and no AWS-specific effect, so no AWS link is supported.",
+     "ja": "エントリは AWS のサービスにも AWS 固有の影響にも触れておらず、AWS との関連は裏付けられない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Design-First suits strict non-functional constraints, a design to port, or architecture-first thinking, per the entry. The Bugfix workflow gives the agent guardrails before it writes code.",
+     "ja": "エントリによれば、Design-First は厳しい非機能要件がある場合、既存の設計を移植する場合、アーキテクチャを先に考えたい場合に向く。Bugfix ワークフローは、コードを書く前にエージェントへガードレールを与える。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "In chat, select an MCP prompt to insert pre-built instructions, or fill in a resource template's parameters to pull in specific content as context. The Pre and Post Task Execution hooks combine with existing hook actions.",
+     "ja": "チャットでは、MCP のプロンプトを選んで定義済みの指示を挿入するか、リソーステンプレートのパラメーターを埋めて特定の内容をコンテキストとして取り込める。Pre / Post Task Execution の hook は既存の hook アクションと組み合わせられる。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e17"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Conditional action: if you use supervised mode on a 0.10 release earlier than 0.10.78, consider updating to 0.10.78 or later so the race-condition fix applies. The entry does not say how to update, so the method is not confirmed.",
+     "ja": "条件付きの対応: 0.10.78 より前の 0.10 系で監督モードを使っている場合は、競合状態の修正を受けるため 0.10.78 以降への更新を検討する。更新方法はエントリに記載がなく、方法は未確認である。"
+    },
+    "evidence_refs": [
+     "e52",
+     "e51"
+    ],
+    "basis": "Basis: the 0.10.78 fix lines. Premises: the user runs supervised mode on an earlier 0.10 release. Reasoning: a fix applies only to versions that contain it. Scope: users of supervised mode before 0.10.78. Unverified: how often the fallback occurred and the update method.",
+    "basis_i18n": {
+     "en": "Basis: the 0.10.78 fix lines. Premises: the user runs supervised mode on an earlier 0.10 release. Reasoning: a fix applies only to versions that contain it. Scope: users of supervised mode before 0.10.78. Unverified: how often the fallback occurred and the update method.",
+     "ja": "根拠: 0.10.78 の修正の行。前提: 利用者が 0.10.78 より前の 0.10 系で監督モードを使っている。推論: 修正はそれを含むバージョンにのみ適用される。適用範囲: 0.10.78 より前で監督モードを使う利用者。未検証: 切り替わりの発生頻度と更新方法。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Hunk-level review applies to supervised mode. The Pre and Post Task Execution hooks apply to spec task execution. Several fixes apply from named patch versions: 0.10.10, 0.10.16, 0.10.32 and 0.10.78.",
+     "ja": "hunk 単位のレビューは監督モードが対象である。Pre / Post Task Execution の hook は spec のタスク実行が対象である。いくつかの修正は、0.10.10、0.10.16、0.10.32、0.10.78 の各パッチバージョンから適用される。"
+    },
+    "evidence_refs": [
+     "e15",
+     "e17",
+     "e52"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The context usage warning appears when any single category exceeds 30% of available context, according to patch 0.10.78.",
+     "ja": "コンテキスト使用量の警告は、パッチ 0.10.78 によれば、1 つの区分が利用可能なコンテキストの 30% を超えたときに表示される。"
+    },
+    "evidence_refs": [
+     "e47"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.10.78 standardized bugfix spec terminology from `Fault Condition` to `Bug Condition`. Existing bugfix spec documents that use the old term may differ from newly generated ones.",
+     "ja": "パッチ 0.10.78 で、bugfix spec 文書の用語が `Fault Condition` から `Bug Condition` に統一された。古い用語を使う既存の bugfix spec 文書は、新しく生成される文書と表記が異なる可能性がある。"
+    },
+    "evidence_refs": [
+     "e55"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.10.78 applied a critical Chromium security patch for CVE-2026-2441.",
+     "ja": "パッチ 0.10.78 で、CVE-2026-2441 に対する Chromium の重要なセキュリティパッチが適用された。"
+    },
+    "evidence_refs": [
+     "e51"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.10.78 fixed a race condition in which supervised mode silently fell back to autopilot, so changes could be applied without the review that supervised mode is meant to give. The entry does not say how often this occurred.",
+     "ja": "パッチ 0.10.78 で、監督モードが黙って autopilot に切り替わる競合状態が修正された。この状態では、監督モードが想定するレビューなしに変更が適用され得た。発生頻度はエントリに記載がない。"
+    },
+    "evidence_refs": [
+     "e52"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.10.16 fixed MCP tools not invoking during spec task execution, and patch 0.10.32 fixed the agent being unable to write or modify files during spec and task execution. Checkpoint revert not restoring deleted files was also fixed.",
+     "ja": "パッチ 0.10.16 で spec のタスク実行中に MCP ツールが呼び出されない問題が、パッチ 0.10.32 で spec とタスクの実行中にエージェントがファイルを書き込めない問題が修正された。チェックポイントの復元で削除済みファイルが戻らない問題も修正された。"
+    },
+    "evidence_refs": [
+     "e61",
+     "e59",
+     "e42"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether hunk-level review applies outside supervised mode, how often the supervised-to-autopilot fallback occurred, or which earlier 0.10 builds were affected.",
+     "ja": "hunk 単位のレビューが監督モード以外にも適用されるか、監督モードから autopilot への切り替わりがどの程度発生したか、どの 0.10 系ビルドが影響を受けたかは、エントリに記載がない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, date, canonical page); no user decision depends on them.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページ)であり、利用者の判断には影響しない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A general summary sentence of the release; its content is covered by the specific items.",
+    "ja": "リリース全体を要約する一文であり、内容は個別の項目で扱っている。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u20",
+    "u21",
+    "u22",
+    "u25",
+    "u26",
+    "u27",
+    "u28",
+    "u29"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Small UI and tooling improvements (conversation export, hook creation form and panel, code tool, spec navbar and preview, web fetch, markdown streaming) with no stated condition or migration effect.",
+    "ja": "小さな UI とツールの改善(会話のエクスポート、hook の作成フォームとパネル、コードツール、spec のナビバーとプレビュー、Web 取得、マークダウンのストリーミング)であり、条件や移行への影響は記載されていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u32",
+    "u34",
+    "u35",
+    "u36",
+    "u37",
+    "u38",
+    "u39"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual bug fixes (spec generation context, hook creation and execution cards, comment stripping, external IDP users, proxy verification, grey chat panel) with no stated condition or migration effect.",
+    "ja": "個別の不具合修正(spec 生成のコンテキスト、hook の作成と実行カード、コメントの除去、外部 IDP ユーザー、プロキシ配下の検証、チャットパネルのグレー表示)であり、条件や移行への影響は記載されていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u43",
+    "u46",
+    "u48",
+    "u51",
+    "u52",
+    "u55",
+    "u62",
+    "u63"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Patch-level fixes and small improvements (patch summary sentence, terminal focus, session history on reload, spec explorer refresh, show terminal option, context selection shortcuts, chat message visibility, USER_PROMPT in promptSubmit hooks) with no stated condition or migration effect.",
+    "ja": "パッチレベルの修正と小さな改善(パッチの概要文、端末のフォーカス、再読み込み時のセッション履歴、spec エクスプローラーの更新、端末表示オプション、コンテキスト選択のショートカット、チャットメッセージの表示、promptSubmit hook の USER_PROMPT)であり、条件や移行への影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Both chunks were analyzed and the results merged into one analysis.",
+    "ja": "両方のチャンクを分析し、結果を 1 つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "New spec workflows (Design-First and Bugfix) and hunk-level review in supervised mode were added.",
+    "ja": "新しい spec ワークフロー(Design-First と Bugfix)と、監督モードでの hunk 単位のレビューが加わった。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Pre and Post Task Execution hooks and MCP prompts, resource templates and elicitation were added.",
+    "ja": "Pre / Post Task Execution の hook と、MCP のプロンプト、リソーステンプレート、elicitation が加わった。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 0.10.78 applied a Chromium security patch for CVE-2026-2441 and fixed supervised mode silently falling back to autopilot.",
+    "ja": "パッチ 0.10.78 で CVE-2026-2441 の Chromium セキュリティパッチが適用され、監督モードが黙って autopilot に切り替わる問題が修正された。"
+   },
+   "claim_ids": [
+    "security-considerations-1",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ]
+}

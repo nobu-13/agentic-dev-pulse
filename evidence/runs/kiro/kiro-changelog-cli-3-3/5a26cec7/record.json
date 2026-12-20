@@ -1,0 +1,1202 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/cli/3-3",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e8",
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`/copy N` copies the Nth-latest response, so `/copy 2` copies the one before the latest. `/copy last N` copies the latest N messages, oldest first, whether they are prompts or replies, with each prompt labeled `**You:**` and each reply `**Kiro:**`. `/copy` alone still copies the latest response, and `/transcript` remains the way to get the whole conversation.",
+        "ja": "`/copy N` は N 番目に新しい応答をコピーするため、`/copy 2` は最新の 1 つ前の応答をコピーします。`/copy last N` は、プロンプトか返信かを問わず最新の N 件のメッセージを古い順にコピーし、プロンプトには `**You:**`、返信には `**Kiro:**` のラベルが付きます。`/copy` のみの場合は従来どおり最新の応答をコピーし、会話全体には引き続き `/transcript` を使います。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e8",
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In a V3 session, `/settings` has a **Compaction** page. It shows the threshold the current session uses and sets a global default: the context usage percentage at which Kiro summarizes older history. The same page turns automatic compaction on or off. The value is saved as `compaction.autoCompactionThreshold`.",
+        "ja": "V3 セッションでは、`/settings` に **Compaction** ページがある。現在のセッションが使うしきい値を表示し、Kiro が古い履歴を要約するコンテキスト使用率をグローバルの既定値として設定できる。同じページで自動コンパクションのオンとオフも切り替えられる。値は `compaction.autoCompactionThreshold` として保存される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Allow rules stay narrow on upgrade: during an upgrade of a V2 agent to V3, any regex entry in `allowedCommands` or `web_fetch.trusted` that cannot be matched exactly by a glob is removed and reported with an `unconvertible-pattern` warning, rather than being turned into a broader glob. V3 then asks before running whatever that regex used to allow. `kiro-cli agent upgrade` and `/upgrade-agent diagnostics` show how to rewrite it.",
+        "ja": "アップグレード時に許可ルールが広がらない。Kiro が V2 エージェントを V3 にアップグレードするとき、`allowedCommands` または `web_fetch.trusted` の正規表現のうち、どのグロブとも完全には一致しないものは、より広いグロブに変換されず `unconvertible-pattern` 警告とともに削除される。その結果、V3 は正規表現が許可していた操作の実行前に確認を求める。書き直し方は `kiro-cli agent upgrade` と `/upgrade-agent diagnostics` で確認できる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e14",
+        "e15"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The task given to a sub-agent is now readable in the inline sub-agent panel and in the `Ctrl+G` monitor, which also marks the sub-agent's final response. In `/model`, `Up` from the top of the list reaches the search, sort and edit controls, and `Tab` and `Shift+Tab` move between the list and the settings panel.",
+        "ja": "サブエージェントに与えられたタスクを、インラインのサブエージェントパネルと `Ctrl+G` のモニターで読めるようになり、モニターではサブエージェントの最終応答にも印が付きます。`/model` では、リスト先頭から `Up` を押すと検索、並べ替え、編集のコントロールに移り、`Tab` と `Shift+Tab` でリストと設定パネルを行き来できます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e19",
+        "e20",
+        "e21"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Headless and resume fixes in V3: `--no-interactive` runs apply the effort level that `chat.modelDefaults` saves for the model they select. Local `--resume` and `--no-interactive --resume` open the newest session that has a conversation instead of a newer empty local session. In `--no-interactive` runs, `--trust-tools` accepts V2 tool names, `@server` and `@server/tool`, `@builtin`, and `*` or `?` patterns next to V3 tool IDs. V2 runs accept `run_command` and `execute_pwsh` as names for the shell tool.",
+        "ja": "V3 のヘッドレスと再開に関する修正です。`--no-interactive` 実行は、選択したモデルに `chat.modelDefaults` が保存した effort レベルを適用します。ローカルの `--resume` と `--no-interactive --resume` は、新しい空のローカルセッションではなく、会話を持つ最新のセッションを開きます。`--no-interactive` 実行の `--trust-tools` は、V3 のツール ID に加えて V2 のツール名、`@server` と `@server/tool`、`@builtin`、`*` や `?` のパターンを受け付けます。V2 実行では、シェルツールの名前として `run_command` と `execute_pwsh` を受け付けます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e17",
+        "e22",
+        "e24",
+        "e25",
+        "e27",
+        "e28"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Other fixes: a stalled workflow session reloads after an agent restart without resending your message, `/memories` no longer shows a previous record's read error, a completed `/goal` no longer dismisses the status of a goal started in its place, cancelling a voice recording no longer discards another recording's transcript, switching sessions keeps the latest conversation connected to its own panels, and a truncated search result shows as truncated in the Grep tool row.",
+        "ja": "その他の修正。停止したワークフローセッションはエージェント再起動後に、メッセージを再送せずに再読み込みされる。`/memories` は別のレコードを選んだ後に前のレコードの読み取りエラーを表示しなくなった。完了した `/goal` が、その後に開始した目標の状態を消さなくなった。音声録音をキャンセルしても別の録音の文字起こしが破棄されなくなった。セッションを切り替えても最新の会話が自身のパネルと結びついたままになる。途中で切れた検索結果は Grep ツール行で切り詰めとして表示される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e26"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In fullscreen with mouse capture on, drag-selecting text shows \"Copied\" only after a clipboard tool succeeds; otherwise Kiro says the selection did not reach the system clipboard.",
+        "ja": "マウスキャプチャが有効なフルスクリーンでは、ドラッグ選択後に「Copied」と表示されるのは、クリップボードツールが成功した後だけである。成功しない場合、Kiro は選択内容がシステムのクリップボードに届かなかったと表示する。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not mention AWS services or AWS identity, so no AWS impact is claimed.",
+        "ja": "変更履歴には AWS のサービスや ID への言及がないため、AWS への影響は主張しない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e10",
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Users who need an earlier answer or the last few messages can copy them with `/copy N` or `/copy last N`, and users who want compaction to start earlier or later can set the threshold in `/settings`.",
+        "ja": "以前の回答や直近の数件のメッセージが必要なユーザーは `/copy N` や `/copy last N` でコピーでき、圧縮をより早く、または遅く開始したいユーザーは `/settings` でしきい値を設定できる。"
+      }
+    },
+    {
+      "basis": "Follows from the lines on the compaction threshold setting and on `/copy last N`; premise: users have long sessions or need to share recent exchanges; unverified: the effect of any threshold value on quality or cost.",
+      "basis_i18n": {
+        "en": "Follows from the lines on the compaction threshold setting and on `/copy last N`; premise: users have long sessions or need to share recent exchanges; unverified: the effect of any threshold value on quality or cost.",
+        "ja": "圧縮しきい値の設定と `/copy last N` に関する行からの推論です。前提は長いセッションや直近のやり取りの共有が必要な利用者がいることで、しきい値が品質やコストに与える効果は未確認です。"
+      },
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e10",
+        "e12"
+      ],
+      "kind": "INFERENCE",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Lowering or raising the automatic compaction threshold may help tune how long a V3 session keeps older history before it is summarized, and `/copy last N` can move the last few exchanges into notes or a bug report.",
+        "ja": "自動圧縮のしきい値を調整することで、V3 セッションが古い履歴を要約する前にどれだけ保持するかを調整できる可能性があります。また、`/copy last N` で直近のやり取りをメモや不具合報告に移せます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To set the compaction threshold, run `/settings`, open **Compaction**, and set the global default; a workspace `cli.json` can override it.",
+        "ja": "圧縮のしきい値を設定するには、`/settings` を実行して **Compaction** を開き、グローバル既定値を設定する。ワークスペースの `cli.json` で上書きできる。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "After upgrading a V2 agent, check for `unconvertible-pattern` warnings. For each dropped regex, `kiro-cli agent upgrade` and `/upgrade-agent diagnostics` show how to rewrite it, and V3 asks before running what the regex had allowed.",
+        "ja": "V2 エージェントをアップグレードした後は `unconvertible-pattern` 警告を確認する。削除された正規表現ごとに、書き直し方は `kiro-cli agent upgrade` と `/upgrade-agent diagnostics` で確認でき、その間 V3 は正規表現が許可していた操作の実行前に確認を求める。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e12",
+        "e16",
+        "e19",
+        "e20",
+        "e21"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The allow-rule change applies only when Kiro upgrades a V2 agent to V3, and only to a regex in `allowedCommands` or `web_fetch.trusted` that no glob matches exactly. The Compaction page applies in a V3 session. The headless and resume fixes are stated for V3 runs (`--no-interactive` and local `--resume`), while the shell tool names `run_command` and `execute_pwsh` are accepted in V2 runs.",
+        "ja": "許可ルールの変更は、Kiro が V2 エージェントを V3 にアップグレードする場合に限られ、`allowedCommands` または `web_fetch.trusted` の正規表現のうち、どのグロブとも正確には一致しないものだけが対象になる。Compaction ページは V3 セッションで使える。ヘッドレスと再開の修正は V3 の実行（`--no-interactive` とローカルの `--resume`）について記載されており、シェルツールの名前 `run_command` と `execute_pwsh` は V2 実行で受け付けられる。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A changed compaction value applies to the next session you start or load, not to the running one, and a workspace `cli.json` can override the global default.",
+        "ja": "変更した圧縮の値は、実行中のセッションではなく、次に開始または読み込むセッションに適用され、ワークスペースの `cli.json` でグローバルの既定値を上書きできる。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`/copy last N` counts a reply split around tool calls as one message.",
+        "ja": "`/copy last N` は、ツール呼び出しをはさんで分かれた返信を1件のメッセージとして数える。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "V2 agents upgraded to V3 keep narrow permissions: a regex that no glob matches exactly is dropped instead of being widened into a glob, so V3 asks before running what the regex allowed.",
+        "ja": "V3 にアップグレードした V2 エージェントの権限は狭いまま保たれる。どのグロブとも正確には一致しない正規表現は、広いグロブに変換されず削除され、V3 はその正規表現が許可していた操作の実行前に確認を求める。"
+      }
+    },
+    {
+      "basis": "Follows from the statement that a non-matching regex is dropped with a warning instead of widened. Premise: a wider glob would permit more commands or fetch targets than the regex did. Reasoning: dropping the rule keeps the V3 default of asking, so the upgrade does not grant new permissions. Scope: V2 to V3 agent upgrades with `allowedCommands` or `web_fetch.trusted` regexes. Unverified: how many real rules are affected and what the glob conversion produces for matching ones.",
+      "basis_i18n": {
+        "en": "Follows from the statement that a non-matching regex is dropped with a warning instead of widened. Premise: a wider glob would permit more commands or fetch targets than the regex did. Reasoning: dropping the rule keeps the V3 default of asking, so the upgrade does not grant new permissions. Scope: V2 to V3 agent upgrades with `allowedCommands` or `web_fetch.trusted` regexes. Unverified: how many real rules are affected and what the glob conversion produces for matching ones.",
+        "ja": "一致しない正規表現が広げられず警告付きで削除されるという記述に基づく。前提は、より広いグロブは正規表現より多くのコマンドや取得先を許可しうること。推論は、ルールを削除すれば V3 の確認を求める既定動作が保たれ、アップグレードで新しい権限が付与されないこと。適用範囲は `allowedCommands` または `web_fetch.trusted` に正規表現を持つ V2 から V3 へのエージェントアップグレード。未確認事項は、実際に影響を受けるルールの数と、一致する場合のグロブ変換の結果。"
+      },
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Dropping an unconvertible regex instead of widening it may prevent an upgrade from silently granting broader command or web-fetch permissions. The cost is extra prompts until the rule is rewritten.",
+        "ja": "変換できない正規表現を広げず削除することで、アップグレードが意図せずコマンドや Web 取得の権限を広げることを防げる可能性がある。代償として、ルールを書き直すまで確認プロンプトが増える。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not state the accepted range or the default value of the compaction threshold. It only says the settings editor shows them.",
+        "ja": "このエントリは、圧縮しきい値の許容範囲と既定値を記載していません。設定エディタが表示するとだけ述べています。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "5a26cec79b76e720168c63178923d7c78a5db18a9e8f24b943e57a6d0b1ddfcb",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-cli-3-3",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "lets you choose the context usage at which automatic compaction starts",
+      "file_line": 12,
+      "locator": "ENTRY.md:section-line-7",
+      "quote_sha256": "a21ecc2f10d94da05bee332b752ca80940b03c8e1640bf7e97366301f1eaa5a8",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d465005de430fb9c103b9250ef0c57de414d0aa7edd772b0bd752703430fe89a",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "Run `/copy N` to copy the Nth-latest response instead",
+      "file_line": 16,
+      "locator": "ENTRY.md:section-line-11",
+      "quote_sha256": "2851cf5aa2f0ded97d1df01dcdbc92a4e8d18db26ac2d71b260149f647c358ea",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "bd3902946bfd370a2cfd33d137eb605410a290b1934d9c4ded138800b5f95926",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "The value is saved as `compaction.autoCompactionThreshold`, and a workspace `cli.json` can override it",
+      "file_line": 20,
+      "locator": "ENTRY.md:section-line-15",
+      "quote_sha256": "e508c6ddb674680b9dc0186f8af79691c1ef89ef2808833516ead9c05bab4343",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8e23affb6b4d909f4c8acca8f989075bafef962f0c67db7529ee96a403ca4df1",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "The task a sub-agent was given is readable in the inline sub-agent panel",
+      "file_line": 24,
+      "locator": "ENTRY.md:section-line-19",
+      "quote_sha256": "930e9a3342d3d6ba55aa262063465710bc0de44312bb784a62bd20cb1aaf4726",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "cbad2368a900c3ea4aabf76868c8b14e9b287a44e5e2ed794e171e61813439fa",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "Press `Up` from the top of the list to reach the search, sort, and edit controls",
+      "file_line": 25,
+      "locator": "ENTRY.md:section-line-20",
+      "quote_sha256": "1ab85342ecce5da41cb73da825cfb71aced0b9c28ef9c5b22910e5f57a2468ab",
+      "ref_id": "e15",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "539d6228f527512d2c1a9e342dd9c93932cae44a0a7b3cf5586037a648a96e91",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "a regex in `allowedCommands` or `web_fetch.trusted` that no glob matches exactly is dropped with an `unconvertible-pattern` warning",
+      "file_line": 26,
+      "locator": "ENTRY.md:section-line-21",
+      "quote_sha256": "66a1c9a5a94c8201e45c0724d09df510904d534339626703d950c034232c8c98",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3e1b29ceb74aaa336e9e08816763364f5502335ed33b4d4764edbdf37abd32bf",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "A workflow session that stalls reloads after an agent restart without resending your message",
+      "file_line": 27,
+      "locator": "ENTRY.md:section-line-22",
+      "quote_sha256": "40504f06df5d4b1efdd3f84baaa0186911bf54731754c5c0a05b3f113be950f8",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "bfd26f4a6db3ac2609c890e35660a80d29d67e6cf243bafa4fa11ce4922c8b57",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "V3 `--no-interactive` runs apply the effort level `chat.modelDefaults` saves",
+      "file_line": 31,
+      "locator": "ENTRY.md:section-line-26",
+      "quote_sha256": "03ebc54631c2571fdd8e74722e6adfee61afcde76d085d5773e27f98ae3c32b8",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1762ed07e5674fc89bafc0825aed9e98fdb29e8283a3c2cc483e0ac4bf75ebd0",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "Local V3 `--resume` and `--no-interactive --resume` open the newest session with a conversation",
+      "file_line": 32,
+      "locator": "ENTRY.md:section-line-27",
+      "quote_sha256": "563526efbcff6577c6d25a53ea67b0cf5cadcfbe12ad7917b7c5f6d7ea6b4d34",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ca6ba802e20e493408f779ed51237ce41346d3e163b2d0bc1199ff32c45f42e3",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "`--trust-tools` accepts V2 tool names",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "a203a89aa995c1be00d1f4551e329b0d1f4627e399fe41e13dd30f555c3fac78",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8a3bd730e021d75e8c427dcb721b45d8f4cfa8df037ac623d469fc980f8d5e58",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "`/memories` no longer shows a previous record's read error",
+      "file_line": 34,
+      "locator": "ENTRY.md:section-line-29",
+      "quote_sha256": "3a604e5f56c9e60bf783afdfd51365ca7e788f1c2cc7c4ac1af13e53336dc706",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "86586afaef689f15343602e5bb7f07523b98aa3ff56615ed987a2dd30e6e9544",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "A completed `/goal` no longer dismisses the status of a goal you start in its place",
+      "file_line": 36,
+      "locator": "ENTRY.md:section-line-31",
+      "quote_sha256": "75b0074650891d2e65a6a3b0b855f21917a2099d94b1b61a52e76b2bdfd73d60",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "394f0bf8b80b1040ddb4b9e054eafc7a814be76546dce83b89df2f9d8251c4ce",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "Cancelling a voice recording no longer discards another recording's transcript",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "c17581ebb6da7a737ccd372d569b702d1d67651c69b6bf86ef00b7ad59a4997f",
+      "ref_id": "e25",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8c2f149b85b4ef19fcb5dd7ed5a88d42639b58fc6270fd5f253f03394dde1547",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "shows \"Copied\" only after a clipboard tool succeeds",
+      "file_line": 38,
+      "locator": "ENTRY.md:section-line-33",
+      "quote_sha256": "f9d0ad5c16658633175325584f876b0b7663dbeb289e0f21fe209b9956ccff56",
+      "ref_id": "e26",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b501367d1a26154d1014b59fd177e6386fb306d66f53af42dd33b852d67f5cdc",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "Switching sessions keeps the latest conversation connected to its own tool and context panels",
+      "file_line": 39,
+      "locator": "ENTRY.md:section-line-34",
+      "quote_sha256": "f06333693f3a280203462372042202738eac1b91cf71aab35af0bc4c6ecc40e7",
+      "ref_id": "e27",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ed56d912e8de9909f90e69c94adfa0204eef1e59a41c1de7286afddc00fbd368",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    },
+    {
+      "excerpt": "shows as truncated in the Grep tool row instead of as an extra file",
+      "file_line": 40,
+      "locator": "ENTRY.md:section-line-35",
+      "quote_sha256": "bd41ff773221f010649c786dbce115216e321951be1fce4776fc5868f64addc2",
+      "ref_id": "e28",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "source_content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a4327f2c482440e74f3ae32bdeb3cd65a91ef2348be5ee4caf279304ebdd1fda",
+      "update_id": "kiro-changelog-cli-3-3",
+      "url": "https://kiro.dev/changelog/cli/3-3"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-11-12"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T03:37:38Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "56f79ba22ce9561a64105ba9a1d0567869fe68510c0e1c48aca9aeeffd58cf5d",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "d9bf79db153e706d478837f0f19c89a5893749a1adb0bee24aec63d970c61db3",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`/copy N` copies the Nth-latest response and `/copy last N` the latest N messages, oldest first with `**You:**` and `**Kiro:**` labels; `/copy` alone still copies the latest response.",
+            "ja": "`/copy N` は N 番目に新しい応答、`/copy last N` は最新の N 件のメッセージを古い順に `**You:**` と `**Kiro:**` のラベル付きでコピーする。`/copy` だけなら従来どおり最新の応答をコピーする。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In a V3 session, `/settings` Compaction sets the global context usage percentage at which Kiro summarizes older history; it applies to the next session you start or load.",
+            "ja": "V3 セッションでは `/settings` の Compaction で、Kiro が古い履歴を要約するコンテキスト使用率をグローバルに設定できる。値は次に開始または読み込むセッションに適用される。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-3",
+            "compatibility-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "When Kiro upgrades a V2 agent to V3, a regex in `allowedCommands` or `web_fetch.trusted` that no glob matches exactly is dropped with an `unconvertible-pattern` warning, and V3 asks before running what it allowed.",
+            "ja": "Kiro が V2 エージェントを V3 にアップグレードすると、`allowedCommands` または `web_fetch.trusted` の正規表現のうちどのグロブとも正確には一致しないものは `unconvertible-pattern` 警告とともに削除され、V3 はそれが許可していた操作の実行前に確認を求める。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "V3 `--no-interactive` and `--resume` fixes: saved effort level is applied, resume opens the newest session with a conversation, and `--trust-tools` accepts V2 tool names.",
+            "ja": "V3 の `--no-interactive` と `--resume` の修正: 保存された effort レベルが適用され、再開は会話のある最新セッションを開き、`--trust-tools` は V2 のツール名を受け付ける。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "security-considerations-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Dropping an unconvertible regex may prevent an upgrade from silently granting broader permissions, at the cost of extra prompts.",
+            "ja": "変換できない正規表現を削除することで、アップグレードが権限を暗黙に広げることを防げる可能性があるが、確認プロンプトが増える。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7"
+        ],
+        "unknowns": [
+          "unknowns-1"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 16,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Header lines of the entry (product, version, release date, canonical address) carry no behavior change.",
+            "ja": "エントリ先頭の製品、バージョン、リリース日、正規アドレスの各行は、動作の変更を含まない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "A label on the search line of the /model fallback and /model edit pages and removal of two hints under the prompt are display-only changes with no effect on behavior or settings.",
+            "ja": "`/model fallback` と `/model edit` ページの検索行へのラベル付けと、プロンプト下の2つのヒントの非表示は、動作や設定に影響しない表示のみの変更。"
+          },
+          "unit_ids": [
+            "u21",
+            "u27"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 6,
+      "not_analyzed": 0,
+      "units_total": 22,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 4259,
+        "first_line": 5,
+        "last_line": 41,
+        "lines": 27
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 4259,
+        "first_line": 5,
+        "last_line": 42,
+        "nonblank_lines": 27
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "05bb72761315ef57154c941299f0446c04ac0243fde264e0c21dd077b9b0b54a",
+          "run_id": "dual-1ea5d14239e7-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "70f7ea71e5454a5c307cd262c9e972ddbe3f67a1a991c096bc4c2a86fbab2f61",
+          "run_id": "dual-1ea5d14239e7-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b0d6e114a61d8a893b53e7282cac057d5f2c0b60e7992d3095283373cdaa1a7a",
+          "run_id": "dual-1ea5d14239e7-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 7,
+        "A_ONLY": 0,
+        "B_ONLY": 0,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 5,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-1ea5d14239e7",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "56f79ba22ce9561a64105ba9a1d0567869fe68510c0e1c48aca9aeeffd58cf5d",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 22,
+            "numerator": 16
+          },
+          "analyzed_cited": 16,
+          "disposition_coverage": {
+            "denominator": 22,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 22
+          },
+          "high_priority": {
+            "cited": 5,
+            "minor": [
+              "u21",
+              "u27"
+            ],
+            "not_analyzed": [],
+            "total": 7,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 6,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u21",
+            "u27"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1238,
+          "quotes": 16,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u21",
+              "u27"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 22,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`/transcript`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`/upgrade-agent diagnostics`', '`kiro-cli agent upgrade`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-3"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`*`', '`?`', '`@builtin`', '`@server/tool`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-5"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) except appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-8"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`cli.json`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-10"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "specific-changes-1"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 7,
+            "P2": 7,
+            "P3": 8,
+            "P4": 0,
+            "entries_before_grouping": 26,
+            "total": 22
+          },
+          "items": [
+            {
+              "codes": [
+                "NEW_FACT"
+              ],
+              "priority": "P1",
+              "ref": "applicability-1",
+              "text": "FACT that neither agent wrote: The final applicability merges the conditions of A and B and adds the local --resume line (e20) and the V2 shell names ("
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "classified AGREEMENT but code/number tokens ['`/transcript`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "classified AGREEMENT but code/number tokens ['`/upgrade-agent diagnostics`', '`kiro-cli agent upgrade`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-5",
+              "text": "classified AGREEMENT but code/number tokens ['`*`', '`?`', '`@builtin`', '`@server/tool`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "condition word(s) except appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but code/number tokens ['`cli.json`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-10",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (after,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (after,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-7",
+              "text": "cited source line has condition words (after,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-2",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "2 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u21,u27"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-5",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "constraints-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-1",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-4",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The entry does not mention AWS services or AWS identity, so no AWS impact is claimed."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not state the accepted range or the default value of the compaction threshold. It only says the settings "
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "9da65a3a3129303242b955ef3185e0acf9ec6a751383b307f8dc6ab2ae3167dc",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 1,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "constraints[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,when) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,when) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,only) but no applicability item cites the same unit",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "use_cases[1]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "2 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u21,u27",
+        "where": "change_coverage"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "quick_summary[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "quick_summary[3]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "5a26cec79b76e720168c63178923d7c78a5db18a9e8f24b943e57a6d0b1ddfcb",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-cli-md",
+      "url": "https://kiro.dev/changelog/cli/3-3.md"
+    },
+    {
+      "content_sha256": "5a26cec79b76e720168c63178923d7c78a5db18a9e8f24b943e57a6d0b1ddfcb",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/3-3.md"
+    },
+    {
+      "content_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/cli/3-3.md",
+      "raw_sha256": "f820a32ac2837532bb9fbec8b670ef2c09c996c98a52f16e1916f516b4410df0",
+      "retrieved_at": "2026-12-20T00:59:04Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/3-3.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/cli/3-3.md",
+  "summary": {
+    "en": "Kiro CLI 3.3.0 adds `/copy N` and `/copy last N`, and a Compaction page under `/settings` in V3 sessions that sets the context usage percentage at which Kiro summarizes older history (applies to the next session you start or load; a workspace `cli.json` can override it). When Kiro upgrades a V2 agent to V3, a regex in `allowedCommands` or `web_fetch.trusted` that no glob matches exactly is dropped with an `unconvertible-pattern` warning instead of being widened, so V3 asks before running what it allowed. The release also adds V3 headless and resume fixes, shows sub-agent tasks in the monitor, and includes other small fixes.",
+    "ja": "Kiro CLI 3.3.0 は `/copy N` と `/copy last N` を追加し、V3 セッションの `/settings` に、Kiro が古い履歴を要約するコンテキスト使用率を設定する Compaction ページを加えた（値は次に開始または読み込むセッションに適用され、ワークスペースの `cli.json` で上書きできる）。Kiro が V2 エージェントを V3 にアップグレードするとき、`allowedCommands` または `web_fetch.trusted` の正規表現のうちどのグロブとも正確には一致しないものは、広げられずに `unconvertible-pattern` 警告とともに削除され、V3 はそれが許可していた操作の実行前に確認を求める。あわせて V3 のヘッドレスと再開の修正、サブエージェントのタスク表示、その他の小さな修正を含む。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI 3.3.0: Copy earlier responses, set the compaction threshold, keep upgraded allow rules narrow",
+    "ja": "Kiro CLI 3.3.0: 過去の応答のコピー、自動圧縮しきい値の設定、アップグレード時の許可ルールの拡大防止"
+  },
+  "update_id": "kiro-changelog-cli-3-3",
+  "updated_date": null,
+  "version": "3.3.0"
+}

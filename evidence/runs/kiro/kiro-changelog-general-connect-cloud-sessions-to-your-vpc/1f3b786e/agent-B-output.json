@@ -1,0 +1,262 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-general-connect-cloud-sessions-to-your-vpc",
+  "input_sha256": "04ed1c36b257966b97df934ea7c0d5ea4d7092d566c8dd007ac36470203edbd4",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-bd9e3d456b5d-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro: cloud sessions can reach private Amazon VPC resources through a Controls default connection",
+    "ja": "Kiro: クラウドセッションが Controls の既定接続で Amazon VPC 内のプライベートリソースに到達可能に"
+  },
+  "summary": {
+    "en": "Enterprise organizations can connect Kiro cloud sessions to private resources in their Amazon VPC. The connection is created in the Kiro console and set as the profile default in Controls. It applies only to IAM Identity Center profiles in `us-east-1` that use Controls.",
+    "ja": "Enterprise の組織は、Kiro のクラウドセッションを Amazon VPC 内のプライベートなリソースに接続できる。接続は Kiro コンソールで作成し、Controls でプロファイルの既定に設定する。対象は Controls を使う `us-east-1` の IAM Identity Center プロファイルのみである。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e7",
+      "quote": "Your organization can now connect Kiro cloud sessions to private resources in your Amazon VPC."
+    },
+    {
+      "ref_id": "e8",
+      "quote": "The profile must use Controls, either from creation or after migration."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Organizations can connect Kiro cloud sessions to private resources in their Amazon VPC. Administrators create the connection in the Kiro console and then set it as the profile default in Controls.",
+          "ja": "組織は Kiro のクラウドセッションを Amazon VPC 内のプライベートなリソースに接続できる。管理者は Kiro コンソールで接続を作成し、Controls でプロファイルの既定として設定する。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "New cloud sessions use the network controls of the VPC, so teams can give Kiro access to those resources without making them public.",
+          "ja": "新しいクラウドセッションは VPC のネットワーク制御を使うため、チームはリソースを公開せずに Kiro からアクセスさせられる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "VPC connections are available only on Enterprise plans, for IAM Identity Center profiles in US East (N. Virginia) (`us-east-1`).",
+          "ja": "VPC 接続は Enterprise プランで、US East (N. Virginia) (`us-east-1`) の IAM Identity Center プロファイルに対してのみ利用できる。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The profile must use Controls, either from its creation or after migration.",
+          "ja": "プロファイルは、作成時から、または移行後に、Controls を使っている必要がある。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro cloud sessions can reach private resources in an Amazon VPC under the network controls of that VPC, for IAM Identity Center profiles in `us-east-1` on Enterprise plans.",
+          "ja": "Enterprise プランの `us-east-1` の IAM Identity Center プロファイルでは、Kiro のクラウドセッションが Amazon VPC のネットワーク制御のもとで VPC 内のプライベートなリソースに到達できる。"
+        },
+        "evidence_refs": [
+          "e7",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "perspectives": [
+          "SECURITY",
+          "DEVELOPER_EXPERIENCE"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Official: an administrator creates the connection in the Kiro console, then sets it as the profile default in Controls. The entry does not describe the VPC-side setup, so that method is not confirmed here.",
+          "ja": "公式の手順: 管理者が Kiro コンソールで接続を作成し、Controls でプロファイルの既定に設定する。VPC 側の設定手順はエントリに書かれておらず、ここでは方法は未確認である。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Conditional: a profile that has not moved to Controls must migrate first, because the profile must use Controls. The migration steps for this are not given in this entry.",
+          "ja": "条件付き: プロファイルは Controls を使っている必要があるため、まだ Controls に移行していないプロファイルは先に移行する。その移行手順はこのエントリには記載がない。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "basis": "Basis: the sentence that the profile must use Controls, from creation or after migration. Premise: the profile was created before Controls. Scope: profiles meeting the plan and region conditions. Unverified: the migration procedure.",
+        "basis_i18n": {
+          "en": "Basis: the sentence that the profile must use Controls, from creation or after migration. Premise: the profile was created before Controls. Scope: profiles meeting the plan and region conditions. Unverified: the migration procedure.",
+          "ja": "根拠: プロファイルが作成時または移行後に Controls を使う必要があるという記述。前提: プロファイルが Controls 導入前に作成された。範囲: プラン条件とリージョン条件を満たすプロファイル。未確認: 移行手順。"
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Connecting through a VPC lets teams keep the private resources non-public while Kiro cloud sessions reach them.",
+          "ja": "VPC 経由で接続することで、Kiro のクラウドセッションからアクセスさせながらプライベートなリソースを非公開のままにできる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not describe which security group, routing or endpoint settings are needed on the VPC side.",
+          "ja": "VPC 側で必要なセキュリティグループ、ルーティング、エンドポイントの設定はエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "Availability for other plans, other regions or non-IAM Identity Center profiles is not stated beyond the listed condition.",
+          "ja": "記載された条件以外のプラン、リージョン、IAM Identity Center 以外のプロファイルでの利用可否はエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states nothing about compatibility with earlier versions or migration for this item.",
+          "ja": "このエントリには、旧バージョンとの互換性や移行についての記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry gives no use cases beyond the change itself.",
+          "ja": "エントリには、変更内容そのもの以外のユースケースの記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Enterprise organizations can connect Kiro cloud sessions to private resources in an Amazon VPC; an administrator creates the connection in the Kiro console and sets it as the profile default in Controls.",
+        "ja": "Enterprise の組織は Kiro のクラウドセッションを Amazon VPC 内のプライベートなリソースに接続でき、管理者が Kiro コンソールで接続を作成して Controls でプロファイルの既定に設定する。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Only for Enterprise plans, IAM Identity Center profiles in `us-east-1` that use Controls.",
+        "ja": "対象は Enterprise プランで、Controls を使う `us-east-1` の IAM Identity Center プロファイルのみである。"
+      },
+      "claim_ids": [
+        "applicability-1",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Product, release date and canonical address lines are entry metadata, not a change to Kiro; the release date is already carried by the record.",
+        "ja": "製品名、公開日、正規アドレスの各行は変更内容ではなくエントリのメタデータであり、公開日は記録側で別に保持されているため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The line is a pointer to the vendor documentation page and adds no change of its own.",
+        "ja": "この行は製品ドキュメントへの案内で、それ自体は変更内容を含まないため軽微と判断した。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-3-11",
+  "input_sha256": "dbad75297d540037fa90e6e1b2cd6e7edd424266d9c31fe9d74caed2146a1f15",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-556903ba3ac2-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 3.11.0: Device-flow organization sign-in for machines without a browser and an untrusted mode for headless chats",
+    "ja": "Kiro CLI 3.11.0: ブラウザのない環境向けの組織サインインと、ヘッドレスチャットの非信頼モードを追加"
+  },
+  "summary": {
+    "en": "Kiro CLI 3.11.0 lets `kiro-cli login --use-device-flow` sign in through an organization's identity provider on machines with no browser, and adds `--workspace-trust=untrusted` for headless `kiro-cli chat` runs so the folder's own MCP servers, agents and hooks are not loaded. Shell commands run by ACP clients now run inside the sandbox when `sandbox.json` turns it on. The identity provider administrator must allow device sign-in first, and the untrusted flag is not a sandbox.",
+    "ja": "Kiro CLI 3.11.0 では、ブラウザのない環境でも `kiro-cli login --use-device-flow` で組織の ID プロバイダー経由のサインインができ、ヘッドレスの `kiro-cli chat` に `--workspace-trust=untrusted` を付けるとフォルダー自身の MCP サーバー、エージェント、フックを読み込まなくなる。`sandbox.json` でサンドボックスを有効にしている場合、ACP クライアントが実行するシェルコマンドもサンドボックス内で動く。ID プロバイダーの管理者が先にデバイスサインインを許可する必要があり、この untrusted フラグはサンドボックスではない。"
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Organization sign-in with `kiro-cli login --use-device-flow` now works on machines with no browser, but only after the identity provider administrator allows device sign-in for the Kiro app.",
+        "ja": "`kiro-cli login --use-device-flow` による組織サインインがブラウザのない環境で使えるが、ID プロバイダー管理者が Kiro アプリのデバイスサインインを先に許可した場合のみである。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "`--workspace-trust=untrusted` stops a headless chat from loading the folder's own MCP servers, agents and hooks; user-level configuration still loads, no hooks run, and it is not a sandbox.",
+        "ja": "`--workspace-trust=untrusted` でヘッドレスチャットはフォルダー自身の MCP サーバー、エージェント、フックを読み込まなくなる。ユーザーレベル設定は読み込まれ、フックは実行されず、サンドボックスではない。"
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "constraints-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "en": "ACP users with the sandbox enabled may see shell commands hit sandbox limits.",
+        "ja": "サンドボックスを有効にした ACP 利用者は、シェルコマンドがサンドボックスの制限に当たる可能性がある。"
+      },
+      "claim_ids": [
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e11",
+      "quote": "This helps on SSH sessions, containers, and other machines with no browser. Your identity provider administrator must allow device sign-in for the Kiro app first."
+    },
+    {
+      "ref_id": "e13",
+      "quote": "`--workspace-trust=untrusted` to a headless `kiro-cli chat` run in CI or on a repository you have not reviewed. Kiro then loads none of the folder's own MCP servers, agents, hooks"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "When `sandbox.json` turns the sandbox on, shell commands that ACP clients such as JetBrains IDEs or Zed run through a V3 `kiro-cli acp` now run inside it."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`kiro-cli login --use-device-flow` now works with the organization's identity provider (the entry names Microsoft Entra ID and Okta as examples). The user enters a work email or a Kiro start URL and finishes signing in on the identity provider's page from any device.",
+          "ja": "`kiro-cli login --use-device-flow` が組織の ID プロバイダー(例として Microsoft Entra ID と Okta が挙げられている)で使えるようになった。仕事用メールアドレスまたは Kiro の開始 URL を入力し、ID プロバイダーのページでどのデバイスからでもサインインを完了する。"
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A headless `kiro-cli chat` run accepts `--workspace-trust=untrusted`. Kiro then loads none of the folder's own MCP servers, agents, hooks or other workspace configuration.",
+          "ja": "ヘッドレスの `kiro-cli chat` 実行で `--workspace-trust=untrusted` を指定できる。指定すると Kiro はフォルダー自身の MCP サーバー、エージェント、フック、その他のワークスペース設定を一切読み込まない。"
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Shell commands that ACP clients (the entry names JetBrains IDEs and Zed) run through a V3 `kiro-cli acp` now run inside the sandbox.",
+          "ja": "ACP クライアント(JetBrains IDE や Zed が例示されている)が V3 の `kiro-cli acp` 経由で実行するシェルコマンドが、サンドボックス内で実行されるようになった。"
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry names no AWS service and states no effect on AWS resources.",
+          "ja": "このエントリーは AWS のサービス名を挙げておらず、AWS リソースへの影響も述べていない。"
+        },
+        "classification": "UNKNOWN",
+        "aws_impact_class": "NOT_STATED",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The device route is described as helpful on SSH sessions, containers and other machines with no browser.",
+          "ja": "デバイスサインインは、SSH セッション、コンテナー、その他ブラウザのない環境で役立つと説明されている。"
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "To sign in from a browserless machine, run `kiro-cli login --use-device-flow`, enter the work email or the Kiro start URL, then finish on the identity provider's page. Ask the identity provider administrator to allow device sign-in for the Kiro app beforehand.",
+          "ja": "ブラウザのない環境でサインインするには、`kiro-cli login --use-device-flow` を実行し、仕事用メールアドレスまたは Kiro の開始 URL を入力して、ID プロバイダーのページで完了する。事前に ID プロバイダーの管理者へ Kiro アプリのデバイスサインイン許可を依頼する。"
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "For a headless `kiro-cli chat` run in CI or on a repository that has not been reviewed, add `--workspace-trust=untrusted`.",
+          "ja": "CI やレビュー前のリポジトリでヘッドレスの `kiro-cli chat` を実行する場合は、`--workspace-trust=untrusted` を追加する。"
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The device sign-in route is for machines with no browser, such as SSH sessions and containers. It works only after the identity provider administrator has allowed device sign-in for the Kiro app.",
+          "ja": "デバイスサインインは SSH セッションやコンテナーなど、ブラウザのない環境向けである。ID プロバイダーの管理者が Kiro アプリのデバイスサインインを先に許可した場合のみ使える。"
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The ACP sandbox change takes effect only when `sandbox.json` turns the sandbox on and the client runs through a V3 `kiro-cli acp`.",
+          "ja": "ACP のサンドボックス適用は、`sandbox.json` でサンドボックスが有効で、かつクライアントが V3 の `kiro-cli acp` 経由で動く場合のみ有効になる。"
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "With `--workspace-trust=untrusted`, user-level configuration still loads and no hooks run, including the user's own hooks. The flag does not sandbox the run.",
+          "ja": "`--workspace-trust=untrusted` を指定しても、ユーザーレベルの設定は読み込まれ、フックは自分のものを含めて一切実行されない。このフラグは実行をサンドボックス化しない。"
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Users who already have `sandbox.json` enabled and use ACP clients may find that shell commands which previously ran unsandboxed now hit sandbox limits.",
+          "ja": "すでに `sandbox.json` を有効にして ACP クライアントを使っている場合、これまでサンドボックス外で動いていたシェルコマンドがサンドボックスの制限に当たる可能性がある。"
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "basis": "Basis: the entry says commands run through V3 kiro-cli acp now run inside the sandbox when sandbox.json turns it on. Premise: those commands ran outside it before (not stated). Reasoning: a newly applied sandbox can restrict commands that needed wider access. Scope: ACP users with sandbox.json enabled. Unverified: what the sandbox blocks and the earlier behavior.",
+        "basis_i18n": {
+          "en": "Basis: the entry says commands run through V3 kiro-cli acp now run inside the sandbox when sandbox.json turns it on. Premise: those commands ran outside it before (not stated). Reasoning: a newly applied sandbox can restrict commands that needed wider access. Scope: ACP users with sandbox.json enabled. Unverified: what the sandbox blocks and the earlier behavior.",
+          "ja": "根拠: sandbox.json で有効な場合、V3 の kiro-cli acp 経由のコマンドがサンドボックス内で動くようになったと記載がある。前提: 以前はサンドボックス外で動いていた(記載なし)。推論: 新たに適用されたサンドボックスは、広いアクセスを必要とするコマンドを制限する可能性がある。範囲: sandbox.json を有効にした ACP 利用者。未確認: サンドボックスが何を遮断するか、および以前の動作。"
+        },
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The untrusted flag is described as not a sandbox: it controls which folder configuration loads, not what the run can do.",
+          "ja": "untrusted フラグはサンドボックスではないと明記されている。読み込む設定を絞るもので、実行内容を制限するものではない。"
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry gives only a title for patch 3.11.1, so what that patch changes is not determinable from the entry text.",
+          "ja": "パッチ 3.11.1 についてはタイトルしか記載がなく、その変更内容はエントリーの本文からは判断できない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say what the sandbox covers for ACP shell commands beyond running them inside it.",
+          "ja": "ACP のシェルコマンドについて、サンドボックス内で実行されること以外に何が対象になるかは、エントリーに記載がない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Release metadata lines (product, version, dates, URL).",
+        "ja": "リリースのメタデータ行(製品、バージョン、日付、URL)。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Overview sentence that restates the sections analyzed below.",
+        "ja": "以下で分析する各節を要約した導入文。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u13",
+        "u16",
+        "u17",
+        "u18",
+        "u19",
+        "u20",
+        "u21",
+        "u22",
+        "u23",
+        "u24"
+      ],
+      "disposition": "NOT_ANALYZED",
+      "reason": {
+        "en": "One-line terminal UI, clipboard, Windows shell and history fixes. They state no configuration, compatibility or security effect, so they are not analyzed individually.",
+        "ja": "端末 UI、クリップボード、Windows シェル、履歴に関する 1 行の修正。設定、互換性、セキュリティへの影響が記載されていないため、個別には分析していない。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u27"
+      ],
+      "disposition": "NOT_ANALYZED",
+      "reason": {
+        "en": "The patch 3.11.1 line gives only a title and a link, so no change is described to analyze.",
+        "ja": "パッチ 3.11.1 の行にはタイトルとリンクしかなく、分析できる変更の記載がない。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-cli-md",
+    "kiro-changelog-feed",
+    "kiro-changelog-md"
+  ]
+}

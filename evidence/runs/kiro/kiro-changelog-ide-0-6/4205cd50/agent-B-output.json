@@ -1,0 +1,652 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-6",
+ "input_sha256": "87b259c09986177c6ac298508c109b7a0b349ffbe82ce8bae1f4ef5d8581d699",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.6: Property-based tests, checkpointing, multi-root workspaces and the new Kiro CLI",
+  "ja": "Kiro IDE 0.6: プロパティベーステスト、チェックポイント、マルチルート、新しい Kiro CLI"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.6 adds property-based testing for specs, checkpointing, multi-root workspaces, enterprise support, a web dashboard and the Kiro CLI. Codebase indexing is now opt-in through an experimental setting and, per its text, does not work with multi-folder workspaces. Patch 0.6.18 fixed command injection through workspace paths in the GitLab integration.",
+  "ja": "Kiro IDE 0.6 では、spec 向けのプロパティベーステスト、チェックポイント、マルチルートワークスペース、エンタープライズ向けサポート、Web ダッシュボード、Kiro CLI が追加された。コードベースのインデックスは実験的設定でオプトインする方式になり、設定の説明によればマルチフォルダーのワークスペースでは動作しない。パッチ 0.6.18 は GitLab 連携でワークスペースのパス経由のコマンドインジェクションを修正した。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "PBTs run hundreds of times with randomly generated inputs to detect edge cases."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "enterprise governance of telemetry and MCP settings"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Kiro CLI leverages the Auto agent to deliver results in your terminal"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "curl -fsSL"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "| iex"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Windows installer (x64, MSI)"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "a single Kiro workspace can have multiple roots"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "revert to the results of a previous conversation in Kiro"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "This is an experimental feature which does not work with multi-folder workspaces."
+  },
+  {
+   "ref_id": "e34",
+   "quote": "allowing users to opt-in to this CPU-intensive indexing feature"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "use line ranges in order to focus context"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "manage your account, track usage statistics, and modify subscription settings"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Added check for denylist match at the beginning if a command can be auto-accepted"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "re-injecting always-included steering documents at regular intervals"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "Prevent URL double-encoding in MCP authorization redirect"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "Disable codebase indexing on startup that caused resources exhaustion"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "Prevent agent from writing into protected paths on Windows (example `.vscode` folder)"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "Fixed issue where chat disappears and doesn't load anymore when the extension host reloads"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "messages are deleted if an exception is thrown while invoking agent"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "Fixed invisible/hidden chat history caused by abandoned session restore"
+  },
+  {
+   "ref_id": "e61",
+   "quote": "Fixed a security issue in GitLab integration that could allow command injection through workspace paths"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "Minor billing enhancements"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "Include machine id in GitHub issues created through Kiro"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Property-based testing (PBT) was introduced for spec requirements. PBTs run hundreds of times with randomly generated inputs and are meant to find edge cases that unit tests miss.",
+     "ja": "spec の要件を検証するためのプロパティベーステスト(PBT)が導入された。PBT は無作為に生成した入力で何百回も実行され、単体テストが見逃すエッジケースの検出を目的とする。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Checkpointing lets a user revert to the results of a previous conversation in Kiro.",
+     "ja": "チェックポイント機能により、Kiro での以前の会話の結果まで戻せる。"
+    },
+    "evidence_refs": [
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Multi-root workspaces were added: one Kiro workspace can have several top-level folders.",
+     "ja": "マルチルートワークスペースに対応し、1つの Kiro ワークスペースが複数のトップレベルフォルダーを持てる。"
+    },
+    "evidence_refs": [
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The Kiro CLI was introduced. It uses the Auto agent to deliver results in the terminal.",
+     "ja": "Kiro CLI が導入された。Auto エージェントを使い、ターミナルで結果を返す。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry gives a shell command installer for macOS and Linux, a PowerShell command installer for Windows and an x64 MSI installer for Windows.",
+     "ja": "エントリは、macOS と Linux 向けのシェルコマンドによるインストーラー、Windows 向けの PowerShell コマンドによるインストーラー、Windows 向けの x64 MSI インストーラーを示している。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e24",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Enterprise support was launched in the IDE, including enterprise governance of telemetry and MCP settings.",
+     "ja": "IDE にエンタープライズ向けのサポートが追加され、テレメトリーと MCP 設定のエンタープライズ側での管理も含まれる。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A Kiro web dashboard lets a user manage the account, track usage statistics and modify subscription settings.",
+     "ja": "Kiro の Web ダッシュボードで、アカウント管理、使用状況の統計の確認、サブスクリプション設定の変更ができる。"
+    },
+    "evidence_refs": [
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Codebase indexing became opt-in through new experimental settings because it is CPU-intensive. A setting text states that it does not work with multi-folder workspaces.",
+     "ja": "コードベースのインデックス作成は CPU 負荷が高いため、新しい実験的設定でオプトインする方式になった。設定の説明文は、マルチフォルダーのワークスペースでは動作しないと述べている。"
+    },
+    "evidence_refs": [
+     "e34",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The chat file context accepts line ranges, so context can be limited to one line or a range of a file.",
+     "ja": "チャットのファイルコンテキストで行範囲を指定でき、ファイルの1行または一定の範囲だけにコンテキストを絞れる。"
+    },
+    "evidence_refs": [
+     "e36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A deny list check now runs at the start when Kiro decides whether a terminal command can be auto-accepted.",
+     "ja": "ターミナルコマンドを自動承認できるかどうかを判断する際、最初に拒否リストとの一致を確認するようになった。"
+    },
+    "evidence_refs": [
+     "e44"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Steering adherence in long conversations was improved by re-injecting always-included steering documents at regular intervals.",
+     "ja": "常時含めるステアリング文書を一定間隔で再投入することで、長い会話でのステアリングの遵守を改善した。"
+    },
+    "evidence_refs": [
+     "e46"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes include: no URL double-encoding in the MCP authorization redirect, no codebase indexing at startup (it exhausted resources), and no agent writes to protected paths on Windows such as the .vscode folder.",
+     "ja": "修正には、MCP 認可リダイレクトでの URL の二重エンコードの防止、リソース枯渇の原因だった起動時のコードベースのインデックス作成の無効化、Windows で .vscode フォルダーなどの保護されたパスへのエージェントの書き込みの防止が含まれる。"
+    },
+    "evidence_refs": [
+     "e49",
+     "e50",
+     "e53"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes for lost chat content: chat no longer disappears when the extension host reloads, and messages are no longer deleted when an exception is thrown while invoking the agent.",
+     "ja": "チャット内容の消失に関する修正: 拡張機能ホストの再読み込み時にチャットが消えなくなり、エージェント呼び出し中に例外が発生してもメッセージが削除されなくなった。"
+    },
+    "evidence_refs": [
+     "e48",
+     "e52"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 0.6.32 fixes checkpointing problems and hidden chat history caused by an abandoned session restore.",
+     "ja": "パッチ 0.6.32 は、チェックポイントの不具合と、中断したセッション復元による履歴の非表示を修正した。"
+    },
+    "evidence_refs": [
+     "e57"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Smaller changes: patch 0.6.29 has minor billing enhancements, and GitHub issues created through Kiro now include the machine id.",
+     "ja": "小さな変更: パッチ 0.6.29 に課金まわりの軽微な改善があり、Kiro 経由で作成する GitHub issue にマシン ID が含まれるようになった。"
+    },
+    "evidence_refs": [
+     "e59",
+     "e45"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not describe any effect on AWS resources or AWS workflows. The only AWS-looking item is the download host of the Windows installer, which is a distribution location and not an AWS development change.",
+     "ja": "このエントリは AWS リソースや AWS のワークフローへの影響を述べていない。AWS に見えるのは Windows インストーラーの配布先ホストだけで、AWS 開発に関する変更ではない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Property-based tests may help a developer who writes spec requirements for logic with many input combinations, because they exercise many generated inputs.",
+     "ja": "入力の組み合わせが多いロジックの spec 要件を書く開発者にとって、PBT は多数の生成入力を試すため役立つ可能性がある。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Basis: e12. Premise: the requirement concerns logic with a large input space. Reasoning: randomly generated inputs reach cases a fixed example misses. Scope: spec verification. Unverified: how PBT tasks are created and how results are reported.",
+    "basis_i18n": {
+     "en": "Basis: e12. Premise: the requirement concerns logic with a large input space. Reasoning: randomly generated inputs reach cases a fixed example misses. Scope: spec verification. Unverified: how PBT tasks are created and how results are reported.",
+     "ja": "根拠: e12。前提: 要件が入力空間の大きいロジックに関する。推論: 無作為な入力は固定の例では届かないケースに届く。適用範囲: spec の検証。未確認: PBT タスクの作り方と結果の報告方法。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Multi-root workspaces may suit a project that spans folders in different locations. A user who also needs codebase indexing should note that the indexing setting says it does not work with multi-folder workspaces.",
+     "ja": "複数の場所にあるフォルダーにまたがるプロジェクトでは、マルチルートワークスペースが向く可能性がある。コードベースのインデックスも必要な場合は、設定の説明がマルチフォルダーのワークスペースでは動作しないと述べている点に注意する。"
+    },
+    "evidence_refs": [
+     "e28",
+     "e33"
+    ],
+    "basis": "Basis: e28 and e33. Premise: the project uses folders in several places and wants indexing. Reasoning: the two statements together point to a limit. Scope: the experimental indexing setting. Unverified: whether the limit still holds in later versions.",
+    "basis_i18n": {
+     "en": "Basis: e28 and e33. Premise: the project uses folders in several places and wants indexing. Reasoning: the two statements together point to a limit. Scope: the experimental indexing setting. Unverified: whether the limit still holds in later versions.",
+     "ja": "根拠: e28 と e33。前提: プロジェクトが複数の場所のフォルダーを使い、インデックスも使いたい。推論: 2つの記述を合わせると制約が読み取れる。適用範囲: 実験的なインデックス設定。未確認: この制約が後のバージョンでも残るかどうか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To use codebase indexing, a user has to opt in with the new experimental setting; it is off unless enabled.",
+     "ja": "コードベースのインデックスを使うには、新しい実験的設定でオプトインする必要がある。有効にしない限り無効である。"
+    },
+    "evidence_refs": [
+     "e33",
+     "e34"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Before running the Kiro CLI installer, a user may want to check how the installer script can be verified. The entry names no checksum or signature method, so the verification method is not confirmed.",
+     "ja": "Kiro CLI のインストーラーを実行する前に、インストーラースクリプトの検証方法を確認したいと考える利用者もいるだろう。エントリにはチェックサムや署名の方法が書かれておらず、検証方法は未確認である。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e24"
+    ],
+    "basis": "Basis: e20 and e24 show installers started from a downloaded script. Premise: the user wants to verify what is run. Reasoning: the entry gives no verification step. Scope: the Kiro CLI installers. Unverified: any verification method on the official site.",
+    "basis_i18n": {
+     "en": "Basis: e20 and e24 show installers started from a downloaded script. Premise: the user wants to verify what is run. Reasoning: the entry gives no verification step. Scope: the Kiro CLI installers. Unverified: any verification method on the official site.",
+     "ja": "根拠: e20 と e24 はダウンロードしたスクリプトで開始するインストーラーを示す。前提: 利用者が実行内容を確認したい。推論: エントリに検証手順がない。適用範囲: Kiro CLI のインストーラー。未確認: 公式サイトにある検証方法。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The enterprise features apply to enterprise users of the IDE.",
+     "ja": "エンタープライズ向けの機能は、IDE のエンタープライズ利用者に適用される。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The indexing setting's own text says it does not work with multi-folder workspaces.",
+     "ja": "インデックス設定の説明文自体が、マルチフォルダーのワークスペースでは動作しないと述べている。"
+    },
+    "evidence_refs": [
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The protected-path fix applies on Windows.",
+     "ja": "保護されたパスに関する修正は Windows に適用される。"
+    },
+    "evidence_refs": [
+     "e53"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The GitLab command-injection fix applies to users of the GitLab integration and is included from patch 0.6.18.",
+     "ja": "GitLab のコマンドインジェクションの修正は GitLab 連携の利用者に関係し、パッチ 0.6.18 以降に含まれる。"
+    },
+    "evidence_refs": [
+     "e61"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Codebase indexing is experimental, CPU-intensive and, per its setting text, does not work with multi-folder workspaces.",
+     "ja": "コードベースのインデックスは実験的で CPU 負荷が高く、設定の説明によればマルチフォルダーのワークスペースでは動作しない。"
+    },
+    "evidence_refs": [
+     "e33"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Codebase indexing no longer starts at startup; it must be enabled by setting. Users who relied on automatic indexing see different behavior after updating.",
+     "ja": "コードベースのインデックスは起動時に開始されなくなり、設定で有効にする必要がある。自動のインデックスに頼っていた利用者は、更新後に動作の違いに気づく。"
+    },
+    "evidence_refs": [
+     "e50",
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 0.6.18 fixed a security issue in the GitLab integration that could allow command injection through workspace paths.",
+     "ja": "パッチ 0.6.18 は、GitLab 連携でワークスペースのパスを通じてコマンドインジェクションが起こり得るセキュリティ上の問題を修正した。"
+    },
+    "evidence_refs": [
+     "e61"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Protections added: the agent is prevented from writing to protected paths on Windows (for example the .vscode folder), and a deny list is checked before a terminal command is auto-accepted.",
+     "ja": "追加された保護: Windows でエージェントが保護されたパス(例: .vscode フォルダー)に書き込めなくなり、ターミナルコマンドの自動承認の前に拒否リストが確認される。"
+    },
+    "evidence_refs": [
+     "e53",
+     "e44"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how the GitLab issue could be exploited or which versions before 0.6.18 are affected, and it names no verification method for the CLI installers.",
+     "ja": "エントリは、GitLab の問題がどう悪用され得るか、0.6.18 より前のどのバージョンが影響を受けるかを述べておらず、CLI インストーラーの検証方法にも触れていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, latest patch, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、最新パッチ、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates features analyzed individually from the sections below.",
+    "ja": "以降のセクションで個別に分析している機能を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u12",
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video links that illustrate features already analyzed from their text; the video content is not part of the bundle.",
+    "ja": "すでにテキストから分析した機能の動画リンク。動画の内容はバンドルに含まれない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u17",
+    "u19",
+    "u20",
+    "u21",
+    "u23"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Platform labels and code-fence markers around the installer commands; the commands themselves are analyzed separately.",
+    "ja": "インストーラーのコマンド周辺のプラットフォーム名とコードフェンスの記号。コマンド自体は別に分析している。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u36"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Image alt text for the dashboard screenshot; the dashboard is analyzed from the following sentence.",
+    "ja": "ダッシュボードのスクリーンショットの代替テキスト。ダッシュボードは次の文から分析している。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u39",
+    "u40",
+    "u41"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Interface polish (spec context menu for multi-root, toolbar contrast, modal styles) with no change to behavior or compatibility.",
+    "ja": "操作画面の細かな調整(マルチルートでの spec コンテキストメニュー、ツールバーの対比、モーダルのスタイル)。動作や互換性は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u49"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Fix for a file tree tool response being dropped when earlier messages are loaded; an internal tool-handling bug with no change in documented behavior.",
+    "ja": "過去のメッセージ取得時にファイルツリーツールの応答が消える不具合の修正。内部のツール処理の不具合で、文書化された動作は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u52"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A steering workflow refactor to a single steering file; the entry names no user-visible behavior change.",
+    "ja": "ステアリングのワークフローを1つのステアリングファイルに整理するリファクタリング。利用者に見える動作の変更は述べていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Analyzed each chunk, then merged the findings into one analysis.",
+    "ja": "各チャンクを分析したうえで、結果を1つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Property-based testing, checkpointing, multi-root workspaces and the Kiro CLI were introduced, together with enterprise support and a web dashboard.",
+    "ja": "プロパティベーステスト、チェックポイント、マルチルートワークスペース、Kiro CLI が導入され、エンタープライズ向けサポートと Web ダッシュボードも加わった。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3",
+    "specific-changes-4",
+    "specific-changes-6",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Codebase indexing no longer runs at startup and must be enabled by an experimental setting; it does not work with multi-folder workspaces.",
+    "ja": "コードベースのインデックスは起動時に実行されなくなり、実験的設定で有効にする必要がある。マルチフォルダーのワークスペースでは動作しない。"
+   },
+   "claim_ids": [
+    "specific-changes-8",
+    "constraints-1",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Security: patch 0.6.18 fixed command injection through workspace paths in the GitLab integration; Windows protected paths and a deny list check were added.",
+    "ja": "セキュリティ: パッチ 0.6.18 が GitLab 連携のワークスペースのパス経由のコマンドインジェクションを修正し、Windows の保護パスと拒否リストの確認が追加された。"
+   },
+   "claim_ids": [
+    "security-considerations-1",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Installer verification is not described by the entry; the method is unconfirmed.",
+    "ja": "インストーラーの検証についてエントリは説明しておらず、方法は未確認である。"
+   },
+   "claim_ids": [
+    "how-to-use-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

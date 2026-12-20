@@ -7,11 +7,12 @@ import { loadGlossary, glossaryText, isPartialQuote, termHeading, termReading } 
 import { conditionLine, divisionNoteLine, pickLocalized } from "../lib/localize";
 import UpdateCard from "./UpdateCard.astro";
 import GlanceBar from "./GlanceBar.astro";
+import ScopeBadges from "./ScopeBadges.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
 import { divisionDisplayName, divisionIcon, lineupColumns, packageDescription, sourceDisplayName, sourceKind } from "../lib/display";
-import { dotIndex, loadRegistry, packageStatus, publishedBySource } from "../lib/packages";
+import { collectionStatus, dotIndex, loadRegistry, packageCompleteness, packageStatus, publishedBySource } from "../lib/packages";
 import { itemCategories, uniqueSorted } from "../lib/filters";
 import { pickFeatured } from "../lib/updates";
 import { quickSummary } from "../lib/analysis";
@@ -32,7 +33,7 @@ const st = packageStatus(items);
 const pillClass = { none: "pill-muted", published: "pill-success", pending: "pill-warning", listed: "pill-info" } as const;
 const counts = countsFor(items, data.details);
 const published = publishedBySource(id, items, data.details);
-const permittedIds = new Set(pkg.sources.filter((s) => s.enabled === "ENABLED").map((s) => s.id));
+const inScopeIds = new Set(pkg.sources.filter((s) => s.scope === "IN_SCOPE").map((s) => s.id));
 const checked = lastChecked(items);
 const repoUrl = githubRepoUrl(pkg.repository);
 const divisions = pkg.divisions ?? [];
@@ -51,14 +52,18 @@ const sourceCountLine = (sid: string): { text: string; state: "published" | "pen
 // Release timeline: only real versions of this package's items. Nothing is generated for versions that are not in the data.
 const versioned = sortByDate(items.filter((i) => i.version).map((i) => ({ item: i, id: i.update_id, date: i.published_date?.value ?? null })), "newest");
 const focus = uniqueSorted(items.flatMap(itemCategories));
-const srcLabel = { ENABLED: p.srcPermitted, DISABLED: p.srcOff, UNCONFIRMED: p.srcPending } as const;
+const sourceCollection = (s: (typeof pkg.sources)[number]) => collectionStatus(published.get(s.id) ?? 0, s.collectionOverride);
+const completeness = packageCompleteness(pkg, published);
+const divisionStatus = new Map(completeness.divisions.map((x) => [x.key, x.status]));
 const srcHelp = { ENABLED: p.sourceEnabledHelp, DISABLED: p.sourceOffHelp, UNCONFIRMED: p.sourceUnknownHelp } as const;
-const srcClass = { ENABLED: "pill-success", DISABLED: "pill-muted", UNCONFIRMED: "pill-warning" } as const;
 const srcIcon = { github: "github", feed: "rss", web: "globe", other: "database" } as const;
 const srcTotals = {
-  permitted: pkg.sources.filter((s) => s.enabled === "ENABLED").length,
-  pending: pkg.sources.filter((s) => s.enabled === "UNCONFIRMED").length,
-  off: pkg.sources.filter((s) => s.enabled === "DISABLED").length,
+  inScope: pkg.sources.filter((s) => s.scope === "IN_SCOPE").length,
+  outScope: pkg.sources.filter((s) => s.scope === "OUT_OF_SCOPE").length,
+  uncollected: pkg.sources.filter((s) => sourceCollection(s) === "uncollected").length,
+  failed: pkg.sources.filter((s) => sourceCollection(s) === "failed").length,
+  partial: pkg.sources.filter((s) => sourceCollection(s) === "partial").length,
+  complete: pkg.sources.filter((s) => sourceCollection(s) === "complete").length,
 };
 const showCoverage = pkg.defined;
 const glossary = loadGlossary(id);
@@ -104,13 +109,16 @@ const crumbs = [
       {divisions.length > 0 && (
         <section class="card" aria-labelledby="lineup-h" id="lineup" data-section="lineup">
           <h2 id="lineup-h" class="card-title"><Icon name="layers" size={20} />{p.lineup}</h2>
-          <ul class="tiles lineup" style={`--lineup-cols: ${lineupColumns(divisions.length)}`}>
+          <p class="meta" data-overall-completeness={completeness.overall}>{p.overallCompleteness}: <ScopeBadges ui={p} status={completeness.overall} /></p>
+          <p class="meta" data-completeness-note>{p.completenessNote}</p>
+          <ul class="tiles lineup" aria-label={p.divisionCompleteness} style={`--lineup-cols: ${lineupColumns(divisions.length)}`}>
             {divisions.map((x) => (
               <li class="tile-card" data-division={x.key} data-verified={String(x.verifiedInPhase1)}>
                 <span class="tile tile-sm" aria-hidden="true"><Icon name={divisionIcon(x.key) as IconName} size={18} /></span>
                 <strong>{divisionDisplayName(x.key)}</strong>
                 <span class={`pill ${x.verifiedInPhase1 ? "pill-success" : "pill-muted"}`}>{x.verifiedInPhase1 ? p.covered : p.notCoveredShort}</span>
-                <span class="meta">{x.sourceIds.length === 0 ? p.noSources : fmt(p.sourcesPermitted, { n: x.sourceIds.length, k: x.sourceIds.filter((sid) => permittedIds.has(sid)).length })}</span>
+                {divisionStatus.has(x.key) && <ScopeBadges ui={p} status={divisionStatus.get(x.key)} />}
+                <span class="meta">{x.sourceIds.length === 0 ? p.noSources : fmt(p.sourcesPermitted, { n: x.sourceIds.length, k: x.sourceIds.filter((sid) => inScopeIds.has(sid)).length })}</span>
               </li>
             ))}
           </ul>
@@ -248,17 +256,18 @@ const crumbs = [
           <p class="card-sub" data-source-summary>{fmt(p.srcSummary, srcTotals)}</p>
           <ul class="rows src-list">
             {pkg.sources.map((s) => (
-              <li data-source={s.id} data-source-state={s.enabled}>
+              <li data-source={s.id} data-source-state={s.enabled} data-source-display={s.display} data-source-scope={s.scope} data-source-collection={sourceCollection(s)}>
                 <details class="src">
                   <summary>
                     <span class="tile tile-sm" aria-hidden="true"><Icon name={srcIcon[sourceKind(s.method)]} size={16} /></span>
                     <span class="src-name">{sourceDisplayName(s.id, pkg.id, lang)}</span>
-                    <span class={`pill ${srcClass[s.enabled]}`} title={srcHelp[s.enabled]}>{srcLabel[s.enabled]}</span>
+                    <ScopeBadges ui={p} scope={s.scope} status={sourceCollection(s)} />
                     <Icon name="chevron" size={16} class="src-chev" />
                   </summary>
                   <dl class="kv src-details">
                     <dt>{p.srcId}</dt><dd><code class="mono">{s.id}</code></dd>
                     {s.provider && (<><dt>{p.srcProvider}</dt><dd>{s.provider}</dd></>)}
+                    <dt>{p.scopeLabel}</dt><dd>{s.scope === "IN_SCOPE" ? p.scopeIn : p.scopeOut}</dd>
                     <dt>{p.srcMethod}</dt><dd>{methodName(s.method)}</dd>
                     <dt>{p.srcTarget}</dt>
                     <dd>
@@ -273,8 +282,8 @@ const crumbs = [
                     <dt>{p.srcTerms}</dt>
                     <dd>{s.termsUrl ? <a class="locator" href={s.termsUrl} rel="noopener noreferrer">{hostOf(s.termsUrl)}<Icon name="external" size={14} /></a> : <span class="meta">{p.srcNone}</span>}</dd>
                     <dt>{p.srcPermissions}</dt>
-                    <dd>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</dd>
-                    <dt>{p.srcCollection}</dt><dd data-collection={sourceCountLine(s.id).state}>{sourceCountLine(s.id).text}<br /><span class="meta">{srcHelp[s.enabled]}</span>{sourceCountLine(s.id).drafts > 0 && <><br /><span class="meta" data-source-overlap>{p.srcOverlap}</span></>}</dd>
+                    <dd data-source-display-label={s.display}>{s.display === "COLLECTION_TARGET" ? p.srcCollectionTarget : s.display === "EXCLUDED" ? p.srcExcluded : <>{p.srcPermAutomation}: {permName(s.automation)}<br />{p.srcPermPublication}: {permName(s.publication)}</>}</dd>
+                    <dt>{p.srcCollection}</dt><dd data-collection={sourceCountLine(s.id).state}>{sourceCountLine(s.id).text}<br /><span class="meta">{s.display === "COLLECTION_TARGET" ? p.srcCollectionTargetHelp : s.display === "EXCLUDED" ? p.srcExcludedHelp : srcHelp[s.enabled]}</span>{sourceCountLine(s.id).drafts > 0 && <><br /><span class="meta" data-source-overlap>{p.srcOverlap}</span></>}</dd>
                     <dt>{p.srcConstraints}</dt>
                     <dd>{s.openConditions.length === 0 ? <span class="meta">{p.srcNone}</span> : <ul class="plain">{s.openConditions.map((c) => { const l = conditionLine(c, lang); return <li lang={l.lang}><Inline text={l.text} />{l.fallback && <span data-lang-fallback> ({d.detail.englishOriginal})</span>}</li>; })}</ul>}</dd>
                   </dl>

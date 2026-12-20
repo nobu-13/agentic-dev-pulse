@@ -1,0 +1,258 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-general-custom-overage-caps-via-service-quotas",
+  "input_sha256": "002eefffd452739b803eca0b30eb955d56017306a0cc71991b94565ab59ab8da",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-bd9e3d456b5d-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro: Enterprise overage caps can now be set per profile through AWS Service Quotas",
+    "ja": "Kiro: Enterprise のオーバーエージ上限を AWS Service Quotas でプロファイル単位に設定可能に"
+  },
+  "summary": {
+    "en": "Enterprise administrators can set a custom cap on overages with AWS Service Quotas. The quota field Maximum allowed overage per Kiro profile applies to every user in the profile and is managed in the Service Quotas console or through the Manage link in the Kiro console.",
+    "ja": "Enterprise の管理者は AWS Service Quotas でオーバーエージの上限をカスタム設定できる。クォータ項目 Maximum allowed overage per Kiro profile はプロファイル内の全ユーザーに適用され、Service Quotas コンソールまたは Kiro コンソールの Manage リンクから管理する。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e8",
+      "quote": "Enterprise administrators can now set custom caps for overages using AWS Service Quotas. The quota field **Maximum allowed overage per Kiro profile** controls the maximum allowed overage"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Enterprise administrators can set custom caps for overages through AWS Service Quotas. The quota field Maximum allowed overage per Kiro profile controls the maximum overage for every user in the profile, which prevents unexpected costs.",
+          "ja": "Enterprise の管理者は AWS Service Quotas でオーバーエージ(超過分)の上限をカスタム設定できる。クォータ項目 Maximum allowed overage per Kiro profile がプロファイル内の全ユーザーの超過上限を決め、想定外のコストを防ぐ。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Administrators can manage caps directly in the Service Quotas console, or reach it from the Manage link in the Overages setting in the Kiro console.",
+          "ja": "管理者は Service Quotas コンソールで直接上限を管理するか、Kiro コンソールの Overages 設定にある Manage リンクからそこへ移動できる。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The change is for Enterprise administrators, and the cap applies to every user in the profile.",
+          "ja": "この変更は Enterprise の管理者向けで、上限はプロファイル内のすべてのユーザーに適用される。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The overage cap is held as an AWS Service Quotas value, so it is managed in the AWS Service Quotas console of the account, or via the Manage link in the Kiro console.",
+          "ja": "オーバーエージの上限は AWS Service Quotas の値として保持されるため、アカウントの AWS Service Quotas コンソール、または Kiro コンソールの Manage リンクから管理する。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "perspectives": [
+          "OPS_AUTOMATION",
+          "SECURITY"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Official: set the quota field Maximum allowed overage per Kiro profile in the Service Quotas console, or follow the Manage link in the Overages setting of the Kiro console.",
+          "ja": "公式の手順: Service Quotas コンソールでクォータ項目 Maximum allowed overage per Kiro profile を設定するか、Kiro コンソールの Overages 設定にある Manage リンクをたどる。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Conditional: because the quota is one value per profile, a team that needs different caps for different users cannot express that with this field alone. Whether another mechanism exists is not confirmed.",
+          "ja": "条件付き: クォータはプロファイルごとに 1 つの値のため、ユーザーごとに異なる上限が必要なチームは、この項目だけではそれを表現できない。別の仕組みがあるかどうかは未確認である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "basis": "Basis: the sentence that the field controls the maximum overage for every user in the profile. Premise: a team wants per-user caps. Scope: this quota field. Unverified: per-user options elsewhere.",
+        "basis_i18n": {
+          "en": "Basis: the sentence that the field controls the maximum overage for every user in the profile. Premise: a team wants per-user caps. Scope: this quota field. Unverified: per-user options elsewhere.",
+          "ja": "根拠: この項目がプロファイル内の全ユーザーの超過上限を決めるという記述。前提: チームがユーザーごとの上限を望む。範囲: このクォータ項目。未確認: 他の場所でのユーザー単位の設定。"
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The cap prevents unexpected costs by limiting the maximum overage while keeping users productive.",
+          "ja": "上限により最大の超過分が制限されるため、ユーザーの生産性を保ちながら想定外のコストを防げる。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not give the default value of the quota, the unit of the cap, or how a changed value takes effect.",
+          "ja": "クォータの既定値、上限の単位、変更した値がいつ反映されるかはエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say what happens to users when the cap is reached.",
+          "ja": "上限に達したときにユーザーがどうなるかはエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states nothing about compatibility with earlier versions or migration for this item.",
+          "ja": "このエントリには、旧バージョンとの互換性や移行についての記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry gives no use cases beyond the change itself.",
+          "ja": "エントリには、変更内容そのもの以外のユースケースの記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states no limit or exception beyond what is listed in other fields.",
+          "ja": "エントリには、他の項目に記載した以外の制限や例外の記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Enterprise administrators can cap overages with AWS Service Quotas: Maximum allowed overage per Kiro profile applies to every user in the profile.",
+        "ja": "Enterprise の管理者は AWS Service Quotas でオーバーエージを制限できる。Maximum allowed overage per Kiro profile はプロファイル内の全ユーザーに適用される。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Caps are managed in the Service Quotas console or through the Manage link of the Overages setting in the Kiro console.",
+        "ja": "上限は Service Quotas コンソール、または Kiro コンソールの Overages 設定にある Manage リンクから管理する。"
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "how-to-use-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Product, release date and canonical address lines are entry metadata, not a change to Kiro; the release date is already carried by the record.",
+        "ja": "製品名、公開日、正規アドレスの各行は変更内容ではなくエントリのメタデータであり、公開日は記録側で別に保持されているため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The line is a link to a demonstration video and adds no change of its own beyond the text analyzed.",
+        "ja": "この行はデモ動画へのリンクで、分析済みの本文以外の変更内容を含まないため軽微と判断した。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ]
+}

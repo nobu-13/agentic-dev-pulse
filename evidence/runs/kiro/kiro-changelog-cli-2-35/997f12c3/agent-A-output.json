@@ -1,0 +1,426 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-35",
+ "input_sha256": "23594ab1721c758a154158cfffbb550b7120de07e69e389c940a5361d9d8560a",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.35.0: Elevated-privilege warning and organization MCP and web tool controls in V3",
+  "ja": "Kiro CLI 2.35.0: 昇格権限での起動の警告と V3 での組織の MCP・ウェブツール設定の適用"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.35.0 warns you when a session starts as root on macOS and Linux or as Administrator on Windows. The warning does not block anything and can be turned off with a documented setting. V3 sessions now turn MCP servers and the `web_search` and `web_fetch` tools on or off according to your organization's Kiro settings, and V3 `/mcp` lists servers your organization's MCP registry hid. Fixes cover model fallback on refusals, session resume and HTTP 403 probes of MCP servers.",
+  "ja": "Kiro CLI 2.35.0 は、macOS と Linux では root、Windows では Administrator としてセッションを始めると警告します。この警告は何もブロックせず、ドキュメントにある設定で無効にできます。V3 セッションは、MCP サーバーと `web_search`・`web_fetch` ツールを、組織の Kiro 設定に従って有効または無効にするようになり、V3 の `/mcp` は組織の MCP レジストリが隠したサーバーを一覧表示します。拒否時のモデルフォールバック、セッション再開、MCP サーバーの HTTP 403 によるプローブに関する修正も含まれます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro CLI warns when a session starts as root on macOS and Linux or as Administrator on Windows; the warning blocks nothing.",
+    "ja": "Kiro CLI は、macOS と Linux では root、Windows では Administrator としてセッションを始めると警告します。警告は何もブロックしません。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 sessions turn MCP servers and `web_search` and `web_fetch` on or off according to your organization's Kiro settings.",
+    "ja": "V3 セッションは、MCP サーバーと `web_search`・`web_fetch` を組織の Kiro 設定に従って有効または無効にします。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 `/mcp` lists servers that your organization's MCP registry hid.",
+    "ja": "V3 の `/mcp` は、組織の MCP レジストリが隠したサーバーを一覧表示します。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Model fallback now retries refused V2 turns with Auto and no longer hangs or loops in the listed refusal cases.",
+    "ja": "Auto を選んだ V2 で拒否されたターンが再試行され、列挙された拒否の場合のハングやループが解消されました。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "warns you when Kiro CLI starts as root or Administrator"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "The warning does not block anything. If you intentionally run Kiro CLI with elevated privileges, turn the warning off with `kiro-cli settings app.warnOnElevatedPrivileges false`"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "according to your organization's Kiro settings"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "lists configured servers your organization's MCP registry hid"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "no longer shows a skipped registry server as active"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Click the row to jump back"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Kiro now retries the turn so another model can answer"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "no longer hangs when a refused response contains a tool call"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "no longer loop when a model refuses with no output"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "or drops the planner when you resume a V2 session"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "waits up to 30 seconds instead of 10"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "answer the protocol probe with HTTP 403"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "requested offset is past its end"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "more macOS desktop app installs switch to the standalone Kiro CLI"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "This patch includes performance improvements"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro CLI now warns you when a session starts as root on macOS and Linux or as Administrator on Windows. Tools, shell commands, Hooks and MCP servers can run with those privileges and create root-owned files or change system settings. The warning does not block anything.",
+     "ja": "Kiro CLI は、macOS と Linux では root、Windows では Administrator としてセッションを始めると警告します。ツール、シェルコマンド、Hooks、MCP サーバーはその権限で動作して、root 所有のファイルを作ったりシステム設定を変えたりできます。この警告は何もブロックしません。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 sessions now turn MCP servers and the `web_search` and `web_fetch` tools on or off according to your organization's Kiro settings.",
+     "ja": "V3 セッションは、MCP サーバーと `web_search`・`web_fetch` ツールを、組織の Kiro 設定に従って有効または無効にするようになりました。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 `/mcp` lists configured servers that your organization's MCP registry hid and explains how to declare the ones the registry offers, and V3 `kiro-cli mcp list` no longer shows a skipped registry server as active.",
+     "ja": "V3 の `/mcp` は、組織の MCP レジストリが隠した設定済みサーバーを一覧表示し、レジストリが提供するサーバーの宣言方法を説明し、V3 の `kiro-cli mcp list` はスキップされたレジストリサーバーを有効と表示しなくなりました。"
+    },
+    "evidence_refs": [
+     "e16",
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In the TUI, when you scroll into a long answer the top row shows the first line of its prompt, and you can click the row to jump back.",
+     "ja": "TUI で長い回答の途中までスクロールすると、最上行にその回答のプロンプトの先頭行が表示され、その行をクリックするとプロンプトへ戻れます。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Model fallback fixes: in V2 sessions with Auto selected, Kiro now retries a refused turn so another model can answer, V2 fallback no longer hangs when a refused response contains a tool call, and V3 sessions no longer loop when a model refuses with no output right after a tool result.",
+     "ja": "モデルフォールバックの修正です。Auto を選んだ V2 セッションでは、拒否されたターンを Kiro が再試行して別のモデルが答えられるようになり、V2 のフォールバックは拒否された応答にツール呼び出しが含まれていても停止せず、V3 セッションはツール結果の直後にモデルが出力なしで拒否してもループしなくなりました。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e20",
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Session and tool fixes: V3 no longer warns that agent `default` was not found or drops the planner when you resume a V2 session, `/chat` or `--resume` waits up to 30 seconds instead of 10 before reporting a timeout on a large history, V3 connects to HTTP MCP servers that answer the protocol probe with HTTP 403, and the V3 `read_file` tool no longer reports a file as missing when the requested offset is past its end.",
+     "ja": "セッションとツールの修正です。V2 セッションを再開しても V3 はエージェント `default` が見つからないという警告を出さずプランナーも失わず、大きな履歴では `/chat` や `--resume` がタイムアウトを報告するまで10秒ではなく30秒待ち、V3 はプロトコルのプローブに HTTP 403 で応答する HTTP MCP サーバーにも接続でき、V3 の `read_file` ツールは指定オフセットがファイルの末尾を超えていてもファイルがないと報告しなくなりました。"
+    },
+    "evidence_refs": [
+     "e22",
+     "e24",
+     "e27",
+     "e28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.35.2 continues retiring the autocomplete desktop app as a gradual rollout: more macOS desktop app installs switch to the standalone Kiro CLI on their next update check. Patch 2.35.1 includes performance improvements.",
+     "ja": "パッチ 2.35.2 は、オートコンプリートのデスクトップアプリの廃止を段階的な展開として継続し、より多くの macOS のデスクトップアプリのインストールが、次回の更新確認でスタンドアロンの Kiro CLI に切り替わります。パッチ 2.35.1 にはパフォーマンスの改善が含まれます。"
+    },
+    "evidence_refs": [
+     "e31",
+     "e33"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service and no AWS-specific behavior, so no AWS developer impact can be stated from it.",
+     "ja": "このエントリーはAWSのサービスもAWS固有の動作も挙げていないため、AWS開発者への影響はここからは述べられません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Organizations can have V3 sessions follow their own Kiro settings for MCP servers and the `web_search` and `web_fetch` tools.",
+     "ja": "組織は、MCP サーバーと `web_search`・`web_fetch` ツールについて、V3 セッションに自組織の Kiro 設定を適用させられます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: if you intentionally run Kiro CLI with elevated privileges, the documented way to turn the warning off is `kiro-cli settings app.warnOnElevatedPrivileges false`.",
+     "ja": "公式に案内された操作: 意図して昇格権限で Kiro CLI を実行する場合、警告を無効にする方法として `kiro-cli settings app.warnOnElevatedPrivileges false` が案内されています。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: click the top row of a long answer in the TUI to jump back to its prompt.",
+     "ja": "公式に案内された操作: TUI で長い回答のプロンプトへ戻るには、最上行をクリックします。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how to declare a registry-offered server beyond stating that `/mcp` explains it, so that method is unconfirmed here.",
+     "ja": "レジストリが提供するサーバーの宣言方法は、`/mcp` が説明するとあるだけで、このエントリーには具体的に書かれていないため、ここでは手順は未確認です。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The elevated-privilege warning applies when a session starts as root on macOS and Linux or as Administrator on Windows.",
+     "ja": "昇格権限の警告が表示されるのは、macOS と Linux では root、Windows では Administrator としてセッションを始めたときです。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The organization settings for MCP servers and web tools apply to V3 sessions.",
+     "ja": "組織の MCP サーバーとウェブツールの設定が適用されるのは V3 セッションです。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The Auto retry fix applies to V2 sessions with Auto selected, and the `default` agent and planner fix applies when you resume a V2 session in V3.",
+     "ja": "Auto の再試行の修正は Auto を選んだ V2 セッションが対象で、`default` エージェントとプランナーの修正は V2 セッションを V3 で再開するときが対象です。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e22"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The elevated-privilege warning does not block anything; it only warns.",
+     "ja": "昇格権限の警告は何もブロックせず、警告するだけです。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Resuming a V2 session in V3 no longer warns that agent `default` was not found or drops the planner, and the resume timeout for large histories is now 30 seconds instead of 10.",
+     "ja": "V2 セッションを V3 で再開しても、エージェント `default` が見つからないという警告が出ず、プランナーも失われなくなり、大きな履歴の再開タイムアウトは10秒から30秒になりました。"
+    },
+    "evidence_refs": [
+     "e22",
+     "e24"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Running as root or Administrator lets tools, shell commands, Hooks and MCP servers create root-owned files or change system settings, and the new warning only informs you and blocks nothing.",
+     "ja": "root または Administrator での実行では、ツール、シェルコマンド、Hooks、MCP サーバーが root 所有のファイルを作ったりシステム設定を変えたりでき、新しい警告は知らせるだけで何もブロックしません。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 sessions follow your organization's Kiro settings for MCP servers and the `web_search` and `web_fetch` tools.",
+     "ja": "V3 セッションは、MCP サーバーと `web_search`・`web_fetch` ツールについて組織の Kiro 設定に従います。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say what the organization settings do when they are unset or which Kiro plans carry them.",
+     "ja": "組織の設定が未設定の場合にどうなるか、どの Kiro プランにその設定があるかは、このエントリーに書かれていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page link, latest patch label). They state no behavior change; the version and date are already in the record header.",
+    "ja": "リリースのメタデータ行(製品名、バージョン、公開日、正規ページのリンク、最新パッチ表記)です。動作の変更は述べておらず、バージョンと日付はレコードの見出しに既にあります。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u15"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The original Kiro ghost now greets you on startup and stays visible in the conversation; this is a decorative change.",
+    "ja": "最初の Kiro ゴーストが起動時に表示され、会話中も表示され続けます。装飾的な変更です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "On Linux, resuming a V3 session after a reboot no longer reports that the session is open in another terminal; this is a message-accuracy fix.",
+    "ja": "Linux で再起動後に V3 セッションを再開しても、別の端末で開かれているという誤った報告が出なくなります。メッセージの正確さの修正です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u23"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Dictation commands such as scratch that and quick Backspace bursts now delete text in the chat prompt and search fields; this is an input convenience fix.",
+    "ja": "scratch that などの音声コマンドや素早い Backspace の連打が、チャットのプロンプトと検索欄で文字を削除できるようになります。入力の利便性の修正です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

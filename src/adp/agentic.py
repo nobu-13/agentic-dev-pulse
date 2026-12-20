@@ -456,7 +456,9 @@ def evidence_index(bundle):
                    "line_sha256": ln.get("line_sha256"), "source_id": sec.get("source_id"),
                    "source_content_sha256": sec.get("source_content_sha256"), "unit_id": ln.get("unit_id"), "unit_kind": ln.get("unit_kind"),
                    "source_label": "changelog"}
-            if sec.get("commit_sha"):
+            if sec.get("source_kind") == "WEB":  # WP10: an official site entry page, no commit: the line is evidence by its text, url and line hash only
+                ent.update(source_kind="WEB", url=sec["url"], retrieved_at=sec.get("retrieved_at"))
+            elif sec.get("commit_sha"):
                 ent.update(source_kind="GIT_FILE", repo=sec.get("repo"), path=sec.get("path"), commit_sha=sec["commit_sha"],
                            blob_sha=sec.get("blob_sha"), url=PIN.permalink(sec["repo"], sec["commit_sha"], sec["path"], ln["file_line"]))
             idx[ln["ref_id"]] = ent
@@ -474,7 +476,7 @@ def source_lines(bundle):
     """label -> {meta, lines: {file_line: text}} for the git sources of a bundle (changelog and supplements)."""
     out = {}
     sec = bundle["changelog_section"]
-    if sec.get("chunks"):
+    if sec.get("chunks") and sec.get("source_kind") != "WEB":  # a WEB entry page has no commit: no reference link (permalink) can point into it
         out["changelog"] = {"meta": sec, "kind": "GIT_FILE", "path": sec.get("path"), "commit_sha": sec.get("commit_sha"),
                             "blob_sha": sec.get("blob_sha"), "repo": sec.get("repo"),
                             "lines": {ln["file_line"]: ln for ch in sec["chunks"] for ln in ch["lines"]},
@@ -538,9 +540,10 @@ def validate_analysis_output(out, bundle):
     if strict:
         if out["model"]["prompt_version"] != bundle["prompt_version"]:
             errs.append("model.prompt_version %s differs from the bundle %s" % (out["model"]["prompt_version"][:40], bundle["prompt_version"]))
-        if bundle["changelog_section"]["found"] and (bundle.get("provenance") or {}).get("pin_status") != "PINNED":
+        if bundle["changelog_section"]["found"] and (bundle.get("provenance") or {}).get("pin_status") not in ("PINNED", "WEB_PAGE"):
             errs.append("bundle: a CHANGELOG section without a commit pin cannot be analyzed")
     pairs = [("summary", out["summary"])]
+    errs += _check_title(out, bundle)
     errs += _check_quick_summary(out)
     pairs += [("quick_summary[%d]" % i, q["text"]) for i, q in enumerate(out.get("quick_summary") or [])]
     insufficient = out["status"] == "INSUFFICIENT_SOURCES"
@@ -596,6 +599,46 @@ def validate_analysis_output(out, bundle):
         if len(ja) >= 10 and not CJK_RE.search(ja):
             errs.append("%s: ja text has no Japanese characters" % n)
     return errs
+
+
+TITLE_MAX_CHARS = 140
+
+
+def _check_title(out, bundle):
+    """Optional article title written by the agent from the confirmed content. Python checks form only: both languages, the version and
+    the product name present, not a version-only title (quality.title_version_only), and no title when the sources are insufficient.
+    When no title is given the record keeps the version-only seed title, which the Quality Gate blocks (TITLE_VERSION_ONLY)."""
+    if "title" not in out:
+        return []
+    if out["status"] == "INSUFFICIENT_SOURCES":
+        return ["title: not allowed when status is INSUFFICIENT_SOURCES (no article is written from insufficient information)"]
+    ver = (bundle.get("candidate") or {}).get("version") or ""
+    tok = Q.product_token({"product": bundle.get("product")})
+    errs = []
+    for lang in ("en", "ja"):
+        t = (out["title"].get(lang) or "").strip()
+        if not t or len(t) > TITLE_MAX_CHARS:
+            errs.append("title.%s: required, at most %d chars" % (lang, TITLE_MAX_CHARS))
+        elif ver and ver.lstrip("v") not in t:
+            errs.append("title.%s: must contain the version %s" % (lang, ver))
+        elif tok and tok not in re.sub(r"[-\s]", "", t.lower()):
+            errs.append("title.%s: must name the product" % lang)
+        elif Q.title_version_only(t, ver, tok) or _title_content_size(t, ver, tok, lang) < TITLE_MIN_CONTENT[lang]:
+            errs.append("title.%s: names only the product and a version, not the confirmed change" % lang)
+    return errs
+
+
+TITLE_MIN_CONTENT = {"en": 3, "ja": 8}  # words (en) or characters (ja) left after the product name, version and stability words are removed
+
+
+def _title_content_size(t, ver, tok, lang):
+    rest = Q._VERSION_TOKEN.sub(" ", Q._norm(t))
+    if ver:
+        rest = rest.replace(ver, " ").replace(ver.lstrip("v"), " ")
+    rest = Q._STABILITY_WORDS.sub(" ", Q._strip_product(rest, tok))
+    if lang == "en":
+        return len(re.findall(r"[A-Za-z0-9]{2,}", rest))
+    return len(re.sub(r"[\W_]+", "", rest))
 
 
 def claim_ids_of(out):
@@ -701,7 +744,7 @@ def _check_impact(it, where, kind, refs, quotes, idx, bundle, refmeta=None, stri
             errs.append("%s: CONTEXTUAL_IMPACT requires kind INFERENCE" % where)
         if not refs:
             errs.append("%s: CONTEXTUAL_IMPACT needs evidence_refs (the official basis)" % where)
-        elif not any(str(idx.get(r, {}).get("locator", "")).startswith("CHANGELOG.md:") or idx.get(r, {}).get("source_kind") == "GIT_FILE"
+        elif not any(str(idx.get(r, {}).get("locator", "")).startswith(("CHANGELOG.md:", "ENTRY.md:")) or idx.get(r, {}).get("source_kind") in ("GIT_FILE", "WEB") and not str(idx.get(r, {}).get("locator", "")).startswith("web-entry-metadata:")
                      or (refmeta.get(r) or {}).get("kind") == "GIT_FILE" for r in refs):
             errs.append("%s: CONTEXTUAL_IMPACT must cite at least one CHANGELOG line, not only release metadata" % where)
         if not (it.get("basis") or "").strip():
@@ -1022,9 +1065,10 @@ def build_record_from_output(out, bundle, now):
                 "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only."}
     rec = {
         "schema_version": "adp-update-record/v2", "package": bundle["package"], "update_id": uid, "product": bundle["product"],
-        "canonical_key": cand["canonical_key"], "title": seed["title"], "summary": out["summary"],
+        "canonical_key": cand["canonical_key"], "title": copy.deepcopy(out.get("title") or seed["title"]), "summary": out["summary"],
         "primary_category": None, "related_categories": [], "version": cand["version"], "release_status": cand["release_status"],
-        "published_date": {"value": cand["published"], "precision": "day", "source": "github.published_at"} if cand["published"] else None,
+        "published_date": {"value": cand["published"], "precision": "day",
+                           "source": "web.entry_date" if cand["kind"] in ("changelog", "blog") else "github.published_at"} if cand["published"] else None,
         "updated_date": None, "retrieved_at": iso(now), "source_url": cand["url"], "source_type": seed["source_type"],
         "source_metadata": {"data_origin": "SYNTHETIC" if bundle["synthetic"] else "REAL", "analysis": analysis, "unofficial": True,
                             "repository": bundle["repository"], "changelog_section_found": bundle["changelog_section"]["found"],
@@ -1061,6 +1105,13 @@ def narrow_plan(plan, keep, reason):
         if d["decision"] in ("NEW", "CONTENT_UPDATE") and d["update_id"] not in keep:
             d["decision"], d["reason_code"] = "PENDING", reason
             d.pop("previous_content_sha256", None)
+    lim = plan.get("limits")
+    if keep and isinstance(lim, dict) and isinstance(lim.get("this_run"), list):
+        # An id narrowed to PENDING is no longer a work item of this run (a partial batch): this_run keeps only the kept ids,
+        # otherwise check_plan_limits rejects a this_run id that is not NEW or CONTENT_UPDATE (schema.plan BLOCK).
+        # With nothing kept (no output accepted) this_run is left as planned, so the plan stays inconsistent and the Gate BLOCKs
+        # a run that produced no record.
+        lim["this_run"] = [u for u in lim["this_run"] if u in keep]
     counts = {"candidates": len(plan["candidates"])}
     for key, dec in (("new", "NEW"), ("content_update", "CONTENT_UPDATE"), ("unchanged", "UNCHANGED"),
                      ("pending", "PENDING"), ("excluded", "EXCLUDED")):
@@ -1142,6 +1193,16 @@ def build_supplements(pin, parsed, now):
     return out
 
 
+def _web_entry_input(m, decision, reg, col, adapters, now, cfg, quality, max_input_chars):
+    """Input Bundle of an official site entry (kinds changelog and blog). The adapter of one of its sources (duck-typed: it has `entry_input`) reads the per-entry Markdown
+    page through its client (Permission Gate, request budget and 403/429 stop apply) and builds the bundle; this module names no product module. A page that cannot be
+    read (HTTP error or unparsable) gives a bundle without a section (INSUFFICIENT_SOURCES). A budget stop, a 403/429 or a refused endpoint ends the run."""
+    ad = next((adapters[s] for s in m.source_ids if hasattr(adapters.get(s), "entry_input")), None)
+    if ad is None:
+        raise AgenticError("%s: no adapter that can read the per-entry page (site source not in scope)" % m.update_id)
+    return ad.entry_input(m, decision, reg, col, now, cfg, quality, max_input_chars)
+
+
 def _require_current_prompt_contract():
     from . import generator_contracts as GC  # lazy: generator_contracts imports this module
     try:
@@ -1175,11 +1236,13 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
     pid = cfg["id"]
     store = C.PrivateStore()
     try:
-        col = C.collect_package(reg, pid, adapters, now, store)
+        col = C.collect_package(reg, pid, adapters, now, store, role_overrides=cfg.get("source_role_overrides"),
+                                source_order=cfg.get("source_order"))
         divisions = DV.apply(cfg, col, reg)
         sid = session_id or "%s-agentic-%s" % (pid, iso(now).replace(":", "").replace("-", "").lower())
         plan = P.build_plan(col, sid, now, published=published, open_prs=open_prs, orphan_branches=orphan_branches,
-                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"])
+                            max_updates=10 ** 6, synthetic=synthetic, prerelease_policy=cfg["prerelease_policy"],
+                            rules=cfg.get("candidate_rules"))
         # The session limit must not pick the candidates (it keeps the lowest update_ids). Selection is explicit or
         # newest stable first, and the session limit is then applied to the selection.
         if expected_hashes is not None:
@@ -1212,6 +1275,10 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
         decisions = {d["update_id"]: d for d in plan["candidates"]}
         used = set()
         for uid in chosen:
+            if by_id[uid].candidate.kind in ("changelog", "blog"):  # WP10: a site entry; its evidence is the per-entry Markdown page, not a git file
+                write_json(os.path.join(out_dir, "analysis-input", uid + ".json"),
+                           _web_entry_input(by_id[uid], decisions[uid], reg, col, adapters, now, cfg, quality, max_input_chars))
+                continue
             pin = resolve_pin(col, by_id[uid].candidate, cl, adapters, reg, cfg)
             pin["prefixes"] = cfg.get("supplement_path_prefixes", [])
             pin["exact_paths"] = cfg.get("supplement_paths", [])
@@ -1237,7 +1304,7 @@ def prepare(reg, cfg, quality, adapters, now, out_dir, select=None, latest_stabl
 
 
 def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_prs=None, overrides=None,
-           published_origin="LOCAL_DATA_DIR", output_subdir="analysis-output", decorate=None):
+           published_origin="LOCAL_DATA_DIR", output_subdir="analysis-output", decorate=None, quality_gate=None):
     """Validate analysis-output/<id>.json against analysis-input/<id>.json, build records, run the Gate, dry-run delivery,
     export a site data preview. Rejected or missing outputs are recorded and produce no record.
     output_subdir and decorate are used by the dual-agent flow (adp.dual): the final analysis is read from another directory and
@@ -1285,7 +1352,7 @@ def ingest(reg, cfg, gate_cfg, out_dir, now, remote=None, published=None, open_p
     for r in records:
         write_json(os.path.join(run_dir, "updates", r["update_id"] + ".json"), r)
     write_json(os.path.join(run_dir, "plan.json"), plan)
-    gate_res = CG.run_candidate_gate(run_dir, reg, gate_cfg, published, open_prs, now)
+    gate_res = CG.run_candidate_gate(run_dir, reg, gate_cfg, published, open_prs, now, **({"quality_gate": quality_gate} if quality_gate is not None else {}))
     write_json(os.path.join(out_dir, "gate-result.json"), gate_res)
     deliveries = []
     if records and gate_res["verdict"] in ("PASS", "REVIEW") and remote is not None:

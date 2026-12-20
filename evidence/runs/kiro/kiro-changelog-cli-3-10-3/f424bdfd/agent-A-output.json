@@ -1,0 +1,497 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-10-3",
+ "input_sha256": "f38e6af8dffcce0f3f90f8578ad57181f5387f755e85d4867efc1c5ad09389ce",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e29698f9a2a2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.10.3: postToolUse hook findings for the model, parallel subagents and recursive-delete protection",
+  "ja": "Kiro CLI 3.10.3: モデルへ返す postToolUse フックの指摘、サブエージェントの並列実行、再帰削除の保護"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.10.3 lets `postToolUse` hooks send findings to the model, runs consecutive subagent calls at the same time and refuses recursive deletes of the filesystem root, a drive root or the home folder. Knowledge bases built earlier need `/knowledge update <path>` to be searchable in V3.",
+  "ja": "Kiro CLI 3.10.3 は、`postToolUse` フックがモデルに指摘を返せるようにし、連続したサブエージェント呼び出しを同時に実行し、ファイルシステムのルート、ドライブのルート、ホームフォルダーの再帰削除を拒否します。以前に作成したナレッジベースは、V3 で検索できるようにするために `/knowledge update <path>` が必要です。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro refuses recursive deletes of the filesystem root, a drive root or the home folder whatever the permission settings, and asks before deleting a folder that holds the workspace.",
+    "ja": "Kiro は、権限設定にかかわらず、ファイルシステムのルート、ドライブのルート、ホームフォルダーの再帰削除を拒否し、ワークスペースを含むフォルダーの削除前に確認します。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A `postToolUse` hook can send findings back to the model, and consecutive subagent calls in one response now run at the same time in V3.",
+    "ja": "`postToolUse` フックが指摘をモデルに返せるようになり、V3 では 1 回の応答内の連続したサブエージェント呼び出しが同時に実行されます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A knowledge base built before this release needs `/knowledge update <path>` before the agent can search it in V3.",
+    "ja": "V3 では、このリリース以前に作成したナレッジベースは、エージェントが検索できるようにするために `/knowledge update <path>` が必要です。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "With the sandbox on, shell commands cannot read Kiro CLI sign-in tokens, and `file`-scheme agent resources can use up to half the context window.",
+    "ja": "サンドボックスが有効な場合、シェルコマンドは Kiro CLI のサインイントークンを読めず、`file`-scheme のエージェントリソースはコンテキストウィンドウの最大半分まで使えます。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "a `postToolUse` hook can now tell the model what it found after a tool call succeeds"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "they now run at the same time instead of one after another"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Kiro refuses a shell command that recursively deletes the filesystem root, a drive root, or your home folder, whatever your permission settings"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "a notice above the prompt tells you when always-on steering is too large"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "shell commands cannot read your Kiro CLI sign-in tokens"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "the `knowledge` tool follows your file read rules before it indexes a path"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "can use up to half the model's context window, instead of a fixed 100,000 characters"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Amazon Q Developer Pro users who reach the monthly limit see how to get more usage with a Kiro subscription"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "can turn the sandbox on or off for one session"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "the model sees its partial reply and continues instead of starting over"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "also cancels an MCP tool call the server is still running"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "fire once, not twice, when your home folder is reached through a symlink"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "no longer denies every tool call"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "no longer hides the whole workspace"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "is refused instead of running in the workspace root"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "connect on older distributions such as RHEL 8"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`postToolUse` フックがツール呼び出しの成功後に見つけた内容をモデルに伝えられるようになりました。モデルは次のステップでその指摘を読みます。フックはすでに実行されたツール呼び出しについて報告するため、それを取り消すことはできません。",
+     "en": "In a V3 session, a `postToolUse` hook can now tell the model what it found after a tool call succeeds. The model reads the finding on its next step. The hook reports on a call that has already run, so it cannot undo it."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、モデルが 1 回の応答で複数のサブエージェントを続けて呼び出すと、順番にではなく同時に実行されるようになりました。",
+     "en": "In a V3 session, when the model calls several subagents in a row in one response, they now run at the same time instead of one after another."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、権限設定にかかわらず、ファイルシステムのルート、ドライブのルート、ホームフォルダーを再帰的に削除するシェルコマンドを拒否し、ワークスペースを含むフォルダーを削除する前に確認します。",
+     "en": "Kiro refuses a shell command that recursively deletes the filesystem root, a drive root or the home folder, whatever the permission settings, and asks before it deletes a folder that holds the workspace."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスが有効な場合、シェルコマンドは Kiro CLI のサインイントークンを読めません。macOS と Linux では、ほかのセッションの保存ファイルの読み取りや変更もできず、WSL2 では Windows ホストに到達できません。",
+     "en": "With the sandbox on, shell commands cannot read the Kiro CLI sign-in tokens. On macOS and Linux they also cannot read or change other sessions' saved files, and on WSL2 they cannot reach the Windows host."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`knowledge` ツールはパスをインデックスする前にファイルの読み取りルールに従います。このリリース以前に作成したナレッジベースをエージェントが検索できるようにするには、そのパスに `/knowledge update <path>` を実行します。",
+     "en": "In a V3 session, the `knowledge` tool follows the file read rules before it indexes a path; a knowledge base built before this release needs `/knowledge update <path>` for the agent to search it."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントの `file`-scheme リソースは、固定の 100,000 文字ではなく、モデルのコンテキストウィンドウの最大半分まで使えます。",
+     "en": "An agent's `file`-scheme resources can use up to half the model's context window instead of a fixed 100,000 characters."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の ACP クライアントは、圧縮の実行方法を選んでその通知を受け取れ、1 つのセッションについてサンドボックスのオン、オフを切り替えられます。",
+     "en": "An ACP client on V3 can choose how compaction runs and receive its notices, and can turn the sandbox on or off for one session."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、常時有効なステアリングが大きすぎる場合にプロンプトの上に通知が表示されます。",
+     "en": "A notice above the prompt tells the user when always-on steering is too large in a V3 session."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "主な修正: 停止したターンの後でモデルが部分的な返信を見て続きから再開する。ターンを停止すると、サーバー側で実行中の MCP ツール呼び出しも取り消される。長い `exclude` リストを持つ権限ルールがすべてのツール呼び出しを拒否しない。`.env.*` のような名前に対するサンドボックスの deny または ask ルールがワークスペース全体を隠さない。別のフォルダーを対象にしたシェルコマンドはワークスペースのルートで実行されず拒否される。ホームフォルダーにシンボリックリンク経由で到達する場合も、`~/.kiro/hooks` のフックは 1 回だけ実行される。",
+     "en": "Fixes include: after a stopped turn the model sees its partial reply and continues; stopping a turn cancels an MCP tool call still running; a permission rule with a long `exclude` list no longer denies every tool call; a sandbox deny or ask rule on a name such as `.env.*` no longer hides the whole workspace; a shell command aimed at another folder is refused instead of running in the workspace root; and hooks in `~/.kiro/hooks` fire once when the home folder is reached through a symlink."
+    },
+    "evidence_refs": [
+     "e24",
+     "e25",
+     "e29",
+     "e30",
+     "e32",
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Linux のシステムストアにある社内認証局で署名された MCP サーバーは、RHEL 8 などの古いディストリビューションでも接続できるようになりました。",
+     "en": "MCP servers signed by an internal certificate authority in the Linux system store now connect on older distributions such as RHEL 8."
+    },
+    "evidence_refs": [
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Amazon Q Developer Pro の利用者は、月間の上限に達すると、Kiro サブスクリプションで利用量を増やす方法が表示されるようになりました。",
+     "en": "Amazon Q Developer Pro users who reach the monthly limit now see how to get more usage with a Kiro subscription."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "リンターやテストのフックは、`postToolUse` の指摘でターンを止めずにモデルへ修正箇所を示せ、調査やレビューの作業は同時に動く複数のサブエージェントに分担できます。",
+     "en": "A linter or test hook can use `postToolUse` findings to point the model at a fix without stopping the turn, and research or review work can be split across several subagents that run at once."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ],
+    "basis": "Basis: e10 names a linter or test hook pointing the model at the fix, and e12 says research and review work spread across subagents finishes sooner. Premises: the user writes such a hook and asks Kiro to research or review several independent things. Reasoning: the two features combine into these workflows. Scope: V3 sessions. Unverified: the actual time saved, which the entry does not measure.",
+    "basis_i18n": {
+     "ja": "根拠: e10 はリンターやテストのフックがモデルに修正箇所を示す使い方を挙げ、e12 は調査やレビューの作業をサブエージェントに分担すると早く終わると述べています。前提: 利用者がそのようなフックを書き、独立した複数の対象の調査やレビューを Kiro に依頼します。推論: 2 つの機能の組み合わせでこれらのワークフローが成り立ちます。適用範囲: V3 セッション。未検証: 実際の時間短縮は、エントリでは測定されていません。",
+     "en": "Basis: e10 names a linter or test hook pointing the model at the fix, and e12 says research and review work spread across subagents finishes sooner. Premises: the user writes such a hook and asks Kiro to research or review several independent things. Reasoning: the two features combine into these workflows. Scope: V3 sessions. Unverified: the actual time saved, which the entry does not measure."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブエージェントの並列実行を活用するには、たとえば 3 つの別々のモジュールなど、独立した複数の対象を同時に調査またはレビューするよう Kiro に依頼します。",
+     "en": "To make use of parallel subagents, ask Kiro to research or review several independent things at once, such as three separate modules."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このリリース以前に作成したナレッジベースをエージェントが検索できるようにするには、そのパスに `/knowledge update <path>` を実行します。",
+     "en": "To let the agent search a knowledge base built before this release, run `/knowledge update <path>` on it."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`postToolUse` の指摘機能、サブエージェントの並列実行、ステアリングの通知、`knowledge` の読み取りルール、ACP のセッションオプションは、V3 のセッションまたはクライアントについて記載されています。",
+     "en": "The `postToolUse` finding feature, parallel subagents, the steering notice, the `knowledge` read rules and the ACP session options are stated for V3 sessions or V3 clients."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12",
+     "e16",
+     "e19",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスによる保護のうち、ほかのセッションの保存ファイルに関する制限は macOS と Linux、Windows ホストへの到達制限は WSL2 のみが対象です。",
+     "en": "The sandbox protection for other sessions' saved files applies on macOS and Linux, and the Windows host restriction applies on WSL2."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`postToolUse` フックはすでに実行されたツール呼び出しについて報告するため、それを取り消すことはできません。",
+     "en": "The `postToolUse` hook reports on a tool call that has already run, so it cannot undo it."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`knowledge` ツールがファイルの読み取りルールに従うようになったため、このリリース以前に作成したナレッジベースは、エージェントが検索できるようにするために `/knowledge update <path>` が必要です。",
+     "en": "A knowledge base built before this release needs `/knowledge update <path>` before the agent can search it, because the `knowledge` tool now follows the file read rules."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントの `file`-scheme リソースは固定の 100,000 文字ではなくモデルのコンテキストウィンドウの最大半分まで使えるため、読み込めるリソースの量が変わります。",
+     "en": "Agent `file`-scheme resources can use up to half the model's context window instead of a fixed 100,000 characters, which changes how much agent resource content can load."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、権限設定にかかわらず、ファイルシステムのルート、ドライブのルート、ホームフォルダーを再帰的に削除するシェルコマンドを拒否し、ワークスペースを含むフォルダーを削除する前に確認します。",
+     "en": "Kiro refuses a shell command that recursively deletes the filesystem root, a drive root or the home folder whatever the permission settings, and asks before deleting a folder that holds the workspace."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスが有効な場合、シェルコマンドは Kiro CLI のサインイントークンを読めず、`.env.*` のようなワイルドカード名に対するサンドボックスの deny または ask ルールがワークスペース全体を隠すこともなくなりました。",
+     "en": "With the sandbox on, shell commands cannot read the Kiro CLI sign-in tokens, and a sandbox deny or ask rule on a wildcard name such as `.env.*` no longer hides the whole workspace."
+    },
+    "evidence_refs": [
+     "e17",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントが別のフォルダーを対象にしたシェルコマンドは、ワークスペースのルートで実行されずに拒否され、`knowledge` ツールはパスをインデックスする前にファイルの読み取りルールに従います。",
+     "en": "A shell command the agent aims at another folder is refused instead of running in the workspace root, and the `knowledge` tool follows the file read rules before it indexes a path."
+    },
+    "evidence_refs": [
+     "e32",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "拒否された再帰削除の理由が利用者に示されるのか、エージェントにのみ示されるのかは、エントリに記載がありません。",
+     "en": "The entry does not say whether a refused recursive delete reports the reason to the user or only to the agent."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースを要約した導入文で、独立した変更はありません。",
+    "en": "Introductory paragraph that summarizes the release; it adds no separate change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u16"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "デフォルトテーマでのターンごとの利用状況行の短縮と、Approve for me が操作を利用者に戻す際の承認カードの理由表示です。いずれも表示の変更で、操作や設定は不要です。",
+    "en": "A shorter per-turn usage line in the default theme and an explanation on the approval card when Approve for me hands an action back. Both are display changes that need no action or configuration."
+   }
+  },
+  {
+   "unit_ids": [
+    "u24",
+    "u25",
+    "u29",
+    "u31",
+    "u32",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u38",
+    "u39",
+    "u40"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "細かな正確性の修正です(`/clear`、`/hooks` の幅、`/upgrade-agent` の通知、長い行を含む `grep_search`、API キーセッションのフォールバックモデル、ログインと証明書のエラーメッセージ、`kiro-cli acp` の initialize と画像の扱い、端末を別プログラムが奪った場合の終了、Windows のバックグラウンド更新、V2 ハーネスで失敗した slash プロンプト)。想定どおりの動作に戻すもので、操作や設定は不要です。",
+    "en": "Smaller correctness fixes (`/clear`, `/hooks` width, `/upgrade-agent` notice, `grep_search` with long lines, fallback models for API key sessions, login and certificate error messages, `kiro-cli acp` initialize and image handling, terminal takeover exit, Windows background update, failed slash prompts in the V2 harness). They restore expected behavior and need no action or configuration."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, dates, canonical page address). They restate what the title and the release record already carry and describe no change.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)です。タイトルとリリース記録が既に示している内容の繰り返しで、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

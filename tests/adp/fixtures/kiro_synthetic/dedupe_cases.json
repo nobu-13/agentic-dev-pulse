@@ -1,0 +1,792 @@
+{
+ "schema": "adp-kiro-synthetic-dedupe-cases/v1",
+ "note": "Invented text only. Not real Kiro data.",
+ "cases": [
+  {
+   "id": "D1",
+   "description": "Same entry from feed and page, identical content",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Steering views arrive",
+     "url": "https://docs.example/changelog/steering-views",
+     "date": "2026-03-01",
+     "guid": "g-100",
+     "product": "ide",
+     "text": "Body A"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Steering views arrive",
+     "url": "https://docs.example/changelog/steering-views",
+     "date": "2026-03-01",
+     "product": "ide",
+     "text": "Body A"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "source_refs": 2,
+    "queue": [],
+    "links": [],
+    "flags": []
+   }
+  },
+  {
+   "id": "D2",
+   "description": "Same entry, feed has summary, page has body: body wins for content hash",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Hooks update",
+     "url": "https://docs.example/changelog/hooks",
+     "date": "2026-03-02",
+     "guid": "g-200",
+     "product": "ide",
+     "text": "Short summary",
+     "has_body": false
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Hooks update",
+     "url": "https://docs.example/changelog/hooks",
+     "date": "2026-03-02",
+     "product": "ide",
+     "text": "Full body text"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "source_refs": 2,
+    "queue": [],
+    "flags": [
+     "CONTENT_UPDATE"
+    ],
+    "content_from": "html"
+   }
+  },
+  {
+   "id": "D3",
+   "description": "Same entry edited later (typo): same, CONTENT_UPDATE, record id unchanged",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Spec mode tweaks",
+     "url": "https://docs.example/changelog/spec",
+     "date": "2026-03-03",
+     "guid": "g-300",
+     "product": "ide",
+     "text": "Original txt"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Spec mode tweaks",
+     "url": "https://docs.example/changelog/spec",
+     "date": "2026-03-03",
+     "guid": "g-300",
+     "product": "ide",
+     "text": "Original text"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "flags": [
+     "CONTENT_UPDATE"
+    ],
+    "queue": [],
+    "id_stable_against": 0
+   }
+  },
+  {
+   "id": "D4",
+   "description": "Entry URL changes (slug rename), same guid: same via guid, alias recorded",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Agent hooks",
+     "url": "https://docs.example/changelog/old-name",
+     "date": "2026-03-04",
+     "guid": "g-400",
+     "product": "ide",
+     "text": "t"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Agent hooks",
+     "url": "https://docs.example/changelog/new-name",
+     "date": "2026-03-04",
+     "guid": "g-400",
+     "product": "ide",
+     "text": "t"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "flags": [
+     "URL_CHANGED"
+    ],
+    "aliases": [
+     "https://docs.example/changelog/new-name",
+     "https://docs.example/changelog/old-name"
+    ],
+    "queue": []
+   }
+  },
+  {
+   "id": "D5",
+   "description": "Same URL with tracking query or trailing slash: same after normalization",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Context pinning",
+     "url": "https://docs.example/changelog/pinning/?utm_source=x&utm_medium=y",
+     "date": "2026-03-05",
+     "product": "ide",
+     "text": "t"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Context pinning",
+     "url": "https://docs.example/changelog/pinning",
+     "date": "2026-03-05",
+     "product": "ide",
+     "text": "t"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "queue": [],
+    "source_refs": 2
+   }
+  },
+  {
+   "id": "D6",
+   "description": "Crew GitHub release and changelog entry for the same version: related, linked",
+   "entries": [
+    {
+     "source_id": "syn-gh",
+     "kind": "github",
+     "title": "Crew v1.4.0",
+     "url": "https://github.com/example-org/crew/releases/tag/v1.4.0",
+     "date": "2026-03-06",
+     "version": "v1.4.0",
+     "product": "crew",
+     "has_body": false,
+     "text": ""
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Kiro Crew 1.4.0",
+     "url": "https://docs.example/changelog/crew-1-4-0",
+     "date": "2026-03-06",
+     "guid": "g-600",
+     "product": "crew",
+     "version": "1.4.0",
+     "text": "Crew notes"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "links": [
+     "SAME_PRODUCT_VERSION"
+    ],
+    "queue": []
+   }
+  },
+  {
+   "id": "D7",
+   "description": "Tag exists without release: tag-only record stays metadata only",
+   "entries": [
+    {
+     "source_id": "syn-gh",
+     "kind": "github",
+     "title": "v2.0.1",
+     "url": "https://github.com/example-org/crew/releases/tag/v2.0.1",
+     "date": null,
+     "version": "v2.0.1",
+     "product": "crew",
+     "has_body": false,
+     "text": ""
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "metadata_only": true,
+    "queue": []
+   }
+  },
+  {
+   "id": "D8",
+   "description": "Two entries same date, different products: different",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Faster indexing",
+     "url": "https://docs.example/changelog/idx-ide",
+     "date": "2026-03-08",
+     "guid": "g-801",
+     "product": "ide",
+     "text": "a"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Faster indexing",
+     "url": "https://docs.example/changelog/idx-cli",
+     "date": "2026-03-08",
+     "guid": "g-802",
+     "product": "cli",
+     "text": "b"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "links": [],
+    "queue": []
+   }
+  },
+  {
+   "id": "D9",
+   "description": "Same version string for different products: different",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Release 1.0",
+     "url": "https://docs.example/changelog/ide-1-0",
+     "date": "2026-03-09",
+     "guid": "g-901",
+     "product": "ide",
+     "version": "1.0",
+     "text": "a"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Release 1.0",
+     "url": "https://docs.example/changelog/cli-1-0",
+     "date": "2026-03-09",
+     "guid": "g-902",
+     "product": "cli",
+     "version": "1.0",
+     "text": "b"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "links": [],
+    "queue": []
+   }
+  },
+  {
+   "id": "D10",
+   "description": "Multi-product single entry: one record, several products",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Shared settings sync",
+     "url": "https://docs.example/changelog/settings-sync",
+     "date": "2026-03-10",
+     "guid": "g-1000",
+     "labels": [
+      "IDE",
+      "CLI"
+     ],
+     "text": "t"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "products": [
+     "ide",
+     "cli"
+    ],
+    "primary": "ide",
+    "queue": [],
+    "label_map": {
+     "IDE": "ide",
+     "CLI": "cli"
+    }
+   }
+  },
+  {
+   "id": "D11",
+   "description": "Blog post announcing a feature already in a changelog entry: related",
+   "entries": [
+    {
+     "source_id": "syn-blog",
+     "kind": "atom",
+     "title": "Introducing steering views in Kiro IDE",
+     "url": "https://blog.example/steering-views",
+     "date": "2026-03-11",
+     "guid": "b-1100",
+     "product": "ide",
+     "text": "blog"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Steering views in Kiro IDE",
+     "url": "https://docs.example/changelog#steering-views",
+     "date": "2026-03-11",
+     "anchor": "steering-views",
+     "product": "ide",
+     "text": "log",
+     "url_scope": "page"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "links": [
+     "DATE_AND_TITLE_SIMILAR"
+    ],
+    "queue": []
+   }
+  },
+  {
+   "id": "D12",
+   "description": "Entry removed from source: record kept, SOURCE_REMOVED",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Temporary notice",
+     "url": "https://docs.example/changelog/temp",
+     "date": "2026-03-12",
+     "guid": "g-1200",
+     "product": "ide",
+     "text": "t"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "queue": [],
+    "then_removed": true
+   }
+  },
+  {
+   "id": "D13",
+   "description": "Prerelease then stable: different versions, related",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Kiro CLI 1.5.0-rc1",
+     "url": "https://docs.example/changelog/cli-1-5-0-rc1",
+     "date": "2026-03-13",
+     "guid": "g-1301",
+     "product": "cli",
+     "text": "rc"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Kiro CLI 1.5.0",
+     "url": "https://docs.example/changelog/cli-1-5-0",
+     "date": "2026-03-20",
+     "guid": "g-1302",
+     "product": "cli",
+     "text": "final"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "links": [
+     "PRERELEASE_OF"
+    ],
+    "queue": []
+   }
+  },
+  {
+   "id": "D14",
+   "description": "Same GUID string in two sources, different content: review, not merged",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Alpha notice",
+     "url": "https://docs.example/changelog/alpha",
+     "date": "2026-03-14",
+     "guid": "shared-guid",
+     "product": "ide",
+     "text": "a"
+    },
+    {
+     "source_id": "syn-blog",
+     "kind": "atom",
+     "title": "Unrelated post",
+     "url": "https://blog.example/other",
+     "date": "2026-04-02",
+     "guid": "shared-guid",
+     "product": "cli",
+     "text": "b"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "queue": [
+     "GUID_CROSS_SOURCE_COLLISION"
+    ],
+    "publishable": 0
+   }
+  },
+  {
+   "id": "D15",
+   "description": "Same GUID in two sources, same product, version and URL: same, two source refs",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Release 3.1",
+     "url": "https://docs.example/changelog/r-3-1",
+     "date": "2026-03-15",
+     "guid": "shared-315",
+     "product": "ide",
+     "version": "3.1",
+     "text": "t"
+    },
+    {
+     "source_id": "syn-blog",
+     "kind": "atom",
+     "title": "Release 3.1",
+     "url": "https://docs.example/changelog/r-3-1",
+     "date": "2026-03-15",
+     "guid": "shared-315",
+     "product": "ide",
+     "version": "3.1",
+     "text": "t"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "source_refs": 2,
+    "queue": []
+   }
+  },
+  {
+   "id": "D16",
+   "description": "Source regenerates all GUIDs, URLs unchanged: review for every pair, none merged, aggregate GUID_REGENERATION",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Item 1",
+     "url": "https://docs.example/changelog/item-1",
+     "date": "2026-03-11",
+     "guid": "old-1",
+     "product": "ide",
+     "text": "t1"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Item 2",
+     "url": "https://docs.example/changelog/item-2",
+     "date": "2026-03-12",
+     "guid": "old-2",
+     "product": "ide",
+     "text": "t2"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Item 3",
+     "url": "https://docs.example/changelog/item-3",
+     "date": "2026-03-13",
+     "guid": "old-3",
+     "product": "ide",
+     "text": "t3"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Item 1",
+     "url": "https://docs.example/changelog/item-1",
+     "date": "2026-03-11",
+     "guid": "new-1",
+     "product": "ide",
+     "text": "t1"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Item 2",
+     "url": "https://docs.example/changelog/item-2",
+     "date": "2026-03-12",
+     "guid": "new-2",
+     "product": "ide",
+     "text": "t2"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Item 3",
+     "url": "https://docs.example/changelog/item-3",
+     "date": "2026-03-13",
+     "guid": "new-3",
+     "product": "ide",
+     "text": "t3"
+    }
+   ],
+   "expect": {
+    "records": 6,
+    "queue": [
+     "URL_REUSE",
+     "URL_REUSE",
+     "URL_REUSE"
+    ],
+    "aggregate": "GUID_REGENERATION",
+    "publishable": 0
+   }
+  },
+  {
+   "id": "D17",
+   "description": "URL changed, same guid, same date and title: same, alias recorded",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Powers catalog",
+     "url": "https://docs.example/changelog/powers-a",
+     "date": "2026-03-17",
+     "guid": "g-1700",
+     "product": "powers",
+     "text": "t"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Powers catalog",
+     "url": "https://docs.example/changelog/powers-b",
+     "date": "2026-03-17",
+     "guid": "g-1700",
+     "product": "powers",
+     "text": "t"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "flags": [
+     "URL_CHANGED"
+    ],
+    "aliases": [
+     "https://docs.example/changelog/powers-a",
+     "https://docs.example/changelog/powers-b"
+    ],
+    "queue": []
+   }
+  },
+  {
+   "id": "D18",
+   "description": "URL changed, same guid, different date: review",
+   "entries": [
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Powers catalog",
+     "url": "https://docs.example/changelog/powers-a",
+     "date": "2026-03-17",
+     "guid": "g-1800",
+     "product": "powers",
+     "text": "t"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Powers catalog",
+     "url": "https://docs.example/changelog/powers-b",
+     "date": "2026-04-17",
+     "guid": "g-1800",
+     "product": "powers",
+     "text": "t"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "queue": [
+     "URL_CHANGED_MISMATCH"
+    ],
+    "publishable": 0
+   }
+  },
+  {
+   "id": "D19",
+   "description": "Three entries on one page with anchors: three records",
+   "entries": [
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Entry a",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-19",
+     "anchor": "e-a",
+     "product": "ide",
+     "text": "xa",
+     "url_scope": "page"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Entry b",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-20",
+     "anchor": "e-b",
+     "product": "ide",
+     "text": "xb",
+     "url_scope": "page"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Entry c",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-21",
+     "anchor": "e-c",
+     "product": "ide",
+     "text": "xc",
+     "url_scope": "page"
+    }
+   ],
+   "expect": {
+    "records": 3,
+    "queue": [],
+    "key_prefixes": [
+     "url:",
+     "url:",
+     "url:"
+    ],
+    "collision_pages": 1
+   }
+  },
+  {
+   "id": "D20",
+   "description": "Three entries on one page without anchors, different dates: three records keyed by date and title slug",
+   "entries": [
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Model update a",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-20",
+     "product": "ide",
+     "text": "xa",
+     "url_scope": "page"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Model update b",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-21",
+     "product": "ide",
+     "text": "xb",
+     "url_scope": "page"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Model update c",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-22",
+     "product": "ide",
+     "text": "xc",
+     "url_scope": "page"
+    }
+   ],
+   "expect": {
+    "records": 3,
+    "queue": [],
+    "key_prefixes": [
+     "slug:",
+     "slug:",
+     "slug:"
+    ],
+    "collision_pages": 1
+   }
+  },
+  {
+   "id": "D21",
+   "description": "Two versionless entries, same date, same title slug, same source: one record, flag, review before publish",
+   "entries": [
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Model availability",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-21",
+     "product": "ide",
+     "text": "first",
+     "url_scope": "page"
+    },
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Model availability",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-21",
+     "product": "ide",
+     "text": "second",
+     "url_scope": "page"
+    }
+   ],
+   "expect": {
+    "records": 1,
+    "flags": [
+     "SLUG_COLLISION_REVIEW"
+    ],
+    "queue": [
+     "SLUG_COLLISION"
+    ],
+    "publishable": 0,
+    "proposed": "SAME"
+   }
+  },
+  {
+   "id": "D22",
+   "description": "Versionless update later given a version: new versioned record related to slug record, no auto merge",
+   "entries": [
+    {
+     "source_id": "syn-page",
+     "kind": "html",
+     "title": "Steering views",
+     "url": "https://docs.example/changelog",
+     "date": "2026-03-01",
+     "product": "ide",
+     "text": "first",
+     "url_scope": "page"
+    },
+    {
+     "source_id": "syn-feed",
+     "kind": "rss",
+     "title": "Steering views",
+     "url": "https://docs.example/changelog/steering-views-v16",
+     "date": "2026-03-22",
+     "guid": "g-2200",
+     "product": "ide",
+     "version": "1.6.0",
+     "text": "second"
+    }
+   ],
+   "expect": {
+    "records": 2,
+    "links": [
+     "VERSION_ADDED"
+    ],
+    "queue": []
+   }
+  }
+ ]
+}

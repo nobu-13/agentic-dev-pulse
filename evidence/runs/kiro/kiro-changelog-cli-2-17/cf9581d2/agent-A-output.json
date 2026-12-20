@@ -1,0 +1,275 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-17",
+ "input_sha256": "8d29f4810a5fb63f9f0156b8998a9c8a0e2fa12edeb449a3a8003ad9007b4a88",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.17.0: Cloud sessions preview runs sessions in a managed cloud sandbox you can resume anywhere",
+  "ja": "Kiro CLI 2.17.0: クラウドセッションのプレビューで、管理されたクラウドサンドボックスのセッションを任意のマシンから再開"
+ },
+ "summary": {
+  "ja": "バージョン 2.17.0 では、クラウドセッションがプレビューとして導入されました。`kiro-cli --cloud` で管理されたクラウドサンドボックス上の Kiro CLI を実行し、`--repo` または `/repo` でリポジトリを接続し、エージェントの作業中に切断して `--resume-id` で任意のマシンから再開できます。IAM Identity Center を使う組織では、旧 Kiro Web (Preview) にあたる Cloud Sessions (Preview) 設定は、すでに有効だった場合は有効のままで、新しい組織はオプトインが必要です。スラッシュコマンドメニューは部分文字列に一致するようになりました。",
+  "en": "Version 2.17.0 introduces cloud sessions in preview: run Kiro CLI in a managed cloud sandbox with `kiro-cli --cloud`, attach repositories with `--repo` or `/repo`, disconnect while the agent keeps working and resume from any machine with `--resume-id`. For organizations using IAM Identity Center, the Cloud Sessions (Preview) setting formerly named Kiro Web (Preview) stays enabled where it was already enabled, and new organizations must opt in. The slash command menu now matches substrings."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "クラウドセッション(プレビュー)は `--cloud` で管理されたクラウドサンドボックス上の Kiro CLI を実行し、`--resume-id` で任意のマシンから再開でき、`--repo` または `/repo` でリポジトリを接続します。",
+    "en": "Cloud sessions (preview) run Kiro CLI in a managed cloud sandbox with `--cloud`, can be resumed from any machine with `--resume-id`, and attach repositories with `--repo` or `/repo`."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "IAM Identity Center を使う組織は Cloud Sessions (Preview) 設定でクラウドセッションを管理します。以前の設定を有効にしていた組織は有効のままで、新しい組織はオプトインが必要です。",
+    "en": "Organizations using IAM Identity Center manage Cloud Sessions with the Cloud Sessions (Preview) setting; those that enabled the former setting stay enabled and new organizations must opt in."
+   },
+   "claim_ids": [
+    "applicability-1",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "クラウドサンドボックス内でのリポジトリの内容や認証情報の扱いは、エントリに記載がありません。",
+    "en": "The entry does not say how repository contents and credentials are handled in the cloud sandbox."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "スラッシュコマンドメニューは部分文字列に一致し、前方一致を先に並べます。",
+    "en": "The slash command menu matches substrings and ranks prefix matches first."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "run your session in a managed cloud sandbox with `--cloud`, disconnect while the agent keeps working, and resume from any machine"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Start one with `kiro-cli --cloud` (or `kiro-cli chat --cloud`), attach repositories with `--repo` or the `/repo` picker, then disconnect while the agent keeps working"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Organizations that enabled the prior setting remain enabled; new organizations must opt in before users can start Kiro Web sessions."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "the slash command menu matches substrings (`/pact` finds `/compact`), with prefix matches ranked first"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "A requested agent that can't be used now explains why instead of reporting it as missing"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッション(プレビュー)は、Kiro CLI をお使いのマシンではなく管理されたクラウドサンドボックスで実行します。`kiro-cli --cloud`(または `kiro-cli chat --cloud`)で開始し、`--repo` または `/repo` ピッカーでリポジトリを接続し、エージェントが作業を続けている間に切断して、後で `--resume-id` を使い任意のマシンから再開できます。クラウドとローカルのセッションはセッションピッカーにまとめて表示されます。",
+     "en": "Cloud sessions (preview) run Kiro CLI in a managed cloud sandbox instead of on your machine. Start one with `kiro-cli --cloud` (or `kiro-cli chat --cloud`), attach repositories with `--repo` or the `/repo` picker, disconnect while the agent keeps working, and resume later from any machine with `--resume-id`. Cloud and local sessions appear together in the session picker."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スラッシュコマンドメニューが部分文字列に一致するようになりました(例: `/pact` で `/compact` が見つかります)。前方一致が先に並びます。",
+     "en": "The slash command menu now matches substrings (for example `/pact` finds `/compact`), with prefix matches ranked first."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "要求したエージェントが使えない場合、見つからないと報告する代わりに理由が説明されるようになりました。",
+     "en": "A requested agent that cannot be used now explains why instead of being reported as missing."
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリが IAM Identity Center に触れるのは、管理者が Cloud Sessions を管理する組織の ID 設定としてのみです。利用者自身の AWS リソースやデプロイへの影響は記載されておらず、AWS への影響は判断できません。",
+     "en": "The entry names IAM Identity Center only as the identity setup of organizations whose administrators manage Cloud Sessions. It does not state an effect on the user's own AWS resources or deployments, so an AWS impact cannot be determined."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "クラウドセッションは、切断後も続けたい長時間のエージェントタスクや、あるマシンで始めて別のマシンで続ける作業に向いている可能性があります。",
+     "en": "Cloud sessions may suit long-running agent tasks that should continue after you disconnect, such as work you start on one machine and continue on another."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "basis": "The entry says you can disconnect while the agent keeps working and resume from any machine. The kinds of tasks and any runtime limits are not stated.",
+    "basis_i18n": {
+     "ja": "エントリは、エージェントが作業を続けている間に切断し、任意のマシンから再開できると述べています。対象のタスクの種類や実行時間の制限は記載されていません。",
+     "en": "The entry says you can disconnect while the agent keeps working and resume from any machine. The kinds of tasks and any runtime limits are not stated."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションを試すには、`kiro-cli --cloud` を実行し、`--repo` または `/repo` ピッカーでリポジトリを接続し、後で `--resume-id` で再開します。",
+     "en": "To try a cloud session, run `kiro-cli --cloud`, attach repositories with `--repo` or the `/repo` picker, and resume later with `--resume-id`."
+    },
+    "evidence_refs": [
+     "e10",
+     "e8"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM Identity Center を使う組織では、管理者が Cloud Sessions (Preview) 設定(旧 Kiro Web (Preview))でクラウドセッションを管理します。以前の設定を有効にしていた組織は有効のままで、新しい組織はユーザーが Kiro Web セッションを開始する前にオプトインする必要があります。",
+     "en": "For organizations using IAM Identity Center, administrators manage Cloud Sessions with the Cloud Sessions (Preview) setting, formerly Kiro Web (Preview). Organizations that enabled the prior setting remain enabled, and new organizations must opt in before users can start Kiro Web sessions."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションはプレビュー機能です。",
+     "en": "Cloud sessions are a preview feature."
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "以前 Kiro Web (Preview) と呼ばれていた設定は Cloud Sessions (Preview) に名称が変わり、以前の設定を有効にしていた組織は有効のままです。",
+     "en": "The setting formerly named Kiro Web (Preview) is now named Cloud Sessions (Preview), and organizations that enabled the prior setting stay enabled."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "管理されたクラウドサンドボックス内でリポジトリの内容や認証情報がどう扱われるか、データがどれだけの期間保持されるかは、エントリに記載がありません。",
+     "en": "The entry does not say how repository contents or credentials are handled inside the managed cloud sandbox, or how long data is retained."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`--repo` が対応するリポジトリのホスト、およびクラウドセッションがプレビューを終える時期は、エントリに記載がありません。",
+     "en": "The entry does not say which repository hosts `--repo` supports, or when cloud sessions leave preview."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These header lines only state the product, version number, release date, latest patch date and canonical address of the entry. They carry no behavior change for users.",
+    "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、最新パッチの日付、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u12",
+    "u13",
+    "u15",
+    "u17"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These items concern typing responsiveness, wrap-around in the subagent list with Ctrl+D and Ctrl+U, the text cursor under tmux and Zellij, and chip contrast in the prompt bar. They are display and navigation polish with no setting or migration step.",
+    "ja": "これらの項目は、入力の応答性、Ctrl+D と Ctrl+U によるサブエージェント一覧の循環、tmux と Zellij でのテキストカーソル、プロンプトバーのチップのコントラストに関するものです。表示と操作の改善で、設定や移行手順はありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

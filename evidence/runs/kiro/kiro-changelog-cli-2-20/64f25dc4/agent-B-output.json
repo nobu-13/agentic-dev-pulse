@@ -1,0 +1,356 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-20",
+ "input_sha256": "270e3f32d90720b462f006307388d03f677ae6230ccb2c2649c6636910567161",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-14513963285c-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.20.0: Full-screen V3 spec task runs and a scrollback-preserving display toggle",
+  "ja": "Kiro CLI 2.20.0: V3 の仕様タスクをフルスクリーンで実行し、スクロールバックを保持する表示設定を追加"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.20.0 は、V3 の仕様実行向けに /spec run で開くフルスクリーンのタスク実行ビューを追加し、/settings display に Preserve scrollback 設定を加えます。再開したチャットの再現、過大なリクエスト、V3 でモデル応答が止まる問題、V3 の MCP 関連の不具合も修正されます。パッチ 2.20.1 と 2.20.2 では /powers、Windows の自動更新に関する修正、V3 の追加の復旧修正が入ります。互換性を壊す変更や必須の対応は記載されていません。",
+  "en": "Kiro CLI 2.20.0 gives V3 spec runs a full-screen task execution view opened with /spec run, adds a Preserve scrollback toggle under /settings display, and fixes resumed-chat replay, oversized requests, stalled V3 model responses and several V3 MCP issues. Patches 2.20.1 and 2.20.2 add /powers, a Windows auto-update fix and further V3 recovery fixes. The entry lists no breaking change and no required action."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の仕様実行に、/spec run で開くフルスクリーンのタスク実行ビューが加わり、リアルタイムの進捗とタスク範囲の選択ができます。",
+    "en": "V3 spec runs get a full-screen task execution view via /spec run, with real-time progress and task scope selection."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 は止まったモデル応答やサブエージェントから復旧し、再開したチャットはターン全体を復元します。",
+    "en": "V3 recovers from stalled model responses and stalled subagents, and resumed chats restore complete turns."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 2.20.1 と 2.20.2 で /powers の追加と、Windows の更新ダウンロード、バックグラウンド更新後の認証、アンケート表示の修正が入ります。移行手順の記載はありません。",
+    "en": "Patches 2.20.1 and 2.20.2 add /powers and fix Windows update downloads, background-upgrade authentication and the survey loop. No migration is listed."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Run a spec with `/spec run` to open the dedicated full-screen task execution view"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "a new toggle in `/settings display` retains terminal history during overflow and resize redraws"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Resumed chats now restore complete turns, including interrupted tools and tool output"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Oversized requests trigger automatic conversation compaction and retry"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "V3 MCP servers added from a registry retain their configured credentials"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Fixed feedback surveys appearing in every session when Kiro cannot save survey history"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "The new `/powers` command lists installed Powers (V3)"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "`app.disableAutoupdates` now prevents Windows update downloads"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "Authentication no longer fails after the CLI upgrades itself in the background during a long-running session"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "V3 `/chat load` and `/chat save` accept paths that start with `~`"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "V3 recovers automatically from a stalled model response instead of hanging"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "V3 times out a stalled subagent instead of blocking the parent turn"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "`chat.historyMode` is now accepted by `kiro-cli settings` instead of being rejected as invalid"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の仕様実行に専用のフルスクリーン タスク実行ビューが加わり、/spec run で開きます。進捗をリアルタイムで確認でき、実行前にタスクの範囲を選べます。",
+     "en": "V3 spec runs get a dedicated full-screen task execution view, opened with /spec run. It shows progress in real time and lets you choose the task scope before execution begins."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/settings display に新しい Preserve scrollback 設定が加わり、オーバーフローやリサイズによる再描画の間も端末の履歴が保持されます。",
+     "en": "A new Preserve scrollback toggle in /settings display keeps terminal history during overflow and resize redraws."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "再開したチャットは、中断されたツールとその出力を含め、ターン全体を復元します。また、過大なリクエストでは会話の自動圧縮と再試行が行われます。",
+     "en": "Resumed chats restore complete turns, including interrupted tools and their output, and oversized requests now trigger automatic conversation compaction and a retry."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 は、止まったモデル応答から自動で復旧し、止まったサブエージェントはタイムアウトさせて親のターンを塞ぎません。レジストリから追加した V3 の MCP サーバーは設定済みの認証情報も保持します。",
+     "en": "V3 now recovers on its own from a stalled model response and times out a stalled subagent instead of blocking the parent turn. V3 MCP servers added from a registry also keep their configured credentials."
+    },
+    "evidence_refs": [
+     "e38",
+     "e39",
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.20.1 では、V3 でインストール済みの Power を一覧表示する /powers コマンドが加わり、長いセッション中にバックグラウンドで CLI が自己更新した後に認証が失敗する問題も修正されます。",
+     "en": "Patch 2.20.1 adds the /powers command, which lists installed Powers in V3, and fixes authentication failing after the CLI upgrades itself in the background during a long session."
+    },
+    "evidence_refs": [
+     "e29",
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.20.2 は、Kiro がアンケート履歴を保存できない場合にフィードバック アンケートが毎回のセッションで表示される問題を修正します。パッチ 2.20.1 では、V3 の /chat load と /chat save が ~ で始まるパスを受け付け、kiro-cli settings も chat.historyMode を受け付けるようになります。",
+     "en": "Patch 2.20.2 stops feedback surveys from appearing in every session when Kiro cannot save survey history. Patch 2.20.1 also lets V3 /chat load and /chat save accept paths that start with ~, and kiro-cli settings now accepts chat.historyMode."
+    },
+    "evidence_refs": [
+     "e26",
+     "e35",
+     "e40"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴の項目には AWS のサービスや AWS 固有の動作が書かれておらず、AWS 開発への影響はこの情報だけでは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior, so an effect on AWS development cannot be established from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ターミナルで監視が必要な長い仕様実行や、中断後に再開するセッションで、今回の変更の効果が出やすいと考えられます。",
+     "en": "Long spec runs that need monitoring in the terminal, and sessions that are resumed after an interruption, may benefit most from these changes."
+    },
+    "evidence_refs": [
+     "e11",
+     "e15"
+    ],
+    "basis": "Follows from the full-screen progress view (e11) and the restore of complete turns in resumed chats (e15). Premise: the reader runs long V3 spec tasks. Scope: reasoning only, no measurement of benefit is stated. Unverified: how much monitoring effort actually drops.",
+    "basis_i18n": {
+     "ja": "フルスクリーンの進捗ビュー(e11)と、再開したチャットでターン全体を復元する修正(e15)から導きました。前提は、読者が長い V3 の仕様タスクを実行していることです。適用範囲は推論のみで、効果の測定は記載されていません。未検証は、監視の手間が実際にどれだけ減るかです。",
+     "en": "Follows from the full-screen progress view (e11) and the restore of complete turns in resumed chats (e15). Premise: the reader runs long V3 spec tasks. Scope: reasoning only, no measurement of benefit is stated. Unverified: how much monitoring effort actually drops."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しいビューを使うには、V3 セッションで /spec run を実行し、実行が始まる前にタスクの範囲を選びます。",
+     "en": "To use the new view, run /spec run in a V3 session, then pick the task scope before execution starts."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "オーバーフローやリサイズの再描画でも端末の履歴を残すには、/settings display で Preserve scrollback を有効にします。既定値は記載されていません。",
+     "en": "To keep terminal history through overflow and resize redraws, turn on Preserve scrollback in /settings display. The entry does not state its default value."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フルスクリーンのタスク実行ビューは V3 の仕様実行が対象です。V3 と明記された項目は V3 セッションにのみ適用され、V2 の動作が変わるとは書かれていません。",
+     "en": "The full-screen task execution view is for V3 spec runs. Entries marked V3 apply to V3 sessions only, so they are not stated to change V2 behavior."
+    },
+    "evidence_refs": [
+     "e11",
+     "e38"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows の自動更新に関する修正は、app.disableAutoupdates が止めるべき更新ダウンロードが対象です。アンケートの修正は、読み取り専用環境を含め Kiro がアンケート履歴を保存できない環境が対象です。",
+     "en": "The Windows auto-update fix covers update downloads that app.disableAutoupdates is meant to stop. The survey fix concerns environments where Kiro cannot save survey history, including read-only ones."
+    },
+    "evidence_refs": [
+     "e31",
+     "e26"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この項目には、互換性を壊す変更、機能の削除、移行手順は書かれていません。フルスクリーン ビューが従来の V3 の仕様実行の出力とどう関係するかも記載がありません。",
+     "en": "The entry lists no breaking change, removal or migration step. How the full-screen view relates to the previous V3 spec run output is not described."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この版について、セキュリティに関する変更、注意、必要な権限は記載されていません。",
+     "en": "The entry states no security-related change, warning or required permission for this version."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "修正前にどのような V3 の MCP OAuth や認証情報の問題がどの頻度で起きていたかは記載されておらず、以前のビルドが受けていた影響の範囲は判断できません。",
+     "en": "The entry does not say which V3 MCP OAuth and credential problems occurred before the fixes, or how often, so the exposure of earlier builds cannot be judged."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata, an overview sentence or a documentation pointer. It states no change of its own beyond the sections that are analyzed.",
+    "ja": "リリースのメタデータ、概要文、またはドキュメントへの案内です。個別に分析した各節以上の変更は述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u15",
+    "u16",
+    "u17",
+    "u18",
+    "u19",
+    "u21",
+    "u25",
+    "u28",
+    "u30",
+    "u32",
+    "u34",
+    "u35"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual V2 or V3 reliability fixes and display corrections with no stated change of settings, commands or migration steps for the user.",
+    "ja": "ユーザーの設定、コマンド、移行手順に変更が示されていない、個別の信頼性修正や表示の補正です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

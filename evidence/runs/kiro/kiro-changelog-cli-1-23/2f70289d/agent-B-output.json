@@ -1,0 +1,593 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-1-23",
+  "input_sha256": "8937dec4c5c20151c8f1ecf2d187f58265546ef1174c105bcdc38ba32e21d63f",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-f5414f0d1c27-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 1.23.0: Subagents, Plan agent, grep and glob tools, MCP registry",
+    "ja": "Kiro CLI 1.23.0: サブエージェント、Plan エージェント、grep と glob、MCP レジストリを追加"
+  },
+  "summary": {
+    "ja": "Kiro CLI 1.23.0 はサブエージェント、読み取り専用の Plan エージェント、grep と glob ツール、複数セッション対応、MCP レジストリのサポートを追加した。ツールを制限した既存のエージェント設定は **subagent** を許可ツールに加える必要がある。パッチ 1.23.1 で subagent ツールは既定では信頼されなくなった。",
+    "en": "Kiro CLI 1.23.0 adds subagents, a read-only Plan agent, grep and glob tools, multi-session support and MCP registry support. Existing agent configurations that restrict tools must add **subagent** to the allowed tools. Patch 1.23.1 makes the subagent tool not trusted by default."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "サブエージェントが追加され、独立したコンテキストで並列にタスクを実行できる。新しい **subagent** ツールが導入された。",
+        "en": "Subagents are added and run tasks in parallel with their own context. A new **subagent** tool is introduced."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ツールを制限した既存のエージェント設定は、許可ツールに **subagent** を追加する必要がある。",
+        "en": "Existing agent configurations that restrict tools must add **subagent** to their allowed tools."
+      },
+      "claim_ids": [
+        "how-to-use-1",
+        "compatibility-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "読み取り専用の Plan エージェントが追加された。**Shift + Tab** または **/plan** で開く。",
+        "en": "A read-only Plan agent is added, opened with **Shift + Tab** or **/plan**."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "constraints-1",
+        "how-to-use-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "grep と glob が追加され、作業ディレクトリでは既定で信頼される。パスは allowedPaths と deniedPaths で構成できる。",
+        "en": "grep and glob are added and trusted by default in the working directory. Paths are configurable with allowedPaths and deniedPaths."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "applicability-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "複数セッション対応により、セッションの再開と一覧が可能になった。セッションはターンごとに保存される。",
+        "en": "Multi-session support adds resuming and listing sessions. Sessions are saved on every turn."
+      },
+      "claim_ids": [
+        "specific-changes-5"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "MCP レジストリのサポートで、組織が利用可能な MCP ツールを管理できる。設定手順は未確認。",
+        "en": "MCP registry support lets organizations control available MCP tools. The setup steps are unconfirmed."
+      },
+      "claim_ids": [
+        "specific-changes-6",
+        "how-to-use-5"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "パッチ 1.23.1 で、既定エージェントの subagent ツールは既定では信頼されなくなった。",
+        "en": "Patch 1.23.1 makes the subagent tool in the default agent not trusted by default."
+      },
+      "claim_ids": [
+        "security-considerations-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e12",
+      "quote": "Subagents run autonomously with their own context, enabling parallel task execution"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "add **subagent** to your allowed tools list"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "Access it with **Shift + Tab** or the **/plan** command"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "Requirements gathering"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "Research & analysis"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "Implementation plan"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "Handoff** - Transfers the approved plan"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "it can explore your codebase but cannot modify files"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "Fast content search using regex. Respects `.gitignore`"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "Fast file discovery using glob patterns. Respects `.gitignore`"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "trusted by default in the current working directory and can be configured with allowedPaths and deniedPaths"
+    },
+    {
+      "ref_id": "e31",
+      "quote": "kiro-cli chat --resume-picker"
+    },
+    {
+      "ref_id": "e32",
+      "quote": "kiro-cli chat --list-sessions"
+    },
+    {
+      "ref_id": "e33",
+      "quote": "/chat resume"
+    },
+    {
+      "ref_id": "e34",
+      "quote": "Sessions are automatically saved on every turn"
+    },
+    {
+      "ref_id": "e36",
+      "quote": "Organizations can manage and control which MCP tools are available"
+    },
+    {
+      "ref_id": "e38",
+      "quote": "/model set-current-as-default. Your preference is stored in ~/.kiro/settings.json"
+    },
+    {
+      "ref_id": "e40",
+      "quote": "moved configuration to workspace-scoped .kiro/settings/lsp.json"
+    },
+    {
+      "ref_id": "e42",
+      "quote": "Patch 1.23.1 (2025-12-23, UTC)"
+    },
+    {
+      "ref_id": "e43",
+      "quote": "Added execution details for grep and glob tools"
+    },
+    {
+      "ref_id": "e44",
+      "quote": "Makes subagent tool in default agent not trusted by default"
+    },
+    {
+      "ref_id": "e45",
+      "quote": "Removed write tool access for planning agent"
+    },
+    {
+      "ref_id": "e46",
+      "quote": "Deprecation warnings for /save and /load commands now accept parameters properly"
+    },
+    {
+      "ref_id": "e47",
+      "quote": "Disabled MCP servers no longer show as initializing"
+    },
+    {
+      "ref_id": "e48",
+      "quote": "Inconsistent mcp tool name parsing between main chat and subagent"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サブエージェントが追加された。複雑なタスクを専門のエージェントに委任でき、各サブエージェントは自分のコンテキストで自律的に動き、並列実行も可能になる。",
+          "en": "Subagents are added. Complex tasks can be delegated to specialized agents, and each subagent runs autonomously with its own context, which enables parallel task execution."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "新しい組み込みツール **subagent** が導入された。",
+          "en": "A new built-in tool, **subagent**, is introduced."
+        },
+        "evidence_refs": [
+          "e13"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組み込みの Plan エージェントが追加された。要件の収集、調査と分析、実装計画の作成、実行エージェントへの引き継ぎの 4 段階で、アイデアを構造化された実装計画に変える。",
+          "en": "A built-in Plan agent is added. It turns ideas into structured implementation plans in four steps: requirements gathering, research and analysis, an implementation plan, and a handoff to the execution agent."
+        },
+        "evidence_refs": [
+          "e16",
+          "e17",
+          "e18",
+          "e19",
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組み込みツール grep と glob が追加された。grep は正規表現による内容検索、glob はパターンによるファイル検索で、どちらも `.gitignore` を尊重する。",
+          "en": "Built-in grep and glob tools are added. grep searches content with regex and glob finds files by pattern, and both respect `.gitignore`."
+        },
+        "evidence_refs": [
+          "e25",
+          "e26"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "複数セッションに対応した。セッションピッカーを `kiro-cli chat --resume-picker` で開き、保存済みセッションを `kiro-cli chat --list-sessions` で一覧し、チャット内では `/chat resume` で開ける。セッションはターンごとに自動保存される。",
+          "en": "Multi-session support is added. The session picker opens with `kiro-cli chat --resume-picker`, saved sessions are listed with `kiro-cli chat --list-sessions`, and `/chat resume` opens the picker inside a chat. Sessions are saved automatically on every turn."
+        },
+        "evidence_refs": [
+          "e31",
+          "e32",
+          "e33",
+          "e34"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP レジストリのサポートが追加され、組織がどの MCP ツールを使えるかを管理・制御できる。",
+          "en": "MCP registry support is added. Organizations can manage and control which MCP tools are available."
+        },
+        "evidence_refs": [
+          "e36"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "好みのモデルを今後のすべてのセッションの既定として保存でき、設定は `~/.kiro/settings.json` に保存される。",
+          "en": "A preferred model can be saved as the default for all future sessions, and the preference is stored in `~/.kiro/settings.json`."
+        },
+        "evidence_refs": [
+          "e38"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コードインテリジェンスの LSP 読み込みの性能が改善され、設定がワークスペース単位の `.kiro/settings/lsp.json` に移された。",
+          "en": "Code intelligence now loads LSP faster, and its configuration moved to the workspace-scoped `.kiro/settings/lsp.json`."
+        },
+        "evidence_refs": [
+          "e40"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 1.23.1 では、grep と glob の実行詳細の追加、サブエージェントとメインチャットでの mcp ツール名の解釈の不一致の修正が行われた。",
+          "en": "Patch 1.23.1 adds execution details for the grep and glob tools and fixes inconsistent mcp tool name parsing between the main chat and a subagent."
+        },
+        "evidence_refs": [
+          "e43",
+          "e48"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 1.23.1 では、`/save` と `/load` の非推奨警告がパラメータを正しく受け付けるようになり、無効化した MCP サーバーが初期化中と表示されなくなった。",
+          "en": "Patch 1.23.1 makes the deprecation warnings for `/save` and `/load` accept parameters properly, and disabled MCP servers no longer show as initializing."
+        },
+        "evidence_refs": [
+          "e46",
+          "e47"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや用語への言及がなく、AWS 開発者への影響はソースからは判断できない。",
+          "en": "The entry names no AWS service or term, so an effect on AWS development cannot be determined from the source."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "大きな変更を、Plan エージェントで計画してから実行エージェントへ引き継ぎ、独立した調査や作業をサブエージェントに並列で任せる流れが考えられる。",
+          "en": "A team could plan a large change with the Plan agent, hand it to the execution agent, and give independent research or work to subagents in parallel."
+        },
+        "evidence_refs": [
+          "e12",
+          "e16",
+          "e20"
+        ],
+        "basis": "Basis: e12 (parallel subagents with their own context), e16 and e20 (Plan agent with handoff to execution). Premises: the task can be split into independent parts. Reasoning: the entry describes planning, handoff and parallel delegation as separate features that can be combined. Scope: large or multi-part tasks. Unverified: how well the combination works in practice.",
+        "basis_i18n": {
+          "ja": "根拠: e12(独自のコンテキストを持つ並列サブエージェント)、e16 と e20(実行エージェントへ引き継ぐ Plan エージェント)。前提: タスクを独立した部分に分けられること。推論: エントリは計画、引き継ぎ、並列委任を別個の機能として述べており、組み合わせられる。適用範囲: 大きな、または複数の部分からなるタスク。未検証: 組み合わせが実際にどの程度うまく機能するか。",
+          "en": "Basis: e12 (parallel subagents with their own context), e16 and e20 (Plan agent with handoff to execution). Premises: the task can be split into independent parts. Reasoning: the entry describes planning, handoff and parallel delegation as separate features that can be combined. Scope: large or multi-part tasks. Unverified: how well the combination works in practice."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] ツールを制限しているエージェント設定がある場合は、許可ツールの一覧に **subagent** を追加する。",
+          "en": "[Official] If an existing agent configuration restricts the available tools, add **subagent** to its allowed tools list."
+        },
+        "evidence_refs": [
+          "e13"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] Plan エージェントは **Shift + Tab** または **/plan** コマンドで開く。",
+          "en": "[Official] Open the Plan agent with **Shift + Tab** or the **/plan** command."
+        },
+        "evidence_refs": [
+          "e16"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] grep と glob の許可パスと拒否パスは、エージェント設定の allowedPaths と deniedPaths で構成できる。",
+          "en": "[Official] Configure the paths for grep and glob with allowedPaths and deniedPaths in the agent configuration."
+        },
+        "evidence_refs": [
+          "e27"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] 好みのモデルを既定にするには `/model set-current-as-default` を使う。",
+          "en": "[Official] To make your preferred model the default, use `/model set-current-as-default`."
+        },
+        "evidence_refs": [
+          "e38"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[方法未確認] MCP レジストリを組織で設定する具体的な手順は、このエントリには書かれていない。",
+          "en": "[Method unconfirmed] The entry does not give concrete steps for setting up the MCP registry in an organization."
+        },
+        "evidence_refs": [
+          "e36"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**subagent** の追加が必要なのは、利用できるツールを制限した既存のエージェント設定を持つ場合である。",
+          "en": "Adding **subagent** is needed only for existing agent configurations that restrict the available tools."
+        },
+        "evidence_refs": [
+          "e13"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "grep と glob は、現在の作業ディレクトリでは既定で信頼される。それ以外のパスは allowedPaths と deniedPaths の設定に左右される。",
+          "en": "grep and glob are trusted by default in the current working directory. Other paths depend on the allowedPaths and deniedPaths settings."
+        },
+        "evidence_refs": [
+          "e27"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 1.23.1(2025-12-23)の変更は、そのパッチ以降に適用される。",
+          "en": "The patch 1.23.1 changes (2025-12-23) apply from that patch onward."
+        },
+        "evidence_refs": [
+          "e42"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Plan エージェントは読み取り専用で動作し、コードベースを調べられるがファイルは変更できない。",
+          "en": "The Plan agent works in read-only mode: it can explore the codebase but cannot modify files."
+        },
+        "evidence_refs": [
+          "e21"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 1.23.1 で、計画用エージェントから write ツールへのアクセスが削除された。",
+          "en": "Patch 1.23.1 removed write tool access from the planning agent."
+        },
+        "evidence_refs": [
+          "e45"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ツールを制限している既存のエージェント設定は、**subagent** を許可ツールに追加しないとこの新しいツールを使えない。",
+          "en": "Existing agent configurations that restrict tools need **subagent** in their allowed tools to use the new tool."
+        },
+        "evidence_refs": [
+          "e13"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/save` と `/load` には非推奨警告が出る。パッチ 1.23.1 でこの警告がパラメータを正しく受け付けるようになった。",
+          "en": "`/save` and `/load` show deprecation warnings. Patch 1.23.1 makes those warnings accept parameters properly."
+        },
+        "evidence_refs": [
+          "e46"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 1.23.1 で、既定エージェントの subagent ツールは既定では信頼されなくなった。",
+          "en": "Patch 1.23.1 makes the subagent tool in the default agent not trusted by default."
+        },
+        "evidence_refs": [
+          "e44"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP レジストリのサポートは、組織が使える MCP ツールを管理し、チーム間の一貫性とセキュリティを確保するためのものと説明されている。",
+          "en": "MCP registry support is described as a way for organizations to control available MCP tools for consistency and security across teams."
+        },
+        "evidence_refs": [
+          "e36"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "MCP レジストリの設定場所、適用範囲、強制の仕組みは、このエントリからは分からない。",
+          "en": "Where the MCP registry is configured, its scope and how it is enforced cannot be told from this entry."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "バージョン 1.23.0 時点の Plan エージェントが write ツールを持っていたかどうかは、エントリに書かれていない。",
+          "en": "The entry does not say whether the Plan agent in 1.23.0 itself had write tool access before patch 1.23.1 removed it."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報(製品、バージョン、日付、最新パッチ、正規 URL)の見出し行で、挙動の変更ではない。",
+        "en": "Header lines with release metadata (product, version, date, latest patch, canonical link), not a behavior change."
+      }
+    },
+    {
+      "unit_ids": [
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "後続の各節の内容を列挙した導入文で、各変更は節ごとに分析している。",
+        "en": "An overview line that lists the sections below; each change is analyzed under its own section."
+      }
+    },
+    {
+      "unit_ids": [
+        "u9",
+        "u13",
+        "u21",
+        "u27"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "デモ動画へのリンク行で、変更内容を述べていない。",
+        "en": "Links to demo videos that do not describe a change by themselves."
+      }
+    },
+    {
+      "unit_ids": [
+        "u22",
+        "u28"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "次に続く項目やコマンドへの導入文で、変更内容は続く項目で分析している。",
+        "en": "Lead-in lines to the items or commands that follow; the changes are analyzed in those items."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

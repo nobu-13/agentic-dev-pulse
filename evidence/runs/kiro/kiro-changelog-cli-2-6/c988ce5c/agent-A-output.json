@@ -1,0 +1,388 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-6",
+ "input_sha256": "0eb0a7a88b414401f6bb87a645b5cb03023e6b5eef67c6b36855c7e120ab798d",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.6.0: Transcript export, --effort launch flag and persistent model preferences",
+  "ja": "Kiro CLI 2.6.0: トランスクリプトのエクスポート、--effort 起動フラグ、モデル設定の自動保持"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.6.0 adds transcript export, an `--effort` launch flag and automatic persistence of `/model` and `/effort` choices. It also enforces web_fetch URL patterns in V2 mode and fixes MCP server configuration handling. No migration step is stated.",
+  "ja": "Kiro CLI 2.6.0 は、トランスクリプトのエクスポート、`--effort` 起動フラグ、`/model` と `/effort` の選択の自動保持を追加しました。あわせて V2 モードで web_fetch の URL パターンを適用し、MCP サーバー設定の扱いを修正しています。移行手順は記載されていません。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/transcript save` exports a chat, `--effort` sets the launch reasoning level, and `/model` and `/effort` choices now persist across sessions.",
+    "ja": "`/transcript save` でチャットを書き出せ、`--effort` で起動時の推論レベルを指定でき、`/model` と `/effort` の選択は以後のセッションに保持されます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In V2 mode the web_fetch `trusted` and `blocked` URL patterns are now enforced.",
+    "ja": "V2 モードで web_fetch の `trusted` と `blocked` の URL パターンが適用されるようになりました。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP server configuration changes: registry-type entries pass env, header and timeout overrides through, and personal servers load alongside registry-managed ones.",
+    "ja": "MCP の構成変更: レジストリ型エントリの上書き設定が届くようになり、個人用サーバーがレジストリ管理のサーバーと並んで読み込まれます。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "to export the full chat as markdown, plaintext, or JSON"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Use **`/title`** to set or clear the terminal window title"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "sets the initial effort level (low, medium, high, xhigh, max)"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "no longer need to run **`/model set-current-as-default`**"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Run **`/knowledge update`** with no arguments"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "now warns when required language servers are missing from your PATH"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "now exclude `.git`, `node_modules`, and build directories by default"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "URL patterns are now enforced in V2 mode"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "now apply to models that declare effort under `reasoning.effort`"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "now reach the launched server"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "now load alongside registry-managed servers when the registry is active"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "Linux builds no longer require `libasound.so.2` at startup"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/transcript save` で会話全体を markdown、プレーンテキスト、JSON のいずれかにエクスポートできます。`--plain` と `--json` フラグは、ページャー内での表示形式の切り替えにも使えます。",
+     "en": "`/transcript save` exports the full chat as markdown, plaintext or JSON. The `--plain` and `--json` flags also switch the rendered transcript format inline in the pager."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli chat` の新しい `--effort` フラグで、起動時の初期の推論 effort レベル(low、medium、high、xhigh、max)を指定できます。",
+     "en": "The new `--effort` flag of `kiro-cli chat` sets the initial reasoning effort level at launch, with the levels low, medium, high, xhigh and max."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/model` と `/effort` の選択は以後のセッションに自動で引き継がれるため、選択を固定するために `/model set-current-as-default` を実行する必要はなくなりました。",
+     "en": "`/model` and `/effort` choices are now remembered automatically for future sessions, so `/model set-current-as-default` is no longer needed to make a selection stick."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/title` でターミナルウィンドウのタイトルを設定または解除でき、ウィンドウごとに分かりやすいラベルを付けられます。",
+     "en": "`/title` sets or clears the terminal window title, so each window can carry a meaningful label."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 モードでは、`toolsSettings.web_fetch.trusted` と `toolsSettings.web_fetch.blocked` の URL パターンが適用されるようになりました。",
+     "en": "In V2 mode, the `toolsSettings.web_fetch.trusted` and `toolsSettings.web_fetch.blocked` URL patterns are now enforced."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`mcp.json` のレジストリ型 MCP サーバーエントリの env、ヘッダー、タイムアウトの上書きが起動したサーバーに届くようになり、レジストリが有効な場合も `mcp.json` の個人用 MCP サーバーがレジストリ管理のサーバーと並んで読み込まれます。",
+     "en": "Registry-type MCP server entries in `mcp.json` now pass their env, header and timeout overrides to the launched server, and personal MCP servers in `mcp.json` now load alongside registry-managed servers when the registry is active."
+    },
+    "evidence_refs": [
+     "e29",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/code init` は必要な言語サーバーが PATH にない場合に警告し、引数なしの `/knowledge update` はすべてのナレッジベースを再インデックスし、V2 エージェントのディレクトリ一覧は既定で `.git`、`node_modules`、ビルドディレクトリを除外します。",
+     "en": "`/code init` now warns when required language servers are missing from PATH, `/knowledge update` with no arguments re-indexes every knowledge base, and V2 agent directory listings exclude `.git`, `node_modules` and build directories by default."
+    },
+    "evidence_refs": [
+     "e24",
+     "e19",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Linux 向けビルドは起動時に `libasound.so.2` を必要としなくなりました(パッチ 2.6.1)。",
+     "en": "Linux builds no longer require `libasound.so.2` at startup (patch 2.6.1)."
+    },
+    "evidence_refs": [
+     "e36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴エントリには、このリリースに関する AWS サービスや AWS 固有の挙動の記載がなく、AWS 開発者への影響は変更履歴だけからは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior for this release, so an AWS developer impact cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "エクスポートしたトランスクリプトはチケットへの添付やチームメンバーのレビューに使え、`--effort` により簡単な調査は低い水準で、複雑な作業は高い水準で開始できます。",
+     "en": "Exported transcripts can be attached to a ticket or reviewed by a teammate, and `--effort` lets a short lookup start at a low level while a complex task starts at a higher one."
+    },
+    "evidence_refs": [
+     "e11",
+     "e15"
+    ],
+    "basis": "Basis: e11 states sharing with a teammate or attaching to a ticket as purposes of the export, and e15 states that quick lookups stay fast while complex work gets deeper reasoning. Premises: the reader works in the CLI and chooses the level per task. Reasoning: the two statements combine into the usage pattern. Scope: CLI 2.6.0 users. Unverified: actual latency or quality differences between effort levels were not measured.",
+    "basis_i18n": {
+     "ja": "根拠: e11 はエクスポートの目的としてチームメンバーとの共有やチケットへの添付を挙げ、e15 は簡単な調査は速く、複雑な作業は深い推論を得られると述べています。前提: 利用者は CLI を使い、タスクごとにレベルを選びます。推論: 2つの記述を組み合わせた使い方です。適用範囲: CLI 2.6.0 の利用者。未検証: effort レベル間の実際の遅延や品質の差は測定されていません。",
+     "en": "Basis: e11 states sharing with a teammate or attaching to a ticket as purposes of the export, and e15 states that quick lookups stay fast while complex work gets deeper reasoning. Premises: the reader works in the CLI and chooses the level per task. Reasoning: the two statements combine into the usage pattern. Scope: CLI 2.6.0 users. Unverified: actual latency or quality differences between effort levels were not measured."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットを書き出すには `/transcript save` を実行し、推論レベルを指定して開始するには `kiro-cli chat` に `--effort` を付けます。",
+     "en": "To export a chat, run `/transcript save`; to start at a chosen reasoning level, pass `--effort` to `kiro-cli chat`."
+    },
+    "evidence_refs": [
+     "e11",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ターミナルウィンドウにラベルを付けるには `/title` を実行します。変更履歴によると、この機能は `/settings display` の Terminal title で有効にします。",
+     "en": "To label a terminal window, run `/title`; the changelog says to turn the feature on under `/settings display` in the Terminal title entry."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "モデルと effort の設定の保持は `/model` と `/effort` コマンドが対象です。`/effort` と `--effort` は、`reasoning.effort` で effort を宣言しているモデルに適用されます。",
+     "en": "The persistent model and effort preferences apply to the `/model` and `/effort` commands. The `/effort` command and the `--effort` flag apply to models that declare effort under `reasoning.effort`."
+    },
+    "evidence_refs": [
+     "e17",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "web_fetch の URL パターン適用は V2 モード、ディレクトリ一覧の除外は V2 エージェント、MCP の変更はレジストリ型の構成について書かれており、変更履歴はそれ以外への適用を述べていません。",
+     "en": "The web_fetch URL pattern enforcement, the directory listing exclusions and the registry-related MCP behavior are stated for V2 mode, V2 agents and registry-managed setups respectively; the changelog does not say they apply elsewhere."
+    },
+    "evidence_refs": [
+     "e26",
+     "e25",
+     "e29"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`trusted` や `blocked` のパターンを設定しているチームは、これらが V2 モードで適用されるようになったため、更新後に web_fetch の挙動が変わる可能性があります。",
+     "en": "Teams that set `trusted` or `blocked` patterns may see web_fetch behave differently in V2 mode after updating, because the patterns are now enforced there."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "basis": "Basis: e26 says the URL patterns are now enforced in V2 mode, which implies they were not enforced before. Premises: \"now enforced\" describes a change from non-enforcement. Reasoning: enforcement can block or allow URLs differently than before. Scope: V2 mode users who configured these patterns. Unverified: whether a given configuration is affected.",
+    "basis_i18n": {
+     "ja": "根拠: e26 は URL パターンが V2 モードで適用されるようになったと述べており、以前は適用されていなかったことを示唆します。前提: 「now enforced」は未適用からの変更を指します。推論: 適用により、URL の許可や拒否が以前と変わる可能性があります。適用範囲: これらのパターンを設定した V2 モードの利用者。未検証: 個々の構成が影響を受けるか。",
+     "en": "Basis: e26 says the URL patterns are now enforced in V2 mode, which implies they were not enforced before. Premises: \"now enforced\" describes a change from non-enforcement. Reasoning: enforcement can block or allow URLs differently than before. Scope: V2 mode users who configured these patterns. Unverified: whether a given configuration is affected."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`toolsSettings.web_fetch.trusted` と `toolsSettings.web_fetch.blocked` の URL パターンが V2 モードで適用されるようになり、設定した URL の制限がそこで有効になります。",
+     "en": "The `toolsSettings.web_fetch.trusted` and `toolsSettings.web_fetch.blocked` URL patterns are now enforced in V2 mode, so configured URL restrictions take effect there."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "変更履歴は、どのモデルが `reasoning.effort` で effort を宣言しているか、また保存したモデルが後で利用できない場合の挙動を述べていません。",
+     "en": "The changelog does not say which models declare effort under `reasoning.effort`, nor how the preference store behaves when a saved model is later unavailable."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "後続の各節を要約した導入文で、独立した変更はありません。",
+    "en": "Introductory paragraph that summarizes the sections below; it adds no separate change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u19",
+    "u20",
+    "u26",
+    "u29",
+    "u30",
+    "u31"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ターミナルの表示と入力の細かな改善(折り返し URL のクリック、設定パネルの閉じ方、ページャーの位置、折り返しモード、タブ補完、カーソル表示)と、空の応答に対するエラー表示です。利用者の操作や設定は不要です。",
+    "en": "Terminal display and input polish (clickable wrapped URLs, settings panel closing, pager position, wrap mode, tab completion, cursor rendering) and a retry error for empty responses. They need no action or configuration from the user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, dates, canonical page address). They restate what the title and the release record already carry and describe no change.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)です。タイトルとリリース記録が既に示している内容の繰り返しで、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

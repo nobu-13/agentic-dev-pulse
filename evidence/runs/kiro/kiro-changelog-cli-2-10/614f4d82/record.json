@@ -1,0 +1,856 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/cli/2-10",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Agent and MCP configurations now hot-reload on save: editing an agent config, adding an agent file or changing `mcp.json` takes effect without restarting the session. Only the affected servers restart and the conversation context is preserved. The config comparison ignores order, so reordering environment variables does not trigger needless restarts.",
+        "ja": "エージェント設定と MCP 設定が保存時にホットリロードされます。エージェント設定の編集、エージェントファイルの追加、`mcp.json` の変更はセッションを再起動せず反映されます。再起動されるのは影響を受けるサーバーのみで、会話コンテキストは保持されます。設定の比較は順序に依存しないため、環境変数の並べ替えで不要な再起動は起きません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The new `chat.disableInheritingDefaultResources` setting stops custom agents from inheriting default steering, skills and AGENTS.md. The entry says to set it to `true` when running only custom agents that should not pull in global resources.",
+        "ja": "新しい `chat.disableInheritingDefaultResources` 設定は、カスタムエージェントが既定のステアリング、スキル、AGENTS.md を継承しないようにします。グローバルなリソースを取り込みたくないカスタムエージェントだけを使う場合に `true` を設定する、とエントリは述べています。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e17",
+        "e18"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Crew pipelines that run subagents now fail fast with a clear error when a stage fails instead of hanging. Subagent summaries are no longer lost under heavy load, and empty responses degrade gracefully instead of blocking the session.",
+        "ja": "サブエージェントを使う crew パイプラインは、ステージが失敗した場合にハングせず、明確なエラーで即座に失敗します。高負荷時にサブエージェントの要約が失われることもなくなり、空の応答はセッションを止めずに穏当に処理されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e14",
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Slash command and approval menus now show navigate, select and cancel hints so keyboard shortcuts are discoverable, and render bugs of the `/chat` menu picker (caret loss and height jitter on selection) were fixed.",
+        "ja": "スラッシュコマンドと承認のメニューに、移動・選択・キャンセルのヒントが表示されてキーボードショートカットを見つけやすくなり、`/chat` メニューピッカーの描画不具合(選択時のキャレット消失と高さの揺れ)も修正されました。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry names no AWS service in this release, so an AWS-specific effect cannot be determined from it.",
+        "ja": "このリリースのエントリには AWS サービスへの言及がなく、AWS 固有の影響は判断できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Basis: the hot-reload and inheritance setting lines. Premises: the behavior works as written. Reasoning: live reconciliation shortens edit-test loops; opting out of inheritance isolates agents. Scope: local CLI use. Unverified: reload timing and failure behavior for invalid configs are not described.",
+      "basis_i18n": {
+        "en": "Basis: the hot-reload and inheritance setting lines. Premises: the behavior works as written. Reasoning: live reconciliation shortens edit-test loops; opting out of inheritance isolates agents. Scope: local CLI use. Unverified: reload timing and failure behavior for invalid configs are not described.",
+        "ja": "根拠: ホットリロードと継承設定の記述。前提: 記載どおりに動作すること。推論: ライブでの反映は編集と確認の反復を短縮し、継承を止めるとエージェントを分離できます。範囲: ローカルでの CLI 利用。未確認: リロードのタイミングや不正な設定時の挙動は記載がありません。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e10",
+        "e12"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "People who iterate on `mcp.json` or custom agent definitions can test edits without restarting the session or losing history, and teams that ship their own custom agents can keep them free of global defaults.",
+        "ja": "`mcp.json` やカスタムエージェント定義を試行錯誤する人は、セッションを再起動せず履歴も失わずに変更を確認できます。独自のカスタムエージェントを配布するチームは、グローバルな既定の影響を受けない状態を保てます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "To keep global steering, skills and AGENTS.md out of custom agents, set `chat.disableInheritingDefaultResources` to `true`.",
+        "ja": "グローバルなステアリング、スキル、AGENTS.md をカスタムエージェントに取り込ませたくない場合は、`chat.disableInheritingDefaultResources` を `true` に設定します。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To use hot reload, save the changed agent file or `mcp.json`. The entry describes no restart step.",
+        "ja": "ホットリロードを使うには、変更したエージェントファイルや `mcp.json` を保存します。再起動の手順はエントリに記載されていません。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e12",
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The inheritance setting is meant for users who run custom agents, and without it custom agents keep inheriting default resources as they have since v2.7.0. Hot reload covers agent config files, new agent files and `mcp.json`.",
+        "ja": "継承設定はカスタムエージェントを使う利用者向けで、設定しなければカスタムエージェントは v2.7.0 以降と同じく既定リソースを継承し続けます。ホットリロードの対象は、エージェント設定ファイル、新しいエージェントファイル、`mcp.json` です。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Custom agents have inherited default resources automatically since v2.7.0 (existing behavior). The new setting only adds a way to turn that inheritance off.",
+        "ja": "カスタムエージェントが既定のリソースを自動的に継承する動作は v2.7.0 以降の既存の動作です。新しい設定は、その継承を無効にする手段を加えるものです。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "With `chat.disableInheritingDefaultResources` set to `true`, custom agents no longer receive default steering, skills and AGENTS.md, so agents that relied on them will not see them. The entry states no other compatibility impact on existing configs or sessions.",
+        "ja": "`chat.disableInheritingDefaultResources` を `true` にすると、カスタムエージェントには既定のステアリング、スキル、AGENTS.md が届かなくなるため、それらに依存していたエージェントには反映されなくなります。既存の設定やセッションへのその他の互換性への影響は、エントリに記載されていません。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Windows system-tool resolution was hardened against untrusted-search-path execution (CWE-426). The entry does not state which tools are affected or whether exploitation was observed.",
+        "ja": "Windows のシステムツール解決が、信頼できない検索パスでの実行(CWE-426)に対して強化されました。影響を受けるツールや悪用の有無はエントリに記載されていません。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say which Windows tools were affected by the search-path issue, or whether earlier versions can be exploited in a typical setup.",
+        "ja": "エントリは、検索パスの問題で影響を受ける Windows のツールや、以前のバージョンが一般的な環境で悪用可能かどうかを述べていません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say what happens to a tool call that is running when a config is saved, what happens to a server whose new configuration is invalid, or how a failed reload is reported.",
+        "ja": "設定の保存時に実行中のツール呼び出しがどう扱われるか、新しい設定が不正なサーバーがどうなるか、再読み込みに失敗した場合にどう通知されるかは、エントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "614f4d8252b2177c7f1a58770ca12b50cd9117b016d377cf0cdd03d87dd4705f",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-cli-2-10",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Only affected servers restart, and your conversation context is preserved. The config diff is order-independent, so reordering environment variables won't trigger unnecessary restarts.",
+      "file_line": 16,
+      "locator": "ENTRY.md:section-line-11",
+      "quote_sha256": "6c110b25794b64551997d43230b987d009ca76fe0fc02122b57076539b5c9bcb",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "source_content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5b2aaec25b1ffd6f7a56fea24dfe234e63c6e874c3f1340e5f8f6f1b04e167fc",
+      "update_id": "kiro-changelog-cli-2-10",
+      "url": "https://kiro.dev/changelog/cli/2-10"
+    },
+    {
+      "excerpt": "stops custom agents from inheriting default steering, skills, and AGENTS.md. Set it to `true` when you run only custom agents",
+      "file_line": 20,
+      "locator": "ENTRY.md:section-line-15",
+      "quote_sha256": "6ef5250eafcc953b5e77c3f15eee78ce7cff4d658445b4822718477b2f34615a",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "source_content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "be48c6406888a99ebdc7bcb1eb154b9d050126c07cc3dc22c23e7e8fe0270063",
+      "update_id": "kiro-changelog-cli-2-10",
+      "url": "https://kiro.dev/changelog/cli/2-10"
+    },
+    {
+      "excerpt": "The crew tool now fails fast with a clear error",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "4db94c28e8d7aa4580f8836e0cf3cd7ad5abab1eec8ee018f72d183ddc78f28f",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "source_content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c40b33049001908d976fe62252be570fa95096b86c9e9a9f2afbd04f5359080d",
+      "update_id": "kiro-changelog-cli-2-10",
+      "url": "https://kiro.dev/changelog/cli/2-10"
+    },
+    {
+      "excerpt": "empty responses degrade gracefully instead of blocking the session",
+      "file_line": 30,
+      "locator": "ENTRY.md:section-line-25",
+      "quote_sha256": "5354f75292ec459765ddf119934ad1d56e325d6bfc339f7b1843462c623096cf",
+      "ref_id": "e18",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "source_content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "998e77724c237a50999888176f461579f0e044f18a243b9b879ab4a0513d8bf0",
+      "update_id": "kiro-changelog-cli-2-10",
+      "url": "https://kiro.dev/changelog/cli/2-10"
+    },
+    {
+      "excerpt": "now show navigate, select, and cancel hints",
+      "file_line": 24,
+      "locator": "ENTRY.md:section-line-19",
+      "quote_sha256": "e245b660d05bf3d29e94e78ff7815add499a107c944c6f197bb46b0603a33cef",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "source_content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1a9d92e5275867f20502cff506ef51e2538145c12de6e4f33a606e01225dc763",
+      "update_id": "kiro-changelog-cli-2-10",
+      "url": "https://kiro.dev/changelog/cli/2-10"
+    },
+    {
+      "excerpt": "caret loss and height jitter on selection",
+      "file_line": 28,
+      "locator": "ENTRY.md:section-line-23",
+      "quote_sha256": "4d24b5b95450a3bffcc6fd4d6caf1861e6db4bb0cf74e268aca072a848d818bf",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "source_content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d13007859d24e7f2f81361ad685f4a1a2147a9d23c365db3d91f7605d888f246",
+      "update_id": "kiro-changelog-cli-2-10",
+      "url": "https://kiro.dev/changelog/cli/2-10"
+    },
+    {
+      "excerpt": "Hardened Windows system-tool resolution against untrusted-search-path execution (CWE-426)",
+      "file_line": 31,
+      "locator": "ENTRY.md:section-line-26",
+      "quote_sha256": "b94b910725352b5d8d16bc6ea24836d55c69cdfc156de174d0401bb8c174a389",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "source_content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "84a101d754af2a446edb8eb27f1fc44f90d5b50d2200a9c43565ea7e0dc89ffd",
+      "update_id": "kiro-changelog-cli-2-10",
+      "url": "https://kiro.dev/changelog/cli/2-10"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-06-26"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T03:22:48Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "eca8cd87ea31a851e1d9dd44f2054d3add2f3641384f2273be159e5ed15c5502",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "32c51ba9986ed6f394390668f35522bf612c253688bb638cbab1e78fd19e85aa",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Agent and MCP configs reload live on save without a session restart; only affected servers restart and the conversation context is kept.",
+            "ja": "エージェント設定と MCP 設定は保存時にセッション再起動なしでライブ再読み込みされ、再起動されるのは影響を受けるサーバーのみで、会話コンテキストは保持されます。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-2",
+            "constraints-1",
+            "compatibility-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`chat.disableInheritingDefaultResources` stops custom agents from inheriting default steering, skills and AGENTS.md; inheritance has been automatic since v2.7.0.",
+            "ja": "`chat.disableInheritingDefaultResources` により、カスタムエージェントは既定のステアリング、スキル、AGENTS.md を継承しなくなります。継承は v2.7.0 以降自動です。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Crew pipelines fail fast with a clear error when a stage fails, and subagent summaries are no longer lost under heavy load.",
+            "ja": "crew パイプラインはステージ失敗時に明確なエラーで即座に失敗し、高負荷時もサブエージェントの要約が失われなくなりました。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "security-considerations-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Windows system-tool resolution was hardened against CWE-426 untrusted-search-path execution; affected tools are not stated.",
+            "ja": "Windows のシステムツール解決が CWE-426(信頼できない検索パスでの実行)に対して強化されました。影響を受けるツールは記載されていません。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 7,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "These header lines only state the product, version number, release date and canonical address of the entry. They carry no behavior change for users.",
+            "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Introductory paragraph that restates the sections below it; the changes it names are analyzed through the claims on those sections.",
+            "ja": "見出し直後の導入段落で、以下の各節の内容を要約したものです。挙げられた変更は各節に対する主張で分析しています。"
+          },
+          "unit_ids": [
+            "u6"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 5,
+      "not_analyzed": 0,
+      "units_total": 12,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 2075,
+        "first_line": 5,
+        "last_line": 31,
+        "lines": 17
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 2075,
+        "first_line": 5,
+        "last_line": 32,
+        "nonblank_lines": 17
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "53e3a0b583bde9b9389c755ce48a246634a363da3a34db603235e7a948d42c69",
+          "run_id": "dual-36196e2f6ffc-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b0a1de1054fd26fd3e49957259ec77d9baa2d7865f51b73201ff11102a60093d",
+          "run_id": "dual-36196e2f6ffc-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "f42b7caadbb57fe58f21f67563878b49d65bfe294e2235f9ca800f734a2a42f7",
+          "run_id": "dual-36196e2f6ffc-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 2,
+        "A_ONLY": 0,
+        "B_ONLY": 0,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 8,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-36196e2f6ffc",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "eca8cd87ea31a851e1d9dd44f2054d3add2f3641384f2273be159e5ed15c5502",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 12,
+            "numerator": 7
+          },
+          "analyzed_cited": 7,
+          "disposition_coverage": {
+            "denominator": 12,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 12
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [
+              "u6"
+            ],
+            "not_analyzed": [],
+            "total": 3,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 5,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 595,
+          "quotes": 7,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u6"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 12,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-3"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-8"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-9"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 4,
+            "P2": 2,
+            "P3": 8,
+            "P4": 0,
+            "entries_before_grouping": 16,
+            "total": 14
+          },
+          "items": [
+            {
+              "codes": [
+                "NEW_FACT",
+                "NEGATION_PARITY"
+              ],
+              "priority": "P1",
+              "ref": "applicability-1",
+              "text": "FACT that neither agent wrote: The statement that hot reload covers agent config files, new agent files and mcp.json rests on line u8 (e10), which neit"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-2",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-3",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-4",
+              "text": "an unknown/unclear statement appears in en only"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "4 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The entry names no AWS service in this release, so an AWS-specific effect cannot be determined from it."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "People who iterate on `mcp.json` or custom agent definitions can test edits without restarting the session or losing his"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not say which Windows tools were affected by the search-path issue, or whether earlier versions can be ex"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The entry does not say what happens to a tool call that is running when a config is saved, what happens to a server whos"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "8ba4138b242447e61420e6277557896d32e7e191dad8ce83b6fc1f3bea819103",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 1,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6",
+        "where": "change_coverage"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "quick_summary[2]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in en only",
+        "where": "quick_summary[3]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "4 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "614f4d8252b2177c7f1a58770ca12b50cd9117b016d377cf0cdd03d87dd4705f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-cli-md",
+      "url": "https://kiro.dev/changelog/cli/2-10.md"
+    },
+    {
+      "content_sha256": "614f4d8252b2177c7f1a58770ca12b50cd9117b016d377cf0cdd03d87dd4705f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/2-10.md"
+    },
+    {
+      "content_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/cli/2-10.md",
+      "raw_sha256": "a8760874fe4b557bc731475ca1fdf7ac44832c0c074e13f32a2c6b405d9c8de0",
+      "retrieved_at": "2026-12-20T00:56:54Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/2-10.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/cli/2-10.md",
+  "summary": {
+    "en": "Kiro CLI 2.10.0 hot-reloads agent and MCP configs when you save changes on disk (editing an agent config, adding an agent file or changing `mcp.json`), without restarting the session; only affected servers restart and the conversation context is kept. The new `chat.disableInheritingDefaultResources` setting stops custom agents from inheriting default steering, skills and AGENTS.md; the entry says to set it to `true` when you run only custom agents. Inheritance has been automatic since v2.7.0 and continues unless you set it. Crew pipelines now fail fast with a clear error when a stage fails, and Windows system-tool resolution was hardened against untrusted-search-path execution (CWE-426); the entry does not say which tools are affected.",
+    "ja": "Kiro CLI 2.10.0 は、ディスク上で保存した変更(エージェント設定の編集、エージェントファイルの追加、`mcp.json` の変更)をセッション再起動なしでホットリロードします。再起動されるのは影響を受けるサーバーのみで、会話コンテキストは保持されます。新しい `chat.disableInheritingDefaultResources` 設定は、カスタムエージェントが既定のステアリング、スキル、AGENTS.md を継承しないようにします。カスタムエージェントだけを使う場合に `true` を設定する、とエントリは案内しています。継承は v2.7.0 以降自動で行われ、設定しない限り続きます。crew パイプラインはステージが失敗すると明確なエラーで即座に失敗するようになり、Windows のシステムツール解決は信頼できない検索パスでの実行(CWE-426)に対して強化されました。影響を受けるツールはエントリに記載されていません。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI 2.10.0: Agent and MCP configs hot-reload on save; new setting stops default resource inheritance",
+    "ja": "Kiro CLI 2.10.0: エージェントと MCP の設定を保存時にホットリロード、既定リソースの継承を止める設定を追加"
+  },
+  "update_id": "kiro-changelog-cli-2-10",
+  "updated_date": null,
+  "version": "2.10.0"
+}

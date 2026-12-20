@@ -1,0 +1,599 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-6",
+ "input_sha256": "4e11321adfdfe1df907493250233c46499e6ce0b9b7bc333ce88535a02c9c885",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 3.6.0: SubagentStop フック、フック出力の全文保存、指示付き /compact 要約",
+  "en": "Kiro CLI 3.6.0: SubagentStop hooks, saved full hook output and guided /compact summaries"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.6.0 は、V3 の `SubagentStop` フック、3,000 文字を超えるフック出力の全文保存、1 回の `/compact` 要約への指示、`/recap`、通知の設定、管理設定 `cli_v2.enabled`、全ユーザー向けの Windows インストーラーを追加します。保存済みのログインが `KIRO_API_KEY` より優先されるようになりました。パッチ 3.6.1 は制限されたリダイレクトパスでの MCP サインインを修正し、再度のサインインが必要になる場合があります。パッチ 3.6.2 は許可プロンプトからの Approve for me を追加します。",
+  "en": "Kiro CLI 3.6.0 adds V3 `SubagentStop` hooks, saved full output for hooks that print more than 3,000 characters, instructions for a single `/compact` summary, `/recap`, notification controls, a `cli_v2.enabled` managed setting and an all-users Windows installer. A stored login now takes priority over `KIRO_API_KEY`. Patch 3.6.1 fixes MCP sign-in for a restricted redirect path and may need a new sign-in, and patch 3.6.2 adds Approve for me from a permission prompt."
+ },
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "adds `SubagentStop` hooks"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "when its output exceeds 3,000 characters, Kiro CLI saves the full output"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "The instructions apply only to the compaction you request"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "fold into one line when the agent moves on"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Kiro reauthorizes with that scope and retries"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "turn alerts on or off, choose a delivery method"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "after the terminal loses focus for three minutes"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "uses that login instead of `KIRO_API_KEY` and says so at startup"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "explicit V2 and non-interactive launches stop"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "administrators can install Kiro CLI once per machine"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "shows its earlier prompts and tool cards"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "unless `chat.enableAutoAgentUpgrade` is `false`"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "exits with a message instead of waiting"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "a resume request also exits"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "also removes its saved prompt history"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "`kiro-cli whoami` reports an active External IdP login"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "lets you turn on Approve for me from a permission prompt"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "Allow once and enable Approve for me"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "warns and continues instead of stopping"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "`--trust-tools=web_search` trusts web search"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "shows why each tool call runs"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "`Esc` no longer collapses it"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "no longer stay silent for a whole session"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "is retried once before Kiro CLI falls back to `KIRO_API_KEY`"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "`kiro-cli whoami` names it when the other login is IAM Identity Center"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "show control characters in a listed MCP argument as escapes"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "You may need to sign in to some MCP servers once more"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`SubagentStop` フックが、派遣されたサブエージェントの完了時に実行され、結果が返る前にもう 1 つ指示を送れます。どのフックでも、出力が 3,000 文字を超えると、Kiro CLI は完全な出力を保存し、エージェントには冒頭部分と保存ファイルのパスを渡します。",
+     "en": "In a V3 session, a `SubagentStop` hook runs when a dispatched subagent finishes and can send it one more instruction before its result returns. For any hook, when its output exceeds 3,000 characters, Kiro CLI saves the full output and gives the agent its beginning with the saved file's path."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`/compact` の後に付けた指示（例えば移行の決定事項や残りの検証手順を残す指示）がその要約に使われます。指示は要求した圧縮にのみ適用され、指示のない後続の圧縮は標準の要約を使います。",
+     "en": "In a V3 session, instructions added after `/compact`, for example to keep migration decisions and remaining validation steps, are used for that summary. They apply only to the compaction you request, and later compactions without instructions use the standard summary."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`/recap` でこれまでの会話の短い要約を表示でき、Session recap を有効にすると、端末のフォーカスが 3 分間失われた後に自動で要約されます。",
+     "en": "In a V3 session, `/recap` gives a short recap of the conversation so far, and Session recap can be turned on for an automatic recap after the terminal loses focus for three minutes."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "表示と通知の変更です。ツール呼び出しは返信の下に短い台帳として表示され、エージェントが次に進むと 1 行に畳まれます。`/settings` の Notifications ページで、アラートのオンとオフ、配信方法、通知音を選べます。`/settings output-details` の `lean` プリセットは、各ツール呼び出しが実行される理由を表示します。`Ctrl+O` はツール出力を展開、折りたたみし、`Esc` では折りたたまれなくなりました。端末がフォーカスを報告しない場合でも、許可と質問の通知がセッション全体で無音になることはなくなりました。",
+     "en": "Display and notification changes: tool calls appear as a short ledger under the reply and fold into one line when the agent moves on, `/settings` has a Notifications page to turn alerts on or off, choose a delivery method and choose a tone, and the `lean` density preset in `/settings output-details` shows why each tool call runs. `Ctrl+O` expands and collapses tool output, and `Esc` no longer collapses it. Permission and question notifications no longer stay silent for a whole session when the terminal does not report focus."
+    },
+    "evidence_refs": [
+     "e15",
+     "e17",
+     "e42",
+     "e43",
+     "e45"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP の変更です。V3 の MCP サーバーがリクエストの途中で追加の OAuth スコープを求めると、Kiro はそのスコープで再認可して再試行します。承認カードは、一覧にある MCP 引数の制御文字を隠さず、エスケープとして表示します。パッチ 3.6.1 では、ID プロバイダーが `/oauth/callback` リダイレクトパスのみを許可する MCP サーバーがサインインを完了できるようになり、一部の MCP サーバーでは再度サインインが必要になる場合があります。",
+     "en": "MCP changes: when a V3 MCP server asks for an additional OAuth scope mid-request, Kiro reauthorizes with that scope and retries. Approval cards show control characters in a listed MCP argument as escapes instead of hiding them. In patch 3.6.1, MCP servers whose identity provider allows only the `/oauth/callback` redirect path now complete sign-in, and you may need to sign in to some MCP servers once more."
+    },
+    "evidence_refs": [
+     "e16",
+     "e51",
+     "e54"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ログインの扱いです。サインイン済みの場合、Kiro CLI は `KIRO_API_KEY` ではなくそのログインを使い、起動時にその旨を表示します。`kiro-cli logout` を実行すると、代わりにキーを使います。`kiro-cli whoami` は有効な External IdP ログインを報告し、Kiro CLI はそのログインでリクエストを送ります。有効期限切れの Google または GitHub のサインインで、起動時の更新が HTTP 503 を返す場合は、1 回再試行してから `KIRO_API_KEY` にフォールバックするか、使えるログインがないと報告します。",
+     "en": "Login handling: when you are signed in, Kiro CLI uses that login instead of `KIRO_API_KEY` and says so at startup, and `kiro-cli logout` makes it use the key instead. `kiro-cli whoami` reports an active External IdP login and Kiro CLI sends requests with that login. An expired Google or GitHub sign-in whose refresh returns HTTP 503 at startup is retried once before Kiro CLI falls back to `KIRO_API_KEY` or reports no usable login."
+    },
+    "evidence_refs": [
+     "e20",
+     "e34",
+     "e49"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理者は `managed-settings.json` の `settings` オブジェクトで `cli_v2.enabled` を `false` に設定できます。その場合、V2 が既定になるはずの対話起動は通知付きで V3 を開始し、明示的な V2 起動と非対話の起動は停止します。Windows の安定版リリースには全ユーザー向けインストーラーが含まれ、管理者は Kiro CLI をマシンごとに 1 回インストールできます。",
+     "en": "Administrators can set `cli_v2.enabled` to `false` in the `settings` object of `managed-settings.json`. Interactive launches that would default to V2 then start V3 with a notice, while explicit V2 and non-interactive launches stop. Windows stable releases include an all-users installer, so administrators can install Kiro CLI once per machine."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 3.6.2 では、許可プロンプトから Approve for me を有効にできます。Approve for me が使えるローカルの V3 セッションで、Allow once を提示するプロンプトは「Allow once and enable Approve for me」も提示します。ワークスペースを確認すると、Kiro はその操作を許可し、そのワークスペースの Approve for me を有効にします。",
+     "en": "Patch 3.6.2 lets you turn on Approve for me from a permission prompt. In a local V3 session where Approve for me is available, a prompt that offers Allow once also offers \"Allow once and enable Approve for me\". After you confirm the workspace, Kiro allows that action and turns on Approve for me for the workspace."
+    },
+    "evidence_refs": [
+     "e37",
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 3.6.2 のヘッドレスの変更です。V3 の `--no-interactive` 実行では、`--agent kiro_default` と `--agent kiro_planner` が V3 の既定エージェントと計画エージェントを開始し、どのエージェントファイルも提供しない `chat.defaultAgent` は、停止せずに警告して続行します。`--trust-tools=web_search` は Web 検索を信頼し、`use_aws` の項目は効果がないと警告します。",
+     "en": "Patch 3.6.2 headless changes: in a V3 `--no-interactive` run, `--agent kiro_default` and `--agent kiro_planner` start the V3 default and plan agents, and a `chat.defaultAgent` that no agent file provides warns and continues instead of stopping. `--trust-tools=web_search` trusts web search, and a `use_aws` entry warns that it has no effect."
+    },
+    "evidence_refs": [
+     "e40",
+     "e41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "その他の修正です。`/chat` で戻ったローカルセッションは以前のプロンプトとツールカードを表示します。V3 の `kiro-cli acp` は、`chat.enableAutoAgentUpgrade` が `false` でない限り、起動前に対象の V2 エージェント構成をアップグレードします。別の端末で開いているローカルセッションの再開は、待たずにメッセージを出して終了し、macOS と Linux では、閉じた端末のエージェントが実行中でも再開リクエストが終了します。`--delete-session` で V2 セッションを削除すると、保存されたプロンプト履歴も削除されます。",
+     "en": "Other fixes: a local session you switch back to with `/chat` shows its earlier prompts and tool cards, V3 `kiro-cli acp` upgrades eligible V2 agent configurations before it starts unless `chat.enableAutoAgentUpgrade` is `false`, resuming a local session that is open in another terminal exits with a message instead of waiting, a resume request also exits on macOS and Linux while the agent from a closed terminal is still running, and deleting a V2 session with `--delete-session` also removes its saved prompt history."
+    },
+    "evidence_refs": [
+     "e24",
+     "e25",
+     "e28",
+     "e29",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "外部 ID プロバイダーのログインが別のログインと並んで保存されている場合、もう一方のログインが IAM Identity Center のときは、`kiro-cli whoami` が外部 ID プロバイダーのログインを示し、`kiro-cli profile` はリクエストに署名する外部ログインを使います。",
+     "en": "With an external identity provider login stored next to another login, `kiro-cli whoami` names the external identity provider login when the other login is IAM Identity Center, and `kiro-cli profile` uses the external login that signs requests."
+    },
+    "evidence_refs": [
+     "e50"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`--trust-tools` の `use_aws` 項目は効果がないと警告するようになりましたが、エントリは `use_aws` が何か、AWS 開発とどう関係するかを説明していないため、これ以上の AWS への影響は示されていません。",
+     "en": "A `use_aws` entry in `--trust-tools` now warns that it has no effect, but the entry does not describe what `use_aws` is or how it relates to AWS development, so no further AWS impact is stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`/compact` の指示により、長い V3 セッションの要約に、移行の決定事項や残りの検証手順のような特定の内容を残しやすくなる可能性があります。エントリはこの例を示していますが、結果の測定は示していません。",
+     "en": "`/compact` instructions may help keep specific decisions, such as migration decisions and remaining validation steps, in the summary of a long V3 session. The entry gives that example but no measurement of the result."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Follows from the line that describes `/compact` with instructions and its example; premise: the session is long enough to need compaction; unverified: how reliably the summary keeps the named items.",
+    "basis_i18n": {
+     "ja": "指示付き `/compact` とその例を述べた行からの推論です。前提は圧縮が必要なほどセッションが長いことで、要約が指定した内容をどの程度確実に残すかは未確認です。",
+     "en": "Follows from the line that describes `/compact` with instructions and its example; premise: the session is long enough to need compaction; unverified: how reliably the summary keeps the named items."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "圧縮で残す内容を指定するには、V3 セッションで `/compact` の後に指示を付けます。要約には `/recap` を実行し、通知には `/settings` を実行して Notifications を開きます。",
+     "en": "To tell a compaction what to keep, add instructions after `/compact` in a V3 session. For a recap, run `/recap`. For alerts, run `/settings` and open Notifications."
+    },
+    "evidence_refs": [
+     "e13",
+     "e19",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインイン中に `KIRO_API_KEY` を使うには `kiro-cli logout` を実行します。そうしない場合は保存済みのログインを使うと、エントリは述べています（公式に示された手順）。",
+     "en": "To use the `KIRO_API_KEY` while signed in, run `kiro-cli logout`; the entry says Kiro CLI uses the stored login otherwise (official)."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "3.6.1 以降に更新した後は、ID プロバイダーが `/oauth/callback` リダイレクトパスのみを許可する MCP サーバーを確認し、エントリが述べるとおり、必要に応じて再度サインインします（条件付きの推奨）。",
+     "en": "After updating to 3.6.1 or later, check MCP servers whose identity provider allows only the `/oauth/callback` redirect path and sign in again where needed, as the entry says you may need to (conditional recommendation)."
+    },
+    "evidence_refs": [
+     "e54"
+    ],
+    "basis": "Follows from the patch 3.6.1 line that says you may need to sign in to some MCP servers once more; premise: you use an MCP server with that redirect restriction; unverified: which servers are affected.",
+    "basis_i18n": {
+     "ja": "一部の MCP サーバーで再度サインインが必要になる場合があるというパッチ 3.6.1 の行からの推論です。前提はその制限を持つ MCP サーバーを使っていることで、対象のサーバーは未確認です。",
+     "en": "Follows from the patch 3.6.1 line that says you may need to sign in to some MCP servers once more; premise: you use an MCP server with that redirect restriction; unverified: which servers are affected."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`SubagentStop` フック、`/compact` の後の指示、`/recap` は V3 セッションに適用されます。Approve for me の許可プロンプトの選択肢は、Approve for me が使えるローカルの V3 セッションに適用されます。ヘッドレスのエージェントの変更は V3 の `--no-interactive` 実行が対象です。`cli_v2.enabled` 設定は `managed-settings.json` を通じて管理対象のデバイスに適用されます。",
+     "en": "`SubagentStop` hooks, instructions after `/compact` and `/recap` apply in V3 sessions. The Approve for me prompt option applies in a local V3 session where Approve for me is available. The headless agent changes apply to V3 `--no-interactive` runs. The `cli_v2.enabled` setting applies to managed devices through `managed-settings.json`."
+    },
+    "evidence_refs": [
+     "e9",
+     "e13",
+     "e19",
+     "e21",
+     "e39",
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フックの完全な出力が保存されるのは、3,000 文字を超える場合のみです。`/compact` の後の指示はその圧縮にのみ適用されます。`cli_v2.enabled` が `false` の場合、明示的な V2 起動と非対話の起動は、V3 にフォールバックせず停止します。",
+     "en": "The full hook output is saved only when it exceeds 3,000 characters. Instructions after `/compact` apply only to that compaction. When `cli_v2.enabled` is `false`, explicit V2 and non-interactive launches stop rather than falling back to V3."
+    },
+    "evidence_refs": [
+     "e11",
+     "e13",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインイン済みの場合、Kiro CLI は `KIRO_API_KEY` ではなくそのログインを使い、起動時にその旨を表示します。そのため、保存済みのログインがあるホストでは、`kiro-cli logout` を実行しない限りキーは使われません。以前の動作はエントリに記載がありません。V3 のヘッドレス実行では、どのエージェントファイルも提供しない `chat.defaultAgent` は、停止せずに警告して続行します。パッチ 3.6.1 以降は、一部の MCP サーバーで再度サインインが必要になる場合があります。",
+     "en": "When you are signed in, Kiro CLI uses that login instead of `KIRO_API_KEY` and says so at startup, so a host with a stored login does not use the key unless you run `kiro-cli logout`. The entry does not say what happened before. A `chat.defaultAgent` that no agent file provides now warns and continues in V3 headless runs instead of stopping. After patch 3.6.1 you may need to sign in to some MCP servers once more."
+    },
+    "evidence_refs": [
+     "e20",
+     "e40",
+     "e54"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Approve for me は許可プロンプトから有効にできます。「Allow once and enable Approve for me」を選んでワークスペースを確認すると、その操作が許可され、ワークスペースの Approve for me が有効になり、1 回の承認を超える効果があります。",
+     "en": "Approve for me can be turned on from a permission prompt: choosing \"Allow once and enable Approve for me\" and confirming the workspace allows that action and turns on Approve for me for the workspace, which goes beyond a single approval."
+    },
+    "evidence_refs": [
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "そのプロンプトの選択肢を選ぶ前に、表示されたワークスペースが意図したものか確認することは、条件付きの推奨です。エントリは、この設定が 1 つの操作ではなくワークスペースに適用されると述べています。",
+     "en": "Before choosing that prompt option, confirming that the shown workspace is the intended one is a conditional recommendation, because the entry says the setting applies to the workspace and not to one action."
+    },
+    "evidence_refs": [
+     "e39"
+    ],
+    "basis": "Follows from the line that says Kiro turns on Approve for me for the workspace after you confirm it; premise: more than one workspace may be in use; unverified: the exact scope and how to turn it off.",
+    "basis_i18n": {
+     "ja": "確認後に Kiro がそのワークスペースの Approve for me を有効にするという行からの推論です。前提は複数のワークスペースを使うことがあることで、正確な適用範囲と無効化の方法は未確認です。",
+     "en": "Follows from the line that says Kiro turns on Approve for me for the workspace after you confirm it; premise: more than one workspace may be in use; unverified: the exact scope and how to turn it off."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "承認カードは、一覧にある MCP 引数の制御文字を、コマンドや URL と同様に、隠さずエスケープとして表示します。",
+     "en": "Approval cards now show control characters in a listed MCP argument as escapes, as they do for commands and URLs, instead of hiding them."
+    },
+    "evidence_refs": [
+     "e51"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、保存された完全なフック出力の保存先と保持期間、`SubagentStop` フックが受け取る内容と返す内容を述べていません。",
+     "en": "The entry does not say where the saved full hook output is stored, how long it is kept, or what a `SubagentStop` hook receives and returns."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、許可プロンプトから Approve for me を有効にした後、再び無効にする方法を述べていません。",
+     "en": "The entry does not say how to turn Approve for me off again after enabling it from a permission prompt."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`SubagentStop` フックは完了するサブエージェントにもう 1 つ指示を送れ、3,000 文字を超えるフック出力は完全な形で保存されます。",
+    "en": "`SubagentStop` hooks can send a finishing subagent one more instruction, and hook output over 3,000 characters is saved in full."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/compact` の後の指示でその 1 回の要約を誘導でき、`/recap` で会話の要約を表示でき、どちらも V3 セッションが対象です。",
+    "en": "Instructions after `/compact` guide one summary, and `/recap` adds a conversation recap, both in V3 sessions."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "保存済みのログインが `KIRO_API_KEY` より優先されるようになり、`kiro-cli logout` でキーの使用に戻せます。",
+    "en": "A stored login now takes priority over `KIRO_API_KEY`, and `kiro-cli logout` switches back to the key."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "how-to-use-2",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "管理者は `managed-settings.json` で `cli_v2.enabled` を `false` に設定でき、Windows には全ユーザー向けインストーラーが加わりました。",
+    "en": "Administrators can set `cli_v2.enabled` to `false` in `managed-settings.json`, and an all-users Windows installer is available."
+   },
+   "claim_ids": [
+    "specific-changes-7"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 3.6.2 では、許可プロンプトからワークスペースの Approve for me を有効にでき、1 回の承認を超える効果があります。",
+    "en": "Patch 3.6.2 lets a permission prompt turn on Approve for me for the workspace, which goes beyond one approval."
+   },
+   "claim_ids": [
+    "specific-changes-8",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 3.6.1 により、`/oauth/callback` リダイレクトパスのみを許可する MCP サーバーがサインインできるようになり、一部のサーバーでは再度のサインインが必要になる場合があります。",
+    "en": "Patch 3.6.1 lets MCP servers that allow only the `/oauth/callback` redirect path sign in, and some servers may need a new sign-in."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、最新パッチ、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, latest patch, canonical address) carry no behavior change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u24",
+    "u25",
+    "u29",
+    "u30",
+    "u31",
+    "u44",
+    "u45",
+    "u46",
+    "u50"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "フルスクリーンの再描画、経過時間の表示、モニターの行選択、図の方向、更新ファイルの削除、テーマの通知、非表示のヒント、起動時のキー入力欠落、音声の失敗通知、ツール行の折りたたみは、表示と使い勝手に関する小さな修正です。",
+    "en": "Fullscreen repainting, elapsed time display, monitor row selection, diagram direction, update file cleanup, a theme notice, a hidden hint, lost keystrokes at startup, a voice error notice and folding of tool rows are small display and usability fixes."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "ja": "全チャンクを個別に分析した後、1 回の統合パスで重複と条件を整理しました。",
+    "en": "Each chunk was analyzed, then one integration pass merged the claims and kept their conditions."
+   }
+  }
+ }
+}

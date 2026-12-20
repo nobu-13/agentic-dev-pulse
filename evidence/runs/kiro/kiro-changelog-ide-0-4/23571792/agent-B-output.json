@@ -1,0 +1,436 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-4",
+ "input_sha256": "7ebdbd9286b8ac501976c7ddb01fe2906b4b5d5005cc10731be0dc1491a40f65",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-56e4cdca50ed-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.4: Background dev servers, spec context in chat, optional spec tasks and per-prompt credit use",
+  "ja": "Kiro IDE 0.4: バックグラウンドの開発サーバー、チャットでのスペック参照、任意タスク、プロンプトごとのクレジット表示"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.4 (2025-10-15) starts long-running commands such as `npm run dev` in the background, lets chat reference specs with `#spec`, adds an option to keep tests and documentation tasks optional, shows credits consumed per prompt, and warns about low credits. In supervised mode the agent avoids writing to `.git` directories. MCP tools can be enabled or disabled one by one.",
+  "ja": "Kiro IDE 0.4(2025-10-15)では、`npm run dev` のような長時間実行コマンドが自動的にバックグラウンドで起動し、チャットで `#spec` によりスペックを参照でき、テストやドキュメントのタスクを任意にする選択肢が加わり、プロンプトごとのクレジット消費が表示され、クレジット残量が少ないときの通知が出る。監視モードではエージェントが `.git` ディレクトリへの書き込みを避ける。MCP ツールは個別に有効化・無効化できる。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`npm run dev` のような長時間実行コマンドが自動的にバックグラウンドで起動し、チャットで `#spec` によりスペックファイルを参照できる。",
+    "en": "Long-running commands such as `npm run dev` now start in the background automatically, and `#spec` references spec files in chat."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "監視モードでは、エージェントは `.git` ディレクトリへの書き込みを避ける。",
+    "en": "In supervised mode the agent avoids writing to `.git` directories."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "スペック作成時に \"Keep optional tasks (faster MVP)\" と \"Make all tasks required\" の選択肢がある。",
+    "en": "Spec creation offers \"Keep optional tasks (faster MVP)\" or \"Make all tasks required\"."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "プロンプトごとのクレジット消費がチャットに表示され、クレジット使用に関する事前通知も出る。",
+    "en": "Credits per prompt are shown in chat, with proactive alerts about credit usage."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "`.git` への書き込み回避と MCP 承認プロンプトの修正により、リポジトリの誤変更と承認の取りこぼしが減る。",
+    "en": "The `.git` write avoidance and the MCP approval prompt fix reduce accidental repository changes and lost approvals."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e13",
+   "quote": "select \"Keep optional tasks (faster MVP)\" to mark tests and documentation as optional (✱), or \"Make all tasks required\" for comprehensive coverage from the start"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Use `#spec` in chat to reference your spec files directly"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Long-running commands like `npm run dev`, build watchers, and test runners now start in the background automatically"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "You can now see how many credits each prompt consumed, right in the chat panel"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Get intelligent alerts about your credit usage patterns"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "You're running low on Credits with less than 20% left."
+  },
+  {
+   "ref_id": "e30",
+   "quote": "The agent now generates focused, meaningful tests instead of excessive test files"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "In supervised mode, the agent automatically avoids writing to `.git` directories, protecting your repository integrity"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "enable/disable individual tools, and see success indicators at a glance"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Disable execution usage summaries in settings"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "switching between sessions would cause MCP tool call approval prompts to disappear"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`npm run dev`、ビルドウォッチャー、テストランナーのような長時間実行コマンドが、自動的にバックグラウンドで起動するようになった。",
+     "en": "Long-running commands such as `npm run dev`, build watchers and test runners now start in the background automatically."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "監視モード(supervised mode)では、エージェントが `.git` ディレクトリへの書き込みを自動的に避ける。",
+     "en": "In supervised mode the agent automatically avoids writing to `.git` directories."
+    },
+    "evidence_refs": [
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スペック作成中に、\"Keep optional tasks (faster MVP)\" を選ぶとテストとドキュメントが任意になり、\"Make all tasks required\" を選ぶとすべてのタスクが必須になる。",
+     "en": "During spec creation you can select \"Keep optional tasks (faster MVP)\" to mark tests and documentation as optional, or \"Make all tasks required\"."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットで `#spec` を使うと、スペックファイルを直接参照できる。",
+     "en": "Typing `#spec` in chat references your spec files directly."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットパネルにプロンプトごとのクレジット消費量が表示され、クレジット使用パターンに関する事前通知が加わった。通知の例では、残りが 20% 未満であることが警告される。",
+     "en": "The chat panel shows the credits each prompt consumed, and proactive alerts about credit usage patterns are added. The example notification warns of less than 20% of credits left."
+    },
+    "evidence_refs": [
+     "e22",
+     "e28",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーパネルに、ツールを個別に有効化・無効化する操作と成功の表示が加わった。セッションを切り替えて戻ったときに MCP ツール呼び出しの承認プロンプトが消える問題も修正された。",
+     "en": "The MCP server panel gains controls to enable or disable individual tools and shows success indicators. A fix keeps MCP tool call approval prompts from disappearing when you switch sessions and return."
+    },
+    "evidence_refs": [
+     "e33",
+     "e41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントは過剰なテストファイルではなく、焦点の絞られたテストを生成するようになった。実行時の使用量サマリーは設定で無効にできる。",
+     "en": "The agent now generates focused tests instead of excessive test files, and execution usage summaries can be disabled in settings."
+    },
+    "evidence_refs": [
+     "e30",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは AWS のサービス、ツール、ワークフローに言及しておらず、AWS 固有の影響は述べられない。",
+     "en": "The entry names no AWS service, AWS tool or AWS workflow, so no AWS-specific effect can be stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "バックグラウンド起動は、開発サーバーやテストウォッチャーを動かし続けたままエージェントが別の作業を進める、ローカルの Web や API の開発サイクルに向いている。",
+     "en": "Background starts suit a local web or API development loop: a dev server or test watcher keeps running while the agent continues with other work."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "basis": "The entry says the agent detects such processes, returns control immediately and keeps tracking them. How many processes or which terminals are supported is not stated.",
+    "basis_i18n": {
+     "en": "The entry says the agent detects such processes, returns control immediately and keeps tracking them. How many processes or which terminals are supported is not stated.",
+     "ja": "エントリは、エージェントがこうしたプロセスを検出し、すぐに制御を返し、追跡を続けると述べている。対応するプロセス数やターミナルは記載がない。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットで `#spec` を使うとスペックファイルを文脈に含められる。エージェントがタスクを生成する際に、\"Keep optional tasks (faster MVP)\" と \"Make all tasks required\" のどちらかを選ぶ。使用量サマリーは設定で無効にできる。",
+     "en": "Use `#spec` in chat to bring spec files into context. Choose between \"Keep optional tasks (faster MVP)\" and \"Make all tasks required\" when the agent generates tasks. Usage summaries can be turned off in settings."
+    },
+    "evidence_refs": [
+     "e16",
+     "e13",
+     "e37"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`.git` への書き込み回避は監視モードで適用される。通知の例では、残りが 20% 未満になると、クレジット不足の警告が表示される。",
+     "en": "The `.git` write avoidance applies in supervised mode. The notification example shows a low-credit warning at less than 20% left."
+    },
+    "evidence_refs": [
+     "e32",
+     "e24"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、`.git` への書き込み回避が監視モード以外にも及ぶか、例以外のどのコマンドが長時間実行とみなされるかを述べていない。",
+     "en": "The entry does not say whether `.git` write avoidance also applies outside supervised mode, or which commands count as long-running beyond the examples."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは破壊的変更を述べていない。長時間実行コマンドが制御をユーザーに返す方法の変更は、改善として説明されている。",
+     "en": "The entry states no breaking change; the change in how long-running commands return control to the user is described as an improvement."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "監視モードで `.git` への書き込みを避けることで、エージェントがリポジトリの内部を誤って変更する可能性が下がる。セッションを切り替えた際に MCP ツール呼び出しの承認プロンプトが消える事例があり、これは修正された。",
+     "en": "Avoiding writes to `.git` in supervised mode reduces the chance of the agent changing repository internals by accident. Approval prompts for MCP tool calls were disappearing in one session-switch case, and that case is fixed."
+    },
+    "evidence_refs": [
+     "e32",
+     "e41"
+    ],
+    "basis": "Derived from the Repository Safety item and the MCP approval fix. Whether other modes or other protected paths are covered is not stated.",
+    "basis_i18n": {
+     "en": "Derived from the Repository Safety item and the MCP approval fix. Whether other modes or other protected paths are covered is not stated.",
+     "ja": "Repository Safety の項目と MCP 承認の修正からの読み取り。他のモードや他の保護対象パスが対象かは記載がない。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記載なし: スクリーンショットの例以外のクレジット通知のしきい値、オートパイロットモードでの `.git` の扱い、エージェントがバックグラウンドプロセスを追跡する方法。",
+     "en": "Not stated: the thresholds for credit notifications beyond the screenshot example, the behavior in autopilot mode for `.git`, and how the agent tracks background processes."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u8",
+    "u9",
+    "u10"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "スペックのスクリーンショットの代替テキストで、直後の段落が説明する2つの選択肢のラベルを繰り返している。",
+    "en": "Alt text of the spec screenshot; it repeats the two option labels that the following paragraph explains."
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u16",
+    "u19"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "動画へのリンクのみであり、対応する節はその本文を通して分析している。",
+    "en": "Video links only; the sections they belong to are analyzed through their text."
+   }
+  },
+  {
+   "unit_ids": [
+    "u23",
+    "u24",
+    "u25"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "通知のスクリーンショットの残りの文言とボタン表示(リセット日、Upgrade Plan、View Usage)で、画面表示の例示にとどまる。",
+    "en": "Remaining text and button labels of the notification screenshot (reset date, Upgrade Plan, View Usage); illustrative UI wording only."
+   }
+  },
+  {
+   "unit_ids": [
+    "u29"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "より簡潔な応答にするためのプロンプト調整で、文体が変わるだけであり、対応すべき設定や条件はない。",
+    "en": "Prompt tuning for more concise agent responses; it changes writing style only and has no setting or condition to act on."
+   }
+  },
+  {
+   "unit_ids": [
+    "u32",
+    "u33",
+    "u34",
+    "u40",
+    "u41"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "UI の調整とラベル変更で、モーダルのキー操作、通知設定内の請求リンク、使用量メーターの更新、チャットパネルの並べ替え、ステータスバーのラベル名が対象である。",
+    "en": "UI polish and labels: modal keystroke handling, billing link in notification settings, usage meter refresh, chat panel rearrangement and a renamed status bar label."
+   }
+  },
+  {
+   "unit_ids": [
+    "u37",
+    "u38"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "2件の表示とエラー処理の修正(スクロール時の MCP 一覧の状態表示、認証のエラー処理)で、ユーザーの対応なしに期待どおりの動作に戻るものである。",
+    "en": "Two display and error-handling fixes (MCP list status while scrolling, authentication error handling) that restore expected behavior without a user action."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "後続の節を要約しただけの導入文であり、個々の変更はそれぞれの項目で分析している。",
+    "en": "Introductory sentence that restates the sections below; each change is analyzed in its own item."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ見出しの行(製品、バージョン、リリース日、正規アドレス)はメタデータであり、変更内容を述べていない。",
+    "en": "Entry header lines (product, version, release date, canonical address) are metadata and describe no change."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

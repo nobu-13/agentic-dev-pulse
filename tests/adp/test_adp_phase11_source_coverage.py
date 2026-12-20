@@ -5,6 +5,7 @@ import pytest
 
 from adp import source_proposal as SP
 from adp.util import REPO_ROOT, read_json
+from adp_helpers import KIRO_DEV_ENABLED
 
 SRC = read_json(REPO_ROOT / "sources.json")
 ENTRY = next(s for s in SRC["sources"] if s["source_id"] == "aidlc-release-notes")
@@ -15,7 +16,8 @@ BASELINE_ENABLED = ["aidlc-git-files", "aidlc-release-meta", "aidlc-tags"]
 def test_R_no_source_was_enabled_in_phase_1_1():
     # TDC (2026-12-14, human decisions 6 and 7) added exactly one source: aidlc-pinned-files, README and implementation files at exact pins
     # (tests/adp/test_pinned_files_source.py). The Release Notes entry below stays disabled.
-    assert SP.enabled_source_ids(SRC) == sorted(BASELINE_ENABLED + ["aidlc-pinned-files"])
+    # Later (2026-12-19), the repository owner enabled kiro-crew-git-tags and kiro-crew-git-files (approval comment PR 18 issuecomment-7860922052).
+    assert SP.enabled_source_ids(SRC) == sorted(sorted(BASELINE_ENABLED + ["aidlc-pinned-files", "kiro-crew-git-files", "kiro-crew-git-tags"]) + list(KIRO_DEV_ENABLED))
     assert ENTRY["enabled"] is False and ENTRY["automation_permission"]["state"] == "UNCONFIRMED"
 
 

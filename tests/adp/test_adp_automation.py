@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import pytest
+from adp_helpers import KIRO_DEV_ENABLED
 
 ROOT = Path(__file__).resolve().parents[2]
 WF = ROOT / ".github" / "workflows"
@@ -101,6 +102,8 @@ def test_no_secrets_referenced(wf):
 
 def test_no_em_dashes_in_new_content():
     for p in TEXT_FILES:
+        if p.suffix == ".gz":  # binary files (none are expected in the public repo)
+            continue
         assert "\u2014" not in p.read_text(encoding="utf-8"), p
 
 
@@ -120,7 +123,7 @@ def test_scheduled_task_definition_is_inert_and_complete(pkg):
 
 def test_sources_remain_disabled():
     srcs = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))["sources"]
-    assert {s["source_id"] for s in srcs if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags"}  # formally enabled 2026-12-11; nothing else
+    assert {s["source_id"] for s in srcs if s["enabled"]} == {"aidlc-git-files", "aidlc-pinned-files", "aidlc-release-meta", "aidlc-tags", "kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # formally enabled 2026-12-11; nothing else
 
 
 def test_issue_templates_include_correction_and_deletion():

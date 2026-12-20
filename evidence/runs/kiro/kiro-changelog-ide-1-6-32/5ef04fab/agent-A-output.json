@@ -1,0 +1,380 @@
+{
+  "title": {
+    "ja": "Kiro IDE 1.6.32: Workspace Trust 保護の無効化を防ぎ、MCP インストールリンクと無効な URL の扱いを強化",
+    "en": "Kiro IDE 1.6.32: Workspace Trust can no longer be switched off early, and MCP install link and invalid URL handling are hardened"
+  },
+  "summary": {
+    "ja": "1.6.32 は Workspace Trust と MCP まわりの保護を強めます。ワークスペースの設定は、信頼の確認に答える前に Workspace Trust を無効にできなくなり、設定値が不正でも Workspace Trust は有効なままです。設定が有効な JSON オブジェクトでない MCP インストールリンクは拒否され、無効な MCP サーバー URL のエラーには URL が含まれなくなります。そのほか `#File` と `#Folder` の一覧や起動時間、表示の不具合も改善されています。公式は修正した脆弱性の内容や深刻度を述べていません。",
+    "en": "Version 1.6.32 tightens protections around Workspace Trust and MCP. A workspace's settings can no longer turn off Workspace Trust before you answer the trust prompt, and Workspace Trust stays on when its setting has an invalid value. An MCP install link whose configuration is not a valid JSON object is rejected, and the error for an invalid MCP server URL no longer includes the URL. The `#File` and `#Folder` lists, startup time and some display problems also improve. The entry does not describe the weaknesses fixed or their severity."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ワークスペースの設定は、信頼の確認に答える前に Workspace Trust を無効にできなくなりました。設定値が不正な場合も Workspace Trust は有効のままです。",
+        "en": "A workspace's settings can no longer turn off Workspace Trust before you answer the trust prompt, and Workspace Trust stays on when its setting has an invalid value."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "有効な JSON オブジェクトでない設定の MCP インストールリンクは拒否されます。",
+        "en": "An MCP install link whose configuration is not a valid JSON object is rejected."
+      },
+      "claim_ids": [
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "無効な MCP サーバー URL のエラーに URL が含まれなくなり、URL 内の認証情報が MCP ログ、通知、Ask Kiro のプロンプトに出ません。",
+        "en": "The error for an invalid MCP server URL no longer includes the URL, so credentials in the URL do not appear in the MCP log, the notification or the Ask Kiro prompt."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "security-considerations-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "以前のバージョンで出力済みのログに URL が残っている可能性があります。確認方法は公式に記載がありません。",
+        "en": "Logs written by earlier versions may still contain such URLs. The entry gives no way to check."
+      },
+      "claim_ids": [
+        "how-to-use-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "install や build で作られるファイルが、既定で無視されるフォルダにある場合は `#File` と `#Folder` の一覧に出なくなりました。",
+        "en": "Files that an install or build creates in folders Kiro ignores by default no longer appear in the `#File` and `#Folder` lists."
+      },
+      "claim_ids": [
+        "specific-changes-5"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ワークスペースの設定は、信頼の確認に答える前に Workspace Trust の保護を無効にできなくなりました。",
+          "en": "A workspace's settings can no longer turn off Workspace Trust protections before you answer the trust prompt."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Workspace Trust の設定値が不正な場合でも、Workspace Trust は有効のままになります。",
+          "en": "Workspace Trust now stays on when its setting has an invalid value."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "設定が有効な JSON オブジェクトではない MCP インストールリンクは、拒否されるようになりました。",
+          "en": "An MCP install link whose configuration is not a valid JSON object is now rejected."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "無効な MCP サーバー URL のエラーに、URL が含まれなくなりました。",
+          "en": "The error for an invalid MCP server URL no longer includes the URL."
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "install や build の実行で、Kiro が既定で無視するフォルダ(例: `node_modules`)に作られたファイルは、`#File` と `#Folder` の一覧に出なくなりました。",
+          "en": "Files that an install or a build creates in folders Kiro ignores by default, such as `node_modules`, no longer appear in the `#File` and `#Folder` lists."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "起動時に繰り返される処理が減り、起動にかかる時間が短くなりました。短縮量は記載がありません。",
+          "en": "Startup now spends less time on repeated work. The entry gives no figure for the saving."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "表示の修正が2件あります。ワークフロー実行のチャットカードに、実行開始直後からラベルが表示されます。Memory Manager の Export と Import の一覧は、素早くスクロールしても行の表示が遅れたり跳ねたりしなくなりました。",
+          "en": "Two display fixes: a workflow run's chat card shows the run's label as soon as the run starts, and the Export and Import lists in the Memory Manager no longer show rows late or jump when you scroll quickly."
+        },
+        "evidence_refs": [
+          "e17",
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "classification": "UNKNOWN",
+        "aws_impact_class": "NOT_STATED",
+        "text": {
+          "ja": "この項目は AWS のサービスや認証情報に触れておらず、AWS 開発者への固有の影響は記載から確認できません。",
+          "en": "The entry names no AWS service or credential, so no AWS-specific effect for developers can be confirmed from it."
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "この更新に固有の利用シーンは公式に記載がありません。",
+          "en": "The entry describes no use case specific to this update."
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "無効な MCP サーバー URL に認証情報が含まれていた過去のバージョンを使っていた場合は、そのエラーが MCP ログなどに URL を残している可能性があります。残っているかを確認する方法や、削除してよいかは公式に記載がなく、方法は未確認です。",
+          "en": "If you ran an earlier version with an invalid MCP server URL that contained credentials, that error may have left the URL in the MCP log or elsewhere. The entry gives no way to check for it and does not say whether to remove it, so the method is unconfirmed."
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "basis": "The fix says only that the URL is no longer included from now on. It says nothing about logs already written.",
+        "basis_i18n": {
+          "ja": "今回の修正は「今後は URL を含めない」ことのみを述べており、過去のログの扱いには触れていません。",
+          "en": "The fix says only that the URL is no longer included from now on. It says nothing about logs already written."
+        }
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Workspace Trust の変更は、信頼の確認に答える前の状態と、設定値が不正な場合に関係します。",
+          "en": "The Workspace Trust changes concern the period before you answer the trust prompt, and the case of an invalid setting value."
+        },
+        "evidence_refs": [
+          "e13",
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "URL を含めない変更は、無効な MCP サーバー URL でエラーが出る場合にだけ関係します。",
+          "en": "The URL change matters only when an invalid MCP server URL produces an error."
+        },
+        "evidence_refs": [
+          "e16"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "一覧から外れるのは、既定で無視されるフォルダ内に install や build が作ったファイルです。他のフォルダのファイルは対象外と読めます。",
+          "en": "Only files created inside folders ignored by default are removed from the lists. The statement reads as leaving files elsewhere unchanged."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "これらの修正で、以前は動いていた設定やワークスペースが拒否される場合があるかどうかは、公式に記載がありません(JSON オブジェクトでない MCP インストールリンクは拒否されると記載されています)。",
+          "en": "The entry does not say whether a setup or workspace that used to work is now refused, apart from the stated rejection of MCP install links that are not a valid JSON object."
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Workspace Trust の保護が、ワークスペース側の設定で信頼の確認前に無効にされたり、設定値の不正で外れたりしなくなりました。",
+          "en": "Workspace Trust protection can no longer be disabled by a workspace's own settings before the trust prompt is answered, or lost because a setting value is invalid."
+        },
+        "evidence_refs": [
+          "e13",
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "無効な MCP サーバー URL の URL 内に認証情報があっても、MCP ログ、通知、Ask Kiro のプロンプトには出なくなりました。",
+          "en": "If an invalid MCP server URL contains credentials, they no longer appear in the MCP log, the notification or the Ask Kiro prompt."
+        },
+        "evidence_refs": [
+          "e16"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "公式は、修正前に実際に悪用できたかどうか、深刻度、影響範囲を述べていません。",
+          "en": "The entry does not say whether the earlier behavior was exploitable, how severe it was, or how widely it applied."
+        },
+        "evidence_refs": [
+          "e13"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "Workspace Trust の修正前の挙動の詳細(どの設定がどの条件で保護を無効にできたか)は記載がありません。",
+          "en": "The entry does not detail the earlier behavior, such as which settings could disable protection and under which conditions."
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-ide-1-6-32",
+  "input_sha256": "c9b5dd93b6fe22da66cdf3c8902a16fcfd7b2dd766770930dc787f5c89c90ff2",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-83926d7014ef-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "evidence": [
+    {
+      "ref_id": "e13",
+      "quote": "can no longer turn off Workspace Trust protections"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "Workspace Trust now stays on"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "rejects an MCP install link"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "no longer includes the URL"
+    },
+    {
+      "ref_id": "e10",
+      "quote": "no longer appear in the `#File` and `#Folder` lists"
+    },
+    {
+      "ref_id": "e11",
+      "quote": "less time on repeated work"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "shows the run's label as soon as the run starts"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "no longer show rows late"
+    }
+  ],
+  "references": [],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報の行(製品、バージョン、公開日、正規URL)であり、利用者の挙動を変える内容ではないため。",
+        "en": "These lines carry release metadata (product, version, date, canonical address) and describe no behavior a user would act on."
+      }
+    },
+    {
+      "unit_ids": [
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "冒頭の要約文で、後続の各項目を言い換えて並べただけで、別の変更を含まないため。",
+        "en": "The opening sentence only paraphrases the items listed below it and adds no separate change."
+      }
+    }
+  ],
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

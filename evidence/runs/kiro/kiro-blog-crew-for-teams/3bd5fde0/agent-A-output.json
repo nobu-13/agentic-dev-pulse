@@ -1,0 +1,596 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-crew-for-teams",
+ "input_sha256": "333f8e841216a79121e0e96a2f534d4fce5bb1e943494171404384c11807f12c",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "共有 Kiro Crew: チームで同じメモリ・スキル・スケジュールを共有し、アイデンティティと推論予算で統制",
+  "en": "Shared Kiro Crew: A team shares one crew's memory, skills and schedules, governed by a crew identity and inference budget"
+ },
+ "summary": {
+  "ja": "Kiro Crew をチームで共有できるようになった。共有クルーでは、メモリ、スキル、スケジュール、webhook、接続ツールとその権限、アイデンティティ、推論予算、すべてのセッションを全員が共有する。リクエスト、修正、承認は行った人に記録され、個人の作業と非公開の会話は共有クルーに流れない。クルーは自分の修正から作ったスキルをファイルとして保持し、誰でも編集や廃止ができる。設定は AWS アカウント内の Kiro コンソールで、クルーのアイデンティティと推論予算を作り、アクセスできるユーザーを選ぶ。クルーが境界で、共有された全員が同じアクセスを持ち、承認や停止も誰でも行える。ガバナンス制御は近日対応とされる。",
+  "en": "Kiro Crew can now be shared by a team. In a shared crew everyone uses the same memory, skills, schedules, webhooks, connected tools and permissions, identity, inference budget and every session. Requests, corrections and approvals are recorded against the person who made them, while personal work and private conversations do not flow into the shared crew. The crew keeps what it learns as skill files that anyone can edit or retire. Setup is from the Kiro console in your AWS account: create the crew's identity and inference budget and choose which users can access it. The crew is the boundary, everyone it is shared with has the same access and anyone can approve or stop work, and governance controls are said to be coming soon."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro Crew を共有でき、チーム全員がメモリ、スキル、スケジュール、webhook、ツールの権限、アイデンティティ、推論予算、セッションを共有する。依頼、修正、承認は行った人に記録される。",
+    "en": "A Kiro Crew can be shared: the team uses the same memory, skills, schedules, webhooks, tool permissions, identity, inference budget and sessions, and each request, correction and approval is recorded against its author."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "設定は AWS アカウント内の Kiro コンソールで、クルーのアイデンティティと推論予算を作り、アクセスするユーザーを選ぶ。",
+    "en": "Setup is in the Kiro console in your AWS account: create the crew identity and inference budget and choose the users who can access it."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "クルーが境界で、共有された全員が同じアクセスを持ち、承認や停止も誰でもできる。端末や root のアクセスは誰にもない。異なるアクセスが必要なら別のクルーを使う。",
+    "en": "The crew is the boundary: everyone has the same access, anyone can approve or stop work, and nobody gets terminal or root access. Use separate crews for different access."
+   },
+   "claim_ids": [
+    "constraints-1",
+    "constraints-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ガバナンス制御は共有クルーでは近日対応とされ、現時点では未対応。スキルは編集できるファイルで、作成を自動にするか承認制にするか選べる。",
+    "en": "Governance controls for shared crews are said to be coming soon and are not yet supported. Skills are editable files and creation can be automatic or approval-gated."
+   },
+   "claim_ids": [
+    "constraints-3",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "クルー内では承認権限を役割別に分けられないため、権限を最小にし、機密性の異なる作業は別のクルーに分ける運用が必要になりうる。",
+    "en": "Approval cannot be split by role within a crew, so teams may need minimal crew permissions and separate crews for work of differing sensitivity."
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e4",
+   "quote": "Your team can now share one crew with the same memory, skills, and schedules."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "everyone uses the same memory, skills, schedules, and webhooks"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "the retry comment becomes a skill the first time someone leaves it"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "Each skill is a file. Anyone on the team can open it, read what the crew learned, and change it, or retire it"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "let the crew create and update skills on its own, or require approval first"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Memory is stored on the crew’s disk in a SQLite database with embeddings"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Memory and skills are exportable"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "the crew reviews every pull request against what the team has decided"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "It can comment and request changes. It can’t approve or merge."
+  },
+  {
+   "ref_id": "e50",
+   "quote": "People decide what gets approved and merged."
+  },
+  {
+   "ref_id": "e52",
+   "quote": "A shared crew gives admins one place to set its identity, budget, and access."
+  },
+  {
+   "ref_id": "e53",
+   "quote": "from the Kiro console in your AWS account"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "for the crew and set its inference budget"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "Assign that identity to any crew you deploy in your account."
+  },
+  {
+   "ref_id": "e56",
+   "quote": "in your organization can access the crew"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "The crews shared with them appear in their Kiro Crew app, with nothing for them to configure."
+  },
+  {
+   "ref_id": "e58",
+   "quote": "Everyone the crew is shared with has the same access."
+  },
+  {
+   "ref_id": "e59",
+   "quote": "it doesn’t override your repository’s approval rules"
+  },
+  {
+   "ref_id": "e60",
+   "quote": "A shared crew will soon support the same governance controls available in Kiro."
+  },
+  {
+   "ref_id": "e62",
+   "quote": "Kiro Crew is open source, including its team features."
+  },
+  {
+   "ref_id": "e64",
+   "quote": "You manage its updates and backups."
+  },
+  {
+   "ref_id": "e65",
+   "quote": "Run Kiro, Claude Code, Codex, or another [supported coding agent]"
+  },
+  {
+   "ref_id": "e68",
+   "quote": "Teammates work with the crew from the Kiro Crew desktop app"
+  },
+  {
+   "ref_id": "e70",
+   "quote": "Pick one responsibility your team explains over and over"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チーム全体で共有 Kiro Crew を設定できるようになった。共有クルーでは、メモリ、スキル、スケジュール、webhook に加え、接続ツールとその権限、アイデンティティ、推論予算、そしてすべてのセッションを全員が共有する。共有された人は誰でも作業を依頼し、方針を修正し、結果をレビューできる。",
+     "en": "A shared Kiro Crew can now be set up for a whole team. In it everyone uses the same memory, skills, schedules and webhooks, and also shares the connected tools and their permissions, the identity, the inference budget and every session. Anyone it is shared with can give it work, correct its approach or review its results."
+    },
+    "evidence_refs": [
+     "e4",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "すべてのリクエスト、修正、承認は行った人に対して記録され、誰が作業を割り当て、誰が方向を変えたかを確認できる。個人の作業は別で、開発者は自分のエージェントを個人作業に使い続け、非公開の会話は共有クルーに流れない。",
+     "en": "Every request, correction and approval is recorded against the person who made it, so you can see who assigned the work and who changed its direction. Personal work stays separate: developers keep their own agents for individual tasks and private conversations do not flow into the shared crew."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クルーは作業とフィードバックからスキルを作成、更新する。各スキルはファイルで、チームの誰でも開いて読み、変更や廃止ができる。スキルについては、クルーが自動で作成・更新するか、先に承認を必須にするかを選べる。",
+     "en": "The crew creates and updates skills from its work and feedback. Each skill is a file that anyone on the team can open, read, change or retire, and for skills you can choose to let the crew create and update them on its own or require approval first."
+    },
+    "evidence_refs": [
+     "e33",
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリは学習した時点ですぐ反映される。メモリはクルーのディスク上の SQLite データベース(埋め込み付き)に保存され、確認、バックアップ、エクスポートができる。メモリとスキルはエクスポートでき、個人のクルーから共有クルーへ、または共有クルー間で移せる。",
+     "en": "Memory takes effect as soon as the crew learns something. It is stored on the crew's disk in a SQLite database with embeddings and can be inspected, backed up and exported, and memory and skills are exportable between a personal crew and a shared crew or between shared crews."
+    },
+    "evidence_refs": [
+     "e35",
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "共有クルーには webhook とスケジュールで起動する継続的な責任を与えられる。例として、コードレビュー用クルーは各プル リクエストをチームの決定に照らして確認し、コメントと変更依頼はできるが承認とマージはできない。人が承認とマージを決める。",
+     "en": "A shared crew can be given a continuing job started by webhooks and schedules. For example a code review crew checks each pull request against what the team decided and can comment and request changes but not approve or merge, and people decide what gets approved and merged."
+    },
+    "evidence_refs": [
+     "e41",
+     "e43",
+     "e50"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew はチーム機能も含めてオープンソースで、利用者が選んだインフラで実行でき、更新とバックアップは利用者が管理する。Kiro、Claude Code、Codex などの対応するコーディングエージェントをクルーの下で動かせ、共有メモリ、スキル、スケジュールは同じまま保たれる。",
+     "en": "Kiro Crew is open source including its team features and can run on infrastructure you choose, with updates and backups managed by you. Kiro, Claude Code, Codex or another supported coding agent can run under the crew while shared memory, skills and schedules stay the same."
+    },
+    "evidence_refs": [
+     "e62",
+     "e64",
+     "e65"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "共有クルーは AWS アカウント内の Kiro コンソールから設定する。クルーのアイデンティティを作って推論予算を設定し、そのアイデンティティを自分のアカウントにデプロイしたクルーに割り当て、アクセスできる組織内のユーザーを選ぶ。",
+     "en": "A shared crew is set up from the Kiro console in your AWS account: create an identity for the crew and set its inference budget, assign that identity to any crew you deploy in your account, and choose which users in your organization can access it."
+    },
+    "evidence_refs": [
+     "e53",
+     "e54",
+     "e55",
+     "e56"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事の例として、レビューで指摘した再試行の規則がスキルになり、別の開発者が別のクライアントを依頼したときに自動で適用される。オンコールの引き継ぎでは、次の担当者が前の担当者が調べた内容を引き継ぐ。ほかに依存関係の更新、アラートの調査、フィードバックの仕分けを行うクルーが挙げられている。",
+     "en": "In the post's examples, a retry rule raised in a review becomes a skill that is applied automatically when another developer asks for a different client, and an on-call engineer inherits what the previous shift ruled out. It also lists crews for dependency updates, alert investigation and feedback triage."
+    },
+    "evidence_refs": [
+     "e14",
+     "e41",
+     "e43"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理者は AWS アカウント内の Kiro コンソールで、(1) クルーのアイデンティティを作り推論予算を設定する、(2) そのアイデンティティを、アカウントにデプロイする任意のクルーに割り当てる、(3) クルーにアクセスできる組織内のユーザーを選ぶ(公式の手順)。",
+     "en": "Admins, in the Kiro console in your AWS account, (1) create an identity for the crew and set its inference budget, (2) assign that identity to any crew they deploy in the account and (3) choose which users in the organization can access the crew (official steps)."
+    },
+    "evidence_refs": [
+     "e53",
+     "e54",
+     "e55",
+     "e56"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チームメンバーは Kiro のログインでサインインし、共有されたクルーが Kiro Crew アプリに表示される。メンバー側の設定は不要。",
+     "en": "Teammates sign in with their Kiro login and the crews shared with them appear in their Kiro Crew app, with nothing for them to configure."
+    },
+    "evidence_refs": [
+     "e57"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事は、チームが何度も説明している責任(レビューのルール、リリース手順、忘れられるテストなど)を 1 つ選び、共有クルーに任せ、間違えたら修正することから始めるよう勧める。",
+     "en": "The post suggests starting with one responsibility the team explains repeatedly, such as a review rule, a release step or a commonly forgotten test, giving it to a shared crew and correcting it when it is wrong."
+    },
+    "evidence_refs": [
+     "e70"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "共有クルーを設定するのは AWS アカウントで Kiro コンソールを使う管理者。共有されたユーザーは Kiro のログインでサインインする。",
+     "en": "Setup is done by admins using the Kiro console in an AWS account, and shared users sign in with their Kiro login."
+    },
+    "evidence_refs": [
+     "e53",
+     "e57"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クルーが境界であり、共有された全員が同じアクセスを持つ。誰でも作業を指示し、アクションを承認し、セッションを開始・停止できる。クルーが動くマシンの端末や root のアクセスは誰も持たない。異なるアクセスが必要な 2 つのグループには、共有クルーを 2 つ運用し、それぞれが独自のメモリを持つ。",
+     "en": "The crew is the boundary: everyone it is shared with has the same access, and anyone can direct its work, approve its actions and start or stop a session. Nobody gets terminal or root access to the machine the crew runs on. When two groups need different access, run two shared crews, each with its own memory."
+    },
+    "evidence_refs": [
+     "e58"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クルーには GitHub や Jira などに専用のアカウントを持たせ、権限は役割に限定する。クルーは起動した人ではなく自分自身として動く。チームメンバーにクルーへのアクセスを与えても、クルーがそれらのシステムでできることは広がらず、リポジトリの承認ルールも覆らない。",
+     "en": "The crew can have its own account in systems such as GitHub and Jira with permissions scoped to its job, and it acts as itself rather than as whoever started the task. Giving a teammate access to the crew does not escalate what the crew can do there and does not override the repository's approval rules."
+    },
+    "evidence_refs": [
+     "e59",
+     "e58"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ガバナンス制御は、共有クルーで Kiro と同じものに近日対応するとされ、現時点では未対応である。他のエージェントハーネスを使う場合は、そのハーネスで使えるガバナンス制御が使われる。",
+     "en": "Governance controls like those in Kiro are said to be coming soon for shared crews, so they are not yet supported, and with another agent harness the controls available in that harness are used."
+    },
+    "evidence_refs": [
+     "e60"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew のデスクトップアプリ、Kiro CLI、モバイルアプリ、Web、Slack、Discord のチャンネルからクルーを利用できる。クルーのスキルは他のエージェントでも使えるようにエクスポートでき、ツールは MCP サーバーや API で接続できる。",
+     "en": "The crew can be used from the Kiro Crew desktop app, Kiro CLI, the mobile apps, the web and Slack and Discord channels, and its skills can be exported for use with other agents, with tools connected through MCP servers or APIs."
+    },
+    "evidence_refs": [
+     "e68",
+     "e62"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "共有クルーには管理者がアイデンティティ、予算、アクセスを設定する場所が 1 つある。クルーの推論予算は個々のユーザーの予算とは別で、クルーのポリシー、利用上限、テレメトリの送信先も管理者が制御する。",
+     "en": "A shared crew gives admins one place to set its identity, budget and access; each crew has its own policies, usage limits and an inference budget separate from individual users' budgets, and admins control which telemetry the crew sends."
+    },
+    "evidence_refs": [
+     "e52",
+     "e60"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "同じクルーの全員が承認や停止を行えるため、承認が役割別に分かれず、クルーに与える権限を最小限にし、機密性の異なる作業は別のクルーに分ける運用が必要になる可能性がある。",
+     "en": "Because everyone in a crew can approve and stop work, approval is not role-based within a crew, so teams may need to minimize the crew's permissions and split work with different sensitivity into separate crews."
+    },
+    "evidence_refs": [
+     "e58",
+     "e59"
+    ],
+    "basis": "Basis: e58 says everyone the crew is shared with has the same access and anyone can approve, and tells teams needing different access to run separate crews, and e59 says to scope the crew's permissions to its job. Premise: the team has members with different permissions or work with different sensitivity. Reasoning: approval authority cannot be differentiated inside a crew. Scope: teams operating a shared crew. Unverified: whether approvals can be narrowed by a setting is not stated.",
+    "basis_i18n": {
+     "ja": "根拠: e58 は共有された全員が同じアクセスを持ち誰でも承認できると述べ、異なるアクセスが必要なら別のクルーを使うよう述べる。e59 はクルーの権限を役割に限定するよう述べる。前提: チーム内に権限の異なるメンバーまたは機密度の異なる作業がある。推論: クルー内では承認権限の差を付けられない。適用範囲: 共有クルーを運用するチーム。未確認: 承認を絞る設定の有無は記事にない。",
+     "en": "Basis: e58 says everyone the crew is shared with has the same access and anyone can approve, and tells teams needing different access to run separate crews, and e59 says to scope the crew's permissions to its job. Premise: the team has members with different permissions or work with different sensitivity. Reasoning: approval authority cannot be differentiated inside a crew. Scope: teams operating a shared crew. Unverified: whether approvals can be narrowed by a setting is not stated."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "共有クルーを使えるプラン、料金、共有できるユーザー数の上限は記事に書かれていない。",
+     "en": "The plans that include shared crews, their pricing and any limit on the number of users are not stated in the post."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Kiro のガバナンス制御に近日対応するとされる時期と対象範囲は記事に書かれていない。",
+     "en": "The timing and scope of the governance controls said to be coming soon are not stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、製品区分、カテゴリ、正規 URL といった記事のメタデータで、技術的な内容を含まない。",
+    "en": "Publication date, authors, product tag, category and canonical URL are article metadata with no technical content."
+   }
+  },
+  {
+   "unit_ids": [
+    "u8",
+    "u9",
+    "u10"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "個人のエージェントに学習内容が閉じてしまう課題を描く導入の物語で、仕様や条件を含まない。bot の限界は specific_changes の共有範囲で扱った。",
+    "en": "An introductory story about lessons staying inside one person's agent; no specification or condition. The limitation it describes is addressed by the shared scope in specific_changes."
+   }
+  },
+  {
+   "unit_ids": [
+    "u14",
+    "u15",
+    "u26",
+    "u27",
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "共有クルーがスキルを作り別の開発者やオンコール担当に引き継ぐ過程の物語とデモの説明で、仕様の条件は specific_changes と use_cases に含めた。デモの数値は例示である。",
+    "en": "A narrative and an interactive demo description of a crew turning a correction into a skill and handing it over; the conditions are in specific_changes and use_cases, and the demo figures are illustrative."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u17",
+    "u19",
+    "u20",
+    "u21",
+    "u22",
+    "u23",
+    "u24",
+    "u25"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "物語の中でクルーが作る例示のスキルファイル(再試行の規則)で、製品の仕様ではなく架空のシナリオの内容である。",
+    "en": "An example skill file (retry rules) created in the story; it is fictional scenario content, not product behavior."
+   }
+  },
+  {
+   "unit_ids": [
+    "u33",
+    "u36"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "クルーに質問できるという例と、他のツールとの違いの説明で、操作や条件を含まない。個人クルーとの分離は specific_changes に含めた。",
+    "en": "A sample question to the crew and a contrast with other tools; no action or condition. The separation from personal crews is in specific_changes."
+   }
+  },
+  {
+   "unit_ids": [
+    "u39",
+    "u40",
+    "u41",
+    "u42",
+    "u43",
+    "u44",
+    "u45",
+    "u46",
+    "u47"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "チームが始められるクルーの例の一覧と、コード以外の使い方の説明で、各例は use_cases の例示に含めた。人が承認とマージを決めるという条件は specific_changes に含めた。",
+    "en": "A list of example crews and non-code uses; examples are summarized in use_cases and the condition that people decide approval and merge is in specific_changes."
+   }
+  },
+  {
+   "unit_ids": [
+    "u49",
+    "u50"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "管理設定の導入文と手順の見出しで、手順そのものは how_to_use に含めた。",
+    "en": "A lead-in to the admin settings and its step heading; the steps are in how_to_use."
+   }
+  },
+  {
+   "unit_ids": [
+    "u59",
+    "u60",
+    "u61",
+    "u62",
+    "u63",
+    "u64",
+    "u65"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "オープンソースとして動かせる環境の一覧で、主な条件は specific_changes と compatibility に含めた。",
+    "en": "A list of environment options for the open-source setup; the main conditions are in specific_changes and compatibility."
+   }
+  },
+  {
+   "unit_ids": [
+    "u67",
+    "u68"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "始め方の助言とリンクで、助言は how_to_use に含めた。",
+    "en": "Starting advice and a link; the advice is in how_to_use."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "全チャンクを通して1つの分析にまとめた。",
+    "en": "All chunks were analyzed and merged in one integration pass."
+   }
+  }
+ }
+}

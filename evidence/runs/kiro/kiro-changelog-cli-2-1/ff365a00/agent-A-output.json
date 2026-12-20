@@ -1,0 +1,444 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-1",
+ "input_sha256": "cef3a426bab99c4baecdb3a5f2efdde44e4aba01b3e91d74b4a4cb6bf70974f0",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.1: Real-time shell streaming, on-demand MCP Tool Search and skills as slash commands",
+  "ja": "Kiro CLI 2.1: シェル出力のリアルタイム表示、MCP ツールのオンデマンド読み込み、スキルのスラッシュコマンド化"
+ },
+ "summary": {
+  "ja": "バージョン 2.1 では、シェル出力が1行ずつストリーミングされ、MCP ツールをオンデマンドで読み込む Tool Search(`kiro-cli settings toolSearch.enabled true` で有効化)が追加され、`.kiro/skills/` のスキルがスラッシュコマンドとして使えるようになりました。リモート環境向けのデバイスフローによるサインインと RHEL への対応も加わりました。危険なシェルコマンドは承認を求めず `denyByDefault` に従うようになりました。パッチ 2.1.1 の日付はエントリ内で一致していません(2026-04-25 と 2026-04-24)。",
+  "en": "Version 2.1 streams shell output line by line, adds opt-in Tool Search that loads MCP tools on demand (turned on with `kiro-cli settings toolSearch.enabled true`), and makes skills in `.kiro/skills/` available as slash commands. It also adds device flow sign-in for remote environments and RHEL support. Dangerous shell commands now respect `denyByDefault` instead of prompting for approval. The patch 2.1.1 date differs inside the entry (2026-04-25 versus 2026-04-24)."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "シェル出力はコマンドの実行中に1行ずつストリーミングされます。",
+    "en": "Shell output now streams line by line while the command runs."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Tool Search は MCP ツールをオンデマンドで読み込み、`kiro-cli settings toolSearch.enabled true` で有効になります。",
+    "en": "Tool Search loads MCP tools on demand and is turned on with `kiro-cli settings toolSearch.enabled true`."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`.kiro/skills/` のスキルを `/skill-name` のスラッシュコマンドとして呼び出せます。",
+    "en": "Skills in `.kiro/skills/` can be invoked as `/skill-name` slash commands."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "危険なシェルコマンドは承認を求めず `denyByDefault` に従うようになりました。",
+    "en": "Dangerous shell commands now respect `denyByDefault` instead of prompting for approval."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "デバイスフローのサインインは、SSH セッション、コンテナ、クラウドワークスペースでポート転送なしに使えます。",
+    "en": "Device flow sign-in works from SSH sessions, containers and cloud workspaces without port forwarding."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "Tool Search loads MCP tools on demand so your context window stays clear"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Shell command output now streams to the terminal line by line as it runs, instead of buffering until the process completes"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Enable it with `kiro-cli settings toolSearch.enabled true`"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Skills defined in `.kiro/skills/` are now available as `/skill-name` slash commands"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "from SSH sessions, containers, and cloud workspaces without port forwarding. The CLI displays a URL and one-time code you enter in any browser — same flow as Builder ID and IAM Identity Center"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "now runs on **Red Hat Enterprise Linux (RHEL)**"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "preventing UI lag during verbose builds or log tails"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "`NO_COLOR` is respected"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "The agent now knows your working directory and OS automatically in all sessions"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "index automatically when you start a session or switch agents"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "Dangerous shell commands now correctly respect the `denyByDefault` setting instead of prompting for approval"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Slash-prefixed input is no longer truncated when sent to the model"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Queued `!` commands during processing are now rejected instead of being sent as literal text"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Tool approval prompts now match the correct subagent"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "Your model choice is now preserved when switching between agents"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Diff output now shows correctly when `trust-all-tools` is active"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "Interactive `!command` now receives user input correctly"
+  },
+  {
+   "ref_id": "e7",
+   "quote": "Latest patch: 2.1.1, 2026-04-25 (UTC)"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "### Patch 2.1.1 (2026-04-24, UTC)"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Stability fixes and improvements"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "シェルコマンドの出力は、プロセスの完了までバッファされるのではなく、実行中に1行ずつ端末へストリーミングされるようになりました。",
+     "en": "Shell command output now streams to the terminal line by line while the command runs, instead of being buffered until the process completes."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Tool Search は MCP ツールをオンデマンドで読み込み、コンテキストウィンドウを圧迫しないようにします。有効化するには `kiro-cli settings toolSearch.enabled true` を使います。",
+     "en": "Tool Search loads MCP tools on demand so the context window stays clear. It is turned on with `kiro-cli settings toolSearch.enabled true`."
+    },
+    "evidence_refs": [
+     "e9",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`.kiro/skills/` に定義したスキルを `/skill-name` というスラッシュコマンドとして呼び出せるようになりました。",
+     "en": "Skills defined in `.kiro/skills/` can now be invoked as `/skill-name` slash commands."
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デバイスフローによるサインインが、SSH セッション、コンテナ、クラウドワークスペースでポート転送なしに使えます。CLI が URL とワンタイムコードを表示し、任意のブラウザーで入力します。",
+     "en": "Device flow sign-in works from SSH sessions, containers and cloud workspaces without port forwarding. The CLI shows a URL and a one-time code that you enter in any browser."
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro CLI のターミナル UI が Red Hat Enterprise Linux (RHEL) で動作するようになりました。",
+     "en": "The terminal UI of Kiro CLI now runs on Red Hat Enterprise Linux (RHEL)."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントはすべてのセッションで作業ディレクトリと OS を自動的に把握するようになりました。エージェントが定義したナレッジベースは、セッションの開始時やエージェントの切り替え時に自動でインデックスされます。",
+     "en": "The agent now knows your working directory and OS automatically in all sessions. Agent-defined knowledge bases are indexed automatically when you start a session or switch agents."
+    },
+    "evidence_refs": [
+     "e28",
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "表示の改善: 出力が多いシェルコマンドでも、詳細なビルドやログの追跡中に UI が遅延しなくなりました。ターミナル UI のテーマ処理で `NO_COLOR` が尊重されます。",
+     "en": "Rendering improvements: large shell output no longer lags the UI during verbose builds or log tails, and `NO_COLOR` is respected in the terminal UI theme handling."
+    },
+    "evidence_refs": [
+     "e24",
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "入力と承認まわりの修正: スラッシュで始まる入力がモデルへの送信時に切り詰められなくなり、処理中にキューへ入れた `!` コマンドはリテラルテキストとして送られず拒否されるようになりました。ツール承認のプロンプトは正しいサブエージェントに対応し、エージェント切り替え時もモデルの選択が保持され、`trust-all-tools` の有効時も差分出力が正しく表示され、対話型の `!command` プログラムはユーザー入力を受け取れます。",
+     "en": "Fixes to input and approval handling: slash-prefixed input is no longer truncated when sent to the model, queued `!` commands are rejected instead of being sent as literal text, tool approval prompts now match the correct subagent, the model choice is kept when switching agents, diff output shows correctly under `trust-all-tools`, and interactive `!command` programs receive user input."
+    },
+    "evidence_refs": [
+     "e35",
+     "e37",
+     "e38",
+     "e39",
+     "e40",
+     "e41"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.1.1 は、安定性の修正と改善とだけ説明されています。",
+     "en": "Patch 2.1.1 is described only as stability fixes and improvements."
+    },
+    "evidence_refs": [
+     "e44"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デバイスフローは、Builder ID および IAM Identity Center のサインインと同じ流れと説明されています。リモート環境でも IAM Identity Center の利用者は同じ流れでサインインできます。",
+     "en": "The device flow is described as the same flow used for Builder ID and IAM Identity Center sign-in, so users who sign in through IAM Identity Center see a familiar flow on remote hosts."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "出力のストリーミングにより、長時間のビルド、テストスイート、デプロイを実行中に追跡し、問題を早く見つけられる可能性があります。",
+     "en": "Streaming output may let you follow long builds, test suites and deployments as they run and catch problems earlier."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "The entry names builds, test suites and deployments as examples of long-running commands that now show progress as the output streams; how much earlier problems are caught was not measured.",
+    "basis_i18n": {
+     "ja": "エントリは、ビルド、テストスイート、デプロイを長時間コマンドの例として挙げ、出力のストリーミングで進行状況が見えると説明しています。問題をどれだけ早く見つけられるかは計測されていません。",
+     "en": "The entry names builds, test suites and deployments as examples of long-running commands that now show progress as the output streams; how much earlier problems are caught was not measured."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "多くの MCP サーバーを設定している環境で Tool Search を使うには、`kiro-cli settings toolSearch.enabled true` を実行します。",
+     "en": "To use Tool Search with many MCP servers, run `kiro-cli settings toolSearch.enabled true`."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`.kiro/skills/` のスキルを呼び出すには、`/` に続けてスキル名を入力します。",
+     "en": "To invoke a skill from `.kiro/skills/`, type `/` followed by the skill name."
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Tool Search は、上記の設定で有効にした場合にのみ適用されます。スキルのスラッシュコマンドは `.kiro/skills/` のスキルが対象です。",
+     "en": "Tool Search applies only after you turn it on with the setting shown above. Skill slash commands apply to skills in `.kiro/skills/`."
+    },
+    "evidence_refs": [
+     "e15",
+     "e18"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エントリはパッチ 2.1.1 の日付を2つ示しています。ヘッダーでは 2026-04-25、パッチの見出しでは 2026-04-24 です。",
+     "en": "The entry gives two dates for patch 2.1.1: the header says 2026-04-25 and the patch heading says 2026-04-24."
+    },
+    "evidence_refs": [
+     "e7",
+     "e43"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存の Linux ディストリビューション、macOS、Windows に加えて、ターミナル UI が RHEL でも動作するようになりました。",
+     "en": "Besides existing Linux distributions, macOS and Windows, the terminal UI now also runs on RHEL."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "危険なシェルコマンドは、承認を求めるのではなく `denyByDefault` 設定に従うようになりました。この設定がとりうる値や既定値はエントリに記載されていません。",
+     "en": "Dangerous shell commands now respect the `denyByDefault` setting instead of prompting for approval. The entry does not say which values of the setting exist or what its default is."
+    },
+    "evidence_refs": [
+     "e31"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "パッチ 2.1.1 の2つの日付が異なる理由は、エントリに記載されていません。",
+     "en": "The entry does not explain why the two dates of patch 2.1.1 differ."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These header lines only state the product, version number, release date, latest patch date and canonical address of the entry. They carry no behavior change for users.",
+    "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、最新パッチの日付、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u12",
+    "u15"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These three lines are embedded video links with no text of their own. The change each video illustrates is analyzed from its section text.",
+    "ja": "この3行は埋め込み動画へのリンクだけで、独自の説明文を持ちません。各動画が示す変更は、各セクションの本文から分析しています。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u24",
+    "u25"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These two items describe how nested Markdown formatting and wide tables are drawn in the terminal. They change display only and do not change behavior or settings.",
+    "ja": "この2項目は、入れ子の Markdown 書式や幅の広い表の端末上の描画に関するもので、表示のみが変わり、挙動や設定は変わりません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u30",
+    "u31",
+    "u32",
+    "u34"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These fixes concern the session title length in the resume picker, multiline history entries, the prompt hint and paste splitting. They are small interaction corrections with no setting or migration step.",
+    "ja": "これらの修正は、再開ピッカーのセッション名の長さ、複数行入力の履歴、プロンプトのヒント、貼り付け時の分割に関するもので、設定や移行手順を伴わない小さな操作性の補正です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

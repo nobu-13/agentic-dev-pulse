@@ -1,0 +1,860 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-52",
+ "input_sha256": "f0cc9f20cc284b0ff720406cfa421000ebdc869c9a5d367b1a995b971a545745",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-ffc07710988b-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.52: Context overflow recovery for long sessions, user-initiated session migration and hook auto-migration",
+  "ja": "Kiro IDE 1.0.52: 長いセッションのコンテキスト超過からの回復、利用者主導のセッション移行、hooks の自動移行"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.52 stops long sessions crashing with `Context limit exceeded` errors through a multi-level summarization fallback, makes session migration user-initiated with file checkpoints preserved, and migrates legacy hooks to the v1 JSON format on activation (incompatible shell commands are skipped). The agent now asks before reading or writing files outside the workspace, command isolation on Windows and macOS is stricter, and many permissions, MCP, steering and terminal issues are fixed.",
+  "ja": "Kiro IDE 1.0.52 では、多段階の要約によるフォールバックにより、長いセッションが `Context limit exceeded` エラーでクラッシュしなくなり、セッションの移行は利用者主導でファイルのチェックポイントが保持され、旧形式の hooks は有効化時に v1 の JSON 形式へ移行される(互換性のないシェルコマンドはスキップ)。エージェントはワークスペースの外のファイルを読み書きする前に確認を求め、Windows と macOS のコマンドの分離が厳格になり、権限、MCP、steering、ターミナルの多くの問題が修正された。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Long sessions no longer crash with `Context limit exceeded` errors thanks to a multi-level summarization fallback, and several compaction bugs are fixed.",
+    "ja": "多段階の要約によるフォールバックで、長いセッションが `Context limit exceeded` エラーでクラッシュしなくなり、圧縮に関する複数の不具合も修正された。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Session migration is user-initiated with file checkpoints preserved, and legacy hooks migrate to the v1 JSON format on activation with incompatible shell commands skipped.",
+    "ja": "セッションの移行は利用者主導でファイルのチェックポイントが保持され、旧形式の hooks は有効化時に v1 の JSON 形式へ移行され、互換性のないシェルコマンドはスキップされる。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Check the hooks tree view for hooks that did not migrate.",
+    "ja": "移行されなかった hooks がないか、hooks のツリービューで確認するとよい。"
+   },
+   "claim_ids": [
+    "how-to-use-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The agent asks before reading or writing files outside your workspace, and command isolation on Windows and macOS is stricter.",
+    "ja": "エージェントはワークスペースの外のファイルを読み書きする前に確認を求め、Windows と macOS のコマンドの分離が厳格になった。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Terminal commands are no longer killed after 30 seconds of silence while still running, which affected `npm install`.",
+    "ja": "まだ実行中のターミナルコマンドが、30秒間出力がないだけで強制終了されなくなった。`npm install` に影響していた。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "Context limit exceeded"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Context &"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "system prompt"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "premature"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "compaction"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "duplicate"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "agent"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "large file"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "On-demand"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Session &"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "session"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "migration"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "migrated"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "migration not"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "Windows"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Incompatible shell commands are skipped"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "Hooks &"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "hooks"
+  },
+  {
+   "ref_id": "e60",
+   "quote": "PreTaskExec/Po"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "before reading or writing files outside your workspace"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "credential access controls"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Command Execution"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "agent commands"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "Java/Maven"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "agent commands failing on"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Terminal"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "**Terminal**"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "`npm install`"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Tool title in"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Filesystem"
+  },
+  {
+   "ref_id": "e61",
+   "quote": "Permissions &"
+  },
+  {
+   "ref_id": "e62",
+   "quote": "pending"
+  },
+  {
+   "ref_id": "e63",
+   "quote": "permission"
+  },
+  {
+   "ref_id": "e64",
+   "quote": "permission denial"
+  },
+  {
+   "ref_id": "e65",
+   "quote": "blanket deny"
+  },
+  {
+   "ref_id": "e66",
+   "quote": "`web_fetch`"
+  },
+  {
+   "ref_id": "e67",
+   "quote": "permission policy"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Chat input"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "chat submit"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "MCP"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "MCP &"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "MCP timeout"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "failed MCP"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "some MCP tool"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "missing"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "steering"
+  },
+  {
+   "ref_id": "e58",
+   "quote": "steering query"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "builtin"
+  },
+  {
+   "ref_id": "e73",
+   "quote": "builtin steering"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Agent Focus"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Sub-agent"
+  },
+  {
+   "ref_id": "e82",
+   "quote": "Agent Focus Mode"
+  },
+  {
+   "ref_id": "e83",
+   "quote": "queued"
+  },
+  {
+   "ref_id": "e84",
+   "quote": "projects with"
+  },
+  {
+   "ref_id": "e85",
+   "quote": "OS"
+  },
+  {
+   "ref_id": "e86",
+   "quote": "inability to"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "`kiroAgent.toolCardView`"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Welcome"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Task List"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Workspace"
+  },
+  {
+   "ref_id": "e78",
+   "quote": "Task List panel"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "Model"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "an issue"
+  },
+  {
+   "ref_id": "e68",
+   "quote": "UI & Chat"
+  },
+  {
+   "ref_id": "e70",
+   "quote": "context"
+  },
+  {
+   "ref_id": "e71",
+   "quote": "Kiro avatar"
+  },
+  {
+   "ref_id": "e72",
+   "quote": "cancel button"
+  },
+  {
+   "ref_id": "e74",
+   "quote": "Agent"
+  },
+  {
+   "ref_id": "e75",
+   "quote": "spec workflow"
+  },
+  {
+   "ref_id": "e76",
+   "quote": "clicking Run"
+  },
+  {
+   "ref_id": "e77",
+   "quote": "spec losing"
+  },
+  {
+   "ref_id": "e79",
+   "quote": "read-file"
+  },
+  {
+   "ref_id": "e80",
+   "quote": "read-file failing"
+  },
+  {
+   "ref_id": "e81",
+   "quote": "crash when"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "This release"
+  },
+  {
+   "ref_id": "e8",
+   "quote": "_Update"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "_Note: To get"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "長いセッションが `Context limit exceeded` エラーでクラッシュしなくなった。多段階の要約によるフォールバックが会話を継続させる。関連する圧縮の修正として、システムプロンプトが圧縮済みコンテキストに漏れなくなり、圧縮が早すぎるタイミングで起きなくなり、セッションタイトルが上書きされなくなり、長いセッションの再開で重複メッセージが出なくなり、エージェントの応答が誤って分割されなくなり、エージェントが明示的に要求した大きなファイルの読み取りが切り詰められなくなった。",
+     "en": "Long sessions no longer crash with `Context limit exceeded` errors: a multi-level summarization fallback keeps the conversation going. Related compaction fixes: the system prompt no longer leaks into compacted context, compaction no longer happens too early, it no longer overwrites the session title, resumed long sessions no longer show duplicate messages, agent responses are no longer split incorrectly, and large file reads are no longer truncated when the agent explicitly requested them."
+    },
+    "evidence_refs": [
+     "e12",
+     "e29",
+     "e30",
+     "e31",
+     "e32",
+     "e33",
+     "e34",
+     "e35"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションの移行は利用者が開始する操作になった。準備ができたときに以前の形式のセッションを移行でき、ファイルのチェックポイントが保持されるため、移行したセッションでも revert が使える。修正の対象は、ワークスペースハッシュの不一致と無通知の失敗、再試行可能なエラーで失敗せず劣化したセッションを黙って書き込む問題、移行したセッションが手動で再読み込みするまでサイドバーに出ない問題、欠けたタイムスタンプが補完されない問題、無関係なセッションの Windows ワークスペースパスが誤って保存される問題である。",
+     "en": "Session migration is now user-initiated: you migrate sessions from the previous format when you are ready, and file checkpoints are preserved so revert still works on migrated sessions. Fixes cover workspace-hash mismatches and silent failures, migration silently writing degraded sessions instead of failing with a retryable error, migrated sessions not appearing in the sidebar until a manual reload, missing timestamps not being backfilled, and Windows workspace paths stored incorrectly for unrelated sessions."
+    },
+    "evidence_refs": [
+     "e15",
+     "e38",
+     "e39",
+     "e40",
+     "e41",
+     "e42",
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "旧形式の hooks は、有効化時に v1 の JSON 形式へ移行され、ステータスを示すツリービューが表示される。互換性のないシェルコマンドはスキップされる。関連する修正として、複合シェルコマンドを含む hooks の移行に関する問題と、PreTaskExec と PostTaskExec の hook イベントが実行されない問題が修正された。",
+     "en": "Legacy hooks are migrated to the v1 JSON format on activation, with a tree view showing status, and incompatible shell commands are skipped. A related fix concerns hooks migration involving compound shell commands; PreTaskExec and PostTaskExec hook events now fire."
+    },
+    "evidence_refs": [
+     "e16",
+     "e55",
+     "e56",
+     "e60"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントは、ワークスペースの外のファイルを読み書きする前に確認を求めるようになり、プロジェクトをまたぐアクセスが見えるようになった。",
+     "en": "The agent now asks before reading or writing files outside your workspace, which gives visibility into cross-project access."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows と macOS のコマンド実行で、より厳格なパス処理、認証情報へのアクセス制御、ネットワークプロキシの強制による分離が改善された。Windows の修正として、エージェントのコマンドがユーザーのパッケージディレクトリ(.m2、.gradle、.cargo など)にアクセスでき、Java/Maven、Python pip、Node.js の fetch コマンドが再び動き、プロセス分離のためのシステムリソースが枯渇してもコマンドが失敗しなくなった。",
+     "en": "Command execution on Windows and macOS has improved isolation with stricter path handling, credential access controls and network proxy enforcement. Windows fixes: agent commands can reach user package directories (.m2, .gradle, .cargo and others), Java/Maven, Python pip and Node.js fetch commands run again, and commands no longer fail when system resources for process isolation are exhausted."
+    },
+    "evidence_refs": [
+     "e27",
+     "e44",
+     "e45",
+     "e46",
+     "e47"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ターミナルが、呼び出しごとに作成・破棄されるのではなくエージェントのコマンドをまたいで維持され、ターミナルパネルのちらつきがなくなった。まだ実行中のターミナルコマンドが、30秒間出力がないだけで強制終了されなくなった(`npm install` などの長時間のコマンドに影響していた)。",
+     "en": "Terminals now persist across agent commands instead of being created and destroyed per invocation, which removes flicker in the terminal panel. Terminal commands are no longer killed after 30 seconds of silence while still running (this affected `npm install` and other long-running commands)."
+    },
+    "evidence_refs": [
+     "e13",
+     "e36",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "権限: ファイルシステムのパスピッカーにより意図しない包括的な拒否ルールの作成を防ぎ、権限の確認にはヘッダーにツール名が表示され、Powers のカードにはサーバー、ツール、引数が表示される。修正として、エージェントがターン途中で停止したときに保留中のリクエストが消える問題、監督モードの承認が同じターンの後続のツール呼び出しに適用されない問題、画面を移動すると拒否の理由が消える問題、`web_fetch` の確認が誤ったリソースを表示する問題、権限ポリシーの読み込みエラーが利用者に見えない問題が解消された。",
+     "en": "Permissions: a filesystem path picker prevents accidental blanket deny rules, permission prompts show the tool name in the header and Powers cards show server, tool and arguments, and several fixes address pending requests disappearing when the agent stops mid-turn, supervised-mode approvals not applying to later tool calls in the same turn, denial reasons disappearing after navigating away, `web_fetch` prompts showing the wrong resource, and permission policy load errors not being visible."
+    },
+    "evidence_refs": [
+     "e19",
+     "e21",
+     "e61",
+     "e62",
+     "e63",
+     "e64",
+     "e65",
+     "e66",
+     "e67"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャット入力が有効なままになり、エージェントに保留中の権限リクエストがあるときや応答をストリーミング中でも、メッセージを入力してキューに入れられる。ストリーミング中にチャットの送信ボタンが無効になる問題も修正された。",
+     "en": "Chat input stays enabled, so you can type and queue messages while the agent has pending permission requests or is streaming a response; the chat submit button is no longer disabled during streaming."
+    },
+    "evidence_refs": [
+     "e14",
+     "e69"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP: 接続に失敗した MCP サーバーについて、設定ファイルへのリンクつきの通知が表示される。修正として、MCP のタイムアウトの設定ミスで無通知の失敗になる問題、失敗したサーバーが設定に変更がなくてもポーリングのたびに再接続する問題、一部の MCP ツールの応答がチャットで正しく表示されない問題、言語サーバーのバイナリがないときに縮退動作せず強制終了する問題が解消された。",
+     "en": "MCP: failed MCP server connections now show a visible notification with a link to the config file. Fixes cover an MCP timeout misconfiguration causing silent failure, failed servers reconnecting on every poll even when the configuration was unchanged, some MCP tool responses not rendering in chat, and a missing language-server binary causing a hard crash instead of graceful degradation."
+    },
+    "evidence_refs": [
+     "e22",
+     "e48",
+     "e49",
+     "e50",
+     "e51",
+     "e52"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "steering の修正: steering ルールのせいでモデルが、無視すべき注入されたルールに応答してしまう問題が解消され、コロンを含むクエリが正しく分割されて `file:path` のような参照が動作し、常に含まれるファイルについて組み込みの steering の内容と `Included Steering` カードが表示され、組み込みの steering ドキュメントをクリックしても `Unable to resolve resource` エラーが出なくなった。",
+     "en": "Steering fixes: steering rules no longer cause the model to respond to injected rules instead of ignoring them, queries with colons are split correctly so references like `file:path` work, built-in steering content and the `Included Steering` card appear for always-included files, and built-in steering documents no longer trigger `Unable to resolve resource` errors when clicked."
+    },
+    "evidence_refs": [
+     "e57",
+     "e58",
+     "e59",
+     "e73"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus Mode に、プロジェクトの動作、通知の設定、セッションの扱いを設定する Settings ペインが加わり、Add Project ダイアログで複数のフォルダを一度に選択できる。サブエージェントのカード、応答、名前がリアルタイムでチャットに表示される。修正として、セッションが削除または完了したときにキュー中のセッションが止まる問題、セッションのないプロジェクトが非表示になる問題、OS の通知が他の操作を妨げる問題が解消された。",
+     "en": "Agent Focus Mode adds a Settings pane for project behavior, notification preferences and session handling, and you can select multiple folders at once in the Add Project dialog. Sub-agent cards, responses and names appear in chat in realtime. Fixes cover queued sessions getting stuck when a session was deleted or completed, projects with no sessions being hidden, and OS notifications interfering with other flows."
+    },
+    "evidence_refs": [
+     "e18",
+     "e23",
+     "e82",
+     "e83",
+     "e84",
+     "e85",
+     "e86"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiroAgent.toolCardView` の設定で、ツール呼び出しカードをチャットで展開または折りたたんだままにできる。Task List パネルの更新は、ターン終了時だけでなく、エージェントの作業中にリアルタイムで流れる。更新後に複数ページのウェルカム画面が表示される。ワークスペースの検索とインデックス作成がメモリ使用を減らし、大規模なコードベースでのクラッシュが減る。",
+     "en": "The `kiroAgent.toolCardView` setting keeps tool invocation cards expanded or collapsed in chat. Task List panel updates stream in realtime as the agent works instead of only at turn end. A multi-page welcome screen appears after updating. Workspace search and indexing use less memory, which reduces crashes on large codebases."
+    },
+    "evidence_refs": [
+     "e20",
+     "e24",
+     "e25",
+     "e26",
+     "e78"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "モデルのルーティングの修正: 長いセッションが圧縮された後に、選択したモデルが予期せず変わることがなくなった。",
+     "en": "Model routing fix: the selected model no longer changes unexpectedly after a long session is compacted."
+    },
+    "evidence_refs": [
+     "e53",
+     "e54"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "その他のチャットとエージェントの修正: コンテキスト参照タグがユーザーメッセージ内にインライン表示され、ツール呼び出しで始まるターンでも Kiro のアバターが表示され、セッションを開き直した後もキャンセルボタンが動作し、ワークスペースを開いていないときに spec ワークフローがクラッシュせず、コードレンズからの Run Task が動作し、spec がタスク実行中も添付ドキュメントのコンテキストを保ち、read-file が画像を正しく扱い、特殊な空白を含むパスも処理し、不正な `agentIgnoreFiles` の設定でクラッシュしなくなった。",
+     "en": "Other chat and agent fixes: context reference tags render inline in user messages, the Kiro avatar shows when a turn starts with tool calls, the cancel button works after reopening a session, the spec workflow no longer crashes with no workspace open, Run Task from code lens works, specs keep the context of attached documents, read-file renders images and handles paths with unusual whitespace, and a malformed `agentIgnoreFiles` setting no longer causes a crash."
+    },
+    "evidence_refs": [
+     "e68",
+     "e70",
+     "e71",
+     "e72",
+     "e74",
+     "e75",
+     "e76",
+     "e77",
+     "e79",
+     "e80",
+     "e81"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "概要は、長いセッションでの早すぎる要約と致命的なクラッシュの原因だったコンテキスト圧縮の問題が解決され、セッションの移行が利用者主導になってチェックポイントが保持され、hooks が旧形式から自動移行され、権限と MCP の信頼性の問題が修正されたと述べている。",
+     "en": "The overview states that context compaction issues behind premature summarization and fatal crashes on long sessions are resolved, session migration becomes user-initiated with checkpoints preserved, hooks auto-migrate from the legacy format, and permissions and MCP reliability issues are fixed."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このエントリには、2026年8月18日付の更新として、IDE の自動更新が再び有効になりバックグラウンドで自動的にダウンロードされるとの記載と、自動更新が段階的に展開されており最新の 1.0.x リリースは直接ダウンロードできるとする以前の注記がある。",
+     "en": "The entry carries an update dated August 18, 2026 saying that IDE auto-updates are enabled again and download automatically in the background, and an older note saying auto-updates were being rolled out gradually and that the latest 1.0.x release can be downloaded directly."
+    },
+    "evidence_refs": [
+     "e8",
+     "e9"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリはどの変更についても AWS サービスや AWS リソースを挙げておらず、AWS 開発への影響は述べられていない。コマンドの分離には認証情報へのアクセス制御とネットワークプロキシの強制が含まれるが、AWS の認証情報やエンドポイントが関係するかは述べられていない。",
+     "en": "The entry names no AWS service or AWS resource for any change, so no AWS development effect is stated. Command isolation covers credential access controls and network proxy enforcement, but the entry does not say whether AWS credentials or endpoints are involved."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "長いエージェントセッションや `npm install` のような長時間のコマンドを実行する開発者は、コンテキストの超過、圧縮の問題、30秒間出力がないことによるターミナルの強制終了による中断が減る可能性がある。",
+     "en": "Developers who run long agent sessions or long commands such as `npm install` may see fewer interruptions from context overflow, compaction problems and terminals being killed after 30 seconds of silence."
+    },
+    "evidence_refs": [
+     "e12",
+     "e37"
+    ],
+    "basis": "Basis: the entry lists a context overflow fallback and fixes for compaction and for commands killed after 30 seconds. Premises: your sessions hit those conditions. Reasoning: the listed fixes remove those failure modes. Scope: long sessions and long-running commands. Unverified: how often these failures occurred and whether other limits remain.",
+    "basis_i18n": {
+     "en": "Basis: the entry lists a context overflow fallback and fixes for compaction and for commands killed after 30 seconds. Premises: your sessions hit those conditions. Reasoning: the listed fixes remove those failure modes. Scope: long sessions and long-running commands. Unverified: how often these failures occurred and whether other limits remain.",
+     "ja": "根拠: エントリはコンテキスト超過のフォールバック、圧縮の修正、30秒後に強制終了される問題の修正を挙げている。前提: 自分のセッションがそれらの状況に該当する。推論: 挙げられた修正でそれらの失敗が解消される。適用範囲: 長いセッションと長時間実行されるコマンド。未検証: それらの失敗の頻度と、他の制限が残るか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "以前の形式のセッションを移行するには、準備ができたときに自分で移行を開始する。ファイルのチェックポイントが保持されるため、移行したセッションでも revert が使える。",
+     "en": "To migrate a session from the previous format, start the migration yourself when you are ready; file checkpoints are preserved so revert still works on migrated sessions."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "旧形式の hooks が有効化時に移行された後は、ステータスを示すツリービューで移行された内容を確認する。互換性のないシェルコマンドはスキップされる。",
+     "en": "After legacy hooks are migrated on activation, use the tree view that shows their status to see what was migrated; incompatible shell commands are skipped."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの対応: hooks の移行では互換性のないシェルコマンドがスキップされるため、ツリービューで移行されなかった hooks を確認し、手作業で作り直す必要があるかを検討することを勧める。",
+     "en": "Conditional action: because incompatible shell commands are skipped during hooks migration, check the tree view for hooks that did not migrate and review whether they need to be recreated by hand."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Basis: legacy hooks migrate to the v1 JSON format and incompatible shell commands are skipped, with a tree view for status. Premises: you have legacy hooks with shell commands. Reasoning: skipped commands will not run after migration. Scope: users with legacy hooks. Unverified: what counts as incompatible and how to recreate a skipped hook (method not confirmed in the entry).",
+    "basis_i18n": {
+     "en": "Basis: legacy hooks migrate to the v1 JSON format and incompatible shell commands are skipped, with a tree view for status. Premises: you have legacy hooks with shell commands. Reasoning: skipped commands will not run after migration. Scope: users with legacy hooks. Unverified: what counts as incompatible and how to recreate a skipped hook (method not confirmed in the entry).",
+     "ja": "根拠: 旧形式の hooks は v1 の JSON 形式に移行され、互換性のないシェルコマンドはスキップされ、状況を見るツリービューがある。前提: シェルコマンドを含む旧形式の hooks がある。推論: スキップされたコマンドは移行後に実行されない。適用範囲: 旧形式の hooks を持つ利用者。未検証: 何が互換性がないとされるか、スキップされた hook の作り直し方(エントリでは確認できない)。"
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール呼び出しカードをチャットで展開または折りたたんだままにするには、新しい `kiroAgent.toolCardView` の設定を使う。権限を設定するときは、ファイルシステムのパスピッカーを使うと、意図しない包括的な拒否ルールを避けられる。",
+     "en": "To keep tool invocation cards expanded or collapsed in chat, use the new `kiroAgent.toolCardView` setting. When configuring permissions, use the filesystem path picker to avoid accidental blanket deny rules."
+    },
+    "evidence_refs": [
+     "e20",
+     "e21"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは `kiroAgent.toolCardView` の指定できる値や、移行でスキップされた hook の作り直し方を述べておらず、これらの方法はここでは確認できていない。",
+     "en": "The entry does not give the allowed values of `kiroAgent.toolCardView` or say how to recreate a hook that was skipped during migration, so those methods are not confirmed here."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "hooks の自動移行は旧形式の hooks に適用され、有効化時に行われる。セッションの移行は以前の形式のセッションに適用される。分離の改善は Windows と macOS のコマンド実行に、パッケージディレクトリとプロセス分離の修正は Windows の項目に挙げられている。",
+     "en": "Hook auto-migration applies to legacy hooks and happens on activation. Session migration applies to sessions in the previous format. The isolation improvements and the Windows command fixes apply to Windows and macOS command execution; the package directory and process isolation fixes are listed under Windows."
+    },
+    "evidence_refs": [
+     "e16",
+     "e15",
+     "e27",
+     "e45",
+     "e46",
+     "e47"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プロジェクトをまたぐアクセスの確認は、エージェントがワークスペースの外のファイルを読み書きするときに適用される。",
+     "en": "The cross-project consent prompt applies when the agent reads or writes files outside your workspace."
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "hooks の自動移行は互換性のないシェルコマンドをスキップする。セッションの移行は、移行したセッションで revert が使えるようにファイルのチェックポイントを保持する。",
+     "en": "Hook auto-migration skips incompatible shell commands, and the session migration keeps file checkpoints only so that revert still works on migrated sessions."
+    },
+    "evidence_refs": [
+     "e16",
+     "e15"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "互換性に影響しうる変更: セッションの移行は自動ではなく利用者主導になり、旧形式の hooks は有効化時に v1 の JSON 形式へ変換され(互換性のないシェルコマンドはスキップ)、エージェントはワークスペースの外を読み書きする前に確認を求める。",
+     "en": "Compatibility-relevant changes: session migration is now user-initiated rather than automatic, legacy hooks are converted to the v1 JSON format on activation (incompatible shell commands skipped), and the agent now asks before reading or writing outside the workspace."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16",
+     "e17"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントは、ワークスペースの外のファイルを読み書きする前に確認を求める。Windows と macOS のコマンド実行では、より厳格なパス処理、認証情報へのアクセス制御、ネットワークプロキシの強制が行われる。パスピッカーが意図しない包括的な拒否ルールを防ぎ、steering ルールのせいでモデルが無視すべき注入されたルールに応答することもなくなった。",
+     "en": "The agent now asks before reading or writing files outside the workspace. Command execution on Windows and macOS has stricter path handling, credential access controls and network proxy enforcement. A path picker prevents accidental blanket deny rules, and steering rules no longer lead the model to respond to injected rules instead of ignoring them."
+    },
+    "evidence_refs": [
+     "e17",
+     "e27",
+     "e21",
+     "e57"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、認証情報へのアクセス制御とネットワークプロキシの強制が何をブロックまたは許可するのか、プロキシ設定が必要かどうかを述べておらず、詳細はエントリにない。",
+     "en": "The entry does not say what the credential access controls and network proxy enforcement block or allow, or whether any proxy setting must be configured; the details are not in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、複合シェルコマンドを含む hooks の移行の修正が、それらを移行させるのかスキップさせるのかを述べておらず、修正の方向は記載されていない。",
+     "en": "The entry does not say whether the fix for hooks migration involving compound shell commands makes them migrate or makes them skip; the direction of that fix is not stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "references": [],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These lines are release metadata (product, version, date, canonical address) that repeat the title and need no user action.",
+    "ja": "これらはリリースのメタデータ(製品、バージョン、日付、正規のアドレス)でタイトルの繰り返しであり、利用者の対応は不要である。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Both chunks were analyzed in turn (the overview, improvements and update notes, then the fix lists) and merged by topic, so a topic such as permissions, hooks or terminal appears once with its improvement and its fixes together.",
+    "ja": "2つのチャンク(概要、改善、更新に関する注記と、修正一覧)を順に分析し、トピックごとに統合した。そのため、権限、hooks、ターミナルなどのトピックは、改善と修正をまとめて1か所に記載している。"
+   }
+  }
+ }
+}

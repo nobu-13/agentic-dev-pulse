@@ -1,0 +1,533 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.14.2",
+ "input_sha256": "c4f35ce9b0e092185e3e6a391fd4baa7a4baec789cb1e812dd8e61169739940b",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f14732fb611e-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew 0.14.2: Hot patch adds a browser sign-in fallback and stops MCP failures and chat reordering carrying over",
+  "ja": "Kiro Crew 0.14.2: ブラウザのサインイン代替経路を追加し、MCP 失敗の持ち越しとチャット並び替えを修正するホットパッチ"
+ },
+ "summary": {
+  "ja": "0.14.2 は 0.14.1 に対するホットパッチで、タグのみで GitHub Release はありません。主な変更は、ブラウザのサインイン失敗時に Chromium 自身のセッションを試す代替経路、先行チャットの MCP 失敗を後続チャットが引き継がない修正、ゲートウェイ再起動後のチャット並び替えの解消です。`cd`・`mkdir`・`ls` のようなローカルのファイル操作のみの行の拒否基準が緩和され、AWS 認証情報がないホストのメッセージも変わりました。更新手順の記載はありません。",
+  "en": "0.14.2 is a hot patch for 0.14.1, tag only with no GitHub Release. The main changes are a fallback to Chromium's own session when browser sign-in fails, no carry-over of MCP server failures between chats, and no chat reordering after a gateway restart. The refusal criteria for lines of plain local file commands such as `cd`, `mkdir` and `ls` were relaxed, and the message on hosts without AWS credentials changed. No update procedure is given."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ブラウザのサインインは、バックグラウンドが失敗すると Chromium 自身のセッションを試し、両方失敗するとタブが対処を案内します(サインイン項目がオンの場合のみ)。",
+    "en": "Browser sign-in falls back to Chromium's own session when background sign-in fails, and the tab gives guidance if both fail (only with the sign-in option on)."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro のエージェントエンジンでは、後のチャットが MCP サーバーを再試行し、先行チャットの失敗を引き継ぎません。kiro-cli の連番バックアップも削除されます。",
+    "en": "On Kiro's agent engine, a later chat retries an MCP server and does not inherit an earlier chat's failure. Numbered kiro-cli backups are also removed."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ゲートウェイ再起動で信頼済みチャットが先頭に移動して未読になる問題と、削除したチャットの履歴が残る問題が解消されました。",
+    "en": "A gateway restart no longer reorders trusted chats or marks them unread, and deleting a chat also deletes its archived history."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "シェル安全チェックは、長い値を含むというだけで `cd`・`mkdir`・`ls` などのローカルのファイル操作行を拒否しません。拒否基準が狭まります。",
+    "en": "The shell safety check no longer refuses plain local file commands such as `cd`, `mkdir` and `ls` just because they hold a long value. The refusal criteria are narrower."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro Crew が AWS 認証情報を提供しないホストでは、サインイン案内の代わりに、ホストの AWS 接続方法を尋ねるメッセージが出ます。",
+    "en": "On hosts where Kiro Crew does not provide AWS credentials, the message asks how the host connects to AWS instead of telling you to sign in."
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "CHANGELOG の節は破壊的変更も移行手順も挙げていません。",
+    "en": "The CHANGELOG section lists no breaking change and no migration step."
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e15",
+   "quote": "ask how the host connects to AWS, instead of telling you to sign in"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "With `KIROCREW_BIND=0.0.0.0`, the desktop app signs in after a gateway restart instead of showing \"Session expired\""
+  },
+  {
+   "ref_id": "e13",
+   "quote": "With Fair admission on, setting \"Concurrent tasks, whole Crew\" to 0 under Settings > People > Advanced removes the Crew-wide limit."
+  },
+  {
+   "ref_id": "e8",
+   "quote": "so tens of thousands of those backups no longer stop every MCP server from starting"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Deleting a chat also deletes its archived history"
+  }
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 7,
+   "range_sha256": "66929e970a14c584d18ac3ca713501f3e86aa4ce23e05c3da39938fa2ea5be25"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 11,
+   "last_line": 11,
+   "range_sha256": "62874929065dd2a71e6ed4550fabab81e81ba5cad54375c8264883bfd87560e4"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 13,
+   "last_line": 13,
+   "range_sha256": "f2f13f39a4d8de16d8450a32041c3a756dea95e15693655fd68794b94c7b5f11"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 15,
+   "last_line": 15,
+   "range_sha256": "35c6f197bd17fa0a3b98531ee75b03063e760f21177b22014efac3e1982933cc"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 17,
+   "last_line": 17,
+   "range_sha256": "7a5f0a7e5c31df2ebd3828bf848083972b3cd2f00dc6485c2b64469751c6c7c0"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 19,
+   "last_line": 19,
+   "range_sha256": "72a1493588313aa7c2744c81b8dfae7a93b3676282ed5c491018326d2e86936d"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 21,
+   "last_line": 21,
+   "range_sha256": "70d485f4edb2d0ea3805e5e1aabe7742ea02752cd8a7f35916ba4bd2a79af959"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 23,
+   "last_line": 23,
+   "range_sha256": "e23ef41e44a22b3e9a4d5dd03408f2a2aa10f4ffc5ea66b2e5f58945c3168637"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 25,
+   "last_line": 25,
+   "range_sha256": "8900bc8593045b276f7b0fc9ae256e5cd825277c4b8ad7b9977b253e27dd18b4"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 29,
+   "range_sha256": "8a4e17d6f0b71397d08985a917fdc0658e728279679b89ea2d5848db769e574e"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 31,
+   "last_line": 31,
+   "range_sha256": "bcd0df33ca9fc7861356b584bf00c1066a40eb449c73563307514ad4eb4d1d75"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブラウザのサインイン: 設定 > Browser でエディションのサインイン項目がオンのとき、Kiro の Chromium は、ページが独自のサインインリンクを組み立てる場合や別ホストへリダイレクトする場合でもサインインしてページを開き直せます。バックグラウンドのサインインが失敗すると Chromium は自身のセッションを試し、両方失敗するとタブがサイト名と対処を表示します。プロバイダーがサイトごとにサインインさせる場合、設定 > Browser のサインイン項目の下に「0 cookies applied」は表示されません。",
+     "en": "Browser sign-in: when the edition's sign-in option under Settings > Browser is on, Kiro's Chromium can sign in and reopen the page even if the page builds its own sign-in link or redirects to another host. If background sign-in fails, Chromium tries its own session. If both attempts fail, the tab names the site and says what to do. Settings > Browser no longer shows \"0 cookies applied\" under the sign-in choice when the provider signs in per site."
+    },
+    "evidence_refs": [
+     "r2",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro のエージェントエンジンでは、先行するチャットで MCP サーバーの起動に失敗しても、後のチャットは次のターンでそのサーバーを再試行します。チャットが他のチャットの MCP サーバー失敗を引き継ぎません。また、メッセージ送信前に接続済みだったサーバーを「起動中」と表示しません。",
+     "en": "On Kiro's agent engine, a later chat retries an MCP server on its next turn when an earlier chat with the same agent failed to start it, so a chat no longer inherits another chat's MCP server failure. A chat also no longer says a server is still starting when it had connected before you sent your message."
+    },
+    "evidence_refs": [
+     "r4",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew は、kiro-cli が Kiro Crew 自身のエージェントファイルに対して作る連番バックアップを削除するようになりました。これにより、バックアップが数万件に達しても全 MCP サーバーの起動が止まることはありません。",
+     "en": "Kiro Crew now removes the numbered backups that kiro-cli makes of Kiro Crew's own agent files, so tens of thousands of those backups no longer stop every MCP server from starting."
+    },
+    "evidence_refs": [
+     "e8",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャット一覧と履歴: ゲートウェイを再起動しても、信頼済みチャットがすべてサイドバーの先頭へ移動せず、未読にもなりません。チャットを削除すると保存済みの履歴も削除されるため、同名の新しいチャットに古いメッセージは表示されません。",
+     "en": "Chat list and history: a gateway restart no longer pushes every trusted chat to the sidebar top or flags it as unread. Deleting a chat now also deletes its archived history, so a new chat that reuses the name starts clean."
+    },
+    "evidence_refs": [
+     "e9",
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブラウザの信頼性: 送信中にブラウザが切断されてもタブは再接続でき、切断がクラッシュログに残りません。Windows では、ドライバーがタイムアウトするとブラウザ録画が停止し、録画が起動した全プロセスも終了します。",
+     "en": "Browser reliability: if the browser disconnects during a send, the tab can reconnect and the disconnect no longer lands in the crash log. On Windows, a browser recording stops when its driver times out, together with every process the recording started."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントチャットと Bot: Kiro のエージェントエンジンで、全シェルコマンドをブロックするエージェントファイルがある場合、チャットはそのルールを持つファイル名を示します。エージェントファイルに無いエージェントについての引き継ぎ通知でチャットが始まることはなくなりました。フォルダーがディスクに残っているサブエージェント実行は続行できます。Kiro Crew 自身のエンジンでは、Bot のワーカーはエージェントのプロンプトを 2 回ではなく 1 回受け取ります。Bot の Approvals セクションでは、エディタ外で変更されたエージェントファイルを確認して修復できます。",
+     "en": "Agent chats and Bots: on Kiro's agent engine, a chat whose agent file blocks every shell command names the file that holds the rule, and no longer opens with a hand-off notice for agents missing from its agent file. You can continue a sub-agent run whose folder is still on disk. On Kiro Crew's own engine, a Bot's worker receives its agent's prompt once instead of twice. In a Bot's Approvals section, you can review and repair an agent file that was changed outside the editor."
+    },
+    "evidence_refs": [
+     "r6",
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デスクトップアプリ: `KIROCREW_BIND=0.0.0.0` を設定している場合、ゲートウェイ再起動後にデスクトップアプリは「Session expired」を表示せずにサインインします。セキュリティ上書きカードはペイン内に収まり、ウィンドウの半分以下の高さになるため、「Choose how to allow」と「Reject」が見え続けます。ガイドの手順のコントロールが画面外にある場合、ガイドのボタンはそのコントロールがあるページ名を示します。すでにそのページにいる場合は Cancel guide だけを示します。",
+     "en": "Desktop app: when `KIROCREW_BIND=0.0.0.0` is set, the app signs back in after a gateway restart without showing \"Session expired\". The security override card is capped at half the window height inside its pane, which keeps the \"Choose how to allow\" and \"Reject\" actions visible. For a guide step whose control is off screen, the guide button points to the page with the control, or offers only Cancel guide if you are on that page."
+    },
+    "evidence_refs": [
+     "e12",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Company SSO と Shared Crew: サインインフォームは、サインインが成功した後にのみ開始 URL とリージョンを記憶するため、入力ミスの URL が毎回フォームに再入力されません。Fair admission がオンのとき、設定 > People > Advanced の「Concurrent tasks, whole Crew」を 0 にすると Crew 全体の上限が解除されます。小さいマシンでは、2 ターンが実行中というだけで 3 通目のメッセージがキュー内で期限切れになりません。",
+     "en": "Company SSO and Shared Crew: the SSO form saves the start URL and Region only after a successful sign-in, so a mistyped URL is not refilled on later visits. Under Fair admission, a value of 0 for \"Concurrent tasks, whole Crew\" in Settings > People > Advanced lifts the Crew-wide cap. On a smaller machine, a third queued message no longer times out merely because two turns are running."
+    },
+    "evidence_refs": [
+     "e13",
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スケジュールと Knowledge: スクリプトを実行する cron ジョブは、自分が開いたセッションを管理して閉じられます。Knowledge の抽出が停止で何も取り出せなかった、フォルダーソース内のファイルは、もう一度読み直されます。",
+     "en": "Scheduled scripts and Knowledge: a cron job that runs a script can manage and close the sessions it opened. If an outage kept Knowledge from extracting anything from a file in a folder source, Knowledge reads that file once more."
+    },
+    "evidence_refs": [
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew が AWS 認証情報を提供しないホストでは、エージェントとカードのメッセージがサインイン案内から、ホストの AWS への接続方法の確認に変わります。変更されるのは案内の内容で、CHANGELOG は認証情報の扱いそのものが変わるとは述べていません。",
+     "en": "On a host where Kiro Crew does not provide AWS credentials, the agent and card message changes from a sign-in instruction to asking how the host connects to AWS. The change is to the guidance; the CHANGELOG does not say that credential handling itself changes."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ブラウザ操作でサインインが必要な社内サイトを扱うエージェントを使うチームは、バックグラウンドのサインインが失敗した場合の代替経路を利用できる可能性があります。",
+     "en": "Teams whose agents drive the browser against sites that need sign-in may benefit from the fallback path when background sign-in fails."
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "basis": "Follows from the browser sign-in lines. Premises: the sign-in option is on and the site uses a provider flow the edition supports. Scope: only sites that need sign-in. Unverified: which providers and sites work.",
+    "basis_i18n": {
+     "en": "Follows from the browser sign-in lines. Premises: the sign-in option is on and the site uses a provider flow the edition supports. Scope: only sites that need sign-in. Unverified: which providers and sites work.",
+     "ja": "ブラウザのサインイン記述に基づく。前提: サインイン項目がオンで、サイトがエディション対応のプロバイダー方式を使う。適用範囲: サインインが必要なサイトのみ。未検証: 対応するプロバイダーとサイトの範囲。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] ブラウザのサインインに両方の試行が失敗した場合は、タブが示すサイト名と案内に従います。",
+     "en": "[Official] If both browser sign-in attempts fail, follow the site name and instruction the tab shows."
+    },
+    "evidence_refs": [
+     "r2"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] 全 MCP サーバーが起動しない状況で kiro-cli のバックアップが大量にある場合は、0.14.2 に更新してから再確認すると、改善する可能性があります。",
+     "en": "[Conditional] If no MCP server starts and there are very many kiro-cli backups of Kiro Crew's agent files, updating to 0.14.2 and checking again may help."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "basis": "Follows from the backup-removal line. Premises: the symptom is caused by the numbered backups. Scope: Kiro Crew's own agent files made by kiro-cli. Unverified: that the symptom has this cause in a given setup.",
+    "basis_i18n": {
+     "en": "Follows from the backup-removal line. Premises: the symptom is caused by the numbered backups. Scope: Kiro Crew's own agent files made by kiro-cli. Unverified: that the symptom has this cause in a given setup.",
+     "ja": "バックアップ削除の記述に基づく。前提: 症状が連番バックアップによるもの。適用範囲: kiro-cli が作る Kiro Crew 自身のエージェントファイル。未検証: 個々の環境で原因がこれであること。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "0.14.1 からの更新手順や、更新時に確認すべき設定は、確認した CHANGELOG の節に記載がありません。方法は未確認です。",
+     "en": "The update procedure from 0.14.1 and the settings to check when updating are unknown: the CHANGELOG section does not describe them. The method is not confirmed."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブラウザのサインイン改善が働くのは、設定 > Browser でエディションのサインイン項目がオンの場合のみです。",
+     "en": "The browser sign-in improvements apply only when the edition's sign-in option under Settings > Browser is on."
+    },
+    "evidence_refs": [
+     "r2"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP の再試行、他チャットの失敗の持ち越し防止、ルールを持つファイル名の表示は、Kiro のエージェントエンジンで動くチャットが対象です。Bot ワーカーのプロンプトが 1 回になる修正は Kiro Crew 自身のエンジンが対象です。",
+     "en": "The MCP retry, the end of failure carry-over between chats and the file-naming message apply to chats on Kiro's agent engine. The single-prompt fix for a Bot's worker applies on Kiro Crew's own engine."
+    },
+    "evidence_refs": [
+     "r4",
+     "r6",
+     "r7"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デスクトップアプリのサインイン修正は、`KIROCREW_BIND=0.0.0.0` を設定した場合が対象です。Crew 全体の並行タスク上限の解除は Fair admission がオンの場合のみ可能です。Windows のブラウザ録画の停止処理は Windows が対象です。",
+     "en": "The desktop sign-in fix applies when `KIROCREW_BIND=0.0.0.0` is set. Removing the Crew-wide concurrent-task limit is possible only with Fair admission on. The browser recording stop applies on Windows."
+    },
+    "evidence_refs": [
+     "r8",
+     "r9",
+     "r3"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブラウザのサインインがバックグラウンドと Chromium 自身のセッションの両方で失敗した場合、修復はされず、タブがサイトを示して対処を案内するだけです。",
+     "en": "If both background sign-in and Chromium's own session fail, nothing is repaired: the tab only names the site and says what to do."
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ガイドのボタンがページ名を示すのは、対象のコントロールが画面外にあり、かつ利用者がまだそのページにいない場合です。すでにそのページにいる場合は Cancel guide だけが示されます。",
+     "en": "The guide button names a page only when the control is off screen and you are not already on that page; if you are, it offers only Cancel guide."
+    },
+    "evidence_refs": [
+     "r8"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このバージョンは 0.14.1 に対するホットパッチと記載されています。CHANGELOG の節は、破壊的変更や設定の移行手順を挙げていません。",
+     "en": "The section describes this version as a hot patch for 0.14.1. The CHANGELOG section lists no breaking change and no configuration migration step."
+    },
+    "evidence_refs": [
+     "r1"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このタグには GitHub Release がなく、分類は TAG_ONLY です。CHANGELOG 見出しの日付 2026-12-04 は Release 日や公開日ではありません。",
+     "en": "This tag has no GitHub Release and its classification is TAG_ONLY. The CHANGELOG heading date 2026-12-04 is not a Release or publication date."
+    },
+    "evidence_refs": [
+     "r1"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "シェル安全チェックの緩和: Kiro Crew は、`cd`、`mkdir`、`ls` などのローカルのファイル操作コマンドのみの行を、長い値を含むというだけで拒否しません。この変更で拒否の範囲が狭まるため、拒否基準の変更として確認対象です。",
+     "en": "Shell safety check relaxed: Kiro Crew no longer refuses a line of plain local file commands such as `cd`, `mkdir` and `ls` just because it holds a long value. This narrows what is refused, so it is worth reviewing as a change to the refusal criteria."
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew が AWS 認証情報を提供しないホストでは、エージェントとカードは別のアクセス方法にも触れ、そのホストが AWS にどう接続するかを尋ねます。サインインを促すことはしません。",
+     "en": "On a host where Kiro Crew does not provide AWS credentials, the agent and the card mention other access methods and ask how the host connects to AWS, instead of telling you to sign in."
+    },
+    "evidence_refs": [
+     "e15",
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "シェル安全チェックが引き続き拒否する行の範囲や、拒否される長い値の基準は、CHANGELOG の節からは判断できません。",
+     "en": "The section does not say which lines the shell safety check still refuses or what counts as a long value."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "コードで確認していない項目の実際の挙動(ブラウザのサインインが成功するサイトの範囲など)は、確認した CHANGELOG の節からは判断できません。",
+     "en": "How the changes behave in practice, such as which sites the browser sign-in succeeds on, cannot be determined from the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u12"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "Discover のアイコン表示と Spend 画面の Bot 別表示という表示面の修正で、利用者の操作や設定に影響しないため。",
+    "en": "Display-level fixes (Discover icons and details, Bot rows in the Spend list) that do not change user actions or settings."
+   }
+  }
+ ]
+}

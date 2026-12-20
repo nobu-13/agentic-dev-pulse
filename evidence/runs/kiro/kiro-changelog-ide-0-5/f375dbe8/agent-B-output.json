@@ -1,0 +1,495 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-5",
+ "input_sha256": "8e118726da8fe8af33f1ccc9dbb467fb53915e1d513219fefe2f8b9bc69abc63",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.5: Remote MCP over Streamable HTTP, global steering and pattern-only command trust",
+  "ja": "Kiro IDE 0.5: Streamable HTTP のリモート MCP、グローバルステアリング、パターンのみのコマンド信頼"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.5 adds remote MCP servers over Streamable HTTP, one-click MCP installation, environment variables in MCP configuration, global steering rules, AGENTS.md support and line-range file context. Command approval now relies only on user patterns, so review them; the automatic read-only approval and dangerous-pattern detection were removed.",
+  "ja": "Kiro IDE 0.5 では、Streamable HTTP のリモート MCP サーバー、ワンクリックの MCP インストール、MCP 設定での環境変数、グローバルなステアリングルール、AGENTS.md への対応、行範囲指定のファイルコンテキストが追加された。コマンド承認は利用者のパターンのみに基づくようになったため、パターンを見直すこと。読み取り専用の自動承認と危険パターン検出は削除された。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "Connect to MCP servers hosted anywhere on the internet via Streamable HTTP"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Define global steering rules that apply across all your workspaces."
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Add an AGENTS.md file to the global steering file location (`~/.kiro/steering/`), or to the root folder of your workspace"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Simplified MCP server setup with automatic installation"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Use environment variables in your MCP server configurations"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Reference specific line ranges when adding files to context"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Run multiple agent hooks when a file matches multiple hook patterns"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Command approval now uses pattern-based trust exclusively"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "When configuration errors occur on save, Kiro MCP logs open automatically"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "Files no longer close automatically when rejecting changes"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "compatibility across different shell environments such as bash, zsh, and fish"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "Fixed issue where chat input became unresponsive after adding code with `Ctrl+L`"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Removed automatic formatting and autofix after edits to prevent unintended changes"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "Fixes a performance issue where chat would hang when working with large repositories, especially over remote SSH connections"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Command approval for the agent now relies only on pattern-based trust. The automatic approval of read-only commands and the dangerous-pattern detection were removed, and the user's explicit patterns decide instead.",
+     "ja": "エージェントのコマンド承認は、パターンに基づく信頼のみで行われるようになった。読み取り専用コマンドの自動承認と危険パターンの検出は削除され、ユーザーが明示したパターンが判断基準になる。"
+    },
+    "evidence_refs": [
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro can connect to remote MCP servers hosted anywhere on the internet through Streamable HTTP, without a local installation of the server.",
+     "ja": "Streamable HTTP を使って、インターネット上のどこにあるリモート MCP サーバーにも、サーバーをローカルにインストールせずに接続できる。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP servers listed on the Kiro site can be set up with automatic installation (one-click MCP installation).",
+     "ja": "Kiro のサイトに掲載された MCP サーバーを、自動インストールで設定できる(ワンクリック MCP インストール)。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP server configurations accept environment variables, so a setup can differ per environment.",
+     "ja": "MCP サーバーの設定で環境変数を使えるようになり、環境ごとに異なる設定にできる。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Global steering rules can be defined once and apply to every workspace.",
+     "ja": "グローバルなステアリングルールを定義でき、すべてのワークスペースに適用される。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro picks up an AGENTS.md file automatically when it is placed in the global steering folder or in the workspace root.",
+     "ja": "AGENTS.md ファイルをグローバルなステアリングフォルダまたはワークスペースのルートに置くと、Kiro が自動的に読み込む。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Files added to context in specs can be limited to a line range, which gives control over what the agent sees.",
+     "ja": "spec でコンテキストに追加するファイルを行範囲で指定でき、エージェントが見る内容を絞り込める。"
+    },
+    "evidence_refs": [
+     "e35"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When one file matches several hook patterns, all matching agent hooks now run, one after another.",
+     "ja": "1つのファイルが複数のフックパターンに一致する場合、一致したエージェントフックがすべて順番に実行される。"
+    },
+    "evidence_refs": [
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When an MCP configuration error occurs on save, the Kiro MCP logs open automatically so the agent can help debug it.",
+     "ja": "MCP 設定の保存時にエラーが起きると、Kiro の MCP ログが自動的に開き、エージェントを使ってデバッグできる。"
+    },
+    "evidence_refs": [
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: automatic formatting and autofix after edits were removed, and files no longer close on their own when changes are rejected in supervised mode.",
+     "ja": "修正: 編集後の自動フォーマットと autofix が削除され、supervised モードで変更を却下してもファイルが勝手に閉じなくなった。"
+    },
+    "evidence_refs": [
+     "e44",
+     "e41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: chat input no longer stops responding after adding code with Ctrl+L, and terminal execution is more compatible with bash, zsh and fish.",
+     "ja": "修正: Ctrl+L でコードを追加した後にチャット入力が応答しなくなる問題を修正し、bash・zsh・fish でのターミナル実行の互換性を高めた。"
+    },
+    "evidence_refs": [
+     "e43",
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 0.5.9 fixes a chat hang with large repositories, especially over remote SSH connections, by optimizing AGENTS.md file discovery.",
+     "ja": "パッチ 0.5.9 は、大きなリポジトリ、特にリモート SSH 接続で発生するチャットのハングを、AGENTS.md ファイルの探索の最適化で修正した。"
+    },
+    "evidence_refs": [
+     "e47"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS-specific setting, so an effect on AWS development cannot be derived from it. Remote MCP servers are described only as cloud services and APIs in general.",
+     "ja": "このエントリは AWS のサービスや AWS 固有の設定に言及しておらず、AWS 開発への影響は導けない。リモート MCP サーバーも、一般的なクラウドサービスや API としてしか説明されていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Teams that use a hosted MCP server may be able to connect to it directly and keep per-environment values in environment variables instead of editing the configuration for each environment.",
+     "ja": "ホスト型の MCP サーバーを使うチームは、直接接続でき、環境ごとに設定を書き換える代わりに環境変数で値を切り替えられる可能性がある。"
+    },
+    "evidence_refs": [
+     "e12",
+     "e24"
+    ],
+    "basis": "Basis: e12 (remote servers over Streamable HTTP) and e24 (environment variables in MCP configuration). Premise: the team already uses MCP servers. Reasoning: both changes remove per-machine setup. Scope: MCP configuration only. Unverified: the variable syntax and authentication of remote servers are not in the entry.",
+    "basis_i18n": {
+     "en": "Basis: e12 (remote servers over Streamable HTTP) and e24 (environment variables in MCP configuration). Premise: the team already uses MCP servers. Reasoning: both changes remove per-machine setup. Scope: MCP configuration only. Unverified: the variable syntax and authentication of remote servers are not in the entry.",
+     "ja": "根拠: e12(Streamable HTTP のリモートサーバー)と e24(MCP 設定の環境変数)。前提: チームが既に MCP サーバーを使っている。推論: どちらも端末ごとの設定作業を減らす。適用範囲: MCP 設定に限る。未確認: 変数の記法とリモートサーバーの認証方式はエントリに記載がない。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To use AGENTS.md, add the file to the global steering location or to the workspace root; Kiro then picks it up automatically.",
+     "ja": "AGENTS.md を使うには、グローバルなステアリングの場所かワークスペースのルートにファイルを置く。Kiro が自動的に読み込む。"
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Because automatic read-only approval and dangerous-pattern detection are gone, a user who relied on them should review the trusted-command patterns they have configured. The entry does not say how to configure or review those patterns (method unconfirmed).",
+     "ja": "読み取り専用コマンドの自動承認と危険パターンの検出がなくなったため、それらに頼っていた利用者は、設定済みの信頼コマンドのパターンを見直すとよい。パターンの設定や確認の方法はエントリに書かれていない(方法は未確認)。"
+    },
+    "evidence_refs": [
+     "e38"
+    ],
+    "basis": "Basis: e38. Premise: the user previously relied on automatic approval or detection. Reasoning: only explicit patterns now decide approval, so a missing pattern changes what is asked. Scope: command approval in the agent. Unverified: where patterns are stored and their syntax.",
+    "basis_i18n": {
+     "en": "Basis: e38. Premise: the user previously relied on automatic approval or detection. Reasoning: only explicit patterns now decide approval, so a missing pattern changes what is asked. Scope: command approval in the agent. Unverified: where patterns are stored and their syntax.",
+     "ja": "根拠: e38。前提: 利用者がこれまで自動承認や検出に頼っていた。推論: 承認は明示したパターンだけで決まるため、パターンが不足すると確認される内容が変わる。適用範囲: エージェントのコマンド承認。未確認: パターンの保存場所と記法。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The 0.5.9 chat fix concerns working with large repositories, especially over remote SSH connections.",
+     "ja": "0.5.9 のチャット修正は、大きなリポジトリを扱う場合、特にリモート SSH 接続の場合に関係する。"
+    },
+    "evidence_refs": [
+     "e47"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "AGENTS.md is read only from the global steering location or the workspace root, per the entry.",
+     "ja": "エントリによれば、AGENTS.md はグローバルなステアリングの場所かワークスペースのルートからのみ読み込まれる。"
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The sequential hook execution applies when a file matches multiple hook patterns.",
+     "ja": "順次実行のフックは、ファイルが複数のフックパターンに一致する場合に適用される。"
+    },
+    "evidence_refs": [
+     "e37"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The trusted-command change applies to everyone who uses command approval; the entry gives no exception.",
+     "ja": "信頼コマンドの変更はコマンド承認を使うすべての利用者に適用される。エントリに例外の記載はない。"
+    },
+    "evidence_refs": [
+     "e38"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "AGENTS.md files placed anywhere else than the two named locations are not described as picked up.",
+     "ja": "名前の挙がった2か所以外に置いた AGENTS.md が読み込まれるとは、エントリに書かれていない。"
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Compatibility impact: the removal of automatic read-only approval and dangerous-pattern detection changes which commands are approved without a rule. The entry presents this as a simplification and names no migration path.",
+     "ja": "互換性への影響: 読み取り専用コマンドの自動承認と危険パターン検出の削除により、ルールなしで承認されるコマンドが変わる。エントリは簡素化として説明しており、移行手順には触れていない。"
+    },
+    "evidence_refs": [
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "The detection of dangerous command patterns no longer runs, so protection against risky commands depends on the patterns the user defines. A user should not widen trust patterns to compensate; the entry offers no guidance beyond explicit pattern matching.",
+     "ja": "危険なコマンドパターンの検出が行われなくなり、危険なコマンドへの防御は利用者が定義したパターンに依存する。補うために信頼パターンを広げるべきではなく、エントリは明示的なパターン照合以外の指針を示していない。"
+    },
+    "evidence_refs": [
+     "e38"
+    ],
+    "basis": "Basis: e38. Premise: the user previously benefited from the automatic detection. Reasoning: with detection removed, the only remaining control is the user's patterns. Scope: command approval. Unverified: whether other protections exist elsewhere in the product.",
+    "basis_i18n": {
+     "en": "Basis: e38. Premise: the user previously benefited from the automatic detection. Reasoning: with detection removed, the only remaining control is the user's patterns. Scope: command approval. Unverified: whether other protections exist elsewhere in the product.",
+     "ja": "根拠: e38。前提: 利用者がこれまで自動検出の恩恵を受けていた。推論: 検出が削除されたため、残る制御は利用者のパターンだけになる。適用範囲: コマンド承認。未確認: 製品内にほかの保護があるかどうか。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state the syntax for environment variables in MCP configurations, and it does not state how remote MCP servers authenticate.",
+     "ja": "エントリには、MCP 設定での環境変数の記法も、リモート MCP サーバーの認証方法も書かれていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, latest patch, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、最新パッチ、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates the headline features analyzed individually from the sections below.",
+    "ja": "以降のセクションで個別に分析している主要機能を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u12",
+    "u15",
+    "u18",
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video links that illustrate features already analyzed from their text; the video content is not part of the bundle.",
+    "ja": "すでにテキストから分析した機能の動画リンク。動画の内容はバンドルに含まれない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u24",
+    "u25",
+    "u26",
+    "u27",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u32"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Garbled example scenario text (an image caption for a sample data model change). It illustrates the line-range feature and adds no separate behavior.",
+    "ja": "行範囲機能の例として貼られた、崩れたシナリオ文(サンプルのデータモデル変更の画像キャプション)。独立した動作は述べていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Command approval is now pattern-based only; automatic read-only approval and dangerous-pattern detection were removed. Review your trusted-command patterns.",
+    "ja": "コマンド承認はパターンのみになり、読み取り専用の自動承認と危険パターン検出は削除された。信頼コマンドのパターンを見直すこと。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Remote MCP servers connect over Streamable HTTP, with automatic installation and environment variables in the configuration.",
+    "ja": "リモート MCP サーバーに Streamable HTTP で接続でき、自動インストールと設定内の環境変数も使える。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Global steering rules and AGENTS.md support (global folder or workspace root) were added.",
+    "ja": "グローバルなステアリングルールと AGENTS.md への対応(グローバルフォルダまたはワークスペースのルート)が追加された。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 0.5.9 fixes chat hangs in large repositories over remote SSH.",
+    "ja": "パッチ 0.5.9 で、大きなリポジトリをリモート SSH で扱う際のチャットのハングが修正された。"
+   },
+   "claim_ids": [
+    "specific-changes-12"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

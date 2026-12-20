@@ -1,0 +1,696 @@
+{
+  "title": {
+    "ja": "Kiro IDE 1.7.2: セッションの並べ替え、変数設定コマンドの承認確認、MCP の OAuth 再サインインとサンドボックスの強化",
+    "en": "Kiro IDE 1.7.2: Approval for variable-setting commands, per-server MCP OAuth sign-in and a tighter MCP sandbox"
+  },
+  "summary": {
+    "ja": "1.7.2 は、チャットセッションのタブの並べ替えとセッション名の変更、Remote Environments ビューからの Dev Container の起動を追加します。`export` など変数を設定するシェル行は、許可するルールがない限り承認を求めるようになります。更新後、ワークスペース、ワークスペースエージェント、Power で宣言した OAuth の MCP サーバーは、もう一度サインインを求められます。`fsMode` を `block` にした macOS と Linux のサンドボックスでは、MCP サーバーがシンボリックリンクを経由して、ワイルドカードの読み取り拒否ルールの対象ファイルを読めなくなります。そのルールが隠すフォルダにコードがあるサーバーは起動しなくなります。Memory の上限と Kiro reviewer の挙動も変わります。",
+    "en": "Version 1.7.2 adds chat session tab reordering, session renaming and a Dev Containers group in the Remote Environments view. A shell line that runs `export` or sets a variable now asks for approval unless a rule allows it. After the update, an OAuth MCP server declared in a workspace, a workspace agent or a Power asks you to sign in once more. On macOS and Linux with `fsMode` set to `block`, a sandboxed MCP server can no longer follow a symlinked path to read a file a wildcard read-deny rule covers, and a server whose code is in a folder such a rule hides no longer starts. Memory limits and Kiro reviewer behavior also change."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "更新後、ワークスペース、ワークスペースエージェント、Power で宣言した OAuth の MCP サーバーは、もう一度サインインを求められます。同じ URL の別サーバーとは、サインインが共有されなくなります。",
+        "en": "After the update, an OAuth MCP server declared in a workspace, a workspace agent or a Power asks you to sign in once more. Each declared server now keeps its own OAuth sign-in, even when another server uses the same URL."
+      },
+      "claim_ids": [
+        "specific-changes-9",
+        "compatibility-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "macOS と Linux で `fsMode` を `block` にした場合、サンドボックス内の MCP サーバーは、シンボリックリンク経由でワイルドカード読み取り拒否ルール対象のファイルを読めなくなります。そのルールが隠すフォルダにコードがあるサーバーは起動しません。",
+        "en": "On macOS and Linux with `fsMode` set to `block`, a sandboxed MCP server can no longer follow a symlinked path to read a file that a wildcard read-deny rule covers, and a server whose code is in a folder that such a rule hides no longer starts."
+      },
+      "claim_ids": [
+        "specific-changes-10",
+        "compatibility-2",
+        "security-considerations-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`export` や変数代入を含むシェル行は、許可するルールがなければ承認を求めます。`export` 行と PowerShell の代入では、「Always allow」はその正確なコマンドだけを許可します。",
+        "en": "A shell line that runs `export` or sets a variable asks for approval unless a rule allows it. For `export` lines and PowerShell assignments, \"Always allow\" offers only that exact command."
+      },
+      "claim_ids": [
+        "specific-changes-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Memory が1,000件に達すると、Kiro は自動保存の Memory で役に立たないものを置き換え、自動保存では合計1,200件を超えません。インポートは1,000件で止まります。",
+        "en": "Once you have 1,000 memories, Kiro can replace a less useful one with a memory it saves itself, and its own memories never take the total past 1,200. Imports still stop at 1,000."
+      },
+      "claim_ids": [
+        "specific-changes-7"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Remote Environments ビューは、Dev Container 設定を Dev Containers グループに並べ、「Open in Current Window」または「Open in New Window」で開けます。",
+        "en": "The Remote Environments view lists dev container configurations in a Dev Containers group, and you open one with \"Open in Current Window\" or \"Open in New Window\"."
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro reviewer のレビューモードを変えたら、すでに開いているセッションに反映するには、ウィンドウを再読み込みします。",
+        "en": "After you change the Kiro reviewer review mode, reload the window to apply it to sessions that are already open."
+      },
+      "claim_ids": [
+        "specific-changes-8",
+        "how-to-use-5"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットセッションのタブをタブバー内でドラッグして順序を変えられ、その順序はウィンドウを再読み込みしても保たれます。Sessions ビューでセッションを右クリックして「Rename Session」で名前を変えられます。クラウドに保存されたセッションは Sessions ビューでは名前を変えられず、タブから変えます。",
+          "en": "You can drag a chat session tab to a new place in the tab bar, and the order is kept after the window reloads. Right-click a session in the Sessions view and choose \"Rename Session\" to rename it. Sessions stored in the cloud cannot be renamed there, so rename those from their tab."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "フォルダに Dev Container 設定がある場合、Remote Environments ビューが Dev Containers グループにそれらを一覧し、「Open in Current Window」または「Open in New Window」で開けます。各設定には、元のフォルダが表示されます。",
+          "en": "When your folder has dev container configurations, the Remote Environments view lists them in a Dev Containers group, and \"Open in Current Window\" or \"Open in New Window\" opens one. Each one is labeled with the folder it comes from."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`export` を実行するシェル行や、変数を設定するシェル行は、許可するルールがない限り承認を求めるようになりました。`export` 行と PowerShell の代入では、「Always allow」はパターンではなくその正確なコマンドだけを許可します。",
+          "en": "A shell line that runs `export` or sets a variable now asks for approval unless a rule allows it. For `export` lines and PowerShell assignments, \"Always allow\" offers only that exact command, not a pattern."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Remote SSH 接続が失敗したとき、拒否された、到達できないなど原因が示され、回復方法が提示されます。リモートのエージェントが切断されても編集は続けられ、ホスト上の作業は動き続けている可能性があります。",
+          "en": "When a Remote SSH connection fails, Kiro names the cause, such as a refused or unreachable host, and offers ways to recover. If the remote agent disconnects, you can keep editing while its work on the host may still be running."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP サーバーが提供するスキルが、提供元のサーバーまたは Power のラベルつきで Agent Steering & Skills に表示されます。",
+          "en": "Skills that an MCP server serves now show in Agent Steering & Skills, labeled with the server or Power that provides them."
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "OAuth のクライアントシークレットが必要なリモート MCP サーバーは、MCP Servers ビューの行に「Set OAuth Client Secret...」が表示され、サインインできるようになりました。",
+          "en": "A remote MCP server that needs an OAuth client secret now has \"Set OAuth Client Secret...\" on its row in the MCP Servers view, so it can sign in."
+        },
+        "evidence_refs": [
+          "e17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Memory が1,000件に達すると、Kiro は自動保存する Memory で役に立たないものを置き換えることがあり、自動保存の Memory で合計が1,200件を超えることはありません。インポートは引き続き1,000件で止まります。",
+          "en": "Once you have 1,000 memories, Kiro can replace a less useful memory with one it saves on its own, and its own memories never take the total past 1,200. Imports still stop at 1,000."
+        },
+        "evidence_refs": [
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro reviewer(Preview)で、レビューモードを変えたら、すでに開いているセッションに適用するにはウィンドウを再読み込みします。サービスが拒否したレビュー(例: 差分が大きすぎる場合)は、サービスが示した理由が表示されます。",
+          "en": "For Kiro reviewer (Preview), after you change the review mode, reload the window to apply it to sessions that are already open. A review the service refuses, such as one whose diff is too large, now shows the service's reason."
+        },
+        "evidence_refs": [
+          "e19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "宣言した MCP サーバーごとに、同じ URL を使う別のサーバーがあっても、OAuth サインインが個別に保たれます。更新後、ワークスペース、ワークスペースエージェント、Power で宣言した OAuth の MCP サーバーは、一度サインインし直す必要があります。",
+          "en": "Each MCP server you declare keeps its own OAuth sign-in, even when another server uses the same URL. After you update, an OAuth MCP server declared in a workspace, a workspace agent or a Power asks you to sign in once more."
+        },
+        "evidence_refs": [
+          "e29"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "macOS と Linux で `fsMode` を `block` にした場合、サンドボックス内の MCP サーバーは、シンボリックリンクを経由して、ワイルドカードの読み取り拒否ルールが対象とするファイルを読めなくなりました。そのようなルールが隠すフォルダにコードがあるサーバーは、起動しなくなります。",
+          "en": "On macOS and Linux with `fsMode` set to `block`, a sandboxed MCP server can no longer follow a symlinked path to read a file that a wildcard read-deny rule covers. A server whose code is in a folder that such a rule hides no longer starts."
+        },
+        "evidence_refs": [
+          "e30"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Memory Sync、クラウドの steering、クラウドのスキルは、Remote SSH のウィンドウと、SSH ホスト上の Dev Container で動作するようになりました。SSH ホスト上の Dev Container では、権限メニューに「Approve for me」が出ます。",
+          "en": "Memory Sync, cloud steering and cloud skills now work in a Remote SSH window and in a dev container on an SSH host. In a dev container on a Remote SSH host, the permission menu now offers \"Approve for me\"."
+        },
+        "evidence_refs": [
+          "e31",
+          "e32"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro は、テキストしか受け付けないモデルに画像を送らなくなりました。",
+          "en": "Kiro no longer sends images to models that accept only text."
+        },
+        "evidence_refs": [
+          "e28"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ワークスペースを信頼するまで、同梱の JavaScript デバッガーの自動アタッチは、ワークスペースのターミナルオプションを無視します。",
+          "en": "Until you trust a workspace, the bundled JavaScript debugger's auto attach ignores the workspace's terminal options."
+        },
+        "evidence_refs": [
+          "e35"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro reviewer では、レビューの読み込みに失敗してもチャットにカードが表示され、実行中は、リポジトリの git 設定がサンドボックス外でプログラムを実行できなくなりました。",
+          "en": "With Kiro reviewer, a review that fails to load now shows its card in chat, and during a reviewer run a repository's git config can no longer run programs outside the sandbox."
+        },
+        "evidence_refs": [
+          "e36",
+          "e37"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "そのほかの修正があります。失敗したターンにエージェントが報告したクレジットが表示されます。圧縮が要約したターンからも会話をフォークできます。spec やプラン実行のターンを止めて別の質問をすると、止めたタスクではなく新しい依頼に答えます。複数の spec があるとき、Run All Tasks は正しい spec を実行します。リポジトリに属する Memory は、間のフォルダを読めないときに親リポジトリへ入らなくなりました。ワークフローのステップの承認カードは、別のウィンドウや再読み込み後にも表示されます。VPC に接続したクラウドセッションのターミナルは、シェルプロファイルが遅い場合や終了する場合でも、プライベートホストに到達し続けます。",
+          "en": "Other fixes: a failed turn shows the credits the agent reported, you can fork a conversation from a turn that compaction summarized, and after you stop a spec or plan turn and ask something else, Kiro answers the new request. With several specs, Run All Tasks runs the right spec, memories that belong to a repository no longer land in a parent repository when a folder between them cannot be read, and a workflow step's approval card shows in another window or after a reload. Terminals in a cloud session attached to a VPC keep reaching private hosts when the shell profile is slow or exits."
+        },
+        "evidence_refs": [
+          "e22",
+          "e24",
+          "e25",
+          "e26",
+          "e27",
+          "e33",
+          "e34"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "classification": "CONTEXTUAL_IMPACT",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "text": {
+          "ja": "VPC に接続したクラウドセッションのターミナルは、シェルプロファイルが遅い、または終了する場合でも、プライベートホストに到達し続けるように修正されました。VPC が AWS の VPC を指すかどうかは、この項目には記載がありません。AWS の VPC で使う場合に関係する可能性があります。",
+          "en": "A fix keeps terminals in a cloud session attached to a VPC reaching private hosts when the shell profile is slow or exits. The entry does not say whether the VPC is an AWS VPC, so it may matter only if you use an AWS VPC."
+        },
+        "evidence_refs": [
+          "e34"
+        ],
+        "basis": "This is an inference from \"a cloud session attached to a VPC\". The entry names no AWS service and does not say which kind of VPC is meant.",
+        "basis_i18n": {
+          "ja": "「VPC に接続したクラウドセッション」という記載からの推論です。この項目は AWS を名指ししておらず、VPC の種類は記載がありません。",
+          "en": "This is an inference from \"a cloud session attached to a VPC\". The entry names no AWS service and does not say which kind of VPC is meant."
+        },
+        "contextual": {
+          "reasoning": {
+            "ja": "VPC が AWS の VPC であると仮定した場合にのみ、プライベートホストへの接続維持が AWS 開発に関係します。",
+            "en": "Only if the VPC is an AWS VPC does keeping private-host access relate to AWS development."
+          },
+          "assumed_aws_context": {
+            "ja": "Kiro のクラウドセッションが AWS の VPC に接続できると仮定します。",
+            "en": "It assumes a Kiro cloud session can be attached to an AWS VPC."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "AWS の VPC 内のプライベートホストにクラウドセッションから接続している場合。",
+              "en": "You reach private hosts inside an AWS VPC from a cloud session."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "VPC の種類、接続方法、必要な設定は、この項目では確認できません。AWS 環境での確認は行っていません。",
+              "en": "The kind of VPC, the connection method and required settings are not confirmed from this entry. Nothing was checked in an AWS environment."
+            }
+          ]
+        },
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "複数の OAuth MCP サーバーを URL が同じまま別々の設定で使う場合、サーバーごとに別のアカウントでサインインして使い分ける構成が可能になります。",
+          "en": "When several OAuth MCP servers share one URL but have separate declarations, each can now be signed in with its own account."
+        },
+        "evidence_refs": [
+          "e29"
+        ],
+        "basis": "This follows from each declared server keeping its own sign-in. The entry does not say whether using different accounts is supported.",
+        "basis_i18n": {
+          "ja": "「宣言したサーバーごとにサインインが保たれる」という記載からの推論です。アカウントを使い分ける運用が可能かどうかは記載がありません。",
+          "en": "This follows from each declared server keeping its own sign-in. The entry does not say whether using different accounts is supported."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "更新後に OAuth の MCP サーバーが、ワークスペース、ワークスペースエージェント、Power で宣言されている場合は、求められたら一度サインインし直します。",
+          "en": "After updating, if an OAuth MCP server is declared in a workspace, a workspace agent or a Power, sign in once more when asked."
+        },
+        "evidence_refs": [
+          "e29"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "クライアントシークレットが必要なリモート MCP サーバーは、MCP Servers ビューの該当行で「Set OAuth Client Secret...」を使ってサインインします。",
+          "en": "For a remote MCP server that needs a client secret, use \"Set OAuth Client Secret...\" on its row in the MCP Servers view to sign in."
+        },
+        "evidence_refs": [
+          "e17"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Dev Container を開くには、Remote Environments ビューの Dev Containers グループで「Open in Current Window」または「Open in New Window」を選びます。",
+          "en": "To open a dev container, choose \"Open in Current Window\" or \"Open in New Window\" in the Dev Containers group of the Remote Environments view."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`export` などの行で承認が求められる場合は、許可するルールを置かない限り毎回承認します。「Always allow」は、`export` 行と PowerShell の代入では、その正確なコマンドだけを許可します。",
+          "en": "When an `export` line or similar asks for approval, you approve each time unless a rule allows it, and \"Always allow\" covers only that exact command for `export` lines and PowerShell assignments."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro reviewer のレビューモードを変えたら、すでに開いているセッションに反映するためにウィンドウを再読み込みします。",
+          "en": "After changing the Kiro reviewer review mode, reload the window so it applies to sessions that are already open."
+        },
+        "evidence_refs": [
+          "e19"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "サンドボックス内の MCP サーバーが `fsMode` を `block` にした環境で起動しなくなった場合は、サーバーのコードがあるフォルダが読み取り拒否ルールで隠されていないかを確認します。確認以外の対処は、公式に記載がなく、方法は未確認です。",
+          "en": "If a sandboxed MCP server stops starting with `fsMode` set to `block`, check whether the folder holding its code is hidden by a read-deny rule. The entry describes no remedy beyond that, so the method is unconfirmed."
+        },
+        "evidence_refs": [
+          "e30"
+        ],
+        "basis": "This follows from the stated condition that the server's code sits in a folder hidden by such a rule.",
+        "basis_i18n": {
+          "ja": "起動しなくなる条件が「読み取り拒否ルールが隠すフォルダにコードがある」と記載されていることからの推論です。",
+          "en": "This follows from the stated condition that the server's code sits in a folder hidden by such a rule."
+        }
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サンドボックスの変更は、macOS と Linux で `fsMode` を `block` にした場合のサンドボックス内の MCP サーバーだけが対象です。",
+          "en": "The sandbox change applies only to a sandboxed MCP server on macOS and Linux with `fsMode` set to `block`."
+        },
+        "evidence_refs": [
+          "e30"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "OAuth のサインインのやり直しは、ワークスペース、ワークスペースエージェント、Power で宣言した OAuth の MCP サーバーだけが対象です。",
+          "en": "The repeated sign-in applies only to an OAuth MCP server declared in a workspace, a workspace agent or a Power."
+        },
+        "evidence_refs": [
+          "e29"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "承認の変更は、`export` を実行する行と変数を設定する行が対象で、許可するルールがあれば承認は求められません。",
+          "en": "The approval change concerns lines that run `export` or set a variable, and does not ask when a rule allows it."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "クラウドに保存されたセッションは、Sessions ビューでは名前を変えられません。タブから変えます。",
+          "en": "Sessions stored in the cloud cannot be renamed in the Sessions view; rename them from their tab."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Memory のインポートは、引き続き1,000件で止まります。",
+          "en": "Memory imports still stop at 1,000."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "更新後、ワークスペース、ワークスペースエージェント、Power で宣言した OAuth の MCP サーバーは、一度サインインし直す必要があります。",
+          "en": "After the update, an OAuth MCP server declared in a workspace, a workspace agent or a Power needs one more sign-in."
+        },
+        "evidence_refs": [
+          "e29"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`fsMode` を `block` にした macOS と Linux で、読み取り拒否ルールが隠すフォルダにコードがある MCP サーバーは、起動しなくなります。",
+          "en": "On macOS and Linux with `fsMode` set to `block`, an MCP server whose code is in a folder that a read-deny rule hides no longer starts."
+        },
+        "evidence_refs": [
+          "e30"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サンドボックスの MCP サーバーが、シンボリックリンクを経由してワイルドカードの読み取り拒否ルール対象のファイルを読めなくなりました(macOS と Linux、`fsMode` が `block` の場合)。",
+          "en": "A sandboxed MCP server can no longer follow a symlinked path to read a file covered by a wildcard read-deny rule (macOS and Linux with `fsMode` set to `block`)."
+        },
+        "evidence_refs": [
+          "e30"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro reviewer の実行中に、リポジトリの git 設定がサンドボックス外でプログラムを実行できなくなりました。",
+          "en": "During a Kiro reviewer run, a repository's git config can no longer run programs outside the sandbox."
+        },
+        "evidence_refs": [
+          "e37"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ワークスペースを信頼するまで、JavaScript デバッガーの自動アタッチは、ワークスペースのターミナルオプションを無視します。",
+          "en": "Until you trust a workspace, the JavaScript debugger's auto attach ignores the workspace's terminal options."
+        },
+        "evidence_refs": [
+          "e35"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "変数を設定するシェル行は、許可するルールがない限り承認が必要で、`export` 行と PowerShell の代入への「Always allow」は正確なコマンドだけを許可します。",
+          "en": "A variable-setting shell line needs approval unless a rule allows it, and \"Always allow\" for `export` lines and PowerShell assignments covers only the exact command."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "サンドボックスの変更が、`fsMode` が `block` 以外の場合や Windows でどう扱われるかは、記載がありません。",
+          "en": "The entry does not say how the sandbox change applies when `fsMode` is not `block`, or on Windows."
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "Memory が1,000件を超えて自動保存で置き換えるときの「役に立たない」の判断基準は、記載がありません。",
+          "en": "The entry does not say how Kiro decides that a memory is less useful when replacing one at 1,000."
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-ide-1-7-2",
+  "input_sha256": "b80bb9c40f053fe96f2d1e23c086936d24cd297ea554afb84311847041db54d6",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-83926d7014ef-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "evidence": [
+    {
+      "ref_id": "e10",
+      "quote": "Drag a chat session tab to a new place in the tab bar"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "lists them in a Dev Containers group"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "now asks for approval unless a rule allows it"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "Kiro names the cause"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "now show in Agent Steering & Skills"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "Set OAuth Client Secret..."
+    },
+    {
+      "ref_id": "e18",
+      "quote": "its own memories never take the total past 1,200"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "reload the window to apply it to sessions that are already open"
+    },
+    {
+      "ref_id": "e28",
+      "quote": "no longer sends images to models that accept only text"
+    },
+    {
+      "ref_id": "e29",
+      "quote": "an OAuth MCP server declared in a workspace, a workspace agent, or a Power asks you to sign in once more"
+    },
+    {
+      "ref_id": "e30",
+      "quote": "can no longer follow a symlinked path to read a file that a wildcard read-deny rule covers"
+    },
+    {
+      "ref_id": "e31",
+      "quote": "now work in a Remote SSH window"
+    },
+    {
+      "ref_id": "e32",
+      "quote": "now offers Approve for me"
+    },
+    {
+      "ref_id": "e35",
+      "quote": "ignores the workspace's terminal options"
+    },
+    {
+      "ref_id": "e36",
+      "quote": "shows its card in chat"
+    },
+    {
+      "ref_id": "e37",
+      "quote": "can no longer run programs outside the sandbox"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "shows the credits the agent reported"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "fork a conversation from a turn"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "Kiro answers your new request"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "runs the right spec"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "no longer land in a parent repository"
+    },
+    {
+      "ref_id": "e33",
+      "quote": "now shows in another window or after a reload"
+    },
+    {
+      "ref_id": "e34",
+      "quote": "keep reaching private hosts"
+    }
+  ],
+  "references": [],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報の行(製品、バージョン、公開日、正規URL)であり、利用者の挙動を変える内容ではないため。",
+        "en": "These lines carry release metadata (product, version, date, canonical address) and describe no behavior a user would act on."
+      }
+    },
+    {
+      "unit_ids": [
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "冒頭の要約文で、後続の各項目を言い換えて並べただけで、別の変更を含まないため。",
+        "en": "The opening sentence only paraphrases the items listed below it and adds no separate change."
+      }
+    },
+    {
+      "unit_ids": [
+        "u19"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "zsh のシェル統合で長いコマンドを入力するときの遅延という入力時の体感の修正で、コマンドの実行結果や設定は変わらないため。",
+        "en": "This fixes typing lag for a long command in a zsh terminal with shell integration. The command result and settings are unchanged."
+      }
+    },
+    {
+      "unit_ids": [
+        "u21"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "圧縮済みセッションを再読み込みまたはフォークしたときに区切り線と要約カードが表示される、という表示の修正で、機能の動作は変わらないため。",
+        "en": "This shows the summarized-conversation separator and summary card again after reloading or forking a compacted session. It is a display fix and does not change how the feature works."
+      }
+    }
+  ],
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

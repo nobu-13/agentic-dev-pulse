@@ -1,0 +1,848 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-small-decision-models",
+ "input_sha256": "32de75b5aede26560db57df418fad894aaed00b4efc3a7b88483814e59151897",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f22ac44bfaa5-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro small decision models: leakage checks, benchmark-cue tests and QK-norm head for stable 2B/9B/27B training",
+  "ja": "Kiro の小型 decision model: リーク検査、ベンチマークの手がかりテスト、`QK-norm` ヘッドで 2B/9B/27B の学習を安定化"
+ },
+ "summary": {
+  "ja": "Kiro チームは、ツール承認、モデルカスケード、安全ガードレールに使う小型の decision model（2B、9B、27B）の学習方法を公表した。主な点は、13 語の重なり検査によるリーク防止、注記を書き換える対照テストによるベンチマークの手がかりの検出、9B と 27B の学習崩壊を解消した `QK-norm` ヘッド（全レシピの既定）である。学習率に依存する条件があり、利用者向けの設定や AWS への影響はブログに書かれていない。",
+  "en": "The Kiro team published how it trains the small decision models (2B, 9B and 27B) used for tool approvals, model cascading and safety guardrails. The main points are leakage prevention with a 13-word overlap check, a note-flipping contrast test that detects benchmark cues, and the `QK-norm` head (now the default in all recipes) that removed the 9B and 27B training failure. The failure depends on the head learning rate. The post states no user-facing setting and no AWS impact."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro はツール承認、モデルカスケード、安全ガードレールに decision model（2B、9B、27B）を使っている。これは既存の動作で、この記事はその学習方法を説明している。",
+    "en": "Kiro uses decision models (2B, 9B and 27B) for tool approvals, model cascading and safety guardrails. This is existing behavior, and the post explains how they are trained."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "use-cases-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "主要な変更: 9B と 27B の学習崩壊を `QK-norm` ヘッドで解消した。`QK-norm` は全レシピの既定になり、較正と精度も改善した。ただし、学習率に依存する条件がある。",
+    "en": "Main change: the `QK-norm` head removed the 9B and 27B training failure. It is now the default in all recipes and also improved calibration and accuracy. The failure depends on the head learning rate."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "specific-changes-7",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "評価の信頼性: 13 語の重なり検査でリークを防ぎ、注記だけを書き換える対照テストで、ベンチマークの手がかりに頼った得点を見分けた。2B は JevBench で 199 対 198 となった。",
+    "en": "Evaluation trust: a 13-word overlap check guards against leakage, and a test that flips only the note separated benchmark-cue scores from skill. The 2B reaches 199 against 198 on JevBench."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "自分のモデルを評価する場合: logit を保存して fp32 でスコアし、狭いベンチマークの向上は独立した 2 つ目のテストで確認する。",
+    "en": "If you evaluate your own models: store logits and score in fp32, and confirm a gain on a narrow benchmark with a second, independent test."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "how-to-use-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "AWS 開発への影響、Kiro 利用者が設定できるか、互換性への影響は、このブログからは判断できない。",
+    "en": "The blog does not determine any AWS development impact, whether Kiro users can configure these models, or any compatibility impact."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "how-to-use-4",
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Kiro already uses decision models for tool approvals"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "we train the models at three sizes: 2B, 9B and 27B parameters"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Different AI models write our training and test data"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "a suite of 37 public benchmarks, from 31 to 62"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "When we rewrote the note to be right, StartLux 2B’s accuracy dropped by 19 points."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Capping the scale of the model’s scores fixed it"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "returns a probability for each option. It does not generate text."
+  },
+  {
+   "ref_id": "e20",
+   "quote": "calibrated probabilities over up to 256 options"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "An example that shares any 13-word span with an evaluation item is dropped."
+  },
+  {
+   "ref_id": "e28",
+   "quote": "After masking common templates, CLINC150 removals fell to 45 of 18,200 rows."
+  },
+  {
+   "ref_id": "e122",
+   "quote": "a head that bounds the scale, the `QK-norm` head, removed the failure at both sizes"
+  },
+  {
+   "ref_id": "e166",
+   "quote": "A faster head learning rate brings the blow-up earlier, and a slower one avoids it."
+  },
+  {
+   "ref_id": "e189",
+   "quote": "the LNorm head lost them even where its ranking held"
+  },
+  {
+   "ref_id": "e190",
+   "quote": "The final checkpoints gained 1.3 DI points at 27B and 0.9 at 9B"
+  },
+  {
+   "ref_id": "e191",
+   "quote": "QK-norm is now the default head in all our recipes."
+  },
+  {
+   "ref_id": "e195",
+   "quote": "Store logits and score in fp32."
+  },
+  {
+   "ref_id": "e197",
+   "quote": "Data order did not matter."
+  },
+  {
+   "ref_id": "e200",
+   "quote": "check that it shows up on a second, independent test before you trust it"
+  },
+  {
+   "ref_id": "e202",
+   "quote": "A check at 9B showed no gain either."
+  },
+  {
+   "ref_id": "e205",
+   "quote": "Kiro decides whether the action needs your approval"
+  },
+  {
+   "ref_id": "e206",
+   "quote": "Kiro Auto uses model cascading"
+  },
+  {
+   "ref_id": "e207",
+   "quote": "A safety check has to be fast and well calibrated."
+  },
+  {
+   "ref_id": "e208",
+   "quote": "In a follow-up post, we will share what we learned from running these models in Kiro."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、ツール承認、モデルカスケード、安全ガードレールにすでに decision model（単一の forward pass で閉じた問いに答える小型モデル）を使っている。Kiro チームはこれを 2B、9B、27B の 3 サイズで自前学習している（既存の動作）。",
+     "en": "Kiro already uses decision models, small models that answer a closed question in one forward pass, for tool approvals, model cascading and safety guardrails. The Kiro team trains them in three sizes, 2B, 9B and 27B (existing behavior)."
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "decision model は文書と選択肢付きの質問を読み、各選択肢の確率を返す。テキストは生成しない。最大 256 個の選択肢について較正された確率を、1 回の forward pass で出す。",
+     "en": "A decision model reads a document and a question with fixed options and returns a probability per option. It does not generate text. One forward pass gives calibrated probabilities over up to 256 options."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "評価データへのリーク防止として、学習例のうち評価項目と 13 語の連続が重なるものを除外する。共通テンプレートをマスクすると、CLINC150 の除外は 18,200 行中 45 行まで減った。学習データと評価データは別の AI モデルで作成し、同じモデルが両方を書かないようにしている。",
+     "en": "To prevent evaluation leakage, training examples that share any 13-word span with an evaluation item are dropped. Masking common templates cut CLINC150 removals to 45 of 18,200 rows. Different AI models write the training and test data, so no model writes both."
+    },
+    "evidence_refs": [
+     "e26",
+     "e28",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フォーマットの改善と合成データにより、2B モデルの Decision Index（37 の公開ベンチマーク）のスコアは 31 から 62 に上がり、最終モデルは 65 に達した。",
+     "en": "A better request format and synthetic training data raised the 2B model’s score on the Decision Index (37 public benchmarks) from 31 to 62, and the final model reaches 65."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "JevBench と同様に作った新規の質問で、文書内の注記を正しい内容に書き換えると、先行するオープン 2B モデル StartLux 2B の正答率が 19 ポイント下がった。同じ編集で Kiro の 2B は逆に上がり、JevBench では 199 対 198 で並び、自然文書では 17 ポイント上回った。文書内の同僚が誤答を主張しても、Kiro の 2B は正答の 95% を維持し、StartLux 2B は 69% だった。",
+     "en": "On new questions built like JevBench, rewriting the in-document note to be right dropped StartLux 2B, the leading open 2B model, by 19 points. The same edit raised the Kiro 2B. It matches StartLux 2B on JevBench (199 against 198) and leads by 17 points on natural documents. When a colleague in the document argues for a wrong answer, the Kiro 2B keeps 95% of its right answers, against 69% for StartLux 2B."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "9B と 27B の full fine-tune が学習途中で崩れたのは、スコアリングヘッドの logit のスケールが際限なく大きくなったためである。スケールを抑える `QK-norm` ヘッドで両サイズの失敗がなくなり、較正と精度も改善した。",
+     "en": "The 9B and 27B full fine-tunes broke partway through because the scale of the scoring head’s logits grew without limit. The `QK-norm` head, which bounds the scale, removed the failure at both sizes and also improved calibration and accuracy."
+    },
+    "evidence_refs": [
+     "e122",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`QK-norm` は Kiro の全レシピで既定のヘッドになった。最終チェックポイントの Decision Index は 27B で 1.3 ポイント、9B で 0.9 ポイント上がった。LNorm ヘッドは順位が保たれていても確率の較正を失っていた。",
+     "en": "`QK-norm` is now the default head in all Kiro recipes. Final checkpoints gained 1.3 Decision Index points at 27B and 0.9 at 9B. The LNorm head lost calibrated probabilities even where its ranking held."
+    },
+    "evidence_refs": [
+     "e191",
+     "e190",
+     "e189"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "評価の落とし穴として、確率を小数 4 桁に丸めて保存すると、logit が大きくなったときに多くの候補が 0 か 1 で同点になり、順位付けベンチマークが崩れたように見えた（モデルの順位自体は保たれていた）。ブログは logit を保存し fp32 でスコアすることを勧めている。",
+     "en": "As an evaluation pitfall, storing probabilities rounded to four decimals made many candidates tie at 0 or 1 once logits grew, so ranking benchmarks seemed to collapse while the model’s ranking was intact. The post says to store logits and score in fp32."
+    },
+    "evidence_refs": [
+     "e195"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "狭いベンチマークでの向上は、そのベンチマーク固有の癖の学習に由来することがある。信頼する前に、独立した 2 つ目のテストで同じ向上が出るか確認する、とブログは述べている。",
+     "en": "A gain on a narrow benchmark can come from learning its quirks. The post says to check that the gain also shows up on a second, independent test before trusting it."
+    },
+    "evidence_refs": [
+     "e200"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "効果がなかった試み: データ投入順のスケジュール（28 回の実行）、マルチヘッドのポインタヘッド（9B でも向上なし）。いずれも単純な混合や単一ヘッドを上回らなかった。",
+     "en": "Approaches that did not help include data-order schedules (across 28 runs) and a multi-head pointer (no gain at 9B either). Neither beat simple mixing or a single head."
+    },
+    "evidence_refs": [
+     "e197",
+     "e202"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このブログ記事は AWS のサービスや AWS 上の開発への影響を述べていない。AWS 開発者への影響は、確認した情報源からは判断できない。",
+     "en": "The blog entry names no AWS service and states no effect on AWS development. An AWS developer impact cannot be determined from the sources checked."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存の用途: ツール実行前に承認が必要かの判断、モデルカスケード（Kiro Auto がセッションに応じて、より高性能なモデルへ引き継ぐ判断）、安全ガードレール。",
+     "en": "Existing uses: deciding whether a tool action needs approval, model cascading (Kiro Auto hands a session to a more capable model when needed), and safety guardrails."
+    },
+    "evidence_refs": [
+     "e205",
+     "e206",
+     "e207"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "同様に小型の分類モデルやルーティングモデルを自作するチームは、ブログの方法（学習データと評価データの重複検査、注記だけを書き換える対照テスト、logit の保存）を、自分のモデルの検証手順に取り入れられる可能性がある。",
+     "en": "Teams that build their own small classifier or router models may be able to adopt the post’s methods for their own validation: an overlap check between training and evaluation data, a contrast test that edits only the note, and storing logits."
+    },
+    "evidence_refs": [
+     "e26",
+     "e16",
+     "e195"
+    ],
+    "basis": "Basis: the statements at e26, e16 and e195. Premise: the reader’s model answers closed questions with fixed options. Reasoning: the methods were reported on the Kiro team’s own models, and the effect on other models was not measured. Scope: decision models with fixed options. Unverified: reproducibility on other models or tasks.",
+    "basis_i18n": {
+     "ja": "根拠: e26、e16、e195 の記述。前提: 自作モデルが閉じた選択肢に答える形式であること。推論: これらの手順は Kiro チームのモデルで報告されたもので、他のモデルでの効果は測られていない。適用範囲: 選択肢が固定の判断モデル。未確認: 他のモデルや業務での再現性。",
+     "en": "Basis: the statements at e26, e16 and e195. Premise: the reader’s model answers closed questions with fixed options. Reasoning: the methods were reported on the Kiro team’s own models, and the effect on other models was not measured. Scope: decision models with fixed options. Unverified: reproducibility on other models or tasks."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式の推奨: logit を保存し、fp32 でスコアする。bf16 では、バッチ形状によって僅差の順位が入れ替わることがある。",
+     "en": "Official recommendation: store logits and score in fp32. In bf16, near-ties can also flip with the batch shape."
+    },
+    "evidence_refs": [
+     "e195"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式の推奨: 狭いベンチマークでの向上は、独立した 2 つ目のテストで確認してから信頼する。",
+     "en": "Official recommendation: confirm a gain on a narrow benchmark with a second, independent test before trusting it."
+    },
+    "evidence_refs": [
+     "e200"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの推奨: 選択肢に付ける学習スケールを持つスコアリングヘッドを自分で学習する場合、学習途中で損失が跳ね上がり検証精度は保たれるときは、logit のスケール増大を疑って確認する余地がある。ブログが報告した対処は `QK-norm` ヘッドで、学習率に依存する（高いと崩壊が早まる）。",
+     "en": "Conditional recommendation: if you train a scoring head over options yourself and the training loss jumps while validation accuracy holds, it may be worth checking for growth of the logit scale. The post reports the `QK-norm` head as its fix, and the blow-up depends on the head learning rate (a faster rate brings it earlier)."
+    },
+    "evidence_refs": [
+     "e122",
+     "e166"
+    ],
+    "basis": "Basis: the statements at e122 and e166. Premise: your model has a similar pointer-style scoring head. Reasoning: the symptom and cause were observed on the Kiro team’s 9B and 27B runs, and other setups may not show them. Scope: full fine-tunes with a similar head structure. Unverified: reproduction on other models and a concrete adoption procedure (the post gives no user-facing steps).",
+    "basis_i18n": {
+     "ja": "根拠: e122 と e166 の記述。前提: 自分のモデルが同種のポインタ型スコアリングヘッドを持つこと。推論: ブログの症状と原因は Kiro チームの 9B と 27B の実行で観測されたもので、他の構成で同じ症状が出るとは限らない。適用範囲: 同種のヘッド構造の full fine-tune。未確認: 他のモデルでの再現と、具体的な導入手順（ブログは利用者向けの手順を示していない）。",
+     "en": "Basis: the statements at e122 and e166. Premise: your model has a similar pointer-style scoring head. Reasoning: the symptom and cause were observed on the Kiro team’s 9B and 27B runs, and other setups may not show them. Scope: full fine-tunes with a similar head structure. Unverified: reproduction on other models and a concrete adoption procedure (the post gives no user-facing steps)."
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Kiro の利用者が、これらの decision model を設定したり選択したりできるかどうかは、ブログに書かれていない。具体的な利用手順は、方法が確認できない。",
+     "en": "The post does not say whether Kiro users can configure or select these decision models. A concrete usage procedure is method unconfirmed."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "報告された結果は、Kiro チームが学習した 2B、9B、27B のモデルと、Decision Index 0.3 や JevBench などの特定のベンチマークに対するものである。",
+     "en": "The reported results concern the 2B, 9B and 27B models trained by the Kiro team and specific benchmarks such as Decision Index 0.3 and JevBench."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`QK-norm` ヘッドの採用は Kiro チームの学習レシピに関する記述で、レシピ全体に適用される。",
+     "en": "The `QK-norm` head adoption is a statement about the Kiro team’s own training recipes, and it applies to all of them."
+    },
+    "evidence_refs": [
+     "e191"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "logit の増大による崩壊は、ヘッドの学習率に依存する。ヘッドの学習率が速いと崩壊が早まり、遅いと避けられる。9B と 27B の実行は学習率 3e-4 で、どちらも崩壊した。",
+     "en": "The logit blow-up depends on the head learning rate. A faster head learning rate brings it earlier and a slower one avoids it. The 9B and 27B runs used 3e-4 and both broke."
+    },
+    "evidence_refs": [
+     "e166"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "注記の有無などの比較テストは、保持した問題（held-out）での結果である。ブログは、データ順序、バランス型の注記データ、マルチヘッドは効果がなかったと報告している。",
+     "en": "The note-flip and related tests are results on held-out questions. The post reports that data order, balanced note data and a multi-head pointer did not help."
+    },
+    "evidence_refs": [
+     "e197",
+     "e202"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブログは、これらのモデルを Kiro で運用して得た知見を、後続の記事で共有すると述べている。運用面の結果は、この記事には含まれない。",
+     "en": "The post says that lessons from running these models in Kiro will be shared in a follow-up post. Operating results are not in this entry."
+    },
+    "evidence_refs": [
+     "e208"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このブログ記事にはバージョンや移行手順がなく、Kiro 利用者への互換性への影響や、設定変更が必要かどうかは書かれていない。",
+     "en": "The blog entry has no version and no migration steps, and it does not say whether there is a compatibility effect or whether a setting change is needed for Kiro users."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は安全チェックに decision model を使っており、ブログはそれを速く、かつ良く較正されたものにする必要があると述べている。",
+     "en": "Kiro uses its decision models as safety guardrails, and the post says such a check has to be fast and well calibrated."
+    },
+    "evidence_refs": [
+     "e207"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツールを実行する前に、その操作で承認が必要かを Kiro が判断する。この判断を decision model が補助する、と述べている。承認ゲートそのものの変更は述べていない。",
+     "en": "Before an agent runs a tool, Kiro decides whether the action needs approval, and a decision model helps make that call. The post describes no change to the approval gate itself."
+    },
+    "evidence_refs": [
+     "e205"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "文書内の同僚が誤答を主張しても正答を保つ割合（95% 対 69%）は、判断モデルが文書内の説得的な文言に引きずられにくいことを示す。ツール承認など安全判断に使う場合に関連しうる。",
+     "en": "The share of right answers kept when a colleague in the document argues for a wrong one (95% against 69%) suggests the model is less swayed by persuasive text inside a document. This may matter when such a model is used for safety decisions such as tool approvals."
+    },
+    "evidence_refs": [
+     "e16",
+     "e205"
+    ],
+    "basis": "Basis: the 95% against 69% result at e16 and the tool approval statement at e205. Premise: inputs to a safety decision can contain persuasive wording. Reasoning: the post did not measure this property on safety decisions or prompt injection, so the link is this analysis’s inference. Scope: tests where a colleague in the document makes a remark. Unverified: behavior and effect size in real tool approvals.",
+    "basis_i18n": {
+     "ja": "根拠: e16 の 95% 対 69% と e205 のツール承認の記述。前提: 安全判断の入力に説得的な文言が含まれうること。推論: ブログは安全判断やプロンプトインジェクションでこの性質を測っておらず、関連づけは本分析の推論である。適用範囲: 文書内の同僚の発言という設定のテスト。未確認: 実際のツール承認での挙動と効果の大きさ。",
+     "en": "Basis: the 95% against 69% result at e16 and the tool approval statement at e205. Premise: inputs to a safety decision can contain persuasive wording. Reasoning: the post did not measure this property on safety decisions or prompt injection, so the link is this analysis’s inference. Scope: tests where a colleague in the document makes a remark. Unverified: behavior and effect size in real tool approvals."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "これらの decision model の提供形態（Kiro のどの製品、どのバージョンから使えるか）、レイテンシや運用上の効果は、このブログには示されていない。",
+     "en": "The post does not show which Kiro products or versions carry these decision models, nor their latency or operating effect."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u11",
+    "u208"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "見出し直下の要約文、公開日、著者、カテゴリ、正規 URL、TL;DR の見出し、謝辞は、記事のメタデータや謝辞であり、技術的変更の内容を含まない。",
+    "en": "The standfirst, date, authors, categories, canonical link, the TL;DR label and the acknowledgments are page metadata or thanks and carry no technical change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u8",
+    "u29",
+    "u30",
+    "u35",
+    "u36",
+    "u76",
+    "u77",
+    "u91",
+    "u92",
+    "u121",
+    "u122",
+    "u123",
+    "u132",
+    "u133",
+    "u134",
+    "u141",
+    "u142",
+    "u143",
+    "u165",
+    "u166",
+    "u167",
+    "u173",
+    "u174",
+    "u175",
+    "u146",
+    "u147",
+    "u148",
+    "u149",
+    "u150",
+    "u151",
+    "u152",
+    "u153",
+    "u154"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "図や表の説明文と、背景の数値（ランダム方向が約 1% を占める）の数式による補足である。本文と表の数値を言い換えており、利用者の判断に影響しない。",
+    "en": "These are figure and chart descriptions and a math side note on a background number (a random direction capturing about 1%). They restate numbers from the text and tables and do not affect a user decision."
+   }
+  },
+  {
+   "unit_ids": [
+    "u19",
+    "u20",
+    "u21",
+    "u22"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "ベンチマーク（Decision Index 0.3、JevBench）と held-out の定義であり、個別には分析していない。主張では名称のみを使っている。",
+    "en": "These define the benchmarks (Decision Index 0.3, JevBench) and held-out data. They were not analyzed individually; the claims use only the benchmark names."
+   }
+  },
+  {
+   "unit_ids": [
+    "u25",
+    "u27",
+    "u28",
+    "u31",
+    "u32"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "リーク検査の詳細（短い項目の完全一致、共有コーパスの扱い、GSM8K の除外率など）は個別に分析していない。主な方法と結果は主張に反映した。",
+    "en": "Detail of the leakage check (whole-text match for short items, shared-corpus handling, the GSM8K exclusion rate) was not analyzed individually. The main method and result are in the claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u34",
+    "u37",
+    "u38",
+    "u39"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "フォーマットと合成データによる向上の内訳（LoRA と full fine-tune、各ステップの加点）は個別に分析していない。合計の結果のみを主張に反映した。",
+    "en": "The step-by-step breakdown of the format and synthetic data gains (LoRA versus full fine-tune, per-step gains) was not analyzed individually. Only the total result is in the claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u41",
+    "u42",
+    "u43",
+    "u44",
+    "u45",
+    "u46",
+    "u47",
+    "u48",
+    "u49",
+    "u50",
+    "u51",
+    "u52",
+    "u54",
+    "u55",
+    "u56",
+    "u57",
+    "u58",
+    "u60",
+    "u61",
+    "u62",
+    "u63",
+    "u64",
+    "u65",
+    "u66",
+    "u67",
+    "u68",
+    "u69",
+    "u70",
+    "u71",
+    "u72"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "JevBench の差の分析と 2 つのテスト、注記の手がかりを生む学習の詳細は個別に分析していない。結論は主張に反映した。",
+    "en": "The analysis of the JevBench gap, the two tests and the training that produces the note cue was not analyzed individually. Its conclusion is in the claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u74",
+    "u75",
+    "u78",
+    "u79",
+    "u80",
+    "u81",
+    "u82",
+    "u83",
+    "u84",
+    "u86",
+    "u87",
+    "u88",
+    "u89",
+    "u90",
+    "u93",
+    "u94"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "remark twins、学習ステップごとの精度、双方向 attention、決定的な根拠の削除テストなどの実験詳細は個別に分析していない。",
+    "en": "Experiment detail on remark twins, accuracy per training step, bidirectional attention and the deciding-evidence deletion test was not analyzed individually."
+   }
+  },
+  {
+   "unit_ids": [
+    "u96",
+    "u97",
+    "u98",
+    "u99",
+    "u100",
+    "u101",
+    "u102",
+    "u103",
+    "u104",
+    "u105",
+    "u106",
+    "u107",
+    "u108",
+    "u109",
+    "u110",
+    "u111",
+    "u112",
+    "u113",
+    "u114",
+    "u115",
+    "u116",
+    "u117",
+    "u118"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "2B の結果表と、StartLux 2B との比較の詳細は個別に分析していない。主要な数値は主張に反映した。",
+    "en": "The 2B result tables and the detailed comparison with StartLux 2B were not analyzed individually. The key numbers are in the claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u125",
+    "u126",
+    "u127",
+    "u128",
+    "u129",
+    "u130",
+    "u131",
+    "u136",
+    "u137",
+    "u138",
+    "u139",
+    "u140",
+    "u144",
+    "u145",
+    "u155",
+    "u156",
+    "u158",
+    "u159",
+    "u160",
+    "u161",
+    "u162",
+    "u163",
+    "u169",
+    "u170",
+    "u171",
+    "u172",
+    "u177",
+    "u178",
+    "u179",
+    "u180",
+    "u181",
+    "u182",
+    "u183",
+    "u184",
+    "u185",
+    "u186"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "logit 増大の観測、原因の追跡、仕組みの式、`QK-norm` ヘッドの定義と結果表の詳細は個別に分析していない。原因と対策、結果の要点は主張に反映した。",
+    "en": "Detail of the logit blow-up measurements, cause tracing, mechanism equations, the `QK-norm` head definition and result tables was not analyzed individually. The cause, fix and result summary are in the claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u191",
+    "u192",
+    "u194",
+    "u196",
+    "u197",
+    "u199",
+    "u202"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "「効果がなかった試み」の残りの項目（バランス型の注記データ、注記の言い回しによるフィルタ）と導入文は個別に分析していない。",
+    "en": "The remaining \"approaches that did not help\" items (balanced note data, filtering remarks by wording) and the intro lines were not analyzed individually."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c6",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c7",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c8",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c9",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c10",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10"
+   ],
+   "note": {
+    "ja": "全 10 チャンクを個別に読み、主張を 1 つにまとめた。",
+    "en": "All 10 chunks were read one by one and merged into one set of claims."
+   }
+  }
+ }
+}

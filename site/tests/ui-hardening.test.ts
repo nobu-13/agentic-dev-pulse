@@ -110,6 +110,6 @@ describe("WP7 content quality (real-browser findings)", () => {
   it("labels the per-update counts as claims and uses one wording for source states", () => {
     const i18n = src("src/lib/i18n.ts");
     expect(i18n).toContain('direct: "Direct impact claims"');
-    expect(src("src/lib/i18n-ui.ts")).toContain('sourceCounts: "{enabled} permitted, {unconfirmed} pending, {off} not enabled"');
+    expect(src("src/lib/i18n-ui.ts")).toContain('sourceCounts: "{inScope} In Scope, {outScope} Out of Scope"');
   });
 });

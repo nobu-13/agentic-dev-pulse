@@ -1,0 +1,378 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-10-2",
+ "input_sha256": "a89e83f9a1de177dd8c0785badf53bed2601d660b6643e6237246062103e2728",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.10.2: Oversized steering marked in `/context show`, faster typed text and HTTPS-only Kiro Crew installer download",
+  "ja": "Kiro CLI 3.10.2: `/context show` での過大なステアリングの表示、入力文字の即時表示、Kiro Crew インストーラーの HTTPS ダウンロード"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.10.2 marks always-included steering files that exceed the size limit in `/context show` in a V3 session, shows typed text at the end of the prompt sooner (not in Lite mode or with `chat.disableWrap` on), and has `kiro-cli crew` download the Kiro Crew installer itself over HTTPS on macOS and Linux instead of piping `curl` into a shell. Windows fixes ensure the clipboard uses the PowerShell in System32 and that startup no longer unpacks the runtime on every launch.",
+  "ja": "Kiro CLI 3.10.2 では、V3 セッションの `/context show` で、サイズ上限を超える常時読み込みのステアリングファイルに印が付き、プロンプト末尾に入力した文字がより早く表示されます（Lite モードと `chat.disableWrap` が有効な場合を除く）。macOS と Linux では、`kiro-cli crew` が `curl` をシェルにパイプする代わりに、Kiro Crew のインストーラーを HTTPS で自らダウンロードします。Windows ではクリップボードが System32 の PowerShell を使い、起動のたびにランタイムを展開しなくなりました。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In a V3 session, `/context show` marks always-included steering files over the size limit, shows their size and says how to fix them.",
+    "ja": "V3 セッションでは、`/context show` がサイズ上限を超える常時読み込みのステアリングファイルに印を付け、サイズと対処方法を示します。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "On macOS and Linux, `kiro-cli crew` downloads the Kiro Crew installer itself over HTTPS instead of piping `curl` into a shell.",
+    "ja": "macOS と Linux では、`kiro-cli crew` が `curl` をシェルにパイプする代わりに、Kiro Crew のインストーラーを HTTPS で自らダウンロードします。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Hosts that restrict outbound HTTPS may need to allow the installer download; the entry does not name the host.",
+    "ja": "外向きの HTTPS を制限するホストでは、インストーラーのダウンロードを許可する必要があるかもしれません。エントリはホストを挙げていません。"
+   },
+   "claim_ids": [
+    "how-to-use-3",
+    "unknowns-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Typed text at the end of the prompt appears sooner, except in Lite mode or with `chat.disableWrap` on.",
+    "ja": "プロンプト末尾に入力した文字がより早く表示されます。Lite モードと `chat.disableWrap` が有効な場合を除きます。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "On Windows, the clipboard uses the PowerShell in System32 only, and startup no longer unpacks the runtime on every launch.",
+    "ja": "Windows では、クリップボードは System32 の PowerShell のみを使い、起動のたびにランタイムを展開しなくなりました。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "marks each always-included steering file that is over the size limit, shows its size, and says how to fix it"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "except in Lite mode or when `chat.disableWrap` is on"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "downloads its installer itself over HTTPS instead of piping `curl` into a shell"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "copying to the clipboard always uses the PowerShell in System32, never a `powershell.exe` in the current folder"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "starts without unpacking its runtime on every launch"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "now says to restart Kiro CLI for the change to take effect"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "run as commands instead of being read as shell options"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In a V3 session, `/context show` marks each always-included steering file that is over the size limit, shows its size and says how to fix it.",
+     "ja": "V3 セッションでは、`/context show` が、サイズ上限を超える常時読み込みのステアリングファイルに印を付け、サイズを表示し、対処方法を示します。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Letters, numbers and symbols typed at the end of the prompt appear as soon as the key is pressed, except in Lite mode or when `chat.disableWrap` is on.",
+     "ja": "プロンプト末尾に入力した英数字と記号は、キーを押すとすぐに表示されます。Lite モードと `chat.disableWrap` が有効な場合は除きます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On macOS and Linux, when Kiro Crew is not installed, `kiro-cli crew` downloads its installer itself over HTTPS instead of piping `curl` into a shell.",
+     "ja": "macOS と Linux で Kiro Crew がインストールされていない場合、`kiro-cli crew` は `curl` をシェルにパイプする代わりに、インストーラーを HTTPS で自らダウンロードします。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On Windows, copying to the clipboard always uses the PowerShell in System32, never a `powershell.exe` in the current folder, and Kiro CLI starts without unpacking its runtime on every launch.",
+     "ja": "Windows では、クリップボードへのコピーは常に System32 の PowerShell を使い、カレントフォルダーの `powershell.exe` は使いません。また Kiro CLI は起動のたびにランタイムを展開しなくなりました。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The Workflows row in `/settings` now says to restart Kiro CLI for the change to take effect.",
+     "ja": "`/settings` の Workflows の行に、変更を有効にするには Kiro CLI の再起動が必要と表示されるようになりました。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`!` commands that start with `-` or `+` run as commands instead of being read as shell options.",
+     "ja": "`-` または `+` で始まる `!` コマンドは、シェルのオプションとして解釈されず、コマンドとして実行されます。"
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS development workflow for this change, so no AWS impact is claimed.",
+     "ja": "このエントリは、この変更に関する AWS サービスや AWS 開発ワークフローを挙げていないため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry gives no use cases beyond the ones named in each change.",
+     "ja": "このエントリは、各変更に記載された以外の利用例を示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) In a V3 session, run `/context show` to see which always-included steering files are over the size limit; the entry says the display tells you how to fix each one.",
+     "ja": "（公式）V3 セッションで `/context show` を実行すると、サイズ上限を超えた常時読み込みのステアリングファイルが分かります。エントリによれば、表示には各ファイルの対処方法も示されます。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) After changing Workflows in `/settings`, restart Kiro CLI for the change to take effect.",
+     "ja": "（公式）`/settings` で Workflows を変更した後は、変更を有効にするために Kiro CLI を再起動します。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "(Conditional, INFERENCE) If a macOS or Linux host restricts outbound HTTPS, allow for the `kiro-cli crew` installer download before first use. The entry does not name the download host, so confirm it before changing network rules.",
+     "ja": "（条件付き・推論）macOS や Linux のホストが外向きの HTTPS を制限している場合は、初回利用の前に `kiro-cli crew` のインストーラーダウンロードを考慮してください。エントリはダウンロード先のホストを挙げていないため、ネットワークルールを変更する前に確認してください。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "e12 says the installer is downloaded over HTTPS by the CLI itself; that a restricted network would block it is an inference, and the host is not named.",
+    "basis_i18n": {
+     "en": "e12 says the installer is downloaded over HTTPS by the CLI itself; that a restricted network would block it is an inference, and the host is not named.",
+     "ja": "e12 は CLI が自ら HTTPS でインストーラーをダウンロードすると述べています。制限されたネットワークで阻まれるという点は推論で、ホストは示されていません。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The oversized steering display applies in a V3 session. The Crew installer download applies on macOS and Linux when Kiro Crew is not installed, and the clipboard and startup fixes apply on Windows.",
+     "ja": "過大なステアリングの表示は V3 セッションが対象です。Crew インストーラーのダウンロードは、Kiro Crew が未インストールの macOS と Linux が対象で、クリップボードと起動の修正は Windows が対象です。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e12",
+     "e14"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The faster display of typed text does not apply in Lite mode or when `chat.disableWrap` is on.",
+     "ja": "入力文字の即時表示は、Lite モードまたは `chat.disableWrap` が有効な場合は適用されません。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state a compatibility impact beyond what each change says.",
+     "ja": "このエントリは、各変更の記述以外の互換性への影響を示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`kiro-cli crew` now downloads the Kiro Crew installer itself over HTTPS instead of piping `curl` into a shell.",
+     "ja": "`kiro-cli crew` は、`curl` をシェルにパイプする代わりに、Kiro Crew のインストーラーを HTTPS で自らダウンロードするようになりました。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On Windows, clipboard copy uses only the PowerShell in System32, never a `powershell.exe` in the current folder.",
+     "ja": "Windows では、クリップボードへのコピーは System32 の PowerShell のみを使い、カレントフォルダーの `powershell.exe` は使いません。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state the steering size limit, or what fix the `/context show` message suggests.",
+     "ja": "ステアリングのサイズ上限と、`/context show` のメッセージが示す対処方法は、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which host the installer is downloaded from, or how the download is verified.",
+     "ja": "インストーラーのダウンロード元ホストと、ダウンロードの検証方法は、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-feed",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+    "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The release introduction paragraph restates the items listed below and adds no separate change.",
+    "ja": "リリース冒頭の紹介文は、以下に列挙された項目を要約したもので、独立した変更を加えるものではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u15",
+    "u16",
+    "u17",
+    "u18"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Small fixes for the `kiro-cli login` display, error display for agent-started turns, double-click handling and an emoji after `Esc` then `O`. The entry states no condition or user action for them.",
+    "ja": "`kiro-cli login` の表示、エージェントが自ら開始したターンのエラー表示、ダブルクリックの処理、`Esc` と `O` の直後の絵文字に関する小さな修正です。エントリはこれらについて条件や利用者の操作を示していません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

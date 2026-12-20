@@ -1,0 +1,510 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-9",
+ "input_sha256": "1d9267bb8c2c6bd5ada31ffbd94b620548ebb5cf84cc9ac9017652ba11923dad",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.9: Custom subagents, Agent Skills and hooks that block tool calls by exit code",
+  "ja": "Kiro IDE 0.9: カスタムサブエージェント、Agent Skills、終了コードでツール呼び出しをブロックするフック"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.9 adds custom subagents, Agent Skills, Pre and Post Tool Use hooks, web tools governance for IAM Identity Center Pro-tier organizations, a private extension registry and external identity provider support. Shell command hooks that return a non-zero exit code now block tool calls and prompt submission, so check existing hook scripts.",
+  "ja": "Kiro IDE 0.9 では、カスタムサブエージェント、Agent Skills、Pre/Post Tool Use フック、IAM Identity Center を使う Pro ティアの組織向けの Web ツールのガバナンス、プライベートな拡張機能レジストリ、外部 ID プロバイダーへの対応が追加された。0 以外の終了コードを返すシェルコマンドのフックはツール呼び出しとプロンプト送信をブロックするようになったため、既存のフックスクリプトを確認すること。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e14",
+   "quote": "Create a markdown file in **~/.kiro/agents** (global) or **.kiro/agents** (workspace) with a system prompt"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Skills bundle instructions, scripts, and templates that Kiro activates on-demand when relevant to your task"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Pre Tool Use hooks can block certain tools or provide additional context before execution."
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Administrators can disable web search and web fetch tools from the AWS console under Settings > Shared settings."
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Configure a limited set of vetted extensions for your team by updating the **extensionsGallery** settings in **product.json**"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "New auto inclusion mode automatically includes steering files when your request matches the description"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Shell command actions now support execution timeout configuration (default 60 seconds, set to 0 to disable)"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Shell commands returning non-zero exit codes now block tool invocations (Pre Tool Use) and prompt submissions (Prompt Submit)"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Run All Tasks now lets you choose between running only required tasks or both required and optional tasks"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "Skip directly from requirements to implementation without being prompted to review each phase"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Fixed terminal crash when running long, multi-line shell commands"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Fixed startup crash in untrusted workspaces"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "External IdP users now correctly appear as enterprise accounts, receive proper governance settings"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "External IDP support - Okta and Microsoft Entra ID"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Custom subagents were added. A markdown file in the global agents folder or the workspace agents folder defines an agent with a system prompt and optional attributes such as model selection, tool access and MCP server integration.",
+     "ja": "カスタムサブエージェントが追加された。グローバルのエージェントフォルダーまたはワークスペースのエージェントフォルダーに置いた Markdown ファイルで、システムプロンプトと、モデル選択、ツールアクセス、MCP サーバー連携などの任意の属性を持つエージェントを定義できる。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agent Skills were added: portable packages of instructions, scripts and templates that follow the open Agent Skills standard and that Kiro activates on demand when relevant.",
+     "ja": "Agent Skills が追加された。オープンな Agent Skills 標準に沿った、指示、スクリプト、テンプレートの持ち運べるパッケージで、関連するときに Kiro が必要に応じて有効化する。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Pre Tool Use and Post Tool Use hook triggers were added. Pre Tool Use hooks can block tools or add context, and shell commands that return a non-zero exit code now block tool invocations (Pre Tool Use) and prompt submissions (Prompt Submit).",
+     "ja": "Pre Tool Use と Post Tool Use のフックトリガーが追加された。Pre Tool Use フックはツールをブロックしたり文脈を追加したりでき、シェルコマンドが 0 以外の終了コードを返すと、ツールの呼び出し(Pre Tool Use)とプロンプトの送信(Prompt Submit)がブロックされるようになった。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Shell command hook actions support an execution timeout; the default is 60 seconds and 0 disables the timeout.",
+     "ja": "シェルコマンドのフックアクションで実行タイムアウトを設定できる。既定は 60 秒で、0 を設定するとタイムアウトが無効になる。"
+    },
+    "evidence_refs": [
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Web tools governance was added: Pro-tier customers using IAM Identity Center can control web tools access for their organization, and administrators can disable web search and web fetch in the AWS console under Settings > Shared settings.",
+     "ja": "Web ツールのガバナンスが追加された。IAM Identity Center を使う Pro ティアの顧客は組織の Web ツールへのアクセスを制御でき、管理者は AWS コンソールの Settings > Shared settings で Web 検索と Web 取得を無効にできる。"
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro can point at an organization's private extension registry instead of the default Open VSX marketplace, configured through the extensionsGallery settings in product.json.",
+     "ja": "既定の Open VSX マーケットプレイスの代わりに、組織のプライベートな拡張機能レジストリを指定でき、product.json の extensionsGallery 設定で構成する。"
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A new auto inclusion mode for steering files includes a file automatically when the request matches its description.",
+     "ja": "ステアリングファイルに自動インクルードモードが追加され、リクエストがファイルの説明に一致すると自動的に含まれる。"
+    },
+    "evidence_refs": [
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Spec workflow: Run All Tasks can run only required tasks or required and optional tasks, and a user can skip from requirements directly to implementation without reviewing each phase.",
+     "ja": "spec ワークフロー: すべてのタスクを実行する際に必須タスクのみ、または必須と任意の両方を選べる。各フェーズのレビューを求められずに、要件から実装へ直接進むこともできる。"
+    },
+    "evidence_refs": [
+     "e30",
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: a terminal crash with long multi-line shell commands, and a startup crash in untrusted workspaces.",
+     "ja": "修正: 長い複数行のシェルコマンドでターミナルがクラッシュする問題と、信頼されていないワークスペースで起動時にクラッシュする問題。"
+    },
+    "evidence_refs": [
+     "e34",
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "External identity provider support for Okta and Microsoft Entra ID arrived in patch 0.9.40, and patch 0.9.47 fixed enterprise account handling so external IdP users get enterprise governance settings.",
+     "ja": "パッチ 0.9.40 で Okta と Microsoft Entra ID の外部 ID プロバイダーに対応し、パッチ 0.9.47 では外部 IdP のユーザーがエンタープライズのガバナンス設定を受けられるようにアカウントの扱いを修正した。"
+    },
+    "evidence_refs": [
+     "e45",
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Organizations that sign in to Kiro with IAM Identity Center on the Pro tier can disable web search and web fetch for their users from the AWS console (Settings > Shared settings). The entry names no other AWS resource and does not describe permissions needed.",
+     "ja": "IAM Identity Center で Kiro にサインインする Pro ティアの組織は、AWS コンソール(Settings > Shared settings)から利用者の Web 検索と Web 取得を無効にできる。エントリは他の AWS リソースにも、必要な権限にも触れていない。"
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Pre Tool Use hooks may let a team put a check in front of tool calls, for example a script that rejects selected tools, because a non-zero exit code now blocks the invocation.",
+     "ja": "Pre Tool Use フックにより、チームはツール呼び出しの前に確認処理を置ける可能性がある。たとえば特定のツールを拒否するスクリプトは、0 以外の終了コードで呼び出しをブロックできる。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e29"
+    ],
+    "basis": "Basis: e21 and e29. Premise: the team writes the hook script and filters by tool category or name. Reasoning: blocking on a non-zero exit code turns the hook into a gate in front of tools. Scope: hooks of the Pre Tool Use and Prompt Submit triggers. Unverified: how a blocked call is reported to the agent and user.",
+    "basis_i18n": {
+     "en": "Basis: e21 and e29. Premise: the team writes the hook script and filters by tool category or name. Reasoning: blocking on a non-zero exit code turns the hook into a gate in front of tools. Scope: hooks of the Pre Tool Use and Prompt Submit triggers. Unverified: how a blocked call is reported to the agent and user.",
+     "ja": "根拠: e21 と e29。前提: チームがフックのスクリプトを書き、ツールのカテゴリーや名前で絞り込む。推論: 0 以外の終了コードでブロックされるため、フックがツールの前のゲートとして機能する。適用範囲: Pre Tool Use と Prompt Submit トリガーのフック。未確認: ブロックされた呼び出しがエージェントと利用者にどう通知されるか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To define a custom subagent, create a markdown file in the global or workspace agents folder with a system prompt and any optional attributes.",
+     "ja": "カスタムサブエージェントを定義するには、グローバルまたはワークスペースのエージェントフォルダーに、システムプロンプトと任意の属性を書いた Markdown ファイルを作成する。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To use a private extension registry, update the extensionsGallery settings in product.json, then deploy across the organization with MDM or endpoint management.",
+     "ja": "プライベートな拡張機能レジストリを使うには、product.json の extensionsGallery 設定を更新し、MDM またはエンドポイント管理で組織全体に展開する。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Because shell commands that return a non-zero exit code now block tool calls and prompt submission, a user with existing hook scripts should check what exit codes those scripts return. The entry does not list which existing hooks are affected.",
+     "ja": "0 以外の終了コードを返すシェルコマンドがツール呼び出しとプロンプト送信をブロックするようになったため、既存のフックスクリプトを持つ利用者は、そのスクリプトが返す終了コードを確認するとよい。影響を受ける既存のフックはエントリに列挙されていない。"
+    },
+    "evidence_refs": [
+     "e29"
+    ],
+    "basis": "Basis: e29. Premise: the user has hooks on Pre Tool Use or Prompt Submit that return non-zero codes for non-error reasons. Reasoning: such a hook would now stop the action. Scope: those two triggers. Unverified: behavior of hooks on other triggers.",
+    "basis_i18n": {
+     "en": "Basis: e29. Premise: the user has hooks on Pre Tool Use or Prompt Submit that return non-zero codes for non-error reasons. Reasoning: such a hook would now stop the action. Scope: those two triggers. Unverified: behavior of hooks on other triggers.",
+     "ja": "根拠: e29。前提: 利用者の Pre Tool Use または Prompt Submit のフックが、エラーでない理由で 0 以外のコードを返す。推論: そのようなフックは動作を止めることになる。適用範囲: その2つのトリガー。未確認: 他のトリガーのフックの挙動。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The web tools control applies only to Pro-tier customers who use IAM Identity Center.",
+     "ja": "Web ツールの制御は、IAM Identity Center を使う Pro ティアの顧客にのみ適用される。"
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The blocking behavior applies to shell command actions on Pre Tool Use and Prompt Submit hooks.",
+     "ja": "ブロックの動作は、Pre Tool Use と Prompt Submit のフックのシェルコマンドアクションに適用される。"
+    },
+    "evidence_refs": [
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The private registry is configured by the organization that manages the Kiro installation, through product.json.",
+     "ja": "プライベートレジストリは、Kiro のインストールを管理する組織が product.json で構成する。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The hook timeout applies to shell command actions, and the value 0 turns the timeout off.",
+     "ja": "フックのタイムアウトはシェルコマンドアクションに適用され、0 を指定するとタイムアウトが無効になる。"
+    },
+    "evidence_refs": [
+     "e28"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Compatibility impact: shell command hooks that return a non-zero exit code now block Pre Tool Use tool calls and Prompt Submit submissions. The entry does not state whether this changes hooks that existed before this version.",
+     "ja": "互換性への影響: 0 以外の終了コードを返すシェルコマンドのフックは、Pre Tool Use のツール呼び出しと Prompt Submit の送信をブロックするようになった。このバージョンより前のフックの挙動が変わるかどうかは、エントリに書かれていない。"
+    },
+    "evidence_refs": [
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The private extension registry lets an organization limit Kiro to a vetted set of extensions instead of the default Open VSX marketplace.",
+     "ja": "プライベートな拡張機能レジストリにより、組織は既定の Open VSX マーケットプレイスの代わりに、審査済みの拡張機能だけに Kiro を限定できる。"
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Pre Tool Use hooks can block certain tools before they run, and filters can target tool categories (read, write, shell, web) or specific tool names.",
+     "ja": "Pre Tool Use フックは、実行前に特定のツールをブロックでき、ツールのカテゴリー(read、write、shell、web)や特定のツール名で絞り込める。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Setting the hook timeout to 0 removes the time limit on a shell command hook. The entry offers this only as a configuration value and gives no recommendation to use it, and it says nothing about risk.",
+     "ja": "フックのタイムアウトを 0 にすると、シェルコマンドのフックの時間制限がなくなる。エントリはこれを設定値として示すだけで、使用を推奨しておらず、リスクにも触れていない。"
+    },
+    "evidence_refs": [
+     "e28"
+    ],
+    "basis": "Basis: e28. Premise: a hook script could hang. Reasoning: without a timeout a hung hook is not stopped by that limit. Scope: shell command hook actions. Unverified: other limits in the product.",
+    "basis_i18n": {
+     "en": "Basis: e28. Premise: a hook script could hang. Reasoning: without a timeout a hung hook is not stopped by that limit. Scope: shell command hook actions. Unverified: other limits in the product.",
+     "ja": "根拠: e28。前提: フックのスクリプトがハングすることがある。推論: タイムアウトがなければ、その制限ではハングしたフックは止まらない。適用範囲: シェルコマンドのフックアクション。未確認: 製品内のほかの制限。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how Agent Skills are vetted before they are imported from the community, and it does not state which enterprise customers beyond the Pro tier with IAM Identity Center get the web tools control.",
+     "ja": "エントリは、コミュニティから取り込む Agent Skills をどう審査するのかも、IAM Identity Center を使う Pro ティア以外のどの顧客が Web ツールの制御を利用できるのかも述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, latest patch, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、最新パッチ、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates the features analyzed individually from the sections below.",
+    "ja": "以降のセクションで個別に分析している機能を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u10",
+    "u11",
+    "u14",
+    "u15",
+    "u16"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video links and descriptions of what a demo video shows; they illustrate features already analyzed from their text and add no behavior.",
+    "ja": "動画へのリンクと、デモ動画に映る内容の説明。テキストからすでに分析した機能の例示で、新たな動作は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u31",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u37"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Session and context fixes (#file reference for new files, prompt answers across sessions, vibe session after spec summarization, file tree summarization, Cmd+L tab reuse, queue persistence); each repairs an expected behavior without a documented compatibility or security effect.",
+    "ja": "セッションとコンテキストの修正(新規ファイルの #file 参照、複数セッションでの入力プロンプト、spec 要約後の vibe セッション、ファイルツリーの要約、Cmd+L のタブ再利用、キューの保持)。いずれも本来の動作を直すもので、互換性やセキュリティへの影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Analyzed each chunk, then merged the findings into one analysis.",
+    "ja": "各チャンクを分析したうえで、結果を1つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Custom subagents (markdown files in the agents folders), Agent Skills, Pre and Post Tool Use hooks and a private extension registry were added.",
+    "ja": "カスタムサブエージェント(エージェントフォルダー内の Markdown ファイル)、Agent Skills、Pre/Post Tool Use フック、プライベートな拡張機能レジストリが追加された。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Shell command hooks that return a non-zero exit code now block tool calls (Pre Tool Use) and prompt submission (Prompt Submit); check existing hook scripts.",
+    "ja": "0 以外の終了コードを返すシェルコマンドのフックは、ツール呼び出し(Pre Tool Use)とプロンプト送信(Prompt Submit)をブロックするようになった。既存のフックスクリプトを確認すること。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "IAM Identity Center Pro-tier organizations can disable web search and web fetch from the AWS console.",
+    "ja": "IAM Identity Center を使う Pro ティアの組織は、AWS コンソールから Web 検索と Web 取得を無効にできる。"
+   },
+   "claim_ids": [
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "External identity providers Okta and Microsoft Entra ID are supported, with enterprise governance for those users from patch 0.9.47.",
+    "ja": "外部 ID プロバイダーの Okta と Microsoft Entra ID に対応し、パッチ 0.9.47 からそれらのユーザーにエンタープライズのガバナンスが適用される。"
+   },
+   "claim_ids": [
+    "specific-changes-10"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

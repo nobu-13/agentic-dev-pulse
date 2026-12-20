@@ -1,0 +1,268 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-tag-v0.14.3",
+  "input_sha256": "240607d8240e363a7d14f0682ae37747a29da81a91b291238223bf5bac76f4ba",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-556903ba3ac2-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Crew v0.14.3: Hot patch restores sign-in through blocked pages in the agent browser and fixes the Amazon Ergo effort control",
+    "ja": "Kiro Crew v0.14.3: ホットパッチでエージェントのブラウザーのブロックされたページ経由のサインインを復旧し、Amazon Ergo の推論強度の操作を修正"
+  },
+  "summary": {
+    "en": "v0.14.3 is a tag only, with no GitHub Release, and its CHANGELOG section calls it a hot patch for 0.14.2. Sites that opened in the agent's browser on 0.13 and stopped on a blocked page on 0.14 open again when the edition's sign-in option is on under Settings > Browser. Navigate waits 10 seconds instead of 5. Amazon Ergo gets a working reasoning effort control and context meter, and one MCP server that keeps failing to start no longer slows every agent's server startup.",
+    "ja": "v0.14.3 はタグのみで GitHub Release はなく、CHANGELOG の該当節は 0.14.2 に対するホットパッチと説明している。0.13 で開けたのに 0.14 でブロックされたページで止まっていたサイトが、Settings > Browser でエディションのサインインオプションがオンの場合に再び開く。navigate は 5 秒ではなく 10 秒待つ。Amazon Ergo では推論強度の操作とコンテキストメーターが正しく動き、起動に失敗し続ける MCP サーバー 1 つが全エージェントのサーバー起動を遅くしなくなった。"
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "With the edition's sign-in option on under Settings > Browser, a tab that background sign-in cannot finish goes on to the sign-in page instead of stopping on a blocked page.",
+        "ja": "Settings > Browser でエディションのサインインオプションがオンの場合、バックグラウンドのサインインが完了できないタブは、ブロックされたページで止まらずサインインページへ進む。"
+      },
+      "claim_ids": [
+        "specific-changes-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "The browser tool's navigate now waits 10 seconds instead of 5, so scripts that relied on the earlier limit see longer waits.",
+        "ja": "ブラウザーツールの navigate は 5 秒ではなく 10 秒待つ。5 秒の上限を前提とするスクリプトでは待ち時間が長くなる。"
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Amazon Ergo gets a working reasoning effort control and a context meter, and attached images are not sent to it.",
+        "ja": "Amazon Ergo では推論強度の操作とコンテキストメーターが正しく動き、添付画像は送られない。"
+      },
+      "claim_ids": [
+        "aws-developer-impact-1",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e6",
+      "quote": "the tab goes on to the sign-in page with the session your edition provides instead of stopping on a blocked page"
+    },
+    {
+      "ref_id": "e4",
+      "quote": "sites that opened in the agent's browser on 0.13 and stopped on a blocked page on 0.14 open again. Amazon Ergo gets a working reasoning effort control and real numbers in the context meter."
+    },
+    {
+      "ref_id": "e7",
+      "quote": "The browser tool's navigate waits 10 seconds for a page to answer instead of 5"
+    },
+    {
+      "ref_id": "e9",
+      "quote": "One MCP server that keeps failing to start, or that answers its start with an error such as an expired sign-in, no longer cuts how many MCP servers start at once for every agent."
+    },
+    {
+      "ref_id": "e8",
+      "quote": "An image you attach is not sent to Ergo, which reads text only, and the model is told the image was not attached."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "When the edition's sign-in option is on under Settings > Browser and background sign-in cannot finish a site, the tab goes on to the sign-in page with the session the edition provides instead of stopping on a blocked page. Sites that opened on 0.13 and stopped on a blocked page on 0.14 open again.",
+          "ja": "Settings > Browser でエディションのサインインオプションがオンで、バックグラウンドのサインインがサイトを完了できない場合、タブはブロックされたページで止まらず、エディションが提供するセッションでサインインページへ進む。0.13 で開けたのに 0.14 でブロックされたページで止まっていたサイトが再び開く。"
+        },
+        "evidence_refs": [
+          "e6",
+          "e4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The browser tool's navigate waits 10 seconds for a page to answer instead of 5, so a page that loads a few seconds late is no longer reported as a failed navigate.",
+          "ja": "ブラウザーツールの navigate はページの応答を 5 秒ではなく 10 秒待つため、数秒遅れて読み込まれるページが navigate の失敗として報告されなくなる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Ergo 1.0 offers the composer's reasoning effort control, the effort picked reaches the model, and the context meter shows used, remaining and total tokens for Ergo's 1M token window. Amazon Ergo is the model the entry names.",
+          "ja": "Ergo 1.0 でコンポーザーの推論強度の操作が使え、選んだ強度がモデルに届き、コンテキストメーターには Ergo の 1M トークンのウィンドウについて使用済み、残り、合計のトークンが表示される。エントリーが挙げているモデルは Amazon Ergo である。"
+        },
+        "evidence_refs": [
+          "e4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "One MCP server that keeps failing to start, or that answers its start with an error such as an expired sign-in, no longer cuts how many MCP servers start at once for every agent. The \"Under load: new agents start 1 at a time\" notice no longer appears on an idle machine because of one such server.",
+          "ja": "起動に失敗し続ける、または期限切れのサインインなどのエラーで起動に応答する MCP サーバー 1 つが、全エージェントで同時に起動する MCP サーバー数を減らさなくなった。そのようなサーバー 1 つが原因で、アイドル状態のマシンに「Under load: new agents start 1 at a time」の通知が出ることもなくなった。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The entry names Amazon Ergo as a model with a reasoning effort control and a 1M token context meter.",
+          "ja": "エントリーは、推論強度の操作と 1M トークンのコンテキストメーターを持つモデルとして Amazon Ergo を挙げている。"
+        },
+        "evidence_refs": [
+          "e4"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "UNDETERMINED",
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states no use cases beyond the described fixes.",
+          "ja": "エントリーには、記載された修正以外の利用例は記載がない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "To use the sign-in route, turn on the edition's sign-in option under Settings > Browser.",
+          "ja": "このサインイン経路を使うには、Settings > Browser でエディションのサインインオプションをオンにする。"
+        },
+        "evidence_refs": [
+          "e6",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The browser sign-in fix applies when the edition's sign-in option is on under Settings > Browser and background sign-in cannot finish a site. In editions that support it, a site whose identity provider needs a session the browser does not hold can still finish signing in.",
+          "ja": "ブラウザーのサインイン修正は、Settings > Browser でエディションのサインインオプションがオンで、バックグラウンドのサインインがサイトを完了できない場合に適用される。対応するエディションでは、ブラウザーが持たないセッションを ID プロバイダーが必要とするサイトでも、サインインを完了できる。"
+        },
+        "evidence_refs": [
+          "e6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "An image attached to a chat is not sent to Ergo, which reads text only, and the model is told the image was not attached.",
+          "ja": "チャットに添付した画像は、テキストのみを読む Ergo には送られず、モデルには画像が添付されなかったことが伝えられる。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "A script or agent step that relied on a navigate failing after 5 seconds may now wait up to 10 seconds before it reports a failure.",
+          "ja": "5 秒後に navigate が失敗することを前提としていたスクリプトやエージェントのステップは、失敗を報告するまでに最大 10 秒待つ可能性がある。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "basis": "Basis: the entry says navigate waits 10 seconds instead of 5. Premise: some steps depended on the shorter wait (not stated). Reasoning: a longer wait delays the failure report. Scope: steps that use the browser tool's navigate. Unverified: any other effect of the longer wait.",
+        "basis_i18n": {
+          "en": "Basis: the entry says navigate waits 10 seconds instead of 5. Premise: some steps depended on the shorter wait (not stated). Reasoning: a longer wait delays the failure report. Scope: steps that use the browser tool's navigate. Unverified: any other effect of the longer wait.",
+          "ja": "根拠: navigate が 5 秒ではなく 10 秒待つと記載されている。前提: 一部のステップは短い待ち時間に依存していた(記載なし)。推論: 待ち時間が長いと失敗の報告が遅れる。範囲: ブラウザーツールの navigate を使うステップ。未確認: 待ち時間が長くなることによる他の影響。"
+        },
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not state how the session the edition provides is protected or which sites receive it.",
+          "ja": "エディションが提供するセッションがどう保護されるか、どのサイトに渡るかは、エントリーに記載がない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say which editions support the extended sign-in behavior.",
+          "ja": "拡張されたサインインの動作をどのエディションが対応しているかは、エントリーに記載がない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Patch overview sentence that restates the notable fixes analyzed here.",
+        "ja": "ここで分析する主な修正を要約したパッチの導入文。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-crew-git-files",
+    "kiro-crew-git-tags",
+    "kiro-crew-release-meta"
+  ]
+}

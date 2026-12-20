@@ -1,0 +1,379 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-138",
+ "input_sha256": "106a32ee64c9f02def4b5ab377611f8135ee3a7b0d8cbf4b44fe7dd43609171e",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.138: Compaction loop fix, faster permission checks and PowerShell trust rules on Windows",
+  "ja": "Kiro IDE 1.0.138: コンパクションのループ修正、権限チェックの高速化、Windows の PowerShell 信頼ルール"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.138 (released 2026-07-13) speeds up permission checks and session startup, fixes the context compaction loop that caused repeated Context limit exceeded errors, and makes Always allow rules work for piped and compound PowerShell commands on Windows. MCP tools recover from transient network failures, inline hooks on custom agent profiles now register, and supervised mode no longer reverts accepted same-file edits.",
+  "ja": "Kiro IDE 1.0.138(2026-07-13 リリース)では、権限チェックとセッション開始が速くなり、Context limit exceeded エラーを繰り返すコンテキストのコンパクションのループが修正され、Windows で Always allow ルールがパイプや複合の PowerShell コマンドで機能するようになった。MCP ツールは一時的なネットワーク障害から回復し、カスタムエージェントのプロファイルに書いたインラインのフックが登録されるようになり、監督モードで承認した同一ファイルの編集が元に戻される問題も修正された。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "Permission checks are now significantly faster"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "A brief connectivity interruption no longer permanently disables tools"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "`Always allow` rules now work correctly for piped and compound PowerShell commands"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Inline `hooks` declared on custom agent profiles now register and fire correctly"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "`Copy Request ID(s)` option"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Fixed context compaction loop where summarization couldn't shrink sessions"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Fixed the first user prompt steering the agent's behavior after context compaction"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Fixed supervised mode silently reverting accepted same-file edits"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Fixed agent hang when a sub-agent asks a free-form question"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "These sessions now self-heal on load"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Fixed shell type detection on Windows defaulting to `cmd`"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "A clear refusal message now appears instead"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Auto-updates are being rolled out gradually to users"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Windows で Always allow ルールがパイプや複合の PowerShell コマンドで機能し、PowerShell の判定が cmd にならなくなった。",
+    "en": "Always allow rules now work for piped and compound PowerShell commands on Windows, and PowerShell detection no longer falls back to cmd."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "保存済みの Always allow ルールは、より多くの PowerShell コマンド形式を対象にする可能性があるため見直す。",
+    "en": "Review saved Always allow rules, since they may now cover more PowerShell command forms."
+   },
+   "claim_ids": [
+    "security-considerations-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Context limit exceeded エラーを繰り返すコンパクションのループが直り、コンパクション後に最初のプロンプトがエージェントを左右しなくなった。",
+    "en": "The compaction loop that caused repeated Context limit exceeded errors is fixed, and the first prompt no longer steers the agent after compaction."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "カスタムエージェントのプロファイルのインラインのフックは、以前は黙って無視されていたが、登録されて起動するようになった。",
+    "en": "Inline hooks on custom agent profiles, previously dropped silently, now register and fire."
+   },
+   "claim_ids": [
+    "compatibility-1",
+    "specific-changes-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "権限チェックとセッション開始が速くなり、MCP ツールは短いネットワーク障害から回復する。",
+    "en": "Permission checks and session startup are faster, and MCP tools recover from brief network failures."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "権限チェックが大幅に速くなった。特に保存済みの信頼ルールが多いセッションで効果があり、セッションの開始が早まり、各シェルコマンドの実行前のオーバーヘッドも減った。",
+     "en": "Permission checks are significantly faster, especially for sessions with many saved trust rules, so sessions start sooner and each shell command has less overhead before it runs."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コンパクションの修正:大きな 1 ターンを含むセッションを縮められず、Context limit exceeded エラーを繰り返すループが直った。コンパクション後に最初のユーザープロンプトがエージェントの動作を左右し、現在のタスクを忘れる問題も直った。",
+     "en": "Compaction fixes: the loop that could not shrink sessions with a single large turn, which caused repeated Context limit exceeded errors, is fixed. The first user prompt no longer steers the agent after compaction, which had made it forget the current task."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows の PowerShell の信頼:Always allow ルールがパイプや複合の PowerShell コマンドで機能するようになった。$(...) 形式の置換は信頼システムから見えず、無限に再確認されていた。Windows のシェル種別の判定が、PowerShell の実行中でも cmd を既定にしてしまい PowerShell の信頼パーサーが使われない問題も直った。",
+     "en": "PowerShell trust on Windows: Always allow rules now work for piped and compound PowerShell commands. Substitutions of the form $(...) were previously opaque to the trust system and re-prompted indefinitely. Shell type detection on Windows no longer defaults to cmd when PowerShell is running, which had stopped the PowerShell trust parser from being used."
+    },
+    "evidence_refs": [
+     "e14",
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP ツールとプロファイルの参照が一時的なネットワーク障害から回復し、短い接続の途切れでセッションの残りの間ツールが無効になることはなくなった。カスタムエージェントのプロファイルに書いたインラインのフックは、以前は黙って無視されていたが、登録されて起動するようになった。",
+     "en": "MCP tools and profile lookups recover from transient network failures, and a brief connectivity interruption no longer disables tools for the rest of the session. Inline hooks declared on custom agent profiles now register and fire, where they were previously dropped silently."
+    },
+    "evidence_refs": [
+     "e13",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントが 1 ターンで同じファイルに複数の編集をしたとき、監督モードで承認した編集が黙って元に戻される問題が修正された。ツール名の変更後に毎ターン失敗していた古いセッションは、読み込み時に自己修復される。",
+     "en": "Supervised mode no longer silently reverts accepted same-file edits when the agent makes several edits to one file in a turn. Older sessions that failed every turn after tool names changed now self-heal on load."
+    },
+    "evidence_refs": [
+     "e20",
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メッセージのコピーメニューに Copy Request ID(s) が加わり、サポートチケット用にバックエンドのリクエスト ID を取得できる。モデルがコンテンツポリシーを理由に拒否したターンには明確な拒否メッセージが表示され、サブエージェントの自由形式の質問でエージェントが止まる問題はテキスト入力で解消された。",
+     "en": "A new Copy Request ID(s) option in the message copy menu gives backend request IDs for support tickets. A turn the model declines because of content policy now shows a clear refusal message, and an agent hang on a free-form sub-agent question is fixed with a text input."
+    },
+    "evidence_refs": [
+     "e16",
+     "e27",
+     "e21"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この記載に AWS のサービス名はなく、AWS との関係は根拠づけられない。",
+     "en": "The entry names no AWS service, so no AWS link can be supported."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "権限チェックの高速化は、保存済みの信頼ルールが多いチームに役立つ可能性があり、Copy Request ID(s) はサポートチケットを起票するときに役立つ可能性がある。",
+     "en": "The faster permission checks may help teams that have accumulated many saved trust rules, and the Copy Request ID(s) option may help when filing a support ticket."
+    },
+    "evidence_refs": [
+     "e12",
+     "e16"
+    ],
+    "basis": "Follows from the statements about faster permission checks with many trust rules and about copying backend request IDs for support tickets. Premise: the team has many rules or files support tickets. Scope: general use. Unverified: the size of the speedup, which the entry does not give.",
+    "basis_i18n": {
+     "en": "Follows from the statements about faster permission checks with many trust rules and about copying backend request IDs for support tickets. Premise: the team has many rules or files support tickets. Scope: general use. Unverified: the size of the speedup, which the entry does not give.",
+     "ja": "信頼ルールが多いときの権限チェックの高速化と、サポートチケット用にバックエンドのリクエスト ID をコピーできるという記述から導いた。前提:ルールが多いか、サポートチケットを起票する。範囲:一般的な利用。未確認:高速化の程度(記載なし)。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "カスタムエージェントのプロファイルにインラインのフックを書いている場合は、動いていなかったフックが動き始める可能性があるため、更新前に見直す。Windows では、PowerShell コマンドに設定した Always allow ルールも見直す。新たに登録されるフックを無効にする方法はこの記載になく、方法は未確認である。",
+     "en": "If your custom agent profiles declare inline hooks, review them before updating, because hooks that never ran may now run. On Windows, review the Always allow rules you set for PowerShell commands. The entry does not describe a way to disable the newly registered hooks, so that method is not confirmed."
+    },
+    "evidence_refs": [
+     "e15",
+     "e14"
+    ],
+    "basis": "Conditional recommendation from the statements that inline hooks were dropped and now fire, and that Always allow now applies to compound PowerShell commands. Premise: the profile has hooks or the user relies on PowerShell trust rules. Scope: custom agent profiles and Windows PowerShell. Unverified: how rules apply to each part of a compound command.",
+    "basis_i18n": {
+     "en": "Conditional recommendation from the statements that inline hooks were dropped and now fire, and that Always allow now applies to compound PowerShell commands. Premise: the profile has hooks or the user relies on PowerShell trust rules. Scope: custom agent profiles and Windows PowerShell. Unverified: how rules apply to each part of a compound command.",
+     "ja": "インラインのフックが無視されていたが今は起動すること、Always allow が複合の PowerShell コマンドに適用されることから導いた条件付き推奨。前提:プロファイルにフックがあるか、PowerShell の信頼ルールに頼っている。範囲:カスタムエージェントのプロファイルと Windows の PowerShell。未確認:複合コマンドの各部分へのルールの適用方法。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "PowerShell の信頼の修正は、パイプ、複合、置換を含むコマンドで Always allow ルールを使う Windows の利用者が対象である。インラインのフックの修正は、フックを宣言したカスタムエージェントのプロファイルが対象である。自動更新は段階的に展開されている。",
+     "en": "The PowerShell trust fix applies to Windows users who use Always allow rules with piped, compound or substitution commands. The inline hook fix applies to custom agent profiles that declare hooks. Auto-updates are being rolled out gradually."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15",
+     "e9"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "複合の PowerShell コマンドを Always allow ルールに照らしてどう判定するか、たとえばパイプラインの各部分がすべて一致する必要があるかどうかは、この記載にない。",
+     "en": "The entry does not say how a compound PowerShell command is judged against an Always allow rule, for example whether every part of a pipeline must match."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "以前は黙って無視されていたカスタムエージェントのプロファイルのインラインのフックが登録されて起動するようになり、書かれていても動かなかったフックが更新後に動き始める可能性がある。",
+     "en": "Inline hooks on custom agent profiles that were previously dropped silently now register and fire, so hooks that were written but never ran can start running after the update."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Always allow ルールがパイプや複合の PowerShell コマンドに適用されるようになったため、ルールが以前より多くのコマンド形式を対象にする可能性がある。複合コマンドの各部分をどう評価するかはこの記載にないため、保存済みの各ルールが今も意図したものか確認すること。",
+     "en": "Because Always allow rules now apply to piped and compound PowerShell commands, a rule may cover more command forms than before. Check that each saved rule is still intended, since the entry does not say how parts of a compound command are evaluated."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Follows from the statement that Always allow rules now work for piped and compound commands. Premise: a saved rule was written when compound commands re-prompted. Scope: Windows PowerShell trust rules. Unverified: the evaluation of each part of a compound command.",
+    "basis_i18n": {
+     "en": "Follows from the statement that Always allow rules now work for piped and compound commands. Premise: a saved rule was written when compound commands re-prompted. Scope: Windows PowerShell trust rules. Unverified: the evaluation of each part of a compound command.",
+     "ja": "Always allow ルールがパイプや複合のコマンドで機能するようになったという記述から導いた。前提:複合コマンドが再確認されていた時期に保存したルールがある。範囲:Windows の PowerShell の信頼ルール。未確認:複合コマンドの各部分の評価方法。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "権限チェックとセッション開始がどの程度速くなったかは、この記載にない。",
+     "en": "The entry does not say how much faster permission checks and session startup are."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリース見出しの情報と、下の節を繰り返すだけの概要文であり、新しい変更を含まない。",
+    "en": "These lines are release header metadata and an overview sentence that repeats the sections below."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "自動更新が再び有効になったという 8 月の更新の注記で、このリリースの変更ではなく配布に関する内容である。",
+    "en": "This is the August update note that auto-updates are enabled again, and it describes distribution and not this release's changes."
+   }
+  },
+  {
+   "unit_ids": [
+    "u24",
+    "u23",
+    "u22"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "Agent Focus の画面の修正(コンテキストパネルの自動表示、フィードバックフォームの位置、設定画面がチャットに戻る問題)で、実験的なモードに限られ、利用者の対応は不要。",
+    "en": "These are Agent Focus interface fixes (context panel opening, feedback form position, Settings pane returning to chat) in an experimental mode and need no user action."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

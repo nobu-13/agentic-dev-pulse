@@ -9,24 +9,26 @@ from adp import plan as P
 from adp.package import load_package
 from adp.registry import Registry
 from adp.util import REPO_ROOT
-from adp_helpers import NOW, FakeClient, jresp, make_registry, make_source, tags_resp
+from adp_helpers import NOW, FakeClient, all_kiro_disabled_registry, jresp, make_registry, make_source, tags_resp, KIRO_DEV_ENABLED
 
 CREW = [s for s in Registry.load().sources("kiro") if s["source_id"].startswith("kiro-crew-")]
+CREW_ENABLED = {"kiro-crew-git-files", "kiro-crew-git-tags"} | KIRO_DEV_ENABLED  # enabled by the owner (approval comment PR 18 issuecomment-7860922052)
 
 
-def test_kiro_loads_with_every_source_disabled_and_official_site_sources_not_eligible():
+def test_kiro_loads_with_only_the_two_crew_sources_enabled_and_official_site_sources_not_eligible():
     reg = Registry.load()
     cfg, _ = load_package("kiro", reg)
     srcs = reg.sources("kiro")
-    assert len(srcs) == len(cfg["source_ids"]) and all(not s["enabled"] for s in srcs)
+    assert len(srcs) == len(cfg["source_ids"]) and all(s["enabled"] is (s["source_id"] in CREW_ENABLED) for s in srcs)
     for s in srcs:
         if "kiro.dev" in "".join(s["endpoints"]):
-            assert s["eligibility_status"] != "ELIGIBLE" and s["automation_permission"]["state"] != "GRANTED"
+            # WP9: the feeds and .md indexes are ELIGIBLE collection targets; no kiro.dev permission is ever recorded as granted
+            assert (s["eligibility_status"] == "ELIGIBLE") is (s["source_id"] in KIRO_DEV_ENABLED) and s["automation_permission"]["state"] != "GRANTED"
     assert cfg["whole_product_coverage"] is False
 
 
 def test_kiro_collection_is_not_enabled_and_never_no_updates():
-    reg = Registry.load()
+    reg = all_kiro_disabled_registry()
     col = C.collect_package(reg, "kiro", {}, NOW)
     assert col.state == "NOT_ENABLED"
     plan = P.build_plan(col, "s", NOW)
@@ -35,7 +37,7 @@ def test_kiro_collection_is_not_enabled_and_never_no_updates():
 
 
 def test_kiro_manual_path_adds_candidate_but_required_source_stays_disabled():
-    reg = Registry.load()
+    reg = all_kiro_disabled_registry()
     man = A.ManualAdapter([{"url": "https://example.invalid/kiro/changelog/1", "title": "Manual entry", "text": "synthetic text",
                             "version": "1.0", "published": "2026-12-01"}])
     col = C.collect_package(reg, "kiro", {}, NOW, manual={"kiro-changelog-feed": man})
@@ -72,7 +74,8 @@ def test_crew_registry_entries_use_only_tags_release_metadata_and_files():
     kinds = {s["source_id"]: s["content_types"] for s in CREW}
     assert kinds["kiro-crew-git-tags"] == ["metadata"] and kinds["kiro-crew-release-meta"] == ["metadata"]
     assert kinds["kiro-crew-git-files"] == ["files"]
-    assert kinds["kiro-crew-release-notes"] == ["body"] and not any(s["enabled"] for s in CREW)
+    assert kinds["kiro-crew-release-notes"] == ["body"]
+    assert {s["source_id"] for s in CREW if s["enabled"]} == CREW_ENABLED - KIRO_DEV_ENABLED  # release-meta and release-notes (Releases) stay disabled
     assert all(s["license"]["spdx"] == "Apache-2.0" for s in CREW if s["source_id"] != "kiro-crew-release-notes")
 
 

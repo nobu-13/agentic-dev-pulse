@@ -13,6 +13,7 @@ import sys
 
 from . import adapters as A
 from . import backfill as BF
+from . import backfill_kiro as BK
 from . import input_manifest as IM
 from . import limits as LIM
 from . import inventory as INV
@@ -33,8 +34,9 @@ from . import remote_state as RS
 from . import run_state as RUNS
 from . import generator_contracts as GC
 from . import scheduled as SC
+from . import scheduled_params as SP
 from . import trust as TR
-from .package import load_package
+from .package import load_package, run_view
 from .registry import Registry
 from .util import is_inside_git_repo, iso, read_json, sha256_bytes, utc_now, write_json
 from .registry import REGISTRY_PATH
@@ -98,6 +100,11 @@ def main(argv=None):
     pl.add_argument("--data-dir", default="data")
     pl.add_argument("--local-enable", action="store_true")
     pl.add_argument("--max-pages", type=int, default=10)
+    pl.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the plan's requests")
+    pl.add_argument("--request-budget", type=int, default=None, help="package kiro only: the SOURCE-ACQUISITION hard limit of the Run (default 10; not a limit on all requests: own-repository state_check and delivery requests are counted apart and never stopped), kept in the Kiro Run State; a later process cannot change it (a different value is refused), absent means the stored one")
+    pl.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
+    pl.add_argument("--composed", default=None, metavar="DIR", help="package kiro, scheduled run (with --scheduled-definition): the --out of scheduled-compose; state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json (exit 2 otherwise)")
+    pl.add_argument("--manual-run", action="store_true", help="package kiro: explicit manual run, the product parameters are not enforced")
     pl.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session)")
     pl.add_argument("--scheduled-definition", default=None, metavar="PATH",
                     help="Scheduled Task run: read session.session_cap from this definition (docs/ops/scheduled-tasks/<package>.json). "
@@ -112,6 +119,8 @@ def main(argv=None):
                     help="Scheduled Task run: the run-decision.json of run-state-decide. Required with --scheduled-definition. Without --select the targets are all "
                     "ANALYZE ids of the decision; --select must name ids of analyze_or_resume. A candidate that is not in the decision or whose content hash "
                     "changed exits 2 and nothing is prepared. Never reselects")
+    pr.add_argument("--composed", default=None, metavar="DIR", help="package kiro, scheduled run (with --scheduled-definition): the --out of scheduled-compose; state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json (exit 2 otherwise)")
+    pr.add_argument("--manual-run", action="store_true", help="package kiro: explicit manual run, the product parameters are not enforced")
     pr.add_argument("--session-cap", type=int, default=None, help="per-run analysis cap of the Scheduled Task (<= package max_updates_per_session); "
                     "the chosen set (--select values or the --latest-stable result) larger than the effective cap exits 2; never clamped")
     pr.add_argument("--scheduled-definition", default=None, metavar="PATH",
@@ -123,6 +132,9 @@ def main(argv=None):
                     "branches (read-only) so already proposed updates are not analyzed again")
     pr.add_argument("--local-enable", action="store_true")
     pr.add_argument("--max-pages", type=int, default=10)
+    pr.add_argument("--state-root", default=None, help="package kiro only (required): the kiro-* state root whose cumulative request budget and 403/429 stop apply to the requests")
+    pr.add_argument("--request-budget", type=int, default=None, help="package kiro only: the SOURCE-ACQUISITION hard limit of the Run (default 10; not a limit on all requests: own-repository state_check and delivery requests are counted apart and never stopped), kept in the Kiro Run State; a later process cannot change it (a different value is refused), absent means the stored one")
+    pr.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
     pr.add_argument("--max-input-chars", type=int, default=None,
                     help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole; costs more credits"
                     % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
@@ -138,6 +150,7 @@ def main(argv=None):
     rt.add_argument("--scheduled-definition", required=True, metavar="PATH")
     rt.add_argument("--analyze-dir", required=True, help="the --out directory of analyze-prepare for the ANALYZE items")
     rt.add_argument("--resume-root", default=None, help="directory holding <update_id>/analysis-input/<update_id>.json of the RESUME items")
+    _backfill_batch_args(rt)
     ing = sub.add_parser("analyze-ingest", help="validate analysis-output/<update_id>.json, build records, Gate, dry run, site preview")
     ing.add_argument("--package", required=True)
     ing.add_argument("--out", required=True)
@@ -169,6 +182,8 @@ def main(argv=None):
     mb.add_argument("--bundle", required=True)
     mb.add_argument("--out", required=True, help="manifest file to write")
     mb.add_argument("--max-input-chars", type=int, default=None, help="the --max-input-chars the bundle was built with (not recorded in the bundle); omit for the default budget")
+    mb.add_argument("--allow-input-budget-tail", action="store_true", help="accept a CHANGELOG section longer than the input budget: the analyzed head and the "
+                    "unanalyzed INPUT_BUDGET tail are both recorded (needs --max-input-chars; the rebuild must still reproduce the bundle)")
     mv = sub.add_parser("manifest-verify", help="Reproducible Input Manifest: offline checks of the manifest, optionally its bindings to a dual run directory")
     mv.add_argument("--manifest", required=True)
     mv.add_argument("--dual-out", default=None, help="dual run --out directory: also check the bundle and the A, B, Integration input and output hashes")
@@ -185,13 +200,26 @@ def main(argv=None):
     iv.add_argument("--repo", default="awslabs/aidlc-workflows")
     iv.add_argument("--out-dir", required=True)
     iv.add_argument("--max-pages", type=int, default=INV.DEFAULT_MAX_PAGES)
+    iv.add_argument("--package", default=None, help="kiro: build the Kiro backfill inventory from --plan (every candidate with its decision and reason) and the Crew CHANGELOG.md sections (one metered read through the Kiro Run State, or --changelog-file); then backfill-init --snapshot")
+    iv.add_argument("--plan", default=None, help="package kiro: plan.json of `plan --package kiro`")
+    iv.add_argument("--state-root", default=None, help="package kiro: a directory named kiro-* (the same Run State as the plan; the CHANGELOG read is counted there)")
+    iv.add_argument("--request-budget", type=int, default=None, help="package kiro: the SOURCE-ACQUISITION hard limit of the Run (not a limit on all requests), the same one number as plan and kiro-run; absent means the stored one")
+    iv.add_argument("--launch-cap", type=int, default=None)
+    iv.add_argument("--runs-root", default=None, help="package kiro: committed run state root (evidence/runs): candidates that already have a stored analysis are marked")
+    iv.add_argument("--changelog-file", default=None, help="package kiro, offline: a CHANGELOG.md text instead of the metered read")
+    iv.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="package kiro: required, a human explicitly starts a historical backfill")
     bi = sub.add_parser("backfill-init", help="historical backfill: create the state file from a COMPLETE inventory snapshot (human-started mode)")
     bs = sub.add_parser("backfill-run", help="historical backfill: prepare one batch of versions (human-started mode)")
     bc = sub.add_parser("backfill-complete", help="historical backfill: record a version as DONE after dual-ingest and the Quality Gate accepted it")
+    bk = sub.add_parser("backfill-skip", help="historical backfill (package kiro): end an item as SKIPPED with DUPLICATE_OF:<DONE update id> or INSUFFICIENT_SOURCES:<ref>, never FAILED")
     bt = sub.add_parser("backfill-status", help="historical backfill: counts by status and tier, and the INFERENCE estimate of a full backfill")
-    for x in (bi, bs, bc, bt):
+    for x in (bi, bs, bc, bk, bt):
         x.add_argument("--work-dir", required=True)
-    for x in (bi, bs, bc):
+    bk.add_argument("--version", required=True)
+    bk.add_argument("--code", required=True, choices=BK.SKIP_CODES)
+    bk.add_argument("--ref", required=True, help="DUPLICATE_OF: the update id of the DONE item it repeats; INSUFFICIENT_SOURCES: a short reason code")
+    bk.add_argument("--note", required=True, help="why, and how to re-evaluate it")
+    for x in (bi, bs, bc, bk):
         x.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="required: a human explicitly starts a historical backfill")
     for x in (bi, bs):
         x.add_argument("--snapshot", required=True)
@@ -211,10 +239,16 @@ def main(argv=None):
     dl.add_argument("--package", required=True)
     dl.add_argument("--out", required=True, help="the --out directory of analyze-prepare and analyze-ingest")
     dl.add_argument("--repo", required=True, help="tracker repository owner/name (checked against the Scheduled Task definition by scheduled-check)")
+    dl.add_argument("--composed", default=None, metavar="DIR", help="package kiro: the --out of scheduled-compose (checked against docs/ops/scheduled-task-parameters/kiro.json; the state root is the parent of --state-dir)")
+    dl.add_argument("--manual-run", action="store_true", help="package kiro: explicit manual run, the product parameters are not enforced")
     dl.add_argument("--expect-dual", action="store_true", help="the run directory must come from dual-ingest: a record without verified dual evidence is refused")
     dl.add_argument("--execute", action="store_true", help="really write: branch, files, Pull Request. Default is a dry run")
     dl.add_argument("--state-dir", default=None, help="committed run state root (run-state-persist): the PR then also carries the manifest, outputs, record, gate result, review digest and state of each update under evidence/runs/")
     dl.add_argument("--local-enable", action="store_true", help="needed when analyze-ingest ran with --local-enable; such data can only be dry-run")
+    dl.add_argument("--state-keys-plan", default=None, metavar="PATH", help="plan.json whose candidates carry record_content_sha256 (a re-analysis): such an update keeps its record, branch and data path hash, and its run state is read under the candidate's content_sha256 (--state-dir)")
+    dl.add_argument("--batch", action="store_true", help="package kiro only (Historical Backfill): put several quality-gate-passed records of this run directory into ONE Draft PR (branch adp/batch-<n>/<hash8>). All or nothing. Default: one update per PR")
+    dl.add_argument("--update-id", action="append", default=None, metavar="ID", help="with --batch: the accepted update_id(s) to put in the PR (repeatable, at least two); default: every accepted record")
+    dl.add_argument("--also-out", action="append", default=None, metavar="DIR", help="with --batch (package kiro): a further run directory (restored archive) whose accepted records join the batch (repeatable). Each record is checked against its own directory and the plan of --state-keys-plan; the Candidate Gate judges the union")
     vr = sub.add_parser("verify-refs", help="read-only: re-verify the evidence references of records against files at their pinned "
                         "commits (line number, line hash, quote, blob); writes a report, changes nothing")
     vr.add_argument("--package", required=True)
@@ -331,6 +365,8 @@ def main(argv=None):
     dc.add_argument("--update-id", default=None, help="one PR per update; required when the archive holds several")
     dc.add_argument("--base", default="origin/main", help="the fetched base: pass the 40-hex commit of origin/main (git rev-parse origin/main after git fetch origin main); printed as base= in the output")
     dc.add_argument("--out-dir", default=None, help="new directory (outside any git work tree) for pr-body.md and delivery-plan.json")
+    kr = sub.add_parser("kiro-run", help="explicit Kiro path (package kiro only; default DRY_RUN, EXECUTE is refused while a Kiro source is disabled): plan.json to Decision, Permission Gate, analysis input, run-targets-verify and a dry-run delivery plan. With a source enabled it sends metered GitHub GET requests through the hardened transport and writes the local Kiro run state; no model call, no remote write")
+    _kiro_args(kr)
     rd = sub.add_parser("run-state-decide", help="Scheduled Task: compare plan.json with the committed run state; decides skip, deliver-only, resume or analyze (no AI when nothing needs it)")
     rd.add_argument("--plan", required=True, help="plan.json of `plan` or `analyze-prepare`")
     rd.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
@@ -357,11 +393,48 @@ def main(argv=None):
     rv = sub.add_parser("run-state-verify", help="Scheduled Task: offline check of every persisted run state under --state-root")
     rv.add_argument("--state-root", default=RUNS.DEFAULT_STATE_ROOT)
     rv.add_argument("--package", default=None)
+    sc_ = sub.add_parser("scheduled-compose", help="Scheduled Task: the effective prompts and arguments of a package = the common run-prompt.md plus docs/ops/scheduled-task-parameters/<package>.json (state root, source-acquisition request limit, prompt additions). Read only; registers nothing; a package without parameters gets the common prompts unchanged")
+    sc_.add_argument("--package", required=True)
+    sc_.add_argument("--work", required=True, help="absolute <WORK> directory of the run")
+    sc_.add_argument("--state-root", default=None, help="checked against the parameter state root (a mismatch is refused)")
+    sc_.add_argument("--request-budget", type=int, default=None, help="checked against the parameter source-acquisition limit (a mismatch is refused)")
+    sc_.add_argument("--out", default=None, help="new directory outside the repository for composed.json, agent-prompt.md and integration-prompt.md")
+    sd_ = sub.add_parser("scheduled-daily-plan", help="Unified daily Scheduled Task: the packages found in packages/*/package.json with their sub-definition, session cap, state root, request budget and composed commands. Read only; registers nothing; one package that cannot be built is reported with its problem code and does not hide the others")
+    sd_.add_argument("--work", required=True, help="absolute <WORK> directory of the run")
     a = ap.parse_args(argv)
+    if a.cmd == "scheduled-daily-plan":
+        if not os.path.isabs(a.work):
+            print("scheduled-daily-plan refused: --work must be an absolute path", file=sys.stderr)
+            return 2
+        print(json.dumps(SP.daily_plan(a.work), indent=2, sort_keys=True))
+        return 0
+    if a.cmd == "scheduled-compose":
+        try:
+            res = SP.compose(a.package, a.work, state_root=a.state_root, request_budget=a.request_budget)
+            if a.out:
+                SP.write(res, a.out)
+        except (SP.ParamsError, OSError, ValueError) as e:
+            print("scheduled-compose refused: %s" % str(e)[:300], file=sys.stderr)
+            return 2
+        print(json.dumps({k: v for k, v in res.items() if k not in ("agent_prompt", "integration_prompt")}, indent=2, sort_keys=True))
+        return 0
+    if a.cmd == "kiro-run" and a.max_input_chars is not None and not a.manual_run:
+        print("--max-input-chars needs --manual-run: a scheduled run keeps the daily input budget", file=sys.stderr)
+        return 2
+    if a.cmd in ("plan", "analyze-prepare", "kiro-run") and getattr(a, "package", "kiro") == "kiro":
+        rc = _enforce_params(a)
+        if rc:
+            return rc
     if a.cmd in ("run-state-decide", "run-state-persist", "run-state-restore", "run-state-verify"):
         return _run_state(a)
     if a.cmd == "run-targets-verify":
         return _run_targets_verify(a)
+    if a.cmd == "kiro-run":
+        if a.max_input_chars is not None and not 1000 <= a.max_input_chars <= AG.MAX_INPUT_CHARS_CEILING:
+            print("--max-input-chars must be between 1000 and %d" % AG.MAX_INPUT_CHARS_CEILING, file=sys.stderr)
+            return 2
+        from . import kiro_cli  # lazy: the only place the default CLI loads Kiro code (explicit subcommand)
+        return kiro_cli.run(a, _run_targets_verify, use_gh=True, gh_max_launches=getattr(a, "launch_cap", None))  # GitHub REST sources of Kiro go through the existing gh path
     if a.cmd == "scheduled-check":
         try:
             probs = SC.verify_actual_origin_file(a.definition, a.repo, a.origin_url, a.repo_dir)
@@ -434,7 +507,7 @@ def main(argv=None):
     now = utc_now()
     if a.cmd in ("manifest-build", "manifest-verify", "manifest-rebuild", "manifest-bind"):
         return _manifest(a, now)
-    if a.cmd in ("inventory", "backfill-init", "backfill-run", "backfill-complete", "backfill-status"):
+    if a.cmd in ("inventory", "backfill-init", "backfill-run", "backfill-complete", "backfill-skip", "backfill-status"):
         return _backfill(a, now)
     if a.cmd in ("dual-prepare", "dual-register-run", "dual-integration-prepare"):
         return _dual_local(a, now)
@@ -496,6 +569,11 @@ def _load_published(a):
         return None
 
 
+def _is_manual_kiro(a):
+    """True for a manual (backfill) run of package kiro: --manual-run, or plan/analyze-prepare without --scheduled-definition. Scheduled runs use the daily values."""
+    return getattr(a, "package", None) == "kiro" and (bool(getattr(a, "manual_run", False)) or not getattr(a, "scheduled_definition", None))
+
+
 def _resolve_session_cap(a, cfg):
     """OPS-003 A: the session cap of this run. With --scheduled-definition it comes from the definition and a conflicting
     --session-cap is refused. Raises ValueError (caller exits 2). None: manual run without an explicit cap (system max)."""
@@ -512,12 +590,37 @@ def _resolve_session_cap(a, cfg):
     return cap
 
 
+def _enforce_params(a):
+    """Runtime enforcement of docs/ops/scheduled-task-parameters/kiro.json (exit 2, never a silent pass). Scheduled path: kiro-run (always), plan and analyze-prepare
+    with --scheduled-definition, deliver. Plan and analyze-prepare without --scheduled-definition are manual runs (as documented); --manual-run is the explicit
+    manual mode of the others. Package aidlc never reaches this function with parameters (no parameter file): its behavior is unchanged."""
+    cmd = a.cmd
+    if cmd in ("plan", "analyze-prepare") and not getattr(a, "scheduled_definition", None):
+        return 0
+    state_root = getattr(a, "state_root", None)
+    if cmd == "deliver":
+        sd = getattr(a, "state_dir", None)
+        state_root = os.path.dirname(os.path.abspath(sd)) if sd and os.path.basename(os.path.abspath(sd)) == "runs" else None
+    try:
+        SP.enforce("kiro", cmd, state_root, getattr(a, "request_budget", None), getattr(a, "composed", None), manual=getattr(a, "manual_run", False))
+    except (SP.ParamsError, OSError, ValueError) as e:
+        print("%s refused: reason_code=%s %s. Nothing was requested." % (cmd, getattr(e, "code", "PARAMS_INVALID"), str(e)[:300]), file=sys.stderr)
+        return 2
+    return 0
+
+
 def _plan(a, now):
-    reg = Registry.load(now=now)
+    pkg = a.package
+    try:
+        reg = Registry.load_with_overlay(pkg, getattr(a, "state_root", None), now) if pkg == "kiro" else Registry.load(now=now)  # the in-process Pilot overlay hook (registry.set_pilot_overlay) is for package kiro only
+    except ValueError as e:
+        print("plan refused: %s" % e, file=sys.stderr)
+        return 2
     overrides = []
     if a.local_enable:
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, _ = load_package(a.package, reg)
+    cfg = run_view(cfg, _is_manual_kiro(a))
     if a.max_pages < 1:
         print("--max-pages must be at least 1", file=sys.stderr)
         return 2
@@ -527,11 +630,40 @@ def _plan(a, now):
     except ValueError as e:
         print("--session-cap: %s" % e, file=sys.stderr)
         return 2
-    client = A.GhApiClient(include_headers=True)
+    finish = None
+    if pkg == "kiro":  # the same lazy hook form as kiro-run: Kiro requests go through the hardened transport, never `gh`
+        from . import kiro_cli
+        try:
+            client, finish = kiro_cli.plan_client(a, reg, now, use_gh=True, gh_max_launches=getattr(a, "launch_cap", None))
+        except kiro_cli.NS.RunStopped as e:  # a saved 403/429 stop: nothing is requested until a human acknowledges it
+            print("plan refused: %s (resume_at_epoch=%s via %s). Nothing was requested." % (e, e.resume.get("resume_at_epoch"), e.resume.get("source")), file=sys.stderr)
+            return 1
+        except (kiro_cli.KRS.KiroRunStateError, kiro_cli.NT.NetError, ValueError, OSError) as e:
+            print("plan refused: %s" % e, file=sys.stderr)
+            return 2
+        gh = A.GhApiClient(include_headers=True) if a.repo else None  # own-repo state endpoints are not registry sources
+        if gh is not None:
+            gh = client.count_state_client(gh)  # counted as state_check requests, apart from the source acquisition requests
+    else:
+        client = gh = A.GhApiClient(include_headers=True)
+    try:
+        rc = _plan_collect(a, now, reg, cfg, overrides, session_cap, client, gh)
+    finally:
+        saved = True
+        if finish is not None:
+            try:
+                finish()
+            except Exception as e:  # noqa: BLE001 - reported below, the original exception (if any) is kept
+                saved = False
+                print("plan: request state not saved: %s" % e, file=sys.stderr)
+    return rc if saved else 2
+
+
+def _plan_collect(a, now, reg, cfg, overrides, session_cap, client, gh):
     published, open_prs, orphans, origin = None, None, None, "LOCAL_DATA_DIR"
     if a.repo:
         try:
-            st = RS.load_remote_state(client, a.repo)
+            st = RS.load_remote_state(gh, a.repo)
         except RS.RemoteStateError as e:
             print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
             return 2
@@ -541,7 +673,12 @@ def _plan(a, now):
         published = _load_published(a)
         if published is None:
             return 2
-    adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+    pkg = a.package
+    if pkg == "kiro":  # WP9: the GitHub adapters plus the kiro.dev Markdown index and feed adapter (lazy hook, as for the other Kiro code)
+        from . import kiro_cli
+        adapters = kiro_cli._adapters(reg, client, cfg.get("initial_tag_pages") or 1)
+    else:
+        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published), tag_pages=cfg.get("initial_tag_pages"))
     s = PL.plan_only(reg, cfg, adapters, now, a.out, published=published, open_prs=open_prs, orphan_branches=orphans,
                      overrides=overrides, published_origin=origin, session_cap=session_cap)
     print("package=%s state=%s outcome=%s to_process=%d" % (s["package"], s["package_state"], s["outcome"], len(s["to_process"])))
@@ -691,6 +828,9 @@ def _new_report_path_ok(path):
 def _handoff_refetch(a):
     """Exit 0: INDEPENDENTLY_MATCHED. Exit 1: HUMAN_DECISION_REQUIRED or NOT_VERIFIED. Exit 2: cannot start. GET only; nothing is written
     except the new --report file."""
+    pkg = a.package
+    if pkg == "kiro" and not a.files_dir:  # an offline --files-dir needs no request; live reads would bypass the transport
+        return _use_the_metered_command("handoff-refetch")
     if not _new_report_path_ok(a.report):
         print("handoff-refetch cannot start: --report must be a new file outside any git work tree")
         return 2
@@ -839,6 +979,31 @@ def _deliver(a, now):
     """Exit 0: dry run ok, delivered, or pending (nothing to create). Exit 1: a record or the delivery failed or was refused.
     Exit 2: could not start (remote state unreadable, writes not enabled, unreadable input)."""
     reg = Registry.load(now=now)
+    pkg = a.package
+    qgate = None
+    if (getattr(a, "batch", False) or getattr(a, "update_id", None)) and pkg != "kiro":
+        print("package=%s delivery=REFUSED reason_code=BATCH_ONLY_FOR_KIRO (--batch and --update-id are Kiro Historical Backfill options; nothing was written)" % pkg, file=sys.stderr)
+        return 2
+    if getattr(a, "also_out", None) and (not getattr(a, "batch", False) or pkg != "kiro"):
+        print("package=%s delivery=REFUSED reason_code=ALSO_OUT_NEEDS_BATCH (--also-out adds run directories to a kiro --batch delivery; nothing was written)" % pkg, file=sys.stderr)
+        return 2
+    if getattr(a, "update_id", None) and not getattr(a, "batch", False):
+        print("package=%s delivery=REFUSED reason_code=UPDATE_ID_NEEDS_BATCH (--update-id selects the members of a --batch delivery; nothing was written)" % pkg, file=sys.stderr)
+        return 2
+    if pkg == "kiro":  # the same lazy hook form as run-targets-verify
+        from . import kiro_cli  # lazy: the Kiro Draft PR contract (PUBLISH permission, plan binding) applies to this command too
+        qgate = kiro_cli.quality_gate
+        try:
+            why = kiro_cli.deliver_guard(a, reg, now)
+        except (OSError, ValueError) as e:
+            why = ["KIRO_GUARD_ERROR:%s" % type(e).__name__]
+        if why:
+            print("package=kiro delivery=REFUSED reason_code=KIRO_DELIVERY_CONTRACT (%s; nothing was written)" % ",".join(why), file=sys.stderr)
+            return 2
+        a.cmd = "deliver"
+        rc = _enforce_params(a)  # after the delivery contract: a run that passes it must still carry the composed product parameters
+        if rc:
+            return rc
     if a.local_enable:
         reg, _ = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
@@ -865,7 +1030,13 @@ def _deliver(a, now):
     remote = D.GhApiRemote(a.repo, A.GhApiClient._run, enabled=True, env=os.environ if a.execute else {}, **extra)
     try:
         base_tip = remote.main_tip()
-        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package)
+        state_keys = None
+        if a.state_keys_plan:
+            state_keys = {c["update_id"]: c["content_sha256"] for c in read_json(a.state_keys_plan).get("candidates", [])
+                          if c.get("record_content_sha256") and c["record_content_sha256"] != c["content_sha256"]}
+        res = DR.run_delivery(reg, gate_cfg, a.out, now, remote, st["published"], st["open_prs"], execute=a.execute, base_tip=base_tip, expect_dual=a.expect_dual, state_dir=a.state_dir, package=a.package, state_keys=state_keys,
+                              quality_gate=qgate, batch=bool(getattr(a, "batch", False)), only_ids=getattr(a, "update_id", None),
+                              extra_dirs=getattr(a, "also_out", None))
     except (D.DeliveryError, OSError, ValueError) as e:
         print("package=%s delivery=FAILED reason_code=%s (no result written)" % (a.package, getattr(e, "code", "UNREADABLE_INPUT")), file=sys.stderr)
         return 2
@@ -921,7 +1092,9 @@ def _run_state(a):
                 return 2
             files = RUNS.files_from_dual_out(a.out, a.manifest_dir, a.update_id)
             dm = DU.load_manifest(a.out) if os.path.isfile(os.path.join(a.out, DU.MANIFEST_FILE)) else None
-            st = RUNS.persist(a.state_root, a.package, a.update_id, cand["content_sha256"], files, utc_now(), dual_manifest=dm)
+            # A re-analysed candidate: the plan's content_sha256 is the run-state key and record_content_sha256 the hash its record keeps. Absent in every other plan.
+            st = RUNS.persist(a.state_root, a.package, a.update_id, cand["content_sha256"], files, utc_now(), dual_manifest=dm,
+                              record_content_sha256=cand.get("record_content_sha256"))
             print("run-state-persist update_id=%s stage=%s next=%s" % (a.update_id, st["stage"], ",".join(st["next_actions"]) or "NONE"))
             return 0
         bad = 0
@@ -1021,6 +1194,15 @@ def _verify_refs(a):
 def _backfill(a, now):
     """inventory (network, read-only), backfill-* (local files). Exit 0 ok, 1 not fully successful, 2 refused or cannot run."""
     try:
+        if a.cmd == "inventory" and a.package:
+            if a.package != BK.PACKAGE:
+                print("inventory --package: only %s has a backfill inventory" % BK.PACKAGE, file=sys.stderr)
+                return 2
+            if not a.human_start or not a.plan or not a.state_root:
+                print("inventory --package kiro refused: needs --plan, --state-root and %s" % BF.HUMAN_START_FLAG, file=sys.stderr)
+                return 2
+            from . import kiro_cli  # lazy: the metered Kiro transport
+            return kiro_cli.inventory(a, now)
         if a.cmd == "inventory":
             snap = INV.build_snapshot(INV.UrllibFetch(), now, a.repo, a.max_pages)
             os.makedirs(a.out_dir, exist_ok=True)
@@ -1034,6 +1216,9 @@ def _backfill(a, now):
             if st is None:
                 print("backfill-status: no state in %s" % a.work_dir, file=sys.stderr)
                 return 2
+            if BK.is_state(st):  # WP10: the same counts, plus the split by category and the launch estimate of the work still to do
+                print(json.dumps({"counts": BF.status_counts(st), "by_category": BK.status_by_category(st), "done_means": BK.DONE_MEANS, "estimate": BK.estimate(st)}, indent=2, sort_keys=True))
+                return 0
             print(json.dumps({"counts": BF.status_counts(st), "estimate": BF.estimate(st)}, indent=2, sort_keys=True))
             return 0
         if not a.human_start:
@@ -1042,9 +1227,25 @@ def _backfill(a, now):
         if a.cmd == "backfill-init":
             with open(a.snapshot, "rb") as f:
                 raw = f.read()
+            if BK.is_snapshot(raw):
+                st = BK.init_state(a.work_dir, BK.load_inventory(a.snapshot), now, sha256_bytes(raw), a.version)
+                print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_status"], sort_keys=True)))
+                return 0
             st = BF.init_state(a.work_dir, INV.load_snapshot(a.snapshot), now, sha256_bytes(raw), a.version)
             print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_tier"], sort_keys=True)))
             return 0
+        if a.cmd == "backfill-skip":
+            it = BK.skip_item(a.work_dir, a.version, a.code, a.ref, a.note, now)
+            print("backfill-skip version=%s status=%s error=%s" % (it["version"], it["status"], it["error"]))
+            return 0
+        if a.cmd == "backfill-run" and BK.is_state(BF.load_state(a.work_dir)):
+            r = BK.process_batch(a.work_dir, now, a.batch_size, retry_failed=a.retry_failed, ids=a.version, snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))
+            print("backfill-run processed=%d remaining=%d batch=%s" % (len(r["processed"]), r["remaining"], (r["batch"] or {}).get("batch")))
+            return 0
+        if a.cmd == "backfill-complete" and BK.is_state(BF.load_state(a.work_dir)):
+            it = BK.complete_item(a.work_dir, a.version, a.out, now)
+            print("backfill-complete version=%s status=%s%s" % (it["version"], it["status"], " error=%s" % it["error"] if it["error"] else ""))
+            return 0 if it["status"] == "DONE" else 1
         if a.cmd == "backfill-run":
             r = BF.process_batch(a.work_dir, INV.load_snapshot(a.snapshot), now, a.batch_size, clock=utc_now, retry_failed=a.retry_failed, versions=a.version,
                              snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))
@@ -1082,9 +1283,9 @@ def _manifest(a, now):
             bundle = read_json(a.bundle)
             cfg, gate_cfg = load_package(bundle["package"], reg)
             sec = bundle["changelog_section"]
-            pf = PIN.fetch_pinned_file(client, reg.get(sec["source_id"]), sec["repo"], sec["path"], sec["commit_sha"],
+            pf = None if IM.is_web_bundle(bundle) else PIN.fetch_pinned_file(client, reg.get(sec["source_id"]), sec["repo"], sec["path"], sec["commit_sha"],
                                        cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
-            m = IM.build_manifest(bundle, pf, reg, cfg, gate_cfg, a.max_input_chars)
+            m = IM.build_manifest(bundle, pf, reg, cfg, gate_cfg, a.max_input_chars, a.allow_input_budget_tail)
             write_json(a.out, m)
             print("manifest-build update_id=%s input_bundle_sha256=%s" % (m["identity"]["update_id"], m["input_bundle_sha256"]))
             return 0
@@ -1123,9 +1324,41 @@ def _dual_local(a, now):
     return 0 if all(r["result"] == "READY" for r in s["results"]) else 1
 
 
+def _kiro_args(p):
+    """Arguments of kiro-run. Kept here (no Kiro import) so that building the parser never loads a Kiro module."""
+    p.add_argument("--plan", required=True, help="plan.json of package kiro")
+    p.add_argument("--state-root", required=True, help="a directory named kiro-*; the Kiro run state lives below it (never the AI-DLC state root)")
+    p.add_argument("--scheduled-definition", required=True, metavar="PATH", help="docs/ops/scheduled-tasks/kiro.json (read only)")
+    p.add_argument("--mode", choices=("DRY_RUN", "EXECUTE"), default="DRY_RUN")
+    p.add_argument("--open-pr-branch", action="append", default=[], help="open PR branch (repeatable); any adp/ branch carries every analysis and delivery over")
+    p.add_argument("--request-budget", type=int, default=None, help="the SOURCE-ACQUISITION hard limit of the Run: requests to the Kiro source repositories allowed for this state root (not a limit on all requests; state_check and delivery are counted apart), ONE number kept in the Kiro Run State by the first process (default 60); a later process cannot change it (a different value is refused), absent means the stored one")
+    p.add_argument("--launch-cap", type=int, default=None, help="package kiro only: the most gh api launches THIS command may start for the Kiro GitHub sources (1 to 9; counted per launch and refused before the launch; absent means only the request budget limits it). The cap is per command, so give each command its share")
+    p.add_argument("--agent-launches", type=int, default=None, help="measured number of agent launches of this run (reported apart from the requests); absent means NOT_MEASURED")
+    p.add_argument("--credits", type=float, default=None, help="measured credits of this run (reported apart from the requests); absent means NOT_MEASURED")
+    p.add_argument("--max-input-chars", type=int, default=None, help="raise the bundle budget (default %d, ceiling %d) to read a larger CHANGELOG section whole (the same option as analyze-prepare; pass the same value to manifest-build)" % (AG.MAX_INPUT_CHARS, AG.MAX_INPUT_CHARS_CEILING))
+    p.add_argument("--composed", default=None, metavar="DIR", help="the --out of scheduled-compose (required unless --manual-run): state root, budget and prompt additions are checked against docs/ops/scheduled-task-parameters/kiro.json")
+    p.add_argument("--manual-run", action="store_true", help="explicit manual run (the Pilot): the product parameters are not enforced")
+    _backfill_batch_args(p)
+    p.add_argument("--out", required=True)
+
+
+def _backfill_batch_args(p):
+    p.add_argument("--backfill-work-dir", default=None, metavar="DIR", help="package kiro, manual backfill only: the --work-dir of backfill-init/backfill-run. The targets are exactly the items of its batch.json "
+                   "(1 to 25) and the analysis cap is the batch size instead of 3. Needs %s and (kiro-run) --manual-run; every other gate is unchanged" % BF.HUMAN_START_FLAG)
+    p.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="required with --backfill-work-dir: a human explicitly starts the batch")
+
+
 def _decision_for(a, cfg_pkg, cfg):
     """(validated decision targets, session cap) for --decision/--run-decision with a scheduled definition. Raises ValueError or RunStateError."""
     cap = _resolve_session_cap(argparse.Namespace(scheduled_definition=a.scheduled_definition, session_cap=None), cfg)
+    if getattr(a, "backfill_work_dir", None):  # WP10: the cap of a human-started manual backfill batch is its size (kiro only, 1 to 25)
+        from . import backfill_kiro as BK
+        if cfg_pkg != "kiro" or not getattr(a, "human_start", False):
+            raise ValueError("--backfill-work-dir is for package kiro and needs %s" % BF.HUMAN_START_FLAG)
+        try:
+            cap = len(BK.load_batch(a.backfill_work_dir)[0])
+        except BF.BackfillError as e:
+            raise ValueError(str(e))
     decision = read_json(getattr(a, "run_decision", None) or a.decision)
     return RUNS.validate_decision(decision, cfg_pkg, cap), decision, cap
 
@@ -1157,10 +1390,17 @@ def _run_targets_verify(a):
             problems.append("%s: the decision's content hash differs from the plan's candidate" % uid)
     if set(analyze) & set(resume):
         problems.append("an id is both ANALYZE and RESUME")
+    if pkg == "kiro":
+        from . import kiro_cli  # lazy: only a package=kiro decision reaches Kiro code
+        bf_ids = None
+        if getattr(a, "backfill_work_dir", None):
+            from . import backfill_kiro as BK
+            bf_ids = BK.load_batch(a.backfill_work_dir)[0]
+        problems += kiro_cli.extra_target_checks(decision, plan, targets, BK.BATCH_MAX if bf_ids else None, bf_ids)
     if len(set(analyze) | set(resume)) > cap:
         problems.append("more targets than the session cap %d" % cap)
 
-    def check_bundle(path, uid, expected_sha):
+    def check_bundle(path, uid, expected_sha, sidecar=None):
         try:
             b = read_json(path)
         except (OSError, ValueError):
@@ -1168,6 +1408,8 @@ def _run_targets_verify(a):
             return
         if not isinstance(b, dict) or b.get("update_id") != uid:
             problems.append("bundle %s.json carries another update_id" % uid)
+        elif pkg == "kiro":  # origin hash (bundle) and re-analysis target (decision) are separate values: checked through the target sidecar
+            problems.extend(kiro_cli.bundle_problems(uid, expected_sha, b, sidecar, plan))
         elif (b.get("candidate") or {}).get("content_sha256") != expected_sha:
             problems.append("bundle of %s has a different content hash than the decision" % uid)
 
@@ -1176,14 +1418,14 @@ def _run_targets_verify(a):
     if set(have) != set(analyze):
         problems.append("analyze bundles %s differ from the approved ANALYZE ids %s" % (have, sorted(analyze)))
     for uid in sorted(set(have) & set(analyze)):
-        check_bundle(os.path.join(adir, uid + ".json"), uid, analyze[uid])
+        check_bundle(os.path.join(adir, uid + ".json"), uid, analyze[uid], os.path.join(a.analyze_dir, "kiro-target", uid + ".json"))
     rdirs = sorted(d for d in os.listdir(a.resume_root) if os.path.isdir(os.path.join(a.resume_root, d))) if a.resume_root and os.path.isdir(a.resume_root) else []
     if set(rdirs) != set(resume):
         problems.append("resume directories %s differ from the approved RESUME ids %s" % (rdirs, sorted(resume)))
     for uid in sorted(resume):
         bp = os.path.join(a.resume_root or "", uid, "analysis-input", uid + ".json")
         if os.path.isfile(bp):
-            check_bundle(bp, uid, resume[uid])
+            check_bundle(bp, uid, resume[uid], os.path.join(a.resume_root or "", uid, "kiro-target", uid + ".json"))
         else:
             problems.append("resume bundle of %s is missing" % uid)
         rin = os.path.join(a.resume_root or "", uid, "analysis-input")
@@ -1198,12 +1440,51 @@ def _run_targets_verify(a):
     return 0
 
 
+def _use_the_metered_command(cmd):
+    print("%s refused: Kiro requests are metered and their 403/429 stop is persisted only by kiro-run and plan (--state-root); this command would use gh. Use kiro-run." % cmd,
+          file=sys.stderr)
+    return 2
+
+
+def _analyze_prepare_run(a, now, reg, cfg, gate_cfg, overrides, client, gh, session_cap, expected_hashes):
+    published, open_prs, orphans = None, None, None
+    if a.repo:
+        try:
+            st = RS.load_remote_state(gh, a.repo)
+        except RS.RemoteStateError as e:
+            print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+            return 2
+        published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
+    if published is None:
+        published = _load_published(a)
+        if published is None:
+            return 2
+    pkg = a.package
+    if pkg == "kiro":  # WP9: the GitHub adapters plus the kiro.dev Markdown index and feed adapter (lazy hook, as for the other Kiro code)
+        from . import kiro_cli
+        adapters = kiro_cli._adapters(reg, client, cfg.get("initial_tag_pages") or 1)
+    else:
+        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published), tag_pages=cfg.get("initial_tag_pages"))
+    try:
+        s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
+                       published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
+                       overrides=overrides, supplements=a.supplement, session_cap=session_cap,
+                       expected_hashes=expected_hashes)
+    except AG.AgenticError as e:
+        print("analyze-prepare failed: %s" % e, file=sys.stderr)
+        return 2
+    print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
+    return 0
+
+
 def _agentic(a, now):
+    pkg = a.package
     reg = Registry.load(now=now)
     overrides = []
     if a.local_enable:
         reg, overrides = PL.local_enable(read_json(REGISTRY_PATH), a.package, now)
     cfg, gate_cfg = load_package(a.package, reg)
+    cfg = run_view(cfg, _is_manual_kiro(a))
     if a.cmd == "analyze-prepare":
         if a.max_pages < 1 or (a.latest_stable is not None and a.latest_stable < 1):
             print("--max-pages and --latest-stable must be at least 1", file=sys.stderr)
@@ -1251,30 +1532,45 @@ def _agentic(a, now):
         if a.max_input_chars is not None and not 1000 <= a.max_input_chars <= AG.MAX_INPUT_CHARS_CEILING:
             print("--max-input-chars must be between 1000 and %d" % AG.MAX_INPUT_CHARS_CEILING, file=sys.stderr)
             return 2
-        client = A.GhApiClient(include_headers=True)
-        published, open_prs, orphans = None, None, None
-        if a.repo:
+        finish = None
+        if pkg == "kiro":
+            # Kiro requests go through the metered transport (cumulative budget, Permission Gate per request, persisted 403/429 stop), never `gh`.
+            # The PROCESS gate and the state root are checked before any client, request or file exists.
+            from . import kiro_cli  # lazy: default AI-DLC commands never import a kiro_* module
+            if not getattr(a, "state_root", None):
+                print("analyze-prepare refused: --state-root is required for package kiro (the request budget and a 403/429 stop are kept there)", file=sys.stderr)
+                return 2
+            refusals = kiro_cli.permission_refusals(kiro_cli.scope_source_ids({}, reg), kiro_cli.PG.STAGE_PROCESS, reg, now)
+            if refusals:
+                print("analyze-prepare refused: %s (PERMISSION_REFUSED; nothing was requested or written)" % ",".join(
+                    "%s:%s" % (r["source_id"] or "-", r["code"]) for r in refusals), file=sys.stderr)
+                return 1
             try:
-                st = RS.load_remote_state(client, a.repo)
-            except RS.RemoteStateError as e:
-                print("package=%s state=FAILED reason_code=%s (remote published state unreadable)" % (a.package, e.code), file=sys.stderr)
+                client, finish = kiro_cli.plan_client(a, reg, now, use_gh=True, gh_max_launches=getattr(a, "launch_cap", None))
+            except kiro_cli.NS.RunStopped as e:
+                print("analyze-prepare refused: %s (resume_at_epoch=%s via %s). Nothing was requested." % (e, e.resume.get("resume_at_epoch"), e.resume.get("source")), file=sys.stderr)
+                return 1
+            except (kiro_cli.KRS.KiroRunStateError, kiro_cli.NT.NetError, ValueError, OSError) as e:
+                print("analyze-prepare refused: %s" % e, file=sys.stderr)
                 return 2
-            published, open_prs, orphans = st["published"], st["open_prs"], st["orphan_branches"]
-        if published is None:
-            published = _load_published(a)
-            if published is None:
-                return 2
-        adapters = PL.github_adapters(reg, a.package, client, "initial", a.max_pages, set(published))
+            gh = A.GhApiClient(include_headers=True) if a.repo else None  # own-repo state endpoints are not registry sources
+            if gh is not None:
+                gh = client.count_state_client(gh)  # counted as state_check requests, apart from the source acquisition requests
+        else:
+            client = gh = A.GhApiClient(include_headers=True)
         try:
-            s = AG.prepare(reg, cfg, gate_cfg, adapters, now, a.out, select=a.select, latest_stable=a.latest_stable,
-                           published=published, open_prs=open_prs, orphan_branches=orphans, max_input_chars=a.max_input_chars,
-                           overrides=overrides, supplements=a.supplement, session_cap=effective if session_cap is not None else None,
-                           expected_hashes=expected_hashes)
-        except AG.AgenticError as e:
-            print("analyze-prepare failed: %s" % e, file=sys.stderr)
-            return 2
-        print("package=%s state=%s selected=%s" % (s["package"], s["package_state"], ",".join(s["selected"]) or "none"))
-        return 0
+            rc = _analyze_prepare_run(a, now, reg, cfg, gate_cfg, overrides, client, gh, effective if session_cap is not None else None, expected_hashes)
+            if finish is not None and rc == 0 and client.stopped:  # a 403/429 is a stop for Kiro, not a quiet empty selection
+                print("analyze-prepare stopped: ACCESS_RESTRICTED (the stop is saved in the state root; a human acknowledges it)", file=sys.stderr)
+                rc = 1
+        finally:
+            if finish is not None:
+                try:
+                    finish()
+                except Exception as e:  # noqa: BLE001 - reported; the original result is kept
+                    print("analyze-prepare: request state not saved: %s" % e, file=sys.stderr)
+                    return 2
+        return rc
     remote, open_prs, origin = None, None, "LOCAL_DATA_DIR"
     if a.repo:
         # Same source of truth as analyze-prepare: the remote main branch. A read failure stops the run (exit 2).
@@ -1290,9 +1586,13 @@ def _agentic(a, now):
         if published is None:
             return 2
     if a.cmd == "dual-ingest":
+        qgate, pkg = None, a.package
+        if pkg == "kiro":  # the same lazy hook form as deliver
+            from . import kiro_cli  # lazy: the Kiro Quality Gate entry (scope declaration waivers only; run_gate itself is unchanged)
+            qgate = kiro_cli.quality_gate
         try:
             s = DU.dual_ingest(reg, cfg, gate_cfg, a.out, now, input_manifest_dir=a.input_manifest_dir, remote=remote, published=published, open_prs=open_prs, overrides=overrides,
-                               published_origin=origin)
+                               published_origin=origin, quality_gate=qgate)
         except (DU.DualError, OSError, ValueError) as e:
             print("dual-ingest failed: %s" % e, file=sys.stderr)
             return 2

@@ -1,0 +1,25 @@
+{
+  "schema": "adp-wp-verification-summary/v1",
+  "work_package": "WP2",
+  "status": "IMPLEMENTED_PENDING_REVIEW",
+  "baseline_commit": "bd799af",
+  "implementation_commit": "the commit that adds this file (a file cannot record its own hash; see git log)",
+  "baseline_before_changes": {"command": "python3 -m pytest -q", "passed": 1971, "skipped": 2, "subtests_passed": 789},
+  "after_changes": {"command": "python3 -m pytest -q", "passed": 2010, "skipped": 2, "subtests_passed": 789, "failed": 0, "new_tests": 39, "regressions": 0},
+  "new_test_file": "tests/adp/test_adp_permission_gate.py",
+  "truth_table": {"stages": 4, "registry_states": 5, "evidence_shapes": 24, "condition_variants": 4, "cases_per_stage": 480, "doc": "docs/design/phase-2/wp2/truth-table.md", "doc_matches_generated": true},
+  "denial_codes_pinned": 23,
+  "real_kiro_sources": {"count": 10, "denied_at_all_four_stages": true, "sources_json_modified": false},
+  "existing_tests_changed": 0,
+  "shared_modules_touched": ["schemas/sources.schema.json", "src/adp/registry.py"],
+  "review_result": "NOT EXECUTED in this work package run: independent review is performed by the orchestrator",
+  "residual_risks": [
+    "Gate checks recorded evidence only; it cannot prove a real permission exists",
+    "CONDITIONAL conditions are source-wide, not per stage",
+    "Legacy AI-DLC entries have no permission_evidence, so the new gate denies them; they keep using registry.check_stage",
+    "Three disabled kiro-crew entries record GRANTED states without evidence; they are denied by SOURCE_DISABLED and EVIDENCE_MISSING, states unchanged"
+  ],
+  "not_executed": ["site build and vitest (no site change)", "independent semantic review", "Phase 1.1 merge conflict check against Phase 1.1 branches (status UNKNOWN)"],
+  "network_access": "none",
+  "phase_0_1_and_ai_dlc_data_changed": false
+}

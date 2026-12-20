@@ -1,0 +1,270 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-general-aws-govcloud-support",
+ "input_sha256": "af4b7907a98aed3b5083fdb3ffee09bfde3cec4d1a0f99d0b77d6167495b50e8",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-bd9e3d456b5d-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro in AWS GovCloud: IAM Identity Center sign-in and Bedrock inference inside US GovCloud",
+  "ja": "Kiro が AWS GovCloud に対応: IAM Identity Center で認証し GovCloud の Bedrock で推論を処理"
+ },
+ "summary": {
+  "en": "Kiro is available in AWS GovCloud (US-East) and AWS GovCloud (US-West). Sign-in uses IAM Identity Center with a GovCloud start URL, and individual login methods such as GitHub, Google and AWS Builder ID are not available there. Inference requests are processed with Amazon Bedrock in AWS GovCloud (US-West), content stays in the Region where the Kiro profile was created, and cross-region traffic is encrypted with TLS 1.2 or later.",
+  "ja": "Kiro が AWS GovCloud (US-East) と AWS GovCloud (US-West) で利用できるようになりました。認証は GovCloud の開始 URL を使う IAM Identity Center で行い、GitHub、Google、AWS Builder ID などの個人向けログイン方法は GovCloud では使えません。推論リクエストは AWS GovCloud (US-West) の Amazon Bedrock で処理され、コンテンツは Kiro プロファイルを作成したリージョンに保存され、リージョン間通信は TLS 1.2 以上で暗号化されます。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "Kiro is now available in AWS GovCloud (US-East) and AWS GovCloud (US-West) regions, enabling government agencies and contractors to use Kiro within their compliance boundaries."
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Authenticate using AWS IAM Identity Center with a GovCloud Start URL (containing us-gov-home). Kiro uses the same installer for both commercial and GovCloud regions"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "For GovCloud customers, inference requests are processed using Amazon Bedrock in AWS GovCloud (US-West). Your content remains stored in the region where your Kiro profile was created, with all cross-"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "region communication encrypted via TLS 1.2+."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro is now available in the AWS GovCloud (US-East) and AWS GovCloud (US-West) Regions, so government agencies and contractors can use it within their compliance boundaries.",
+     "ja": "Kiro が AWS GovCloud (US-East) と AWS GovCloud (US-West) で利用可能になり、政府機関や契約企業がコンプライアンス境界内で使えるようになりました。"
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Authentication uses IAM Identity Center with a GovCloud start URL that contains `us-gov-home`. The installer is the same one used for commercial Regions, and IAM Identity Center sign-in routes traffic to the right Region automatically.",
+     "ja": "認証には、`us-gov-home` を含む GovCloud の開始 URL を使う IAM Identity Center を用います。インストーラーは商用リージョンと同じもので、IAM Identity Center での認証により通信は適切なリージョンへ自動的に振り分けられます。"
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "For GovCloud customers, inference requests are processed with Amazon Bedrock in AWS GovCloud (US-West). Cross-region communication is encrypted with TLS 1.2 or later.",
+     "ja": "GovCloud のお客様の推論リクエストは AWS GovCloud (US-West) の Amazon Bedrock で処理されます。リージョン間通信は TLS 1.2 以上で暗号化されます。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro can be used in AWS GovCloud Regions, with IAM Identity Center sign-in and inference through Amazon Bedrock in AWS GovCloud (US-West).",
+     "ja": "Kiro は AWS GovCloud リージョンで利用でき、IAM Identity Center での認証と AWS GovCloud (US-West) の Amazon Bedrock による推論が使われます。"
+    },
+    "evidence_refs": [
+     "e7",
+     "e11"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Teams that develop workloads inside a GovCloud compliance boundary may use Kiro without sending content outside that boundary's Regions, within what the entry states.",
+     "ja": "GovCloud のコンプライアンス境界内でワークロードを開発するチームは、エントリの記載の範囲で、境界のリージョン外へコンテンツを送らずに Kiro を使える可能性があります。"
+    },
+    "evidence_refs": [
+     "e7",
+     "e11"
+    ],
+    "basis": "The entry states that Kiro is offered for compliance boundaries, that content stays in the profile's Region and that inference runs in GovCloud (US-West). Premise: the team's compliance requirement matches this description. Scope: GovCloud customers. Unverified: any certification or authorization level.",
+    "basis_i18n": {
+     "en": "The entry states that Kiro is offered for compliance boundaries, that content stays in the profile's Region and that inference runs in GovCloud (US-West). Premise: the team's compliance requirement matches this description. Scope: GovCloud customers. Unverified: any certification or authorization level.",
+     "ja": "エントリは、Kiro がコンプライアンス境界向けに提供され、コンテンツはプロファイルのリージョンに留まり、推論は GovCloud (US-West) で行われると述べています。前提: チームのコンプライアンス要件がこの記述と合致すること。適用範囲: GovCloud のお客様。未確認: 認証や認可のレベル。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Sign in with IAM Identity Center using a GovCloud start URL; the same installer as for commercial Regions is used.",
+     "ja": "GovCloud の開始 URL で IAM Identity Center にサインインします。インストーラーは商用リージョンと共通です。"
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "This applies to customers in the AWS GovCloud (US-East) and AWS GovCloud (US-West) Regions, including government agencies and contractors.",
+     "ja": "対象は AWS GovCloud (US-East) と AWS GovCloud (US-West) のお客様で、政府機関や契約企業を含みます。"
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Individual login methods such as GitHub, Google and AWS Builder ID are not available in GovCloud Regions.",
+     "ja": "GitHub、Google、AWS Builder ID などの個人向けログイン方法は GovCloud リージョンでは使えません。"
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The installer is the same for commercial and GovCloud Regions, so no separate GovCloud installer is described.",
+     "ja": "インストーラーは商用リージョンと GovCloud で共通で、GovCloud 専用のインストーラーは記載されていません。"
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Content stays stored in the Region where the Kiro profile was created, and all cross-region communication is encrypted with TLS 1.2 or later.",
+     "ja": "コンテンツは Kiro プロファイルを作成したリージョンに保存され、リージョン間のすべての通信は TLS 1.2 以上で暗号化されます。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not name any compliance program, certification or authorization level that Kiro in GovCloud meets.",
+     "ja": "GovCloud の Kiro が満たすコンプライアンスプログラム、認証、認可レベルはエントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which Kiro features or models are available in GovCloud compared with commercial Regions.",
+     "ja": "商用リージョンと比べて GovCloud で利用できる Kiro の機能やモデルはエントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro is available in AWS GovCloud (US-East) and (US-West) for agencies and contractors.",
+    "ja": "Kiro は政府機関や契約企業向けに AWS GovCloud (US-East) と (US-West) で利用できます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Sign-in uses IAM Identity Center with a GovCloud start URL; GitHub, Google and AWS Builder ID logins are not available there.",
+    "ja": "認証は GovCloud の開始 URL を使う IAM Identity Center で行い、GitHub、Google、AWS Builder ID のログインは使えません。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "constraints-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Inference runs on Amazon Bedrock in AWS GovCloud (US-West); content stays in the profile's Region and cross-region traffic uses TLS 1.2 or later.",
+    "ja": "推論は AWS GovCloud (US-West) の Amazon Bedrock で処理され、コンテンツはプロファイルのリージョンに留まり、リージョン間通信は TLS 1.2 以上です。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Header line of the entry (product, release date or canonical address). It identifies the entry and describes no change.",
+    "ja": "エントリのヘッダ行（製品名、公開日、正規アドレス）です。エントリを識別するもので、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

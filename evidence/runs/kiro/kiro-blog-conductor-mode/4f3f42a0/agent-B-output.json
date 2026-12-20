@@ -1,0 +1,447 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-conductor-mode",
+ "input_sha256": "a7442ec97d63d6d6d0199dca4cb599b0d8081229a395d09b83004a920806bba4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew conductor mode: A supervising agent delegates to workers through a ledger and verifies results in code",
+  "ja": "Kiro Crewのコンダクターモード: 監督エージェントが台帳を通じてワーカーに委任し、結果をコードで検証する"
+ },
+ "summary": {
+  "en": "Conductor mode in Kiro Crew lets a default Crew agent take a goal, split it into tasks for worker agents, track them on one board and review results against the goal. The post lists design decisions drawn from real runs: the conductor has no direct file-editing tool, workers report in a fixed format, state lives in a crew log and ledgers outside the chat, patrol checks skip the model when nothing changed, and a result counts only after accept_eval checks evidence in code. Conductor judgment can be wrong and worker-to-worker messaging, context optimization and per-task cost breakdown remain open.",
+  "ja": "Kiro Crewのコンダクターモードでは、デフォルトのCrewエージェントが目標を受け取ってワーカーエージェント向けのタスクに分割し、1つのボードで追跡し、結果を目標に照らして確認する。記事は実際の運用から得た設計判断を挙げている。コンダクターはファイルを直接編集するツールを持たない。ワーカーは決まった形式で報告する。状態はチャットの外のクルーログと台帳に置く。パトロールは変化がなければモデルを呼ばない。結果はaccept_evalがコードで証拠を確認して初めて成立する。コンダクターの判断は誤ることがあり、ワーカー間の直接メッセージ、コンテキストの最適化、タスク別のコスト内訳は今後の課題である。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e17",
+   "quote": "driven by your default Kiro Crew agent and global memory"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "choose conductor mode, which coordinates worker agents"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "didn’t mean they were passing"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "sent it to a person to review"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "no direct file-editing tool"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "reports with `work_report` as progress, done, blocked, or question"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "append-only crew log as the source of truth"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "skips a model turn when nothing needs attention"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "restarts its next turn in a fresh model session"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "checks evidence in code against the condition for that task"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Kiro Crew flags it when one is missing"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "worker agents can’t message each other directly"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "up to 32 open tasks"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "can’t yet break a goal’s cost down by task"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "turn on the conductor mode switch in the composer"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "don’t count a result until something independent verifies it"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "open source"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コンダクターモードは、孤立した単一タスクのチャットと、期限なく継続的な責任を引き受けるKiroボットの中間に位置する。デフォルトのKiro Crewエージェントとグローバルメモリで動き、渡された目標を達成するためにワーカーエージェントへ委任する。定期的な仕事を見守り続けるものではない。",
+     "en": "Conductor mode sits between an isolated chat session for one focused task and a Kiro bot that takes on a continuing responsibility without a deadline. It is driven by the default Kiro Crew agent and global memory and delegates to worker agents to complete a goal that was handed over, not a recurring job to look after."
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デフォルトのコンダクターエージェントにはファイルを直接編集するツールがなく、すべての変更をワーカーエージェントに委任する。最初は小さな修正を自分で行わせたが、その分ワーカーの確認が弱くなったためである。",
+     "en": "The default conductor agent has no direct file-editing tool and delegates all changes to worker agents. Letting it make small fixes itself had weakened its checks on the workers."
+    },
+    "evidence_refs": [
+     "e28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "各ワーカーは1つのタスクに結びつき、work_reportで進捗、完了、ブロック、質問のいずれかを、プルリクエストなどの証拠へのリンク付きで報告する。コンダクターはwork_ledger_readの1回の呼び出しでボード全体を読む。",
+     "en": "Each worker agent is tied to one task and reports with work_report as progress, done, blocked or question, with a link to evidence such as a pull request. The conductor reads the whole board with a single work_ledger_read call."
+    },
+    "evidence_refs": [
+     "e30"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "状態はチャットの外に置かれる。追記専用のクルーログが信頼できる情報源で、タスクと結果を持つワークレジャーと、目標、次の手順、すでに却下した方法を持つセッションレジャーがある。ツールへの接続が切れても、要約されたチャットに頼らず保存した状態から再開できる。",
+     "en": "State is kept outside the chat. An append-only crew log is the source of truth, with a work ledger for tasks and results and a session ledger for the goal, the next step and approaches already rejected. When the connection to the conductor's tools drops, it can resume from that saved state without relying solely on summarized chats."
+    },
+    "evidence_refs": [
+     "e36"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パトロールチェックでは、小さなコードが先にワークレジャーを読み、対応が必要なものがなければモデルのターンを省く。ワーカーが完了、ブロック、質問を報告すると、次のパトロールが前倒しされる。",
+     "en": "In patrol checks a small piece of code reads the work ledger first and skips a model turn when nothing needs attention. When a worker reports done, blocked or question, the next patrol check moves up."
+    },
+    "evidence_refs": [
+     "e38"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コンダクターモードのセッションが長くなり放置された場合、Kiro Crewは次のターンを、台帳のスナップショットと最新のメッセージを持つ新しいモデルセッションで再開する。以前はコンダクター自身に文脈を捨てさせていたが、それはエージェントが指示に従うことに依存していた。",
+     "en": "When a conductor session has grown long and idle, Kiro Crew restarts its next turn in a fresh model session with the ledger snapshot and latest messages. Earlier the conductor was told to drop its own context, which depended on the agent following the instruction."
+    },
+    "evidence_refs": [
+     "e40"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "結果は検証されて初めて成立する。コンダクターはaccept_evalを呼び、タスクごとの完了条件(プルリクエストのチェック、必須のファイル、保留中の人の承認依頼など)に対する証拠をコードで確認する。3回確認に失敗すると、タスクを却下として閉じるよう指示される。",
+     "en": "A result counts only after it is checked. The conductor calls accept_eval, which checks evidence in code against the completion condition of the task, such as a pull request's checks, a file that must exist or a pending request for a person's approval. After three failed checks it tells the conductor to close the task as rejected."
+    },
+    "evidence_refs": [
+     "e42"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パトロールの設定はKiro Crewが扱う。ワーカーの割り当て時に、実行中のパトロールがなければ開始を試み、欠けている場合はKiro Crewがフラグを立てる。以前はコンダクターが開始を覚えているかに依存していた。ユーザーが自分で止めたパトロールは上書きされない。",
+     "en": "Patrol setup is handled by Kiro Crew. Assigning a worker attempts to start a patrol check if none is running, and Kiro Crew flags it when one is missing. Earlier it relied on the conductor remembering to start one. A patrol check the user stopped is not overridden."
+    },
+    "evidence_refs": [
+     "e44"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既定では、コンダクターは最大32個のオープンなタスクを保持できる。同時に動く数は、利用可能なリソースとユーザーが設定した下限(上限としての低い値)で決まる。デフォルトのコンダクターでは新しいセッションからの回復に対応している。",
+     "en": "By default a conductor can hold up to 32 open tasks. How many run at once depends on available resources and any lower limit the user sets. Fresh-session recovery is supported for the default conductor."
+    },
+    "evidence_refs": [
+     "e48"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事はAWSのサービスや開発手順について述べておらず、AWS開発者への影響は判断できない。",
+     "en": "The article states nothing about AWS services or AWS development workflows, so an effect on AWS developers cannot be determined."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "作業を選ぶ基準は、繰り返しや終わりのない仕事ならボット、並列に実行できる項目に分かれるならコンダクターモード、分かれないなら1つのチャットである。",
+     "en": "The choice depends on the work: a recurring or never-ending job suits a bot, work that splits into parallel items suits conductor mode, and work that does not split suits a single chat."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットセッションのコンポーザーでコンダクターモードのスイッチをオンにし、目標を記述して、成功した結果の条件を定義する。ボードには進捗とユーザーへの質問が表示される。",
+     "en": "In a chat session, turn on the conductor mode switch in the composer, describe a goal and define what a successful result looks like. The board shows progress and the questions that need the user."
+    },
+    "evidence_refs": [
+     "e51"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "独自のコンダクターを作る場合、記事は次を挙げる。自分でコードを書かせない、ワーカーに構造化された記録で報告させる、計画と状態をチャットの外に置く、変化があったときだけモデルを呼ぶ、常に守るべきルールをエージェントの指示の外で強制する、独立した検証が済むまで結果を数えない。",
+     "en": "For building a conductor of your own, the article lists: keep it from writing code itself, have workers report in a structured record, keep plan and state outside the chat, call the model only when something changed, enforce must-hold rules outside the agent's instructions, and do not count a result until something independent verifies it."
+    },
+    "evidence_refs": [
+     "e53"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コンダクターモードはKiro Crewの機能である。コンダクターエージェントとそのスキル、設計文書はオープンソースとして公開されている。",
+     "en": "Conductor mode is a Kiro Crew feature. The conductor agent, its skills and the design documents are open source."
+    },
+    "evidence_refs": [
+     "e54",
+     "e51"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "実際の運用で、コンダクターの判断が誤った例がある。ワーカーのプルリクエストで失敗したチェックについて、メインブランチに失敗が見えないことを根拠に原因をワーカー側と判断したが、メインブランチは同じテストを実行しておらず、失敗がないことは合格を意味しなかった。コンダクターは後に別のPRで同じ失敗を見て、判断を修正した。",
+     "en": "In a real run the conductor misjudged: for a worker's pull request with failing checks it saw no failures on the main branch and blamed the worker, but main did not run the same tests, so no failures there did not mean they passed. It later saw the same failures on other pull requests and corrected its judgment."
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "現在、ワーカーエージェントは互いに直接メッセージを送れず、メッセージはコンダクターを経由する。また、ゴールのコストをタスク別に分解したり、調整のコストと作業そのもののコストを分けたりすることはまだできない。",
+     "en": "Worker agents currently cannot message each other directly, so messages go through the conductor. Goal cost cannot yet be broken down by task, and the cost of coordinating cannot be separated from the cost of the work."
+    },
+    "evidence_refs": [
+     "e47",
+     "e49"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事は、必要なKiro Crewのバージョンや既存のチャット、ボットとの互換性について述べていない。",
+     "en": "The article does not state a required Kiro Crew version or compatibility with existing chats and bots."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "実行例では、承認されていないスケジュールスクリプトがキャッシュされた認証情報を読めるようになる近道が唯一の修正案だった。コンダクターはその変更を行わず、セキュリティ境界を弱めるトレードオフを書き出して人に確認を回した。記事は、セキュリティ境界を緩める判断はコンダクターに任せず、その境界が守られる制御を維持すると述べている。",
+     "en": "In one run the only quick fix would have let unapproved scheduled scripts read cached credentials. The conductor did not make that change and wrote up the tradeoff for a person to review. The article says loosening a security boundary is not a decision for the conductor and that the team keeps the control that enforces such boundaries."
+    },
+    "evidence_refs": [
+     "e24"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "「長く放置された」とみなす具体的な基準、パトロールの間隔、利用できるKiro Crewのバージョンは、記事に書かれていない。",
+     "en": "The article does not give the criteria for a session being long and idle, the patrol interval or the Kiro Crew version that includes conductor mode."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "コンダクターモードは、目標をワーカーエージェントのタスクに分け、1つのボードで追跡する。繰り返しの責任を負うボットとは別のモードである。",
+    "en": "Conductor mode splits a goal into worker-agent tasks tracked on one board. It is a different mode from a bot, which keeps a recurring responsibility."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "use-cases-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "デフォルトのコンダクターはファイルを直接編集せず、ワーカーが決まった形式(work_report)で報告し、状態はクルーログと台帳に保存される。",
+    "en": "The default conductor does not edit files directly, workers report in a fixed format (work_report) and state is kept in the crew log and ledgers."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "結果はaccept_evalがコードで証拠を確認して初めて成立し、3回失敗するとタスクは却下として閉じられる。",
+    "en": "A result counts only after accept_eval checks evidence in code, and three failed checks close the task as rejected."
+   },
+   "claim_ids": [
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "コンポーザーのスイッチをオンにして目標と成功条件を書く。コンダクターの判断は誤ることがあり、セキュリティ境界の緩和は人に回される。",
+    "en": "Turn on the composer switch and state a goal and success condition. The conductor can misjudge, and loosening security boundaries is sent to a person."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "constraints-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ワーカー間の直接メッセージ、コンテキストの最適化、タスク別コスト内訳は今後の課題である。",
+    "en": "Direct worker-to-worker messaging and per-task cost breakdown are still open."
+   },
+   "claim_ids": [
+    "constraints-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "references": [],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "記事のメタデータ行(公開日、著者、製品、カテゴリ、正規URL)であり、技術的変更を述べていないため。",
+    "en": "Article metadata lines (date, authors, product, categories, canonical address). They state no technical change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u11",
+    "u12",
+    "u13",
+    "u14",
+    "u16",
+    "u18",
+    "u20",
+    "u24",
+    "u29",
+    "u30",
+    "u31",
+    "u32",
+    "u44",
+    "u50"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "背景の体験談、図の説明文、実行例の経緯、見出し的な短い文であり、他の項目で分析した設計判断や条件に新しい技術的事実を加えないため。",
+    "en": "Background narrative, figure descriptions, run anecdotes and short heading-like sentences. They add no technical fact beyond the design decisions and conditions analyzed in other items."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "全チャンクを個別に分析した後、1回の統合パスで重複と条件の欠落を確認した。",
+    "en": "Each chunk was analyzed, then one integration pass checked for repetition and lost conditions."
+   }
+  }
+ }
+}

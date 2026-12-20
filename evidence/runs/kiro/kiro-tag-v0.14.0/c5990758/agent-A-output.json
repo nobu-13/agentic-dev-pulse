@@ -1,0 +1,1451 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-tag-v0.14.0",
+  "input_sha256": "06219ce3c9b5499808cd8fa710e8d002dc1b29d711fbeeae1ee5e40695b1a9ec",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-91871fa3ab74-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Crew 0.14.0: Headless gateway with a Crew API, consent-based AWS access for agents, shared MCP servers on by default",
+    "ja": "Kiro Crew 0.14.0: Crew API 付きヘッドレスゲートウェイ、同意制の AWS アクセス、共有 MCP サーバーの既定オン"
+  },
+  "summary": {
+    "en": "Kiro Crew 0.14.0 adds search across all chats, a canvas, a Memory settings page, a headless gateway with a Crew API for OpenAI style clients, Slack steering, Remote Crew on by default, shared MCP servers on by default, a built-in engine for Kiro Agent and consent-based short-lived AWS access for agents. Operators should note the new defaults (shared MCP servers, Remote Crew, Slack steering) and the AWS access limits: scheduled runs, governed hosts and Windows are excluded. The version is a tag only, with no GitHub Release.",
+    "ja": "Kiro Crew 0.14.0 では、全チャット検索、キャンバス、Memory 設定ページ、OpenAI 形式のクライアント向け Crew API を備えたヘッドレスゲートウェイ、Slack の操舵、既定でオンの Remote Crew と共有 MCP サーバー、Kiro Agent の内蔵エンジン、同意に基づく短期間有効な AWS アクセスが加わった。運用者は新しい既定（共有 MCP サーバー、Remote Crew、Slack の操舵）と、AWS アクセスの制限（スケジュール実行、ガバナンス下のホスト、Windows は対象外）に注意する。このバージョンはタグのみで GitHub Release はない。"
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro Crew 自身のサインインが機能すると Kiro Agent は内蔵エンジンで動き、Google Antigravity（ACP リリース 1.4.4 のみ）がハーネスに加わる。",
+        "en": "Kiro Agent uses the built-in engine once Kiro Crew's own sign-in works, and Google Antigravity (ACP release 1.4.4 only) joins the harnesses."
+      },
+      "claim_ids": [
+        "specific-changes-18"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "エージェントは短期間有効な AWS アクセスを要求でき、承認カードで Yes と答えた後にのみ付与される。スケジュール実行、ガバナンス下のホスト、Windows は対象外である。",
+        "en": "An agent can ask for short-lived AWS access, granted only after you answer Yes on an approval card, and not for scheduled runs, governed hosts or Windows."
+      },
+      "claim_ids": [
+        "specific-changes-14",
+        "applicability-1",
+        "aws-developer-impact-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Share MCP Backends が既定でオンになり、オフにしていない stdio サーバーは承認手順なしでチャット間で共有される。",
+        "en": "Share MCP Backends is on by default, so unturned-off stdio servers are shared across chats with no approval step."
+      },
+      "claim_ids": [
+        "specific-changes-27",
+        "applicability-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "チャットごとの MCP 状態に依存するチームは、アップグレード後に共有サーバーを確認した方がよい場合がある。",
+        "en": "Teams that rely on per-chat MCP state may want to check shared servers after upgrading."
+      },
+      "claim_ids": [
+        "how-to-use-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ヘッドレスゲートウェイと Crew API が OpenAI 形式のクライアントに応答し、Remote Crew は既定でオンになった。",
+        "en": "A headless gateway and Crew API serve OpenAI style clients, and Remote Crew is on by default."
+      },
+      "claim_ids": [
+        "specific-changes-6",
+        "specific-changes-12",
+        "compatibility-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Search all chats、Search this chat、Artifacts のキャンバス、Settings > Memory ページが新しく加わった。",
+        "en": "Search all chats, Search this chat, a canvas in Artifacts and a Settings > Memory page are new."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2",
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "AWS 認証情報を読むコマンドを3つの組み込みルールが拒否し、起動セッション、フック、シェルコマンドの検査が厳しくなった。",
+        "en": "Three built-in rules deny AWS credential-reading commands, and security checks are tightened for spawned sessions, hooks and shell commands."
+      },
+      "claim_ids": [
+        "specific-changes-15",
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 11,
+      "last_line": 11,
+      "range_sha256": "040c65214bd862a9bb2e4e4fcedaec4e79ca3918c26cbadfe8289a799a4b1cd6"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 13,
+      "last_line": 13,
+      "range_sha256": "b9ec36c338d53281b009a2a8aa52af234d23047e98ba5964bc9ca328a0f3e1a1"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 12,
+      "last_line": 12,
+      "range_sha256": "217891e8e2cfcf045855f2793f3ec177e7ef1db7c6bcdb9c4e1fb223d3cdc005"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 17,
+      "last_line": 19,
+      "range_sha256": "65fecdb39da9bbcc35df82de2d4973e46ad36820eb240a448e42d43054dc6fc3"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 19,
+      "last_line": 19,
+      "range_sha256": "9840b32ee46de7116c84cf35759082615cbb81a308329e3348eaeb44825a173a"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 23,
+      "last_line": 24,
+      "range_sha256": "4bb690397265c721108c68cce1a8c49c571b65a42bf832eff3894435da158185"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 23,
+      "last_line": 23,
+      "range_sha256": "dfb372c149d0d066b620500a19c245a45cb9a4d84461e7d449bbccdba4b99ca7"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 25,
+      "last_line": 25,
+      "range_sha256": "c60dec9aa21ccf9968d2eab3d76da4867f32b6b69319133e082643bcb99511a7"
+    },
+    {
+      "ref_id": "r9",
+      "source": "changelog",
+      "first_line": 29,
+      "last_line": 30,
+      "range_sha256": "a36e1e586dcab5db0c97fd57115b59e241300474e765b91f90b905aaac6de46a"
+    },
+    {
+      "ref_id": "r10",
+      "source": "changelog",
+      "first_line": 31,
+      "last_line": 31,
+      "range_sha256": "000474a25cde51921864ade0adb791dd429e6cfdfac646bf0b44f3466cdf6509"
+    },
+    {
+      "ref_id": "r11",
+      "source": "changelog",
+      "first_line": 35,
+      "last_line": 35,
+      "range_sha256": "08426a5f289585bade55396379fecac1712319731f563989dd15bc2b9096ef6d"
+    },
+    {
+      "ref_id": "r12",
+      "source": "changelog",
+      "first_line": 36,
+      "last_line": 37,
+      "range_sha256": "8c1932041cc6ba24fcfbbb967ccae15332730aed27a97df91d66daad61ea88e8"
+    },
+    {
+      "ref_id": "r13",
+      "source": "changelog",
+      "first_line": 41,
+      "last_line": 43,
+      "range_sha256": "a9c988802a79fc9546e50fbbaf18934f977e755ec565d2e79d9e90e5992eb233"
+    },
+    {
+      "ref_id": "r14",
+      "source": "changelog",
+      "first_line": 43,
+      "last_line": 43,
+      "range_sha256": "8bac2582a9122ba5227748b7fe9960d7f53c84a194491644010d5f5af7d3473d"
+    },
+    {
+      "ref_id": "r15",
+      "source": "changelog",
+      "first_line": 47,
+      "last_line": 48,
+      "range_sha256": "15b2adcbc38ce91cd7383b727ac789dc47fc4849baef3398b61d6399725648e8"
+    },
+    {
+      "ref_id": "r16",
+      "source": "changelog",
+      "first_line": 52,
+      "last_line": 54,
+      "range_sha256": "b3959b1f2ff0ea4ef58c412c62e2c4cc85ec8e8ad2ce96f2fb0af62b24a2b20b"
+    },
+    {
+      "ref_id": "r17",
+      "source": "changelog",
+      "first_line": 58,
+      "last_line": 60,
+      "range_sha256": "138f46d77aa1eca296e5ebdeb6888bc11ad68b27da41d2941d35472988e8e27d"
+    },
+    {
+      "ref_id": "r18",
+      "source": "changelog",
+      "first_line": 64,
+      "last_line": 66,
+      "range_sha256": "540b77490fa4c9a4727450eaa3bde69b5ed7ede13d90e130bceeb82f65718401"
+    },
+    {
+      "ref_id": "r19",
+      "source": "changelog",
+      "first_line": 70,
+      "last_line": 70,
+      "range_sha256": "10526f479725bc468cd93b72f1a757850a32d291cdb22700df3d5582a997ee5f"
+    },
+    {
+      "ref_id": "r20",
+      "source": "changelog",
+      "first_line": 71,
+      "last_line": 72,
+      "range_sha256": "1b35dd195aff7db42afdc3d9f5d86f246b83b2a3cacb667c40f7666c95f56814"
+    },
+    {
+      "ref_id": "r21",
+      "source": "changelog",
+      "first_line": 76,
+      "last_line": 78,
+      "range_sha256": "10d119b2e9af29d292619f87d6139e2fdcf5d7ad6da8c33d49059c9ad71b8e4a"
+    },
+    {
+      "ref_id": "r22",
+      "source": "changelog",
+      "first_line": 82,
+      "last_line": 84,
+      "range_sha256": "c0a3521c8ed8daf9fb0cc1f08ad7fac09c5e4a360a9713889ac1c4b151877ab7"
+    },
+    {
+      "ref_id": "r23",
+      "source": "changelog",
+      "first_line": 88,
+      "last_line": 90,
+      "range_sha256": "4c7fec281ef1a73c757e9855a0a51d91753e80cd51beff01321cf6d254e62a11"
+    },
+    {
+      "ref_id": "r24",
+      "source": "changelog",
+      "first_line": 94,
+      "last_line": 95,
+      "range_sha256": "6cf3993814d0a2c7cc0fb2971c4c60938d728f3db1574a40ed05d7b88187d2d6"
+    },
+    {
+      "ref_id": "r25",
+      "source": "changelog",
+      "first_line": 99,
+      "last_line": 101,
+      "range_sha256": "3df335f8aecf26bf2925ea515238cbd9b04ca2a5480ea8c13633ea53fd23f1b0"
+    },
+    {
+      "ref_id": "r26",
+      "source": "changelog",
+      "first_line": 107,
+      "last_line": 107,
+      "range_sha256": "62148eb22ab00de27508824eb7a9ae4d85f2bc8ec7cffd85064835418c9c5d62"
+    },
+    {
+      "ref_id": "r27",
+      "source": "changelog",
+      "first_line": 105,
+      "last_line": 106,
+      "range_sha256": "ff8af65cb419b25c8030581a8c627810e3205198a64bc1d62f760a298e413f9c"
+    },
+    {
+      "ref_id": "r28",
+      "source": "changelog",
+      "first_line": 111,
+      "last_line": 113,
+      "range_sha256": "3847e05b6c233f98dbc4e531e64959225d456e7947a94143951e70d8cacc71a5"
+    },
+    {
+      "ref_id": "r29",
+      "source": "changelog",
+      "first_line": 117,
+      "last_line": 119,
+      "range_sha256": "071d8bcb1c8982b524f4f8cf1075a8bf9f609de345ee93c9e032ea639c06e92c"
+    },
+    {
+      "ref_id": "r30",
+      "source": "changelog",
+      "first_line": 123,
+      "last_line": 125,
+      "range_sha256": "670ffe933e8385c5e46fa829049477e6f5d9935c07e10a0518510e284cd58f82"
+    },
+    {
+      "ref_id": "r31",
+      "source": "changelog",
+      "first_line": 129,
+      "last_line": 130,
+      "range_sha256": "2d63920758787a0295b4da2b475a4833968768c98886a4843c8eb183f61bc010"
+    },
+    {
+      "ref_id": "r32",
+      "source": "changelog",
+      "first_line": 129,
+      "last_line": 129,
+      "range_sha256": "463c41abec4236a60bbd09510159e56b650bfbde9532f642acaa633f384cd5ee"
+    },
+    {
+      "ref_id": "r33",
+      "source": "changelog",
+      "first_line": 131,
+      "last_line": 131,
+      "range_sha256": "682811a74916c25fa1423267990f6ccbd8d503fe594ee4f46a85ad2a1dc4ed9a"
+    },
+    {
+      "ref_id": "r34",
+      "source": "changelog",
+      "first_line": 135,
+      "last_line": 137,
+      "range_sha256": "94f9e590e85b14552a85543306d47a2710246ca3a8db1cd3f8197603bba49511"
+    },
+    {
+      "ref_id": "r35",
+      "source": "changelog",
+      "first_line": 141,
+      "last_line": 143,
+      "range_sha256": "a6a5410159e5daf8d83287026ab0b24bf35132c8acdf5ca81b620df77c3dae74"
+    },
+    {
+      "ref_id": "r36",
+      "source": "changelog",
+      "first_line": 147,
+      "last_line": 149,
+      "range_sha256": "9b341c7273c7482c774316b3145a3e27c0fd55ca3351254487d9693ea4f906d9"
+    },
+    {
+      "ref_id": "r37",
+      "source": "changelog",
+      "first_line": 153,
+      "last_line": 153,
+      "range_sha256": "f67b4d81d30f48e1a58e56c11ac86ac9714b56aa16f2b8a743c31a2f175fac5f"
+    },
+    {
+      "ref_id": "r38",
+      "source": "changelog",
+      "first_line": 157,
+      "last_line": 157,
+      "range_sha256": "d0f3339b5822bc967b7dd56c078945685e5387d53e757c397a9d2a9be2deff5f"
+    },
+    {
+      "ref_id": "r39",
+      "source": "changelog",
+      "first_line": 161,
+      "last_line": 163,
+      "range_sha256": "a3bc12062f28c9ac89840dd44703ab34244dcf41d83ec1b6029a72395e9b31e4"
+    },
+    {
+      "ref_id": "r40",
+      "source": "changelog",
+      "first_line": 167,
+      "last_line": 175,
+      "range_sha256": "5042fa69ce7c3b3969bf7664a69f4082921755cacb7e3d75a63bc47e91b3a769"
+    },
+    {
+      "ref_id": "r41",
+      "source": "changelog",
+      "first_line": 177,
+      "last_line": 179,
+      "range_sha256": "58f346db59494ce914fc0e3d237d468b67e13d9ee3889bafd6d48f21f6b0e652"
+    },
+    {
+      "ref_id": "r42",
+      "source": "changelog",
+      "first_line": 181,
+      "last_line": 183,
+      "range_sha256": "22fb668bc318fde399d6011c4fbb269363fc68dde8c5bbb015aa20a14f07abd3"
+    },
+    {
+      "ref_id": "r43",
+      "source": "changelog",
+      "first_line": 185,
+      "last_line": 187,
+      "range_sha256": "ad572957cfc64ed0eb28c5199629ff4ea80d11418030041158eeb6c6f199ccd3"
+    },
+    {
+      "ref_id": "r44",
+      "source": "changelog",
+      "first_line": 189,
+      "last_line": 191,
+      "range_sha256": "78fb0fc5bb08c9185d15c7aa3dee2276a9a8225c97e7cbba72745549c25ee616"
+    },
+    {
+      "ref_id": "r45",
+      "source": "changelog",
+      "first_line": 193,
+      "last_line": 195,
+      "range_sha256": "2494e5ca8099eda4065d2cab5ca57a2c6da437d6b398e62be35b74eafa260270"
+    },
+    {
+      "ref_id": "r46",
+      "source": "changelog",
+      "first_line": 197,
+      "last_line": 199,
+      "range_sha256": "d446d573d7095cb2cfea6b8a9a5b1478e89370d9eec5dadb164d765fa388702c"
+    },
+    {
+      "ref_id": "r47",
+      "source": "changelog",
+      "first_line": 201,
+      "last_line": 203,
+      "range_sha256": "7700f2a65bfc566b56b979c33dbadad69c4a230e3b2b35b701c87c6519b846ad"
+    },
+    {
+      "ref_id": "r48",
+      "source": "changelog",
+      "first_line": 205,
+      "last_line": 209,
+      "range_sha256": "b268ff5c80b71a81a9c21ef2f0efc95a4c5c30260b0d012a156fee236ffc640e"
+    },
+    {
+      "ref_id": "r49",
+      "source": "changelog",
+      "first_line": 211,
+      "last_line": 213,
+      "range_sha256": "07d103ab4280f7af44fe600f911dc8ef15dfa671642bddf2c3191f193dd8ddbe"
+    },
+    {
+      "ref_id": "r50",
+      "source": "changelog",
+      "first_line": 215,
+      "last_line": 215,
+      "range_sha256": "941179770e37d96d95b13dc3c94c39f3f35d0c3a21f0da74907867e1500cd92e"
+    },
+    {
+      "ref_id": "r51",
+      "source": "changelog",
+      "first_line": 217,
+      "last_line": 217,
+      "range_sha256": "e2fc9ca43202272419d4d2502ff6f0509497df26897e38a9ca8d57d73fd490eb"
+    },
+    {
+      "ref_id": "r52",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 7,
+      "range_sha256": "d27e0ea5b6c7c5da9ef02d4dbf7c784ec73601a5666d03250102a532021efbc1"
+    },
+    {
+      "ref_id": "r53",
+      "source": "changelog",
+      "first_line": 71,
+      "last_line": 71,
+      "range_sha256": "8adccfbd5600f3123fa76e75cf43d443222e7134e70f21c40867229b0d4c9def"
+    },
+    {
+      "ref_id": "r54",
+      "source": "changelog",
+      "first_line": 88,
+      "last_line": 88,
+      "range_sha256": "5f827a7facb0331db0d964bebaa60403d7520146e3a7008c5357c6aaaedcdc20"
+    },
+    {
+      "ref_id": "r55",
+      "source": "changelog",
+      "first_line": 70,
+      "last_line": 71,
+      "range_sha256": "16d71199ccd1873c343a3a8a1bab45470cdeccf175035632cc9f45ce5a4854b3"
+    },
+    {
+      "ref_id": "r56",
+      "source": "changelog",
+      "first_line": 141,
+      "last_line": 142,
+      "range_sha256": "e4728d62d2cc2343ce63fd79bf80b7e28b8fc11a3be250e18e7ec8f523a8279b"
+    },
+    {
+      "ref_id": "r57",
+      "source": "changelog",
+      "first_line": 53,
+      "last_line": 53,
+      "range_sha256": "00c70f1f2b90f84734e86c3f009405d83d46c324f4194f7a7fc0889f4ee7d026"
+    },
+    {
+      "ref_id": "r58",
+      "source": "changelog",
+      "first_line": 29,
+      "last_line": 29,
+      "range_sha256": "4392f2b752a4c01c682c6eb723890b9cc97e17f583495553847f5a1ec9628941"
+    },
+    {
+      "ref_id": "r59",
+      "source": "changelog",
+      "first_line": 37,
+      "last_line": 37,
+      "range_sha256": "cbdb1eb5fbd76b6b831c91d052e330a545e8b40615f299ec1314686455bb2aed"
+    },
+    {
+      "ref_id": "r60",
+      "source": "changelog",
+      "first_line": 82,
+      "last_line": 82,
+      "range_sha256": "4d3c54f01eda77f16618d17e0746e83b7a151775d9a193912d476d54fac54b8d"
+    },
+    {
+      "ref_id": "r61",
+      "source": "changelog",
+      "first_line": 90,
+      "last_line": 90,
+      "range_sha256": "165dde1a0c1b9e7708d5e6f3b6db92cc94ec3d0922fe7ab29d6d4a1ccc61ffc1"
+    },
+    {
+      "ref_id": "r62",
+      "source": "changelog",
+      "first_line": 101,
+      "last_line": 101,
+      "range_sha256": "2cbccfb69001d2a973b4e9eb55474324365520430c54e54196c842f4d31eb2a1"
+    },
+    {
+      "ref_id": "r63",
+      "source": "changelog",
+      "first_line": 125,
+      "last_line": 125,
+      "range_sha256": "aa3682844b1861597b384a6119cfb42290f6ef7d257c2bc1b50f665daa7cee9b"
+    },
+    {
+      "ref_id": "r64",
+      "source": "changelog",
+      "first_line": 64,
+      "last_line": 64,
+      "range_sha256": "035f1f278c2c9edb07ae238d0d5b8e08232a05ee404fb98bb66d68105cffde12"
+    },
+    {
+      "ref_id": "r65",
+      "source": "changelog",
+      "first_line": 24,
+      "last_line": 24,
+      "range_sha256": "03dc6ba26bf9c22caaf30f33aa4867e36e15d5335db44602efad51a691f66738"
+    },
+    {
+      "ref_id": "r66",
+      "source": "changelog",
+      "first_line": 41,
+      "last_line": 41,
+      "range_sha256": "a544a3e66c6d14850d2f796c8017b00da92e4dbb7e0383065708f9255c3d254a"
+    },
+    {
+      "ref_id": "r67",
+      "source": "changelog",
+      "first_line": 58,
+      "last_line": 58,
+      "range_sha256": "4754f531cbfc2d249e2dec02b46b8d9e1930d1717def8b0c113f9872669750a9"
+    },
+    {
+      "ref_id": "r68",
+      "source": "changelog",
+      "first_line": 137,
+      "last_line": 137,
+      "range_sha256": "9b4d8655f7cf60fac4fab6cdf0db228b1dd40f25ab71a543498b2eb907255a17"
+    },
+    {
+      "ref_id": "r69",
+      "source": "changelog",
+      "first_line": 141,
+      "last_line": 141,
+      "range_sha256": "f3b211a59b2a84ffe00923843f364ded04ea2cc4508489b97ae7711da7c6b804"
+    },
+    {
+      "ref_id": "r70",
+      "source": "changelog",
+      "first_line": 175,
+      "last_line": 175,
+      "range_sha256": "37a5ae0c2ef62e87030c4bc436e9eec5fe5d3b1bfe829dbbf52033922a650eab"
+    },
+    {
+      "ref_id": "r71",
+      "source": "changelog",
+      "first_line": 193,
+      "last_line": 193,
+      "range_sha256": "1077856a0edaed0f52f3ec455d1c5760af55879d465c193dc7a5cc2d95a39acd"
+    },
+    {
+      "ref_id": "r72",
+      "source": "changelog",
+      "first_line": 70,
+      "last_line": 72,
+      "range_sha256": "c4a3201a45b79c8f621c928f74d65579bc835069bcea3f9605c0326a9114c601"
+    },
+    {
+      "ref_id": "r73",
+      "source": "changelog",
+      "first_line": 215,
+      "last_line": 217,
+      "range_sha256": "c0657222252f6b9a73ef0b282504784bc46dbf87d9ab96b42f446fc132d47cf0"
+    },
+    {
+      "ref_id": "r74",
+      "source": "changelog",
+      "first_line": 29,
+      "last_line": 31,
+      "range_sha256": "aa247754e7afee14dcae6005ee2271592893203787d057df1d72bb0ae3090be2"
+    },
+    {
+      "ref_id": "r75",
+      "source": "changelog",
+      "first_line": 94,
+      "last_line": 94,
+      "range_sha256": "8128dfce0fca5d07416dc514d8756387b241d0c9ee9940f7e46e3a2768d22640"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Search all chats（Cmd+Shift+F または Ctrl+Shift+F）は、すべてのチャットから一致するメッセージをチャットごとにまとめて表示する。Cmd+F（Ctrl+F）は Search this chat を開き、そのチャットの全履歴を検索し、Date、または Images、Files、Links、Videos、PDFs、HTML、Widgets、Pinned で閲覧できる。`session.semantic_search` は既定でオフで、オンにすると説明した会話も検索で見つかる。サイドパネルの Context breakdown タブには Prompt as sent が加わり、そのターンが実際に送ったテキストを認証情報をマスクして表示する。",
+          "en": "Search all chats (Cmd+Shift+F or Ctrl+Shift+F) lists every matching message across chats grouped by chat. Cmd+F (Ctrl+F) opens Search this chat, which searches the whole chat history and can browse it by Date or by Images, Files, Links, Videos, PDFs, HTML, Widgets and Pinned. `session.semantic_search` is off by default and lets search also find a conversation you describe. The side panel's Context breakdown tab adds Prompt as sent, which shows the text a turn actually sent with credentials masked."
+        },
+        "evidence_refs": [
+          "r1",
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Artifacts ページに New canvas が加わった。図形、付箋、コネクタ、テキストのホワイトボードで、編集に合わせて自動保存され、エージェントも保存できる。専用の全画面ページで開き、Option+ドラッグ（Alt+ドラッグ）でコピーをドラッグし、Ctrl でスナップを無効にできる。デスクトップではページに側面の一覧が加わり、その Home に Recent output と並んで自分が作ったものが表示される。",
+          "en": "The Artifacts page gains New canvas, a whiteboard of shapes, stickies, connectors and text that saves as you go and that an agent can also save. It opens on its own full page, where Option+drag (Alt+drag) drags copies and Ctrl skips snapping. On a desktop the page gains a side list whose Home shows what you made beside Recent output."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "メモリは Settings > Overview と Developer のメモリグラフから Settings > Memory に移り、Graph ビュー、トピック検索、ストア切り替え、そして実行または拒否されたすべてのメモリ書き込みを変更前後の値と拒否したルール付きで一覧する Audit タブ（各 Bot のメモリページにもある）を備える。More actions > Test recall は新しいセッションが何で始まるかを示し、各経験には強度チップ、減衰カーブ、Strength フィルタが付く。Bot にメモリの整理を頼むと、削除と編集の提案が1枚のカードに出て、選んで適用できる。",
+          "en": "Memory moves out of Settings > Overview and the Developer memory graph onto Settings > Memory, with a Graph view, topic search, a store switcher and an Audit tab (also on each Bot's memory page) that lists every memory write made or refused with the before and after values and the rule a refusal broke. More actions > Test recall shows what a new session would start with, and each experience shows a strength chip, a fade curve and a Strength filter. Asking a Bot to clean up its memory proposes deletes and edits on one card you tick and apply."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`kirocrew memory forget --file <path>` は、1回の確認でキーの一覧を忘れさせる。`kirocrew memory restore --store <bot store> --merge-from <memory.db>` は不足している行だけを戻し、`--apply` を付けるまではドライランである。`kirocrew memory import-text <file>` は、まだ保持していない事実を一覧し、確認したものを保存する（`--store` で名前付きストアを指定）。関連性ルールは既定でオンである（`memory.relevance_rule` を `off` にすると従来の挙動に戻る）。統合処理の変更も既定でオンで、`memory.kind_routing`、`memory.lesson_fold`、`memory.rule_authority_order` を `off` にすると従来の挙動に戻る。",
+          "en": "`kirocrew memory forget --file <path>` forgets a list of keys after one confirmation. `kirocrew memory restore --store <bot store> --merge-from <memory.db>` adds back only missing rows and is a dry run until `--apply`. `kirocrew memory import-text <file>` lists facts not yet held and saves the ones you confirm (`--store` picks a named store). The relevance rule is on by default (`memory.relevance_rule` set to `off` brings back the old behavior). Consolidation changes are also on by default, and `memory.kind_routing`, `memory.lesson_fold` or `memory.rule_authority_order` set to `off` restore the old behavior."
+        },
+        "evidence_refs": [
+          "r5",
+          "r6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`memory.fact_origin_gate` は、人が送っていないターンから自分に関する事実が学習されるのを止められる。カスタムエージェントの仕様で `includeCrossSessionContext: false` を設定すると、他のチャットの保存済みメモリ、レッスン、スニペットをそのエージェントのセッションに入れない。`agent.subagent_memory` を `withhold`（既定は `full`、ダッシュボードのスイッチなし）にすると、サブエージェント、ワークフローのエージェントステップ、タスクステップに保存済みメモリを渡さず、必要なものを想起するよう伝える。",
+          "en": "`memory.fact_origin_gate` can stop facts about you from being learned from turns no person sent. A custom agent spec can set `includeCrossSessionContext: false` to keep stored memory, lessons and snippets from your other chats out of that agent's sessions. `agent.subagent_memory` set to `withhold` (default `full`, no dashboard switch) gives sub-agents, workflow agent steps and task steps no stored memory and tells them to recall what they need."
+        },
+        "evidence_refs": [
+          "r7",
+          "r8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`kirocrew gateway --headless`（または `kirocrew service install --headless`）は、Crew API を備えダッシュボードのないゲートウェイを起動する。`kirocrew token --bearer` の認証情報を持つ OpenAI クライアントは `POST /v1/responses` でターンを実行でき（要求すればストリーミング）、完了したターンを `GET /v1/responses/{id}` で30日間読み戻せる。`dashboard.entry_port`（既定はオフ、再起動後に有効）は、同じコンピューター上のリバースプロキシ向けに、2番目のループバックポートで Crew API だけを提供する。会話は `POST /v1/conversations` で複数ターンをまとめ、所有者は会話の一覧、読み取り、更新、削除と、`GET /v1/crew/events` によるイベントの取得ができる。",
+          "en": "`kirocrew gateway --headless` (or `kirocrew service install --headless`) starts the gateway with the Crew API and no dashboard. An OpenAI client with a credential from `kirocrew token --bearer` runs a turn through `POST /v1/responses` (streamed when it asks) and reads a finished turn back for 30 days with `GET /v1/responses/{id}`. `dashboard.entry_port` (off by default, effective after a restart) serves the Crew API alone on a second loopback port for a reverse proxy on the same computer. Conversations keep several turns together through `POST /v1/conversations`, and the owner can list, read, update and delete them and read events with `GET /v1/crew/events`."
+        },
+        "evidence_refs": [
+          "r9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`kirocrew chat --headless` はローカルゲートウェイ上で1つのチャットを、`--mode conductor`、`--approval-mode trust`、`--until-done`、`--timeout`（設定しなければ6時間、`0` で無制限）、`--budget`、`--json` とともに実行し、結果ごとに異なる終了コードで終了する。`--continue`、`--list`、`--resume <id>`、`--or-new` はターミナルチャットを再開または新規開始する。そのほかの新コマンド：`kirocrew usage`（日別、または `--by model`、`agent`、`channel`、`session` のクレジット消費）、`kirocrew cron history <job-id>`、`kirocrew mcp reload <server>`、`kirocrew artifact show SLUG --docx FILE` または `--xlsx FILE`、`kirocrew kas whoami`、`kirocrew logout --link <link>` である。",
+          "en": "`kirocrew chat --headless` runs one chat on the local gateway with `--mode conductor`, `--approval-mode trust`, `--until-done`, `--timeout` (6 hours unless set, `0` for no limit), `--budget` and `--json`, and exits with a distinct code for each outcome. `--continue`, `--list`, `--resume <id>` and `--or-new` reopen or start terminal chats. Other new commands: `kirocrew usage` (credits per day or `--by model`, `agent`, `channel`, `session`), `kirocrew cron history <job-id>`, `kirocrew mcp reload <server>`, `kirocrew artifact show SLUG --docx FILE` or `--xlsx FILE`, `kirocrew kas whoami`, and `kirocrew logout --link <link>`."
+        },
+        "evidence_refs": [
+          "r10",
+          "r11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "更新後、その前の停止で中断されたチャットは、停止から30分以内であれば新バージョンの起動後に自動で再開する。`kirocrew resume` は中断された Bot スレッドも再開し、遅いゲートウェイを最大15秒待ち、`kirocrew agent create` と `kirocrew agent update` は `--backend <id>` で Bot のハーネスを固定できる。`agent.kas_api_key_sign_in`（既定はオフ、ダッシュボードのスイッチなし）は、CI マシンなど Kiro Crew のサインインがないホストで、Kiro Agent の内蔵エンジンが KIRO_API_KEY でサインインできるようにする。",
+          "en": "After an update, chats cut by the stop before it resume on their own once the new version boots, within 30 minutes of the stop. `kirocrew resume` now resumes cut Bot threads and waits up to 15 seconds for a slow gateway, and `kirocrew agent create` and `kirocrew agent update` take `--backend <id>` to pin a Bot's harness. `agent.kas_api_key_sign_in` (off by default, no dashboard switch) lets Kiro Agent's built-in engine sign in with KIRO_API_KEY on a host with no Kiro Crew sign-in, such as a CI machine."
+        },
+        "evidence_refs": [
+          "r12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "返信の実行中に送った Slack メッセージは、フック矢印のリアクション付きでその返信に取り込まれるようになった。`!queue <msg>` は返信の後に答え、`!steer <msg>` は操舵を強制し、`messaging.queue_mode` を `queue` にすると従来のキュー動作に戻る。`!channel bot <name>` は1つの Bot がチャネルの全スレッドに答え、`!channel conductor on` は（`slack.thread_conductor` がオンのとき）1つのコンダクターチャットで同じことを行い、`!bot <name>` はスレッドを `!bot off` までその Bot の開いているチャットに結び付ける。通常のスレッドでの `!trust` は、`!trust off` またはゲートウェイ再起動まで、確認なしでツールを実行させる。",
+          "en": "A Slack message sent while a reply runs is now folded into that reply (with a hook arrow reaction). `!queue <msg>` answers it after the reply, `!steer <msg>` forces a steer and `messaging.queue_mode` set to `queue` restores queueing. `!channel bot <name>` lets one Bot answer every thread of a channel, `!channel conductor on` does the same with one Conductor chat (with `slack.thread_conductor` on), and `!bot <name>` joins a thread to the Bot's open chat until `!bot off`. `!trust` in an ordinary thread lets tools run without asking until `!trust off` or a gateway restart."
+        },
+        "evidence_refs": [
+          "r13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`slack.thread_conductor` を true にすると（既定はオフ、ダッシュボードのスイッチはまだない）、アプリとの DM またはプライベートチャネルのスレッドでの `!conductor` が、そのスレッドをコンダクタースレッドにする。アプリが `canvases:write` スコープを持つチャネルは、コンダクタースレッドの作業を1つの Conductor work board キャンバスタブにまとめる。Code channels をオンにすると、エージェントがヘルパーエージェントを起動するコードチャネルには、固定された作業ボードと Stop 付きの Workers タブが付く。Always use conductor mode（既定はオフ）は新しいコードチャネルをすべてコンダクターモードで開始し、Code channels をオンにすると Let code channels start helper agents も同時にオンになる。",
+          "en": "With `slack.thread_conductor` set to true (off by default, no dashboard switch yet), `!conductor` in your DM with the app or a private channel thread turns the thread into a Conductor thread. A channel whose app has the `canvases:write` scope keeps its Conductor threads' work on one Conductor work board canvas tab. With Code channels on, a code channel whose agent starts helper agents keeps a pinned work board and a Workers tab with Stop. Always use conductor mode (off by default) starts every new code channel in conductor mode, and turning on Code channels also turns on Let code channels start helper agents."
+        },
+        "evidence_refs": [
+          "r14",
+          "r15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings > Messaging Channels > Slack に Setup ウィザードと Claim in Slack が加わり、ボットにメッセージを送ってページで確認すると Slack の所有者になる。Share Slack access（既定はオフ）は、Slack のメールまたはプロフィールリンクで追加した人が Crew の Slack ボットを自分として使い、`!bot`、`!conductor`、自分のターンへの `!trust` を実行できるようにし、その Trust は本人のメッセージにのみ及ぶ。Slack で始まった会話は、Show Slack conversations in the session list をオンにしない限りダッシュボードのセッション一覧に出ない。",
+          "en": "Settings > Messaging Channels > Slack adds a Setup wizard and Claim in Slack, which makes you the Slack owner once you message the bot and confirm on the page. Share Slack access (off by default) lets people you add by Slack email or profile link use the Crew's Slack bot as you, run `!bot` and `!conductor` and `!trust` their own turns, while their Trust press covers only their own messages. Conversations that start in Slack stay out of the dashboard session list unless Show Slack conversations in the session list is on."
+        },
+        "evidence_refs": [
+          "r16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Remote Crew は既定でオンになり、Settings > Remote Crew でクルーをすぐ追加して接続でき、接続するまでトンネルは開かない。Crew スイッチャーは SSH、SSM、Fargate、リレーの Crew を1つの Remote Crews 見出しの下に並べる。Kiro リレー経由で開ける Remote Crews は Kiro にサインインすると表示され、個人の Kiro サインインの Crew は既定でリレー経由でホストされ、`kirocrew remote-control on` は先にリレー設定を必要としない。起動フォームは Custom instance type を受け付け、SSM クルーは `asg:<group>` または `param:<name>` を指定できる。",
+          "en": "Remote Crew is now on by default, so Settings > Remote Crew adds and connects a crew straight away, and no tunnel opens until you connect one. The Crew switcher lists SSH, SSM, Fargate and relay Crews under one Remote Crews heading. The Remote Crews you can open through the Kiro relay appear once you sign in to Kiro, a Crew on a personal Kiro sign-in hosts through the relay by default, and `kirocrew remote-control on` needs no relay settings first. The launch form takes a Custom instance type, and an SSM crew can name `asg:<group>` or `param:<name>`."
+        },
+        "evidence_refs": [
+          "r17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "管理されたインストールでは、所有者が Settings > About の Update、更新ダイアログ、What's new、更新ピルを使うと、同じチャネルの新しいリリースがホストの承認手順なしに即座にインストールされ、その後 Restart が示される。チャネルの切り替え、非公式のソース、ポリシー管理のインストールでは、ホストで実行する1つのコマンドが引き続き表示される。ビジーなクルーを待つ Remote Crew の更新は、待っているチャットと予定ジョブを一覧し、Settings > Notifications > Sources に Kiro Crew updates が加わり、Windows でウィンドウなしで動くゲートウェイは `kirocrew update` または更新ダイアログで更新を見つけて適用できるようになった。",
+          "en": "On a managed install, the owner's Update in Settings > About, the update dialog, What's new or the update pill installs a newer release of the same channel at once and then offers Restart, with no host approval step. A channel switch, an unofficial source or a policy managed install still shows the one command to run on the host. A Remote Crew update waiting for a busy crew lists the chats and scheduled jobs it waits on, Settings > Notifications > Sources gains Kiro Crew updates, and on Windows a gateway running with no window now finds and applies updates through `kirocrew update` or the update dialog."
+        },
+        "evidence_refs": [
+          "r18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "AWS 用ファイルが隠されているチャットのエージェントは、AWS アクセスを要求できる。表示されたアカウントとロールの承認カードで Yes と答えると、そのアカウントとロールを要求するすべてのチャットの `aws` コマンドが、Kiro Crew を再起動するまで短期間有効な認証情報を得る。これはスケジュール実行、ガバナンス下のホスト、Windows には適用されない。すべてのチャットには、`--profile` 名を推測する代わりに、サンドボックス階層でどの AWS アクセスが使えるかを示すメモが付く。",
+          "en": "An agent in a chat whose AWS files are hidden can ask for AWS access. After you answer Yes on the approval card for the account and role shown, the `aws` commands of every chat that asks for that account and role get short-lived credentials until Kiro Crew restarts. This does not apply to scheduled runs, governed hosts or Windows. Every chat gets a note on which AWS access works at its sandbox tier instead of guessing `--profile` names."
+        },
+        "evidence_refs": [
+          "r19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings > Security > Denied Commands の3つの組み込みルールは、`aws configure export-credentials`、シークレットキーまたはセッショントークンの `aws configure get`、`ada credentials print` を拒否する。ゲートウェイの AWS キーはエージェントに届かなくなった。Settings > Security に SSH agent カードが加わり、Allow SSH agent はセッションが SSH 鍵を git over SSH とコミット署名に使えるようにし、Stop allowing SSH agent で取り消せる。",
+          "en": "Three built-in rules in Settings > Security > Denied Commands refuse `aws configure export-credentials`, `aws configure get` of a secret key or session token, and `ada credentials print`. Gateway AWS keys no longer reach agents. Settings > Security gains an SSH agent card whose Allow SSH agent lets sessions use your SSH keys for git over SSH and commit signing, and Stop allowing SSH agent takes it back."
+        },
+        "evidence_refs": [
+          "r20"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Discord：ストリーミング中の返信に Stop が付き、すべてのスラッシュコマンドは実行した本人にのみ応答し、承認プロンプトにはツール、その MCP サーバー、目的、入力が表示され、フォーラムチャネルの ID を `allowed_channel_ids` に追加すると、許可されたユーザーがそこで立てたすべての投稿に応答する。スケジュールのジョブフォームには Telegram destination、Start each run in a new chat、`--on-tab-close resume|fresh` が加わった。`kirocrew cron add --at` はゾーンオフセット付きの時刻を受け付け、繰り返しの失敗で自ら一時停止したジョブは、最後のエラーと再開方法を添えてベルで通知する。",
+          "en": "Discord: a streaming reply carries Stop, every slash command answers only the person who ran it, approval prompts show the tool, its MCP server, purpose and input, and adding a forum channel's ID to `allowed_channel_ids` answers every post an allowed user opens there. Schedule job forms add Telegram destination, Start each run in a new chat and `--on-tab-close resume|fresh`. `kirocrew cron add --at` takes a time with a zone offset, and a job that pauses itself after repeated failures rings the bell with the last error and how to resume."
+        },
+        "evidence_refs": [
+          "r21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings > Browser > Browser isolation に Isolated browser per chat が加わり、各チャットが独自の Cookie とサインインを持つ。`browser.run.max_ops`、`browser.run.max_repeats`、`browser.run.max_minutes`（すべて既定はオフ）は、チャットのブラウザ実行を、一定のステップ数、同一ステップの連続、一定の分数の後に止める。エージェントのブラウザはページ全文の読み取り、フィールド入力、リッチテキストの貼り付け、ファイルとフォルダのアップロード、ポップアップ内での操作ができ、承認カードの Trust メニューは1つのサイトについて、読み取りだけ、または読み取り・クリック・入力・アップロードを、そのセッション中信頼できる。Set up Computer Use ダイアログは、オープンソースの cua-driver をダウンロードできる（Linux X11 では既定、Windows では所有者が上流のドライバーを選んだ場合のみ）。",
+          "en": "Settings > Browser > Browser isolation adds Isolated browser per chat, which gives each chat its own cookies and sign-ins. `browser.run.max_ops`, `browser.run.max_repeats` and `browser.run.max_minutes` (all off by default) stop a chat's browser run after a number of steps, identical steps or minutes. The agent's browser can read full page text, fill fields, paste rich text, upload files and folders and act in popups, and an approval card's Trust menu can trust reading, or reading, clicking, typing and uploading, on one site for the session. The Set up Computer Use dialog can download the open-source cua-driver (default on Linux X11, on Windows only when the owner picks the upstream driver)."
+        },
+        "evidence_refs": [
+          "r22"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "デスクトップアプリ、wheel、コンテナイメージでは、Kiro Crew 自身のサインインが機能すると Kiro Agent が Kiro Crew の内蔵エンジンで動くようになった。Settings > Agent Harness > Engine で内蔵エンジンと Kiro CLI を切り替え、glibc が古い Linux ホスト（Amazon Linux 2 など）には専用ビルドのエンジンが提供される。サインイン、サインアウト、アカウント切り替えは Settings > Kiro account に移り、Kiro Agent ではモデルピッカーが Kiro アカウントで非表示のモデルを除外する。Google Antigravity が Settings > Agent Harness に加わり（Antigravity ACP リリース 1.4.4 のみ）、DeepSeek Harness には Provider key フィールドが加わった。",
+          "en": "In the desktop app, wheel and container image, Kiro Agent now runs on Kiro Crew's built-in engine once Kiro Crew's own sign-in works. Settings > Agent Harness > Engine switches between it and Kiro CLI, and Linux hosts with an older glibc, such as Amazon Linux 2, get an engine built for them. Sign-in, sign-out and account switching move to Settings > Kiro account, and on Kiro Agent the model picker leaves out models your Kiro account hides. Google Antigravity joins Settings > Agent Harness (Antigravity ACP release 1.4.4 only), and DeepSeek Harness gains a Provider key field."
+        },
+        "evidence_refs": [
+          "r23"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組み込みの best-of-n スキルは1つのコーディングタスクを複数のモデルで実行し、ダッシュボードのチャットでは試行結果を1枚の比較カードに表示する。組み込みの find-sources スキルはライブラリ用のウェブソースを探し、`/workflow ci-red-triage <pr>` は最初の組み込みワークフローである。Kiro サインインがあれば、Customize の Skills タブに組織とアカウントのクラウドスキルが読み取り専用で表示され、Kiro Agent チャットはそれらをスコープに保つ。",
+          "en": "The built-in best-of-n skill runs one coding task on several models and shows the attempts on one comparison card in a dashboard chat, a built-in find-sources skill finds web sources for the library, and `/workflow ci-red-triage <pr>` is the first built-in workflow. With a Kiro sign-in, the Customize Skills tab lists your organization's and account's cloud skills read-only, and Kiro Agent chats keep them in scope."
+        },
+        "evidence_refs": [
+          "r24"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Bot：Make a copy ではコピーに残すルール、ゴール、スケジュール、スキルを選べ、Bot のインポートは内蔵ダッシュボードも持ち込む。Bot のセッションは、Show <name> in my Sessions をオフにするまで、Bot のフォルダ内で自分の Sessions 一覧に表示され、Show all bots in my Sessions も加わった。Only between は Heartbeat を稼働時間内に限定し、Profile カードの Workers can conduct は既定でオフで、他のエージェントから引き継いだ制限は、その制限が指定する呼び出しだけを対象とする。新規チャットのリンクは `&bot=<name>` または `&conductor=1` を付けられ、送信ボタンを押すまで何も送られない。",
+          "en": "Bots: Make a copy lets you pick the rules, goals, schedules and skills the copy keeps, and importing a Bot brings its built-in dashboard. A Bot's sessions now appear in your Sessions list in the Bot's folder until you turn off Show <name> in my Sessions, and Show all bots in my Sessions is added. Only between keeps a Heartbeat to active hours, Workers can conduct on its Profile card is off by default, and a limit carried over from another agent now holds only the calls it names. New chat links accept `&bot=<name>` or `&conductor=1`, and nothing is sent until you press send."
+        },
+        "evidence_refs": [
+          "r25",
+          "r26"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コンダクター：コンダクターは、自分が割り当てるワーカーで起動してよいスキルを指定でき、ツールがないと言う前にワーカーが持つ MCP サーバーを確認し、人の判断を待つ項目は自分で答えずあなたに任せる。Bot のワーカー上限は、ワーカーが Bot として開くすべてのセッションを深さに関係なく数え、コンダクターモードのチャットのサイドパネルは Board を表示して Dashboard タブを持たず、開いたワーカーのあるコンダクターモードのチャットや Bot スレッドを閉じるときは、先に Close this session and its N workers? と尋ねる。",
+          "en": "Conductors: a conductor can name which skills may trigger in a worker it dispatches, checks which MCP servers its worker will have before saying it has no tool, and leaves items that wait on a person to you instead of answering them itself. A Bot's worker limit now counts every session its workers open as the Bot at any depth, a conductor mode chat's side panel shows the Board and no Dashboard tab, and closing a conductor mode chat or Bot thread with open workers first asks Close this session and its N workers?"
+        },
+        "evidence_refs": [
+          "r27"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットとコンポーザー：Cmd+S（Ctrl+S）または Stash draft は、下書きと添付ファイルをチャットごとに最大10件のスタッシュへ退避し、返信の More メニューに Fork as incognito と Fork as temporary が加わり、Pin forks of pinned sessions はフォークが固定を引き継ぐかを決め、2件以上のキューには Discard all が加わる。Optimize prompt はコンポーザーの + メニューに移り、Settings > Chat > Composer に専用のモデルと effort の設定が付き、コンポーザーは `.eml`、`.msg`、`.htm`、`.tgz` ファイルを受け付ける。",
+          "en": "Chat and composer: Cmd+S (Ctrl+S) or Stash draft sets the draft and attached files aside on a stash of up to 10 per chat, a reply's More menu adds Fork as incognito and Fork as temporary, Pin forks of pinned sessions decides whether a fork keeps its pin, and a queue of two or more messages gains Discard all. Optimize prompt moves into the composer's + menu with its own model and effort settings under Settings > Chat > Composer, and the composer takes `.eml`, `.msg`, `.htm` and `.tgz` files."
+        },
+        "evidence_refs": [
+          "r28"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サイドバーとサイドパネル：Settings > Chat > Sessions に Hide Empty Folders、Apply folder suggestions automatically、Show Agent Name on Session Cards（既定はオン）、Title-Only Session Cards（既定はオフ）、Since you left briefs が加わった。Sort and filter メニューには In progress, then newest が加わる。Issues パネルには Jira 課題のカスタムフィールド用の Fields タブが加わり（`dashboard.jira_auth` のエントリは `custom_fields` を受け付ける）、Settings > Chat > Side panel には Swipe to Open and Close Side Panel と Auto-Open Board in Side Panel が加わった。",
+          "en": "Sidebar and side panel: Settings > Chat > Sessions adds Hide Empty Folders, Apply folder suggestions automatically, Show Agent Name on Session Cards (on by default), Title-Only Session Cards (off by default) and Since you left briefs. The Sort and filter menu adds In progress, then newest. The Issues panel gains a Fields tab for a Jira issue's custom fields (`dashboard.jira_auth` entries take `custom_fields`), and Settings > Chat > Side panel adds Swipe to Open and Close Side Panel and Auto-Open Board in Side Panel."
+        },
+        "evidence_refs": [
+          "r29"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings > Display に、2つの時刻または入力した緯度経度の日の出と日没でライトとダークを切り替える Scheduled mode、Minimize to tray、Touch screen layout、Reverse trackpad swipe が加わった。音声では、録音ストリップのミュートボタン（Alt+Shift+Q、macOS では Ctrl+Shift+M）、ライブ波形、Read aloud の Speed 選択、ヒンディー語が加わる。通知には Play sounds only during set hours が加わり、ホストのメモリが逼迫または危機的なときの通知には Reduce memory use ボタンが付く。デスクトップアプリの View メニューには Content Text Size が加わり、Settings > Shortcuts > Desktop app は、ウィンドウを表示するシステム全体のショートカットを記録する。",
+          "en": "Settings > Display gains a Scheduled mode that switches light and dark at two times or at sunrise and sunset from a typed latitude and longitude, plus Minimize to tray, Touch screen layout and Reverse trackpad swipe. Voice adds a mute button on the recording strip (Alt+Shift+Q, Ctrl+Shift+M on macOS), a live waveform, a Read aloud Speed choice and Hindi. Notifications add Play sounds only during set hours, and the tight and critical host memory notes carry a Reduce memory use button. The desktop app's View menu gains Content Text Size, and Settings > Shortcuts > Desktop app records the system-wide shortcut that shows the window."
+        },
+        "evidence_refs": [
+          "r30",
+          "r31"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "デスクトップのウィンドウを閉じるボタンで初めて隠したとき、Kiro Crew がまだ動作していることと終了方法を知らせる通知が出る。バックグラウンドセッションが一緒に止まる場合、トレイの終了項目は Quit Kiro Crew and Stop Background Sessions と表示される。また、View メニューの文字サイズはメッセージ本文（Message Font Size を維持）やターミナル（独自のサイズを維持）には影響しない。",
+          "en": "The first time the close button hides the desktop window, a notification says Kiro Crew is still running and how to quit. The tray's quit item reads Quit Kiro Crew and Stop Background Sessions while background sessions would stop with it. Also in this section, the desktop app's View menu text size does not change message text, which keeps Message Font Size, or the terminal, which keeps its own size."
+        },
+        "evidence_refs": [
+          "r32",
+          "r33"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Customize > MCP Servers：各行に Test が加わり、一覧に All off が加わり、Kiro Crew 自身のサーバーには Built into Kiro Crew の印が付いてアンインストールできなくなり、繰り返しの失敗で検査されなくなったサーバーには Quarantined と Retry server が表示される。エージェントは MCP サーバーの追加、変更、削除を、サーバーファイルを自分で書く代わりに、適用するカードで依頼し、Restart open chats to use it の選択肢が付く。自分のフォルダの MCP ファイルが、そこで未承認のサーバーを指定している場合、チャットは起動前にカードで確認する。追加したサーバーの削除または接続先変更は保存済みサインインを取り消し、再設計された Secrets vault は全員に有効になった。",
+          "en": "Customize > MCP Servers: each row gains Test, the list gains All off, Kiro Crew's own servers are marked Built into Kiro Crew and can no longer be uninstalled, and a server that stopped being probed after repeated failures shows Quarantined with Retry server. An agent now asks to add, change or remove an MCP server on a card you apply, with a Restart open chats to use it option, instead of writing the server files itself. A chat started in a folder whose own MCP file names a server you have not approved there asks on a card before starting it. Removing or repointing a server you added revokes its saved sign-in, and the redesigned Secrets vault is now on for everyone."
+        },
+        "evidence_refs": [
+          "r34"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Share MCP Backends（`mcp_gateway.enabled`）は既定でオンになり、オフにしていないすべての stdio サーバーが、承認カード、フォルダの質問、信頼チェックボックスなしで、ゲートウェイ起動時にチャット間で共有される。サーバーまたはスイッチをオフにするとチャットごとの接続のままになり、すでに共有をオフにしていたインストールはオフのままである。共有サーバーは各チャットのフォルダで動作し、共有に失敗してもチャットは自身の接続で動き続ける。現行 SDK の MCP サーバーは2つ目のチャットにも提供でき、遅い初回起動には90秒が与えられる。",
+          "en": "Share MCP Backends (`mcp_gateway.enabled`) is now on by default, so every stdio server you have not turned off is shared across chats at gateway start with no approval card, folder question or trust checkbox. Turning a server or the switch off keeps it per chat, and an install that already had sharing off keeps it off. A shared server works in each chat's folder, and when sharing fails the chat keeps working on its own connection. MCP servers on current SDKs serve a second chat, and a slow first start gets 90 seconds."
+        },
+        "evidence_refs": [
+          "r35"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Notes、Code Review Sage、Agent Worlds、Ops Mission Control、Meetings、PPTX Maker は、それぞれ独自のリポジトリから配布され、Kiro Crew とは別に更新され、データ、権限付与、cron は保持される。インストール済みアプリの詳細ページに Browsing sites が加わり、アプリのエージェントがブラウザで使ってよいサイトを追加、削除、オフにでき、App Store はこのコンピューターの `gh` サインイン経由でプライベートな GitHub レジストリを読める。アプリ開発者には `memory.provider.mode`、`permissions.kiroOperations`、`permissions.chatLaunch`、`kirocrew app startup <name>` で承認する起動モジュール、所有者が Settings > Secrets に鍵を保存した場合の ServiceNow 課題の読み取りが提供される。",
+          "en": "Notes, Code Review Sage, Agent Worlds, Ops Mission Control, Meetings and PPTX Maker now ship from their own repositories and update apart from Kiro Crew, keeping your data, grants and crons. An installed app's detail page gains Browsing sites, where you add, remove or turn off the sites its agent may use in your browser, and the App Store can read a private GitHub registry through this computer's `gh` sign-in. App builders get `memory.provider.mode`, `permissions.kiroOperations`, `permissions.chatLaunch`, a startup module approved with `kirocrew app startup <name>`, and ServiceNow issue reading once the owner stores its key in Settings > Secrets."
+        },
+        "evidence_refs": [
+          "r36"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "性能とホスト負荷：数式描画、ターミナル、Lottie プレーヤー、フルアイコンセットは必要になるまで読み込まれないため、ダッシュボードの初回読み込みが小さくなった。Claude Code のチャットはターン間でプロンプトキャッシュを1時間保持する（`session.claude_prompt_cache_ttl`、既定は `1h`）。Claude Code 上のコンダクターモードのチャットは、リード、コンダクター、ワーカーを1つの共有 Claude プロセスで動かし、チャットは1つの cron サーバープロセスを共有する。Linux でメモリが危機的に不足すると、Kiro Crew は最大のテストまたはシェルツールのツリーを停止してチャットで知らせる（`agent.resource_critical_gb` を 0 にするとオフ）。",
+          "en": "Performance and host load: the dashboard's first load is smaller because math rendering, the terminal, the Lottie player and the full icon set load only when needed. A Claude Code chat keeps its prompt cache for an hour between turns (`session.claude_prompt_cache_ttl`, `1h` by default). A conductor mode chat on Claude Code runs its lead, conductor and workers in one shared Claude process, and chats share one cron server process. At critically low memory on Linux, Kiro Crew now stops the largest test or shell tool tree and says so in the chat (`agent.resource_critical_gb` set to 0 turns this off)."
+        },
+        "evidence_refs": [
+          "r37",
+          "r38"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings > Developer > Feature Previews の下（プレビューであり一般提供ではない）：KAS サブエージェントは、簡単なタスクをエンジン内蔵のヘルパーへ、または自分のダッシュボードチャットではそのターン内で最大8個の自分のエージェントへ渡す。コンダクターのプレビューには Worker status、Quick worker check、Remote dispatch があり、Remote dispatch は必要なログインとタグを持つクルーにのみ項目を割り当てる。App browser access、App tools in bot chats、Phone widgets、Kiro Managed Environments、Shared Crew のチームメイトモードもプレビューである。",
+          "en": "Under Settings > Developer > Feature Previews (previews, not general availability): KAS sub-agents hand quick tasks to the engine's built-in helper or, in your own dashboard chat, to up to 8 of your own agents inside its turn. Conductor previews add Worker status, Quick worker check and Remote dispatch, which places an item only on a crew that has the logins and tags it needs. App browser access, App tools in bot chats, Phone widgets, Kiro Managed Environments and a Shared Crew teammate mode are also previews."
+        },
+        "evidence_refs": [
+          "r39"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャット、送信、検索の修正：Stop はネットワーク待ちの送信もキャンセルし、送信が確認されなかったメッセージは再読み込みやクラッシュ後にコンポーザーへ戻り、拒否された編集と再送は理由を示し、誰も答えずに期限切れになった承認は、あなたの拒否として記録されなくなった。YOLO の付与とチャットの Trust は再起動、更新、リブートをまたいで維持され、自分でゲートウェイを止めたときにだけ終了する。別セッションからターン途中に送った操舵は次のツールステップに届く。Search all chats は表示するマスク済みテキストに対して照合する。Shared Crew ではチームメイトのメッセージが名前付きで表示される。",
+          "en": "Fixes to chat, sending and search: Stop now cancels a send still waiting on the network, a message whose send was never confirmed comes back in the composer after a reload or a crash, a refused edit and resend says why, and an approval that expires with nobody answering is no longer recorded as your rejection. A YOLO grant or a chat's Trust now survives a restart, update or reboot and ends only when you stop the gateway yourself. A steer sent mid-turn from another session arrives at the next tool step. Search all chats matches on the redacted text it shows. On a Shared Crew a teammate's messages are drawn with their name."
+        },
+        "evidence_refs": [
+          "r40"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Bot とコンダクターの修正：Bot は完了した単発のワーカーセッションを閉じ、Stop を押した後は次のメッセージまで待機し、エージェントが削除された場合は Agent missing と表示する。コンダクターは項目と理由ごとに1回だけ起こされ、最後の項目が閉じると巡回は自動的に終わり、ルール、承認モード、期限切れで Kiro Crew が答えたワーカーのプロンプトは、あなたではなくホストが答えたものとして記録される。",
+          "en": "Fixes to Bots and conductors: a Bot closes finished one-off worker sessions, stays idle after you press Stop until your next message, and shows Agent missing when its agent was removed. A conductor is woken once per item and reason instead of repeatedly, its patrol ends by itself once its last item closes, and a worker prompt Kiro Crew answered by a rule, the approval mode or an expiry is logged as answered by the host instead of by you."
+        },
+        "evidence_refs": [
+          "r41"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP サーバーの修正：MCP Servers ページでの変更とダッシュボード外での編集は次のメッセージでチャットに届き、オフにしたサーバーは新しいセッションでもオフのままで、Playwright のようにパッケージ名で追加されたサーバーをオフにすると、2つ目のコピーが動き続けず停止する。Python SDK 2.x で作られたサーバーは MCP ゲートウェイ経由で動作する。サブエージェントは親が諦めた MCP サーバーを待たなくなり、環境がシークレット参照を使うためにサーバーが保留された場合、エージェントにはオフと伝えるのではなく保留の理由が伝えられる。",
+          "en": "Fixes to MCP servers: changes on the MCP Servers page and edits made outside the dashboard reach chats at their next message, a server switched off stays off for a new session, and switching off a server added under a package name, such as Playwright, now stops it instead of leaving a second copy running. Servers built on the Python SDK 2.x work through the MCP gateway. A sub-agent no longer waits on an MCP server its parent gave up on, and the agent is told when a server is held back because its environment uses a secret reference instead of being told it is off."
+        },
+        "evidence_refs": [
+          "r42"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro Agent（KAS）と組織設定の修正：KAS チャットはゲートウェイ再起動後も保存済みのモデル一覧と固定したモデルを保持し、Kiro Crew 自身のサインインだけの場合でも、再生成、編集と再送、巻き戻しは Kiro CLI へのサインインを求めずに実行される。組織の MCP レジストリが管理する Kiro アカウント、または `agent.mcp_registry_mode` を設定した場合、Kiro Agent チャットは Kiro Crew 自身のツールを保持する。Kiro CLI 3.7 以降では、MCP サーバーに Kiro のサンドボックスを要求する組織の KAS チャットは、そのサンドボックスが動いていなくても、起動に失敗せず Kiro Crew 自身のツールで開始する。",
+          "en": "Fixes to Kiro Agent (KAS) and organization setups: a KAS chat keeps its saved model list and pinned model after a gateway restart, and with only Kiro Crew's own sign-in, regenerate, edit and resend and rewind now run instead of asking you to sign in to Kiro CLI. On a Kiro account governed by an organization MCP registry, or with `agent.mcp_registry_mode` set, Kiro Agent chats keep Kiro Crew's own tools. With Kiro CLI 3.7 or later, a KAS chat whose organization requires Kiro's sandbox for MCP servers starts with Kiro Crew's own tools when that sandbox is not running instead of failing to start."
+        },
+        "evidence_refs": [
+          "r43"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Codex、Claude Code などのハーネスの修正：新しい Codex の会話は最初のターンで Kiro Crew のツールと自分の MCP サーバーを持つ新しい Codex プロセスを起動し、Codex 上の Bot のワーカーは付与された MCP サーバーのみを起動し、ヒアドキュメントなど混在した引用符を必要とするスクリプトのコマンド承認は、黙ってキャンセルされず承認カードを表示する。Claude Code の、後で実行する作業を予約または削除する独自ツールは、Kiro Crew の承認を経由して確認するようになった。opencode 1.x のセッションは固まらなくなり、アカウントに提供されていないモデルに固定されたサブエージェントは、既定のモデルで答えるのではなく model_unavailable で失敗する。",
+          "en": "Fixes to Codex, Claude Code and other harnesses: a fresh Codex conversation starts a new Codex process with Kiro Crew's tools and your MCP servers on its first turn, a Bot's worker on Codex starts only the MCP servers it was granted, and a command approval whose script needs mixed quoting, such as a heredoc, now shows its card instead of being silently cancelled. Claude Code's own tools that schedule or delete work for later now ask through Kiro Crew's approval. opencode 1.x sessions no longer hang, and a sub-agent pinned to a model your account is not served fails with model_unavailable instead of answering on the default model."
+        },
+        "evidence_refs": [
+          "r44"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Slack とその他のチャネルの修正：10分を超えてストリーミングする返信は切り捨てられず新しいメッセージで続き、Markdown の表はストリーミング返信で Slack の表として表示され、`files:read` のないボットトークンにはそのスコープを示すエラーが出て、`!allowlist` と `/<command> @user` は次の手順を示す拒否メッセージとともに削除された。Teams、WakaTime、WeChat は HTTP プロキシ経由で動作し、Discord、Webex、WeCom は NO_PROXY とシステムのプロキシ設定に従い、Telegram、Teams、Webex では /yolo の変更や承認への回答はチャネルの所有者だけができる。WhatsApp のプロンプトは呼び出しの引数を表示し、エージェントが送るファイルは WeChat に届き、10 MB までの画像は画像として届く。",
+          "en": "Fixes to Slack and other channels: a reply that streams past ten minutes continues in a new message instead of being cut off, markdown tables show as Slack tables in streamed replies, a bot token without `files:read` gets an error naming that scope, and `!allowlist` and `/<command> @user` are removed with refusals that name the next step. Teams, WakaTime and WeChat work through an HTTP proxy, Discord, Webex and WeCom honour NO_PROXY and the system proxy settings, and on Telegram, Teams and Webex only the channel owner can change /yolo or answer an approval. WhatsApp prompts show the call's arguments, and files the agent sends arrive in WeChat, as a picture for an image up to 10 MB."
+        },
+        "evidence_refs": [
+          "r45"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "スケジュールとメモリの修正：Schedule > Executions はジョブのすべての実行を一覧し、ゲートウェイの強制終了で中断された単発ジョブは二重実行されず一時停止され、すべてのツール呼び出しが拒否された実行はそれらを示すエラーとして記録され、ゾーン名でない TZ の値がシステムのタイムゾーンを隠さなくなった。メモリ検索は、ヘルパープロセスが起動できない場合にキーワード検索へ退避せずゲートウェイ内で埋め込みモデルを読み込み、AVX2 のない Windows PC ではゲートウェイをクラッシュさせずキーワード検索に切り替わる。",
+          "en": "Fixes to schedules and memory: Schedule > Executions lists all of a job's runs, a one-shot job cut by a hard gateway exit is paused instead of running twice, a run in which every tool call was refused is recorded as an error that names them, and a TZ value that is not a zone name no longer hides the system time zone. Memory search loads its embedding model in the gateway when the helper process cannot start instead of falling back to keyword search, and on a Windows PC without AVX2 memory search falls back to keyword search instead of crashing the gateway."
+        },
+        "evidence_refs": [
+          "r46"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Remote Crew とクラウドクルーの修正：ハブ経由でループするチェーン状の Remote Crew は理由付きで破棄され、自動接続が失敗し続けるクルーは最大30分までバックオフし、セットアップ行は AWS Session Manager プラグインに管理者権限が必要であることを示す。中断されたクラウド起動の再実行は、課金される2つ目のスタックを作らず開始済みのスタックを完了させ、リリースタグを確認できない起動は何も作成する前に停止し、CLI からの起動は長いインストール段階が通常5〜6分かかることを案内する。`instances.managed_env_scopes` は Kiro Managed Environment の起動が求めるサインインのスコープを設定する。",
+          "en": "Fixes to Remote Crew and cloud crews: a chained Remote Crew that would loop back through the hub is dropped with the reason shown, a crew whose auto-connect keeps failing backs off up to 30 minutes, and the setup row says the AWS Session Manager plugin needs admin rights. A rerun of an interrupted cloud launch finishes the stack it started instead of creating a second one that bills, a launch that cannot confirm its release tag stops before creating anything, and a CLI launch says its long install phase usually takes 5 to 6 minutes. `instances.managed_env_scopes` sets the sign-in scopes a Kiro Managed Environment launch asks for."
+        },
+        "evidence_refs": [
+          "r47"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "デスクトップアプリと Windows の修正：アプリは遅れて応答する正常なゲートウェイに対して終了せず再接続し、すでに実行中のバージョンに Update available を提示しなくなった。Windows では System ページがプロセス一覧を PowerShell を起動せず読み取り、遅いスレッド開始がゲートウェイをブロックして終了させることはなくなり、予約済みの更新はファイル共有ロックを越えて維持され、Git for Windows と内蔵 OpenSSH は検出されて信頼される。アーティファクトの保存、スキルのインポート、worktree の作成は、スキャナーが一時的にファイルを保持していても待機して完了し、UTF-16 またはバイトオーダーマーク付きのテキストファイルも読み取れる。",
+          "en": "Fixes to the desktop app and Windows: the app reconnects to a healthy gateway that answers late instead of quitting and no longer offers Update available for the version it is already running. On Windows the System page reads the process list without starting PowerShell, the gateway no longer stalls and exits when a slow thread start blocks it, an armed update survives a file-sharing lock, and Git for Windows and the built-in OpenSSH are found and trusted. Saving an artifact, importing a skill or creating a worktree waits out a scanner briefly holding the file, and text files saved as UTF-16 or with a byte-order mark are read."
+        },
+        "evidence_refs": [
+          "r48"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "インストール、更新、アクセシビリティの修正：アプリ内更新やシェルインストーラーの再実行は、インストール済みのチャネル extras（Feishu、WhatsApp、Teams、音声など）を保持し、Kiro Crew は Linux x86_64 の Python 3.14 にインストールでき、シェルインストーラーは何かをダウンロードする前に、Git Bash、MSYS2、Cygwin のユーザーへ Windows デスクトップインストーラーか WSL を使うよう案内する。`kirocrew update` は `agent.kas_bundle` がオフでも固定された KAS エンジンをインストールし、`kirocrew doctor` はテスト済みの kiro-cli バージョン範囲を表示して範囲外で警告する。Settings の各スイッチは名前、状態、説明を読み上げる1つのキーボード停止位置になり、中国語と日本語の返信は大きな塊ではなく届いた順にストリーミングされる。",
+          "en": "Fixes to install, update and accessibility: an in-app update or a re-run of the shell installer keeps the channel extras you installed (such as Feishu, WhatsApp, Teams and voice), Kiro Crew installs on Python 3.14 on Linux x86_64, and the shell installer tells Git Bash, MSYS2 and Cygwin users to use the Windows desktop installer or WSL before it downloads anything. `kirocrew update` installs the pinned KAS engine even when `agent.kas_bundle` is off, and `kirocrew doctor` shows the tested kiro-cli version range and warns outside it. Each switch in Settings is one keyboard stop that reads out its name, state and description, and Chinese and Japanese replies stream as they arrive."
+        },
+        "evidence_refs": [
+          "r49"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セキュリティ修正：コマンドとシェルの検査が厳しくなり、単独で拒否されるコマンドは同じ行の別コマンドの後でも拒否され、python のヒアドキュメントや ssh に言及する `gh pr create` の本文など、通常のコマンドのいくつかは拒否されなくなった。認証情報のマスクはより多くのシークレットを捉え、デスクトップアプリに貼り付けたサインイントークンはログに記録されなくなった。Kiro 自身の Chromium のダウンロードと Linux デスクトップアプリの更新は、Kiro Crew が公開したものと一致しない場合に拒否され、インストール済みのアプリはインストール元からのみ更新される。",
+          "en": "Security fixes: command and shell checks are tighter, a command refused alone is also refused after another command on the same line, and several ordinary commands, such as a python heredoc or a `gh pr create` body that mentions ssh, are no longer refused. Credential redaction catches more secrets, and a sign-in token pasted into the desktop app is no longer logged. Kiro's own Chromium download and a Linux desktop app update are refused when they do not match what Kiro Crew published, and an installed app updates only from the source it was installed from."
+        },
+        "evidence_refs": [
+          "r50"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エージェント向けのセキュリティ修正：起動されたセッションは、起動元より緩い承認モードを得ることはなく、エージェント自身の preToolUse フックが拒否した呼び出しは、タスク実行、サブエージェント、ワークフローステップでも拒否されたままで、`hooks.auto_deny_tools` のツールは設定を読み取れない間も拒否されたままで、Claude Code のチャットは自分より上位のフォルダのプロジェクト MCP サーバーを起動する前に確認し、エージェントのブラウザはこのコンピューターまたはリンクローカルアドレスに解決される名前のサイトを拒否する（イントラネット、VPN、プロキシの名前は引き続き開く）。より多くのダッシュボードのルート、承認、レッスン、スケジュール、Kiro サインイン状態が所有者と承認済みの Shared Crew チームメイトに限定され、カスタム MCP サーバーの編集時に環境変数の値が平文で表示されることはなくなった。",
+          "en": "Security fixes for agents: a spawned session never gets a looser approval mode than the one that spawned it, a call an agent's own preToolUse hook refuses stays refused in task runs, sub-agents and workflow steps, tools in `hooks.auto_deny_tools` stay denied while the config cannot be read, a Claude Code chat asks before starting a project MCP server from a folder above its own, and the agent's browser refuses a site whose name leads to this computer or a link-local address while intranet, VPN and proxy names still open. More dashboard routes, approvals, lessons, schedules and the Kiro sign-in status are limited to the owner and admitted Shared Crew teammates, and editing a custom MCP server no longer shows its environment values in clear text."
+        },
+        "evidence_refs": [
+          "r51"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "この節は概要の段落で始まり、リリースの主題を挙げている。Search all chats と Search this chat、Artifacts のキャンバス、Settings のメモリページ、OpenAI 形式のクライアントに応答する Crew API を備えたヘッドレスゲートウェイ、Slack の操舵、チャネルを1つの Bot に任せる機能、既定でオンの Remote Crew、自分のチャネルのワンクリック更新、共有 MCP サーバー、Kiro Agent の内蔵エンジン、要求に応じた短期間有効な AWS アクセス、ハーネスとしての Google Antigravity である。",
+          "en": "The section opens with an overview paragraph naming the release's themes: Search all chats and Search this chat, a canvas in Artifacts, a memory page in Settings, a headless gateway with a Crew API that answers OpenAI style clients, Slack steering, a channel handed to one Bot, Remote Crew on by default, one-click updates of your own channel, shared MCP servers, the built-in engine for Kiro Agent, short-lived AWS access on request, and Google Antigravity as a harness."
+        },
+        "evidence_refs": [
+          "r52"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ノートは、ユーザーが同意して付与する AWS アクセスを述べている。AWS 用ファイルが隠されたチャットのエージェントはアクセスを要求でき、表示されたアカウントとロールの承認カードで Yes と答えると、そのアカウントとロールを要求するチャットの `aws` コマンドが、Kiro Crew の再起動まで短期間有効な認証情報を得る。スケジュール実行、ガバナンス下のホスト、Windows は対象外とされている。認証情報をどの AWS サービスや認証情報の取得元が発行するかは、ノートに書かれていない。",
+          "en": "The notes describe AWS access that a user grants by consent: an agent in a chat whose AWS files are hidden can ask for access, and after a Yes on the approval card for the shown account and role, `aws` commands of chats that ask for that account and role get short-lived credentials until Kiro Crew restarts. The notes exclude scheduled runs, governed hosts and Windows. The notes do not say which AWS service or credential source issues the credentials."
+        },
+        "evidence_refs": [
+          "r19"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "scope": "CHANGED_IN_VERSION",
+        "perspectives": [
+          "SECURITY",
+          "HUMAN_GATE"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組み込みの Denied Commands の3つのルールは、`aws configure export-credentials`、シークレットキーまたはセッショントークンの `aws configure get`、`ada credentials print` を拒否し、ゲートウェイの AWS キーはエージェントに届かなくなった。これは、エージェントがシェルから AWS 認証情報を読み取る方法を制限する。",
+          "en": "Three built-in Denied Commands rules refuse `aws configure export-credentials`, `aws configure get` of a secret key or session token, and `ada credentials print`, and gateway AWS keys no longer reach agents. This limits how an agent can read AWS credentials from a shell."
+        },
+        "evidence_refs": [
+          "r53"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "scope": "CHANGED_IN_VERSION",
+        "perspectives": [
+          "SECURITY"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Remote Crew のセットアップ行は、AWS Session Manager プラグインに管理者権限が必要であることを示してインストールページへのリンクを付け、リリースタグを確認できないクラウド起動は何も作成する前に停止する。中断されたクラウド起動の再実行は、課金される2つ目のスタックを作らず、開始済みのスタックを完了させる。AWS 環境でのテストはノートに記載されていない。",
+          "en": "The Remote Crew setup row states that the AWS Session Manager plugin needs admin rights and links its install page, and a cloud launch that cannot confirm its release tag stops before creating anything. A rerun of an interrupted cloud launch finishes the stack it started instead of creating a second one that bills. The notes describe no test in an AWS environment."
+        },
+        "evidence_refs": [
+          "r47"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+        "scope": "CHANGED_IN_VERSION",
+        "perspectives": [
+          "IAC",
+          "OPS_AUTOMATION"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "glibc が古い Linux ホスト（Amazon Linux 2 など）には、専用ビルドの Kiro Agent エンジンが提供されるようになった。ノートは Amazon Linux 2 をそのようなホストの例として挙げているだけで、そこでのテストは記載していない。",
+          "en": "Linux hosts with an older glibc, such as Amazon Linux 2, now get a Kiro Agent engine built for them. The notes name Amazon Linux 2 only as an example of such a host and do not describe a test on it."
+        },
+        "evidence_refs": [
+          "r54"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "scope": "CHANGED_IN_VERSION",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ノートは、リバースプロキシの背後でダッシュボードなしに Kiro Crew を動かして OpenAI 形式のクライアントに提供すること、`kirocrew chat --headless` による無人のチャット、CI マシンでの KIRO_API_KEY による Kiro Agent のサインイン、best-of-n スキルによる1つのコーディングタスクの複数モデル比較を述べている。",
+          "en": "The notes describe running Kiro Crew with no dashboard behind a reverse proxy for OpenAI style clients, running unattended chats with `kirocrew chat --headless`, signing Kiro Agent in with KIRO_API_KEY on a CI machine, and comparing one coding task across several models with the best-of-n skill."
+        },
+        "evidence_refs": [
+          "r74",
+          "r59",
+          "r75"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットで AWS アクセスを得るには、表示されたアカウントとロールについて、チャットの承認カードで Yes と答える。ノートはほかの方法や要求用のコマンドを示しておらず、そのカード以外でエージェントがどう要求するかは未確認である。ノートによれば、`aws configure export-credentials` と `ada credentials print` は組み込みルールで拒否される。",
+          "en": "To get AWS access in a chat, answer Yes on the chat's approval card for the account and role shown. The notes give no other method and no command for requesting it, so how an agent asks beyond that card is not confirmed. The notes say `aws configure export-credentials` and `ada credentials print` are refused by built-in rules."
+        },
+        "evidence_refs": [
+          "r55"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "チャットごとの MCP サーバー状態に依存しているチームは、アップグレード後にどの stdio サーバーが共有されるようになったかを確認した方がよい場合がある。ノートによれば、サーバーまたは Share MCP Backends スイッチをオフにするとチャットごとの接続のままになる。この推奨はそのような依存がある場合に限る条件付きで、ソースが述べたものではない。",
+          "en": "A team that relies on per-chat MCP server state may want to check which stdio servers are now shared after upgrading. The notes say turning a server or the Share MCP Backends switch off keeps it per chat. This recommendation is conditional on such a dependency and is not stated by the source."
+        },
+        "evidence_refs": [
+          "r56"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "basis": "Premises: some workflows assume one MCP process per chat. Reasoning: sharing is now the default with no approval step, and a documented off switch exists. Scope: installs that had sharing on or unset. Unverified: how each server behaves when shared.",
+        "basis_i18n": {
+          "en": "Premises: some workflows assume one MCP process per chat. Reasoning: sharing is now the default with no approval step, and a documented off switch exists. Scope: installs that had sharing on or unset. Unverified: how each server behaves when shared.",
+          "ja": "前提：一部のワークフローは、チャットごとに1つの MCP プロセスを前提にしている。推論：共有は承認手順なしで既定になり、文書化されたオフスイッチがある。適用範囲：共有がオンまたは未設定だったインストール。未確認：各サーバーが共有されたときの挙動。"
+        }
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ヘッドレスの Crew API について、ノートは `kirocrew gateway --headless`、`kirocrew token --bearer`、1つのダッシュボードリンクのための `kirocrew logout --link <link>` を挙げている。2番目のループバックポートを、同じコンピューター上のリバースプロキシへの提供以外でどう安全に公開するかは書かれておらず、その方法は未確認である。",
+          "en": "For the headless Crew API the notes state the commands `kirocrew gateway --headless`, `kirocrew token --bearer` and `kirocrew logout --link <link>` for one dashboard link. They do not state how to expose the second loopback port safely beyond serving it to a reverse proxy on the same computer, so that method is not confirmed."
+        },
+        "evidence_refs": [
+          "r58",
+          "r11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "短期間有効な AWS アクセスは、ユーザーが承認カードで Yes と答えた後にのみ、同じアカウントとロールを要求するチャットにのみ、Kiro Crew が再起動するまでのみ適用される。スケジュール実行、ガバナンス下のホスト、Windows には適用されない。AWS 認証情報に関する組み込みの Denied Commands ルールは Settings > Security のルールである。",
+          "en": "Short-lived AWS access applies only after the user answers Yes on the approval card, only to chats that ask for the same account and role, and only until Kiro Crew restarts. It does not apply to scheduled runs, governed hosts or Windows. The built-in Denied Commands rules for AWS credentials are rules in Settings > Security."
+        },
+        "evidence_refs": [
+          "r55"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "共有 MCP サーバーは、オフにしていないすべての stdio サーバーに、ゲートウェイ起動時に適用される。ただしインストールで共有がすでにオフだった場合はオフのままである。ブラウザサーバーは、Shared Crew がオンの場合を除き、チャットごとに専用のタブを使う。内蔵エンジンは、デスクトップアプリ、wheel、コンテナイメージで、Kiro Crew 自身のサインインが機能した場合に適用される。",
+          "en": "Shared MCP servers apply to every stdio server you have not turned off, at gateway start, unless sharing was already off on the install (it then stays off). A browser server gives each chat its own tab except with Shared Crew on. The built-in engine applies in the desktop app, wheel and container image once Kiro Crew's own sign-in works."
+        },
+        "evidence_refs": [
+          "r54",
+          "r56"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Slack の変更は設定に依存する。返信中のメッセージの操舵が新しい既定で、`messaging.queue_mode` を `queue` にするとキュー動作に戻る。コンダクタースレッドには `slack.thread_conductor`（既定はオフ、ダッシュボードのスイッチはまだない）が必要で、共有ボードのキャンバスには `canvases:write` スコープが必要である。Share Slack access は既定でオフである。",
+          "en": "Slack changes depend on settings. Steering of mid-reply messages is the new default and `messaging.queue_mode` set to `queue` restores queueing. Conductor threads need `slack.thread_conductor` (off by default, no dashboard switch yet), and the shared board canvas needs the `canvases:write` scope. Share Slack access is off by default."
+        },
+        "evidence_refs": [
+          "r13",
+          "r57"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "多くの機能は既定でオフまたは制限付きである。`session.semantic_search`、`dashboard.entry_port`、`agent.kas_api_key_sign_in`、`agent.subagent_memory`（既定は `full`）、`slack.thread_conductor`、Share Slack access、`browser.run.*` の制限、Workers can conduct、Title-Only Session Cards、Play sounds only during set hours である。Google Antigravity は Antigravity ACP リリース 1.4.4 でのみ動作する。Feature Previews のコンダクター、KAS サブエージェントなどはプレビューである。",
+          "en": "Many features are off by default or limited: `session.semantic_search`, `dashboard.entry_port`, `agent.kas_api_key_sign_in`, `agent.subagent_memory` (default `full`), `slack.thread_conductor`, Share Slack access, the `browser.run.*` limits, Workers can conduct, Title-Only Session Cards and Play sounds only during set hours. Google Antigravity works only with Antigravity ACP release 1.4.4. Conductor, KAS sub-agent and other items under Feature Previews are previews."
+        },
+        "evidence_refs": [
+          "r1",
+          "r8",
+          "r58",
+          "r59",
+          "r14",
+          "r57",
+          "r60",
+          "r61",
+          "r62",
+          "r63",
+          "r39"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ワンクリック更新は、管理されたインストールの所有者が、同じチャネルの新しいリリースに対して行う場合にのみ適用される。チャネルの切り替え、非公式のソース、ポリシー管理のインストールでは、ホストで実行する1つのコマンドが引き続き表示される。`kirocrew memory restore --merge-from <memory.db>` は `--apply` を付けるまでドライランである。",
+          "en": "One-click updates apply only to the owner on a managed install and to a newer release of the same channel. A channel switch, an unofficial source or a policy managed install still shows the one command to run on the host. `kirocrew memory restore --merge-from <memory.db>` is a dry run until `--apply`."
+        },
+        "evidence_refs": [
+          "r5",
+          "r64"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "既定で変わる挙動：Remote Crew がオン、共有 MCP サーバーがオン、関連性ルールと統合処理の変更がオン、Slack では返信中のメッセージがキューではなく操舵になり、Kiro Crew 自身のサインインが機能すれば Kiro Agent は内蔵エンジンを使い、YOLO の付与とチャットの Trust は再起動をまたいで維持され、再設計された Secrets vault は全員に有効である。これらはノートが示す設定（`memory.relevance_rule`、`memory.kind_routing`、`memory.lesson_fold`、`memory.rule_authority_order`、`messaging.queue_mode`、Settings > Agent Harness > Engine）で戻せる。Slack の `!allowlist` と `/<command> @user` は削除された。",
+          "en": "Behavior that changes by default: Remote Crew is on, shared MCP servers are on, the relevance rule and consolidation changes are on, Slack mid-reply messages steer instead of queue, Kiro Agent uses the built-in engine once Kiro Crew's own sign-in works, a YOLO grant or chat Trust now survives restarts, and the redesigned Secrets vault is on for everyone. Each of these can be reverted with the setting named in the notes (`memory.relevance_rule`, `memory.kind_routing`, `memory.lesson_fold`, `memory.rule_authority_order`, `messaging.queue_mode`, Settings > Agent Harness > Engine). `!allowlist` and `/<command> @user` are removed in Slack."
+        },
+        "evidence_refs": [
+          "r5",
+          "r65",
+          "r66",
+          "r67",
+          "r54",
+          "r68",
+          "r69",
+          "r70",
+          "r71"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "認証情報とアクセスの制御が変わった。AWS コマンドは同意後にのみ短期間有効な認証情報を得て、AWS 認証情報を読む3つのコマンドは組み込みルールで拒否され、SSH 鍵は Allow SSH agent の後にのみセッションが使え、エージェントのブラウザはチャットごとに分離できる。YOLO の付与とチャットの Trust は再起動をまたいで維持され、ゲートウェイを自分で止めたときにだけ終了する。起動されたセッションの承認モード、preToolUse フックの拒否、シェルコマンドの解析、所有者限定の複数のダッシュボードルートに対する検査が厳しくなった。",
+          "en": "Credential and access controls change: AWS commands get short-lived credentials only after consent, three AWS credential-reading commands are denied by built-in rules, SSH keys are used by sessions only after Allow SSH agent, and the agent's browser can be isolated per chat. A YOLO grant or chat Trust now survives restarts and ends only when you stop the gateway. Tightened checks cover spawned-session approval mode, preToolUse hook refusals, shell command parsing and several owner-only dashboard routes."
+        },
+        "evidence_refs": [
+          "r72",
+          "r60",
+          "r70",
+          "r73"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "0.14.0 のリリース日または公開日は特定できない。このバージョンはタグのみで GitHub Release がなく、CHANGELOG 見出しの日付は公開日ではない。",
+          "en": "The Release or publication date of 0.14.0 cannot be determined: the version is a tag only, with no GitHub Release, and the date in the CHANGELOG heading is not a publication date."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog",
+          "release-metadata"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "ノートは、短期間有効な認証情報をどの AWS サービスや ID の仕組みが発行するかも、AWS 環境で何かをテストしたかも述べておらず、特定の AWS アカウントへの影響はソースから特定できない。",
+          "en": "The notes do not say which AWS service or identity mechanism issues the short-lived credentials, nor whether anything was tested in an AWS environment, so the effect on a given AWS account cannot be determined from the sources."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "change_coverage": [],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c3",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c4",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c5",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c6",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c7",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c8",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c9",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c10",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10"
+      ],
+      "note": {
+        "en": "Findings from every chunk were merged into one analysis per change heading.",
+        "ja": "全チャンクの所見を、変更見出しごとに1つの分析へ統合した。"
+      }
+    }
+  },
+  "sources": [
+    "kiro-crew-git-files",
+    "kiro-crew-git-tags"
+  ]
+}

@@ -1,0 +1,301 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-web-introducing-automations",
+ "input_sha256": "a9ee39851cc319cd530074aebe36128257fd873ed50ad08baab5b3a7ac639aab",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-b565777288e9-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Web: Automations run scheduled tasks in their own sandbox and open a pull request with the changes",
+  "ja": "Kiro Web: Automations が定期タスクを独立したサンドボックスで実行し、変更をプルリクエストとして開く"
+ },
+ "summary": {
+  "ja": "Kiro Web に Automations が加わり、定期的な作業をスケジュール実行できます。タスクを説明し、GitHub または GitLab のリポジトリを選び、スケジュールを設定すると、Kiro が実行のたびに独立したサンドボックスでリポジトリをクローンして自律的に作業し、変更をプルリクエストとして開きます。1 つの Automation に最大 5 つのスケジュール（時間ごと、日ごと、または cron 式）を追加でき、編集・無効化・削除は随時可能で、変更は次回の実行から反映されます。",
+  "en": "Kiro on the web gains Automations for recurring work. You describe a task, choose repositories from GitHub or GitLab and set a schedule; each run starts an independent sandbox, clones the repositories, works autonomously and opens a pull request with the changes. An automation can have up to five schedules (hourly, daily or a cron expression), can be edited, disabled or deleted at any time, and changes apply from the next scheduled run."
+ },
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "select repositories from GitHub or GitLab, and set a schedule. Kiro runs it on that cadence in its own sandbox and opens a pull request when done."
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Add up to five schedules per automation using built-in options (hourly, daily) or a cron expression."
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Automation を作成し、タスクを説明し、GitHub または GitLab のリポジトリを選び、スケジュールを設定すると、Kiro がその周期でタスクを実行する。",
+     "en": "You create an automation, describe the task, select repositories from GitHub or GitLab and set a schedule, and Kiro runs the task on that cadence."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "各実行は独立したサンドボックスを起動し、リポジトリをクローンして自律的に作業し、変更をプルリクエストとして開く。",
+     "en": "Each run spins up an independent sandbox, clones the repositories, works autonomously and opens a pull request with the changes."
+    },
+    "evidence_refs": [
+     "e7",
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "1 つの Automation に最大 5 つのスケジュールを追加でき、組み込みの時間ごと・日ごと、または cron 式を使える。",
+     "en": "Up to five schedules can be added per automation, using the built-in hourly or daily options or a cron expression."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Automation は随時、編集・無効化・削除できる。変更は次回のスケジュール実行から適用される。",
+     "en": "An automation can be edited, disabled or deleted at any time. Changes apply to the next scheduled run."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS のサービスや AWS 固有の挙動を挙げていないため、AWS 開発者への影響は確認できない。",
+     "en": "The entry names no AWS service or AWS-specific behavior, so the impact on AWS developers cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "定期的に繰り返したい保守作業（定型の確認や修正など）を、スケジュールで回し、結果をプルリクエストで受け取る使い方が考えられる。",
+     "en": "Recurring maintenance such as routine checks or repeated fixes may be run on a schedule, with the result arriving as a pull request."
+    },
+    "evidence_refs": [
+     "e7",
+     "e9"
+    ],
+    "basis": "Basis: the entry says scheduled runs work autonomously and finish as pull requests. Premises: the work can be described as a repeatable task on selected repositories. Reasoning: a schedule plus a pull request output fits recurring work where a human still reviews the change. Scope: GitHub or GitLab repositories selected for an automation. Unverified: the entry names no example tasks, so which tasks suit it is an assumption.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、スケジュール実行が自律的に作業し、プルリクエストで完了すると述べている。 前提: 作業を、選んだリポジトリに対する繰り返せるタスクとして説明できること。 推論: スケジュール実行とプルリクエストという出力は、人が変更を確認する定期作業に合う。 適用範囲: Automation 用に選んだ GitHub または GitLab のリポジトリ。 未確認: エントリは具体的なタスク例を挙げていないため、向く作業は仮定である。",
+     "en": "Basis: the entry says scheduled runs work autonomously and finish as pull requests. Premises: the work can be described as a repeatable task on selected repositories. Reasoning: a schedule plus a pull request output fits recurring work where a human still reviews the change. Scope: GitHub or GitLab repositories selected for an automation. Unverified: the entry names no example tasks, so which tasks suit it is an assumption."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] Kiro on the web の Automations を開いて、定期タスクを設定する。",
+     "en": "[Official] Open Automations in Kiro on the web to set up scheduled tasks."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] 自律実行の結果はプルリクエストとして届くため、マージ前に内容を人が確認する運用が考えられる。",
+     "en": "[Conditional] Because autonomous runs deliver pull requests, you may want a person to review each one before merging."
+    },
+    "evidence_refs": [
+     "e7",
+     "e9"
+    ],
+    "basis": "Basis: the entry says each run opens a pull request with the changes. Premises: the repositories matter enough to warrant human review. Reasoning: a pull request is a natural review point for work done without a person present. Scope: automations on repositories where unreviewed changes are unwanted. Unverified: the entry does not describe any review or merge policy for automation pull requests.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、各実行が変更をプルリクエストとして開くと述べている。 前提: 対象のリポジトリが、人のレビューに値する重要性を持つこと。 推論: プルリクエストは、人がいない状態で行われた作業を確認する自然な地点である。 適用範囲: レビューなしの変更を避けたいリポジトリの Automation。 未確認: エントリは Automation のプルリクエストに関するレビューやマージの方針を述べていない。",
+     "en": "Basis: the entry says each run opens a pull request with the changes. Premises: the repositories matter enough to warrant human review. Reasoning: a pull request is a natural review point for work done without a person present. Scope: automations on repositories where unreviewed changes are unwanted. Unverified: the entry does not describe any review or merge policy for automation pull requests."
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "[方法未確認] cron 式の書式やタイムゾーンの扱いは、このエントリには書かれていない。",
+     "en": "[Method unconfirmed] The entry does not give the cron expression format or how time zones are handled."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リポジトリは GitHub または GitLab から選ぶ。スケジュールの上限は 1 つの Automation あたり 5 つである。",
+     "en": "Repositories are selected from GitHub or GitLab, and the schedule limit is five per automation."
+    },
+    "evidence_refs": [
+     "e7",
+     "e9"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Automation の変更は次回のスケジュール実行から適用される。",
+     "en": "Changes to an automation apply to the next scheduled run."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "互換性への影響、移行手順、既存の設定への影響は、このエントリには書かれていない。",
+     "en": "The entry states no compatibility impact, migration steps or effect on existing settings."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "自律実行時の権限、ネットワークアクセス、シークレットの扱いは、このエントリには書かれていない。",
+     "en": "The entry does not describe permissions, network access or secret handling for autonomous runs."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "提供対象のプラン、利用量の制限、実行が失敗した場合の通知方法は、このエントリには書かれていない。",
+     "en": "The entry does not say which plans get this, any usage limits, or how failed runs are reported."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Automations で、タスク、リポジトリ（GitHub または GitLab）、スケジュールを設定すると、Kiro が定期的に実行する。",
+    "en": "With Automations you set a task, repositories (GitHub or GitLab) and a schedule, and Kiro runs it on that cadence."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "各実行は独立したサンドボックスで自律的に作業し、変更をプルリクエストとして開く。",
+    "en": "Each run works autonomously in an independent sandbox and opens a pull request."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "スケジュールは 1 つの Automation に最大 5 つで、変更は次回の実行から反映される。",
+    "en": "An automation holds up to five schedules, and changes apply from the next run."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "自律実行の結果はプルリクエストとして届くため、マージ前の人の確認が考えられる。",
+    "en": "Because results arrive as pull requests, a human check before merging may be sensible."
+   },
+   "claim_ids": [
+    "how-to-use-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、公開日、正規 URL といったエントリのメタデータ行で、技術的な変更内容を含まない。",
+    "en": "Entry metadata lines (product, release date, canonical address) that carry no technical change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "画像のみの行で、説明は同じエントリの本文に含まれる。",
+    "en": "An image-only line whose content is covered by the entry text."
+   }
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ]
+}

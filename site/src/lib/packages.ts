@@ -3,6 +3,18 @@ import path from "node:path";
 import { packageDisplayName } from "./display";
 
 export type SourceEnabled = "ENABLED" | "DISABLED" | "UNCONFIRMED";
+/** Scope is a classification of the source (sources.json `classifications`), separate from permission and from collection. */
+export type SourceScope = "IN_SCOPE" | "OUT_OF_SCOPE";
+/** Collection status is separate from scope. `failed` and `complete` appear only when the source record says so. */
+export type CollectionStatus = "uncollected" | "failed" | "partial" | "complete";
+export const COLLECTION_STATUSES: readonly CollectionStatus[] = ["uncollected", "failed", "partial", "complete"];
+
+/**
+ * How the Sources list names a source. ENABLED: automation and publication are GRANTED. COLLECTION_TARGET: an enabled, in scope, eligible source whose permission is
+ * UNCONFIRMED (collection-first: no explicit prohibition found; never recorded or shown as granted). EXCLUDED: not collected (out of scope, disabled, or a permission is NOT_GRANTED).
+ * PENDING: anything else (a source that is neither enabled nor excluded by the registry).
+ */
+export type SourceDisplay = "ENABLED" | "COLLECTION_TARGET" | "EXCLUDED" | "PENDING";
 
 export interface SourceView {
   id: string;
@@ -12,6 +24,8 @@ export interface SourceView {
   endpoint: string | null;
   /** ENABLED only when automation and publication are both GRANTED. NOT_GRANTED in either gives DISABLED. Otherwise UNCONFIRMED. */
   enabled: SourceEnabled;
+  /** Label of the Sources list (see SourceDisplay). Display only: it grants nothing. */
+  display: SourceDisplay;
   /** Details for the expandable part of the Information Sources list. Display only; none of them changes the state above. */
   provider: string;
   /** Every endpoint of the source, as written in sources.json. */
@@ -21,6 +35,10 @@ export interface SourceView {
   automation: string;
   publication: string;
   eligibility: string;
+  /** IN_SCOPE or OUT_OF_SCOPE, from the classification (inline or top-level map). Derived like adp.registry.source_scope when absent. */
+  scope: SourceScope;
+  /** Optional explicit collection status recorded for the source. Absent means it is derived from published data. */
+  collectionOverride?: CollectionStatus;
   /** Texts of the conditions that are not yet satisfied. */
   openConditions: string[];
 }
@@ -66,6 +84,13 @@ export function sourceEnabled(src: Json): SourceEnabled {
   return "UNCONFIRMED";
 }
 
+export function sourceDisplay(src: Json, enabled: SourceEnabled, scope: SourceScope): SourceDisplay {
+  if (enabled === "ENABLED") return "ENABLED";
+  if (enabled === "DISABLED" || scope === "OUT_OF_SCOPE" || str(src.eligibility_status) === "EXCLUDED") return "EXCLUDED";
+  if (src.enabled === true && str(src.eligibility_status) === "ELIGIBLE") return "COLLECTION_TARGET";
+  return src.enabled === false ? "EXCLUDED" : "PENDING";
+}
+
 function permissionState(src: Json, key: string): string {
   return isObj(src[key]) ? str((src[key] as Json).state) : "";
 }
@@ -77,24 +102,83 @@ function termsUrl(src: Json): string | null {
   return null;
 }
 
+/** Mirrors adp.registry.source_scope: the explicit classification wins, else EXCLUDED or mvp_adoption OUT_OF_SCOPE is out of scope. */
+export function sourceScope(src: Json, classifications: Json = {}): SourceScope {
+  const inline = isObj(src.classification) ? src.classification : null;
+  const mapped = isObj(classifications[str(src.source_id)]) ? (classifications[str(src.source_id)] as Json) : null;
+  for (const c of [inline, mapped]) if (c && (c.scope === "IN_SCOPE" || c.scope === "OUT_OF_SCOPE")) return c.scope;
+  return str(src.eligibility_status) === "EXCLUDED" || str(src.mvp_adoption) === "OUT_OF_SCOPE" ? "OUT_OF_SCOPE" : "IN_SCOPE";
+}
+
+function collectionOverride(src: Json, classifications: Json): CollectionStatus | undefined {
+  const c = isObj(src.classification) ? src.classification : isObj(classifications[str(src.source_id)]) ? (classifications[str(src.source_id)] as Json) : null;
+  const v = c ? c.collection_status : undefined;
+  return (COLLECTION_STATUSES as readonly unknown[]).includes(v) ? (v as CollectionStatus) : undefined;
+}
+
+/**
+ * Collection status of one source. An explicit record wins. Otherwise published data means `partial` (a published sample is
+ * never taken as a complete record) and no published data means `uncollected`. Permission and scope never imply collection.
+ */
+export function collectionStatus(published: number, override?: CollectionStatus): CollectionStatus {
+  if (override) return override;
+  return published > 0 ? "partial" : "uncollected";
+}
+
+/** Aggregate of several statuses: all equal keeps it, any failure with no data is failed, otherwise anything collected is partial. */
+export function aggregateCollection(list: CollectionStatus[]): CollectionStatus {
+  if (list.length === 0 || list.every((x) => x === "uncollected")) return "uncollected";
+  if (list.every((x) => x === "complete")) return "complete";
+  if (list.every((x) => x === "uncollected" || x === "failed")) return "failed";
+  return "partial";
+}
+
+export interface Completeness {
+  /** Whole-package status. `complete` only when the package declares whole product coverage and every division is complete. */
+  overall: CollectionStatus;
+  divisions: { key: string; status: CollectionStatus }[];
+}
+
+/** Overall package completeness and per-division completeness, kept apart so one division never stands for the product. */
+export function packageCompleteness(
+  pkg: { wholeProductCoverage: boolean; divisions?: DivisionView[]; sources: SourceView[] },
+  published: Map<string, number>,
+): Completeness {
+  const byId = new Map(pkg.sources.map((s) => [s.id, s]));
+  const of = (ids: string[]): CollectionStatus =>
+    aggregateCollection(ids.filter((i) => byId.get(i)?.scope !== "OUT_OF_SCOPE").map((i) => collectionStatus(published.get(i) ?? 0, byId.get(i)?.collectionOverride)));
+  const divisions = (pkg.divisions ?? []).map((d) => ({ key: d.key, status: of(d.sourceIds) }));
+  let overall = aggregateCollection(divisions.map((d) => d.status));
+  if (overall === "complete" && !pkg.wholeProductCoverage) overall = "partial";
+  if (divisions.length === 0) overall = aggregateCollection(pkg.sources.filter((s) => s.scope !== "OUT_OF_SCOPE").map((s) => collectionStatus(published.get(s.id) ?? 0, s.collectionOverride)));
+  if (overall === "complete" && !pkg.wholeProductCoverage) overall = "partial";
+  return { overall, divisions };
+}
+
 export function parseSources(raw: unknown): Map<string, SourceView[]> {
   const out = new Map<string, SourceView[]>();
   const list = isObj(raw) && Array.isArray(raw.sources) ? raw.sources : [];
+  const classifications: Json = isObj(raw) && isObj(raw.classifications) ? raw.classifications : {};
   for (const s of list) {
     if (!isObj(s) || !str(s.source_id) || !str(s.package_id)) continue;
     const endpoints = strs(s.endpoints);
+    const enabled = sourceEnabled(s);
+    const scope = sourceScope(s, classifications);
     const view: SourceView = {
       id: str(s.source_id),
       role: str(s.role),
       method: str(s.method),
       endpoint: endpoints[0] ?? null,
-      enabled: sourceEnabled(s),
+      enabled,
+      display: sourceDisplay(s, enabled, scope),
       provider: str(s.provider),
       endpoints,
       termsUrl: termsUrl(s),
       automation: permissionState(s, "automation_permission"),
       publication: permissionState(s, "publication_permission"),
       eligibility: str(s.eligibility_status),
+      scope,
+      ...(collectionOverride(s, classifications) ? { collectionOverride: collectionOverride(s, classifications) } : {}),
       openConditions: Array.isArray(s.conditions)
         ? s.conditions.filter((c): c is Json => isObj(c) && c.satisfied !== true && str(c.text) !== "").map((c) => str(c.text))
         : [],

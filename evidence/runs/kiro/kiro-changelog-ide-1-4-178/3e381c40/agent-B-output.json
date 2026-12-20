@@ -1,0 +1,455 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-ide-1-4-178",
+  "input_sha256": "1b3d2e528f6091efbcdb1b3d1a6f46878e1c23b46da719560e2d24f1f40fb30a",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-2a437b6304a5-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro IDE 1.4.178: Follow workflow runs, skills reload after compaction, and MCP sign-in without an oauth block",
+    "ja": "Kiro IDE 1.4.178: ワークフロー実行の追従、圧縮後のスキル再読み込み、oauth ブロックなしの MCP サインイン"
+  },
+  "summary": {
+    "en": "Kiro IDE 1.4.178 lets you follow a workflow run from its Workflow tab with Go to active and Follow, and after compaction it tells the agent which skills and steering files the summary dropped so the agent can reload the ones you asked for. It also lets Kiro sign in to some MCP servers without an oauth block, when the server meets three stated conditions, and keeps large Mermaid diagrams readable. Fixes cover freezes after a permissions change, stalls before large file writes, and missed configuration reloads on Windows network drives.",
+    "ja": "Kiro IDE 1.4.178 では、Workflow タブの Go to active と Follow でワークフロー実行を追いかけられます。圧縮後は、要約が落としたスキルと steering ファイルを Kiro がエージェントに伝え、依頼したものをエージェントが再読み込みします。また、3 つの条件を満たす MCP サーバーでは oauth ブロックなしでサインインでき、大きな Mermaid 図も読みやすく保たれます。修正には、権限変更後のフリーズ、大きなファイル書き込み前の停止、Windows のネットワークドライブでの設定再読み込みの漏れが含まれます。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e8",
+      "quote": "lets you follow a workflow run step by step"
+    },
+    {
+      "ref_id": "e10",
+      "quote": "selects the oldest step that is running, paused, or waiting on you"
+    },
+    {
+      "ref_id": "e11",
+      "quote": "the agent reloads the ones you asked for"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "so you can add the server without an `oauth` block"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "Mermaid diagrams stop shrinking at 80% of their natural size"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "If your organization requires Approve for me, the commands say so and offer no change"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "opens that step's transcript in the details panel"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "shows the same command, file, or tool details it showed before"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "now stays with the prompt after a window reload"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "no longer freezes for several seconds"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "no longer stalls while the model is still writing a large tool argument"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "Edits inside a symbolic link's target, and new links inside a watched folder, do not trigger a reload"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "now shows as in progress instead of idle"
+    },
+    {
+      "ref_id": "e23",
+      "quote": "no longer fails when the agent looks up the task by its number, such as 2.1"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "is faster, because Kiro no longer scans the window's repositories"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "no longer lists Kiro Debug: Accept Block"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Workflow タブのヘッダーに、実行中、一時停止中、またはあなたの入力待ちの最も古いステップを選択する Go to active と、各ステップの完了に合わせて有効なステップを選択し続ける Follow が加わりました。Created by の後のチャット名を選ぶと、その実行を起動したチャットが開きます。",
+          "en": "The Workflow tab header gains Go to active, which selects the oldest step that is running, paused or waiting on you, and a Follow option that keeps the active step selected as each step finishes. Selecting the chat name after Created by opens the chat that launched the run."
+        },
+        "evidence_refs": [
+          "e8",
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "会話の圧縮後、Kiro は要約が落としたスキルと steering ファイルをエージェントに伝え、エージェントはあなたが依頼したものを再読み込みします。大きなスキルや steering ファイルは、収まる場合は切り詰めたプレビューではなく全体が読み込まれ、すでに会話にあるスキルは重ねて追加されません。",
+          "en": "After Kiro compacts a conversation it tells the agent which skills and steering files the summary dropped, and the agent reloads the ones you asked for. A large skill or steering file now loads in full when it fits instead of as a cut-off preview, and a skill already in the conversation is not added again."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP サーバーの認可サーバーが Client ID Metadata Documents に対応し、動的クライアント登録を提供せず、localhost のコールバックで任意のポートを受け付ける場合、Kiro は自前でホストするドキュメントを使ってサインインするため、oauth ブロックなしでサーバーを追加できます。",
+          "en": "Kiro can sign in to an MCP server with its own hosted Client ID Metadata Document, so you can add the server without an oauth block, when the server's authorization server supports Client ID Metadata Documents, offers no dynamic client registration and accepts any port on a localhost callback."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャット内の Mermaid 図は、元のサイズの 80% を下回って縮小されなくなりラベルが読み取れ、大きな図はドラッグで移動でき、ホバー中のズームツールバーも読みやすくなりました。",
+          "en": "Mermaid diagrams in chat stop shrinking at 80 percent of their natural size so labels stay readable, larger diagrams can be dragged to pan, and the zoom toolbar is easier to read while hovered."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コマンドパレットの Kiro: Approve For Me (User)... と Kiro: Approve For Me (Workspace)... は、スコープごとに 1 つのコマンドとして、新しいチャットで Approve for me がオンかどうかを表示し、切り替えられます。組織が Approve for me を必須にしている場合は、コマンドがその旨を表示し、変更はできません。",
+          "en": "The Command Palette commands Kiro: Approve For Me (User)... and Kiro: Approve For Me (Workspace)... show whether Approve for me is on for new chats and let you switch it, one command per scope. If your organization requires Approve for me, the commands say so and offer no change."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: Windows で、マップされたネットワークドライブまたは UNC パスから Kiro が読み込んだ steering、権限、Hooks、エージェント設定を編集すると、再読み込みが行われるようになりました。シンボリックリンクの対象内の編集や、監視対象フォルダー内の新しいリンクでは再読み込みは行われません。",
+          "en": "Fixed: on Windows, changes to steering, permissions, Hooks or agent configuration that Kiro read from a mapped network drive or UNC path now cause a reload. Changes inside a symbolic link's target, and links newly created in a watched folder, still cause none."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: 多くのチャットを開いたウィンドウで Always allow を選んだり権限ファイルを編集したりしても数秒間フリーズしなくなり、大きなファイルの書き込みや編集が始まる前にモデルが大きなツール引数を書いている間も停止しなくなりました。",
+          "en": "Fixed: Kiro no longer freezes for several seconds when you choose Always allow or edit a permissions file in a window with many chats opened, and no longer stalls while the model is still writing a large tool argument before a big file write or edit begins."
+        },
+        "evidence_refs": [
+          "e19",
+          "e20"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: Agent Focus で実行の進捗バー上のステップを選ぶと、そのステップのトランスクリプトが詳細パネルに開き、ウィンドウの再読み込み後も、待機中の承認カードが再読み込み前と同じコマンド、ファイル、ツールの詳細を表示します。",
+          "en": "Fixed: in Agent Focus, selecting a step on a run's progress bar opens the step transcript in the details panel, and after a window reload a waiting approval card shows the same command, file or tool details as before."
+        },
+        "evidence_refs": [
+          "e16",
+          "e17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "その他の修正: Prompt Submit Hook が追加した指示はウィンドウの再読み込み後もプロンプトに残り、ターンの途中で開いたクラウドセッションは進行中と表示され、2.1 のような番号で spec タスクを実行しても失敗しなくなり、Memory ビューの並べ替えとフィルターが速くなり、コマンドパレットに Kiro Debug: Accept Block が表示されなくなりました。",
+          "en": "Other fixes: an instruction a Prompt Submit Hook added to your prompt stays with the prompt after a window reload, a cloud session opened mid-turn shows as in progress, running a spec task by its number such as 2.1 no longer fails, sorting or filtering the Memory view is faster, and the Command Palette no longer lists Kiro Debug: Accept Block."
+        },
+        "evidence_refs": [
+          "e18",
+          "e22",
+          "e23",
+          "e24",
+          "e25"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリは AWS のサービスや AWS 固有の動作に触れていないため、AWS 開発者への影響はここからは判断できません。",
+          "en": "The entry names no AWS service and gives no AWS-specific behavior, so an AWS developer impact is not determined from it."
+        },
+        "classification": "UNKNOWN",
+        "aws_impact_class": "NOT_STATED",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "圧縮後に依頼したスキルと steering ファイルが再読み込みされることで、要約が落としてしまうプロジェクトのルールに長いセッションでも従い続けられる可能性があります。",
+          "en": "Reloading requested skills and steering files after compaction may help long sessions keep following project rules that a summary would otherwise drop."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "basis": "The entry says Kiro reports what the summary dropped and the agent reloads the ones you asked for. The effect on rule-following is not measured in the entry.",
+        "basis_i18n": {
+          "ja": "エントリは、要約が落としたものを Kiro が伝え、依頼したものをエージェントが再読み込みすると述べています。ルール遵守への効果はエントリでは測定されていません。",
+          "en": "The entry says Kiro reports what the summary dropped and the agent reloads the ones you asked for. The effect on rule-following is not measured in the entry."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】Workflow タブのヘッダーの Go to active で、実行中、一時停止中、入力待ちの最も古いステップへ移動し、Follow をオンにすると各ステップの完了に合わせて有効なステップが選択され続けます。",
+          "en": "[Official] Select Go to active in the Workflow tab header to jump to the oldest running, paused or waiting step, and turn on Follow to keep the active step selected as each step finishes."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】MCP サーバーが記載の 3 つの条件を満たす場合は、oauth ブロックなしで追加すれば、Kiro が自前でホストするドキュメントでサインインします。",
+          "en": "[Official] If an MCP server meets the three stated conditions, add it without an oauth block and Kiro signs in with its own hosted document."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "【方法未確認】MCP サーバーの認可サーバーが 3 つの条件を満たすかを確認する方法はエントリに書かれていないため、ここでは確認できていません。",
+          "en": "[Method unconfirmed] The entry does not say how to check whether an MCP server's authorization server meets the three conditions, so that check is not confirmed here."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "oauth ブロックなしのサインインが当てはまるのは、MCP サーバーの認可サーバーが Client ID Metadata Documents に対応し、動的クライアント登録を提供せず、localhost のコールバックで任意のポートを受け付ける場合に限られます。",
+          "en": "Signing in without an oauth block applies only when the MCP server's authorization server supports Client ID Metadata Documents, offers no dynamic client registration and accepts any port on a localhost callback."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "設定の再読み込みの修正は、Windows でマップされたネットワークドライブまたは UNC パスから読み込まれたファイルに適用されます。",
+          "en": "The configuration reload fix applies on Windows for files loaded from a mapped network drive or a UNC path."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Windows のネットワークパスでは、シンボリックリンクの対象内の編集と、監視対象フォルダー内に作られた新しいリンクは、再読み込みを引き起こしません。",
+          "en": "On Windows network paths, edits inside a symbolic link's target and new links created inside a watched folder do not trigger a reload."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "すでに oauth ブロックを使っている MCP サーバーが変更されるとは書かれていません。新しい経路は、記載の条件を満たす場合に oauth ブロックが不要になるだけです。",
+          "en": "Existing MCP servers that already use an oauth block are not described as changed; the new path only removes the need for the block when the stated conditions hold."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、両方が当てはまる場合に、明示的な oauth ブロックが新しいホスト型ドキュメントによるサインインより優先されるかが書かれていません。",
+          "en": "The entry does not say whether an explicit oauth block takes precedence over the new hosted-document sign-in when both could apply."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Kiro がホストするクライアント用ドキュメントでサインインすると、MCP の認可サーバーから見えるクライアントの識別が変わる可能性があり、許可する OAuth クライアントを制限しているチームは確認するとよいかもしれません。エントリはこの点に触れていません。",
+          "en": "Signing in with a Kiro-hosted client document may change which client identity an MCP authorization server sees, so teams that restrict allowed OAuth clients may want to check it; the entry does not discuss this."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "basis": "Follows from the entry saying Kiro signs in with its own hosted document instead of a configured oauth block. Which client identity results is not stated.",
+        "basis_i18n": {
+          "ja": "Kiro が設定済みの oauth ブロックの代わりに自前のドキュメントでサインインするというエントリの記述から導いた推論です。どのクライアント識別になるかは書かれていません。",
+          "en": "Follows from the entry saying Kiro signs in with its own hosted document instead of a configured oauth block. Which client identity results is not stated."
+        }
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組織が Approve for me を必須にしている場合、Approve For Me のコマンドはその旨を表示し、変更を提供しません。",
+          "en": "If your organization requires Approve for me, the Approve For Me commands say so and offer no change."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、圧縮後に Kiro がどのスキルと steering ファイルをあなたが依頼したものとして扱うかの基準が書かれていません。",
+          "en": "The entry does not say how Kiro chooses which skills and steering files count as ones you asked for after compaction."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Release header lines that only repeat the product name, version, release date or canonical address already held in the entry record; they describe no behavior.",
+        "ja": "リリース見出し部の行で、製品名、バージョン、公開日、正規アドレスを繰り返すだけであり、動作の変更を述べていないため。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "認可サーバーが Client ID Metadata Documents に対応し、動的クライアント登録を提供せず、localhost の任意のポートを受け付ける場合に限り、oauth ブロックなしで MCP サーバーにサインインできるようになりました。",
+        "en": "Kiro can now sign in to an MCP server without an oauth block, but only when the authorization server supports Client ID Metadata Documents, offers no dynamic client registration and accepts any localhost port."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "圧縮後、Kiro は落ちたスキルと steering ファイルをエージェントに伝え、エージェントは依頼されたものを再読み込みします。",
+        "en": "After compaction Kiro tells the agent which skills and steering files were dropped, and the agent reloads the ones you asked for."
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Workflow タブの Go to active と Follow で、ワークフロー実行の有効なステップを追えます。",
+        "en": "Go to active and Follow in the Workflow tab let you track the active step of a workflow run."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "how-to-use-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Windows では、マップされたネットワークドライブや UNC パス上の設定を編集すると再読み込みされますが、シンボリックリンクの対象内の編集や監視対象フォルダー内の新しいリンクでは再読み込みされません。",
+        "en": "On Windows, edits to configuration on a mapped network drive or UNC path now trigger a reload, but edits inside a symbolic link's target and new links in a watched folder do not."
+      },
+      "claim_ids": [
+        "specific-changes-6",
+        "constraints-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Approve For Me のコマンドはスコープ(User と Workspace)ごとにあり、組織が Approve for me を必須にしている場合はその旨を表示します。",
+        "en": "Approve For Me commands exist per scope (User and Workspace) and show when an organization requires Approve for me."
+      },
+      "claim_ids": [
+        "specific-changes-5"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

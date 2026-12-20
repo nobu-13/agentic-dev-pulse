@@ -1,0 +1,522 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-kirobench",
+ "input_sha256": "7aeb77b23735e2835a00ad01e7e1c811024403102535163c915f265dc0a56dde",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-7d33d07ddf09-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "KiroBench: 未公開の Amazon 内部作業も使う 300 超タスクの非公開ベンチマークで、エージェントの合格率と効率を測定",
+  "en": "KiroBench: Kiro's private 300-task benchmark, partly built from unseen Amazon work, measures agent pass rate and efficiency"
+ },
+ "summary": {
+  "ja": "この記事は、Kiro チームがリグレッション検出とエージェント変更の比較に使う、300 超のタスクを持つ非公開ベンチマーク KiroBench を説明する。タスクは提供された社内セッション、社内のマージ済みコード変更、公開コードから作られ、選定前にベースライン、整合性、報酬ハックの各チェックを通る。2026年11月の実行で最高合格率は73.6%と報告している。製品の変更ではなく、測定方法の説明である。",
+  "en": "The post describes KiroBench, a private benchmark of over 300 tasks that the Kiro team uses to catch regressions and compare agent changes. Tasks come from volunteered internal sessions, merged internal code changes, and public code, and pass baseline, integrity and reward-hack checks before selection. It reports pass rate and efficiency, with a best pass rate of 73.6 percent in a November 2026 run. It is a measurement method, not a product change."
+ },
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "It contains over 300 tasks covering feature development, bug fixing, refactoring"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "we measure these changes on KiroBench, which catches regressions"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "KiroBench is private, and its tasks from internal work at Amazon avoid both problems. The trade-off is coverage"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "a simulated user who clarifies and changes requirements over many turns"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "we focus mainly on coding tasks"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "the tasks are unseen by every model we evaluate, because the code has never been public"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Internal Kiro sessions that Amazon developers volunteered"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "Merged code changes from internal Amazon repositories"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "Tasks built from public code repositories"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "carry some of the contamination risk described above"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "It never sees the final code"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Each test must fail on the starting code and pass on the final code"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "Another part, which never sees the solution"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "that the reference solution passes every time"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "built on language models reads all three side by side"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "for edits that hack the tests or use of leaked answers"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "People review every task the checker flags"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "We keep it only if it meets three criteria"
+  },
+  {
+   "ref_id": "e58",
+   "quote": "a dedicated hardening pipeline builds a harder task around it"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "A useful task is solved more often by stronger models than by weaker ones"
+  },
+  {
+   "ref_id": "e64",
+   "quote": "This post reports pass rate and efficiency."
+  },
+  {
+   "ref_id": "e74",
+   "quote": "Each configuration made four attempts at each task in November 2026"
+  },
+  {
+   "ref_id": "e75",
+   "quote": "more effort costs more tokens and buys a higher pass rate, by 2 to 26 percentage points"
+  },
+  {
+   "ref_id": "e76",
+   "quote": "Claude Opus 5.5 scores up to 16 percentage points higher than Claude Sonnet 5.5"
+  },
+  {
+   "ref_id": "e77",
+   "quote": "The highest pass rate is 73.6%"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KiroBench は、Kiro チームが使うベンチマークで、300 を超えるタスクを持ち、機能開発、バグ修正、リファクタリングなどを含む。Kiro エージェントのツール、メモリ、コンテキスト管理、モデルのルーティングなどの変更を KiroBench で測り、リグレッションを検出する。",
+     "en": "KiroBench is a benchmark the Kiro team uses. It contains over 300 tasks covering feature development, bug fixing, refactoring, and more. Changes to the Kiro agent are measured on it, which catches regressions."
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KiroBench は非公開で、社内作業由来のタスクにより、公開ベンチマークの汚染リスクを避ける。社内コードは公開されたことがないため、評価対象のどのモデルにも見られていないタスクになる。代償はカバー範囲で、社内作業にはあらゆる種類の開発が含まれるわけではない。",
+     "en": "KiroBench is private, and tasks from internal work at Amazon avoid public-benchmark contamination. Because that code has never been public, the tasks are unseen by every model evaluated. The trade-off is coverage, since internal work does not include every kind of development."
+    },
+    "evidence_refs": [
+     "e16",
+     "e28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "タスクの出所は3つある。Amazon の開発者が提供した社内 Kiro セッション、社内リポジトリのマージ済みコード変更、公開コードリポジトリから作ったタスクである。公開コード由来のタスクには、汚染リスクが一部残る。",
+     "en": "Tasks come from three sources: internal Kiro sessions that Amazon developers volunteered, merged code changes from internal Amazon repositories, and tasks built from public code repositories. The public-code tasks carry some of the contamination risk."
+    },
+    "evidence_refs": [
+     "e30",
+     "e31",
+     "e32",
+     "e36"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "社内セッションをタスクにするとき、指示文を書くエージェントは最終コードを見ない。テストは最終コードから別のエージェントが書き、開始時のコードでは失敗し最終コードでは成功する必要がある。対話型タスクでは、模擬ユーザーが複数ターンで要件を明確化し変更し、メッセージを書く側は解答を見ない。",
+     "en": "When an internal session becomes a task, the instruction-writing agent never sees the final code. Other agents write tests from the final code, and each test must fail on the starting code and pass on the final code. In interactive tasks a simulated user clarifies and changes requirements over many turns, and the part that writes messages never sees the solution."
+    },
+    "evidence_refs": [
+     "e18",
+     "e39",
+     "e40",
+     "e41"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "品質確認は3種類である。何も変更しない提出が失敗し、参照解答が毎回成功することを確かめるベースラインチェック、言語モデルによる品質チェッカーで指示、テスト、参照解答の食い違いを見つける整合性チェック、テスト改ざんや答えの漏洩を探す報酬ハック検出である。チェッカーが指摘したタスクは人が確認する。",
+     "en": "Quality checks are of three kinds: baseline checks that the reference solution passes every time, integrity checks where a language-model checker reads instruction, tests, and solution side by side, and reward-hack detection for edits that hack the tests or use leaked answers. People review every task the checker flags."
+    },
+    "evidence_refs": [
+     "e47",
+     "e48",
+     "e49",
+     "e54"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "タスクは、カバレッジ、難易度、分離(強いモデルが弱いモデルより多く解けること)の3基準を満たす場合のみ採用する。フロンティアのエージェントが毎回解けるようになったタスクは、専用のハードニングパイプラインでより難しいタスクに作り替える。",
+     "en": "A task is kept only if it meets three criteria: coverage, difficulty, and separation, where stronger models solve it more often than weaker ones. A dedicated hardening pipeline builds a harder task around ones that agents start solving every time."
+    },
+    "evidence_refs": [
+     "e56",
+     "e58",
+     "e59"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この記事が報告する指標は合格率と効率である。指示追従とコード品質は構築中の軸として挙げられている。",
+     "en": "The post reports pass rate and efficiency. Instruction following and code quality are described as axes still being built."
+    },
+    "evidence_refs": [
+     "e64"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "2026年11月の評価では、各構成が各タスクを4回試行した。すべてのモデルとハーネスで、努力レベルを上げるとトークンが増え、合格率が medium から max で2〜26ポイント上がった。Claude Opus 5.5 は Claude Sonnet 5.5 を最大16ポイント上回り、最高合格率は73.6%だった。",
+     "en": "In the November 2026 evaluation each configuration made four attempts per task. More effort cost more tokens and raised the pass rate by 2 to 26 points from medium to max effort. Claude Opus 5.5 scored up to 16 points above Claude Sonnet 5.5, and the highest pass rate was 73.6 percent."
+    },
+    "evidence_refs": [
+     "e74",
+     "e75",
+     "e76",
+     "e77"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事は AWS のサービスや AWS 開発に固有の挙動を述べておらず、AWS 開発者への影響は判断できない。",
+     "en": "The post names no AWS service or AWS-specific behavior, so the impact on AWS developers cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "コーディングエージェントを自社で評価するチームが、本番作業に近いタスクを用意し、ベースライン、整合性、報酬ハックの確認をタスク採用前に行う手順の参考にできる可能性がある。",
+     "en": "A team evaluating coding agents on its own work may use the post's method as a reference: build tasks from real work and run baseline, integrity, and reward-hack checks before adopting them."
+    },
+    "evidence_refs": [
+     "e47",
+     "e49",
+     "e56"
+    ],
+    "basis": "Follows from the described QA and selection steps. Premise: a team can build runnable tasks with verifiers from its own work. Scope: teams evaluating agents on their own code. Unverified: how well the method transfers outside Kiro's setup and the effort it needs.",
+    "basis_i18n": {
+     "ja": "記載された品質確認と選定手順から導いた。前提は、チームが自社の作業から検証器付きの実行可能なタスクを作れること。範囲は自社コードでエージェントを評価するチーム。未検証は、Kiro 以外の環境への適用性と必要な作業量。",
+     "en": "Follows from the described QA and selection steps. Premise: a team can build runnable tasks with verifiers from its own work. Scope: teams evaluating agents on their own code. Unverified: how well the method transfers outside Kiro's setup and the effort it needs."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "KiroBench を実行する手順、設定、コマンドは記事に書かれていない。非公開ベンチマークのため、利用者向けの手順があるかは不明である。",
+     "en": "The post gives no procedure, setting, or command for running KiroBench. As a private benchmark, it is unclear whether any user-facing procedure exists."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "現時点の KiroBench は主にコーディングタスクに焦点を当てており、非コーディング作業へ拡張している途中である。",
+     "en": "At this stage KiroBench focuses mainly on coding tasks and is being expanded to non-coding work."
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "報告された結果は、2026年11月に各構成が各タスクを4回ずつ試行した評価に基づく。他の期間や設定の結果ではない。",
+     "en": "The reported results come from the November 2026 run in which each configuration made four attempts at each task, not from other periods or settings."
+    },
+    "evidence_refs": [
+     "e74"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "社内作業にはあらゆる種類の開発が含まれないため、KiroBench のカバー範囲には限りがある。公開コード由来のタスクには、汚染リスクが一部残る。",
+     "en": "Coverage is limited because internal work does not include every kind of development, and tasks built from public code carry some contamination risk."
+    },
+    "evidence_refs": [
+     "e16",
+     "e36"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "KiroBench のタスクや結果を利用者が自分の環境で実行できるか、他のベンチマークと互換かは、この記事からは判断できない。",
+     "en": "The post does not say whether users can run KiroBench tasks themselves or how results compare with other benchmarks."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "提供された社内セッションや社内コードの機密性をどう保護するか、タスクが外部に漏れないための管理は、記事に書かれていない。",
+     "en": "The post does not say how the confidentiality of volunteered internal sessions and internal code is protected, or how task leakage is prevented beyond keeping the benchmark private."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "KiroBench の300超のタスクのうち、社内由来と公開由来の割合、およびどのハーネスで実行したかの詳細は、引用した範囲では示されていない。",
+     "en": "The cited lines do not give the share of internal versus public tasks among the 300-plus tasks."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "結果の誤差範囲や、4回の試行から合格率の有意差をどう判断したかは、記事で確認できない。",
+     "en": "The post does not give error margins or how significance of pass-rate differences was judged from four attempts."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、カテゴリ、正規 URL というメタデータで、技術的な挙動を述べていない。",
+    "en": "Article metadata (publication date, authors, category, canonical address). It states no technical behavior."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6",
+    "u7",
+    "u17",
+    "u18",
+    "u19",
+    "u22",
+    "u23",
+    "u24",
+    "u39",
+    "u40",
+    "u41",
+    "u48",
+    "u49",
+    "u50",
+    "u57",
+    "u58",
+    "u59",
+    "u69",
+    "u70",
+    "u82",
+    "u83",
+    "u84"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "図の見出し、キャプション、代替テキストで、要点は本文の主張に反映している。図そのものは独立した主張を加えない。",
+    "en": "Figure titles, captions, and text alternatives. Their points are carried by the body-text claims, and they add no separate claim."
+   }
+  },
+  {
+   "unit_ids": [
+    "u8",
+    "u12",
+    "u13",
+    "u27",
+    "u34",
+    "u43",
+    "u47",
+    "u54"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "動機の説明、箇条書きの導入文、節の導入であり、実質的な内容は引用に基づく主張に含めている。",
+    "en": "Motivation, list introductions, and section lead-ins. The substance is carried by the claims based on the cited lines."
+   }
+  },
+  {
+   "unit_ids": [
+    "u31",
+    "u32",
+    "u35"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開コード由来タスクの例、およびセッションからタスクを作る4手順の1番目(環境の再構築)で、手順の概要は主張に含めている。",
+    "en": "Examples of public-code tasks and the first of the four steps for turning a session into a task (environment rebuild). The step overview is in the claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u62",
+    "u63",
+    "u64",
+    "u65",
+    "u66",
+    "u67"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "指標の定義表である。報告対象の指標は主張に、進行中の指標は同じ箇所に要約している。",
+    "en": "Table of metric definitions. The reported metrics and the in-progress ones are summarized in the claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u76",
+    "u77",
+    "u78",
+    "u79",
+    "u80",
+    "u81"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "ja": "今後の取り組みの予定であり、この記事の時点で提供済みの内容ではないため分析対象にしていない。",
+    "en": "Planned future work, not delivered at the time of the post, so it is not analyzed."
+   }
+  },
+  {
+   "unit_ids": [
+    "u86",
+    "u87",
+    "u88",
+    "u90"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "記事の結論(前の節の再掲)、読者への呼びかけ、関連記事への案内、謝辞であり、技術的な挙動を述べていない。",
+    "en": "The conclusion (restating earlier sections), a call to readers, pointers to related posts, and acknowledgments. They state no technical behavior."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c6",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+   ],
+   "note": {
+    "ja": "チャンクを横断して統合した。",
+    "en": "Findings merged across chunks."
+   }
+  }
+ }
+}

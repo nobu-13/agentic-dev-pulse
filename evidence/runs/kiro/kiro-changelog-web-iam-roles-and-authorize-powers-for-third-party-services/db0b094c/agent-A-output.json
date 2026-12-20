@@ -1,0 +1,349 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-web-iam-roles-and-authorize-powers-for-third-party-services",
+ "input_sha256": "78055f34aa4ee3b40b6719c87ffee28a5c0c3a5cbd1736d1fe0d76e4c40b0fef",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-b565777288e9-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Web: Sandbox assumes your IAM role for short-lived AWS credentials, and Powers use a standard authorization flow",
+  "ja": "Kiro Web: サンドボックスが IAM ロールで短期の AWS 認証情報を得られ、Powers は標準の認可フローで外部サービスに接続できる"
+ },
+ "summary": {
+  "ja": "Kiro Web で、サンドボックスが利用者の代わりに引き受ける IAM ロールを設定できるようになりました。サンドボックスは短期の認証情報を受け取り、エージェント、CLI ツール、MCP サーバーがその認証情報で AWS リソースを操作できます。認証情報はタスク中に自動更新され、タスクの完了時に削除されます。サードパーティサービス向けの Powers は標準の認可フローになり、Manage Powers で一度認可すれば以降のタスクで再入力なしに使え、切断すると即座にアクセスが取り消されます。IAM ロールに付ける権限や信頼設定の作り方は、このエントリには書かれていません。",
+  "en": "Kiro Web can now use an IAM role that it assumes on your behalf when running tasks. The sandbox receives short-lived credentials that the agent, CLI tools and MCP servers can use to reach your AWS resources; the credentials refresh during the task and are removed when it completes. Powers that connect to third-party services now use a standard authorization flow: authorize once from Manage Powers, reuse the connection in later tasks, and disconnect to revoke access immediately. The entry does not say how to build the role's permissions or trust settings."
+ },
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "The sandbox receives short-lived credentials that the agent, CLI tools, and MCP servers can all use to interact with your AWS resources."
+  },
+  {
+   "ref_id": "e7",
+   "quote": "streamlines connecting Powers to services like Figma, Stripe, and Supabase"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Disconnect at any time to immediately revoke access. Tokens are encrypted at rest and never exposed to the sandbox or the agent."
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM ロールを設定すると、Kiro Web がタスク実行時に利用者に代わってそのロールを引き受ける。サンドボックスは短期の認証情報を受け取り、エージェント、CLI ツール、MCP サーバーがその認証情報で AWS リソースを操作できる。",
+     "en": "You can configure an IAM role that Kiro Web assumes on your behalf when running tasks. The sandbox receives short-lived credentials that the agent, CLI tools and MCP servers can use to interact with your AWS resources."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "認証情報はタスクの実行中に自動で更新され、タスクが完了すると削除される。ロールの設定場所は Settings > Agent > Sandbox > AWS Credentials である。",
+     "en": "The credentials refresh automatically while the task runs and are removed when it completes. The role is set up under Settings > Agent > Sandbox > AWS Credentials."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サードパーティサービスに接続する Powers は標準の認可フローを使うようになった。Agent 設定の Manage Powers から一度認可すると、以降のタスクでは再度の確認なしに接続が使われる。",
+     "en": "Powers that connect to third-party services now use a standard authorization flow. After authorizing once from Manage Powers in the Agent settings, the connection is used for all future tasks without prompting again."
+    },
+    "evidence_refs": [
+     "e7",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスの IAM ロールにより、エージェント、CLI ツール、MCP サーバーが短期の認証情報で利用者の AWS リソースを操作できる。このエントリが述べる AWS への直接の影響である。",
+     "en": "Through the sandbox IAM role, the agent, CLI tools and MCP servers can interact with the user's AWS resources using short-lived credentials. This is the direct AWS effect the entry states."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "DEVELOPER_EXPERIENCE"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ロールの権限が広いと、サンドボックス内のエージェント、CLI ツール、MCP サーバーのすべてがその権限に届く可能性がある。AWS 側では、タスクに必要な操作だけを許すロールにする検討が考えられる。",
+     "en": "If the role's permissions are broad, everything running in the sandbox (agent, CLI tools, MCP servers) may be able to reach them. On the AWS side, it may be worth giving the role only the operations the task needs."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "basis": "Basis: the entry says the agent, CLI tools and MCP servers can all use the short-lived credentials to reach AWS resources. Premises: the role is an ordinary IAM role in the user's AWS account, and its permissions decide what those credentials can do. Reasoning: what the credentials can do is bounded only by the role's permissions, so a narrower role limits what any process in the sandbox can reach. Scope: IAM role configured for the Kiro Web sandbox. Unverified: the entry gives no guidance on role permissions, trust settings or session limits, and behavior in an AWS environment was not tested.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、エージェント、CLI ツール、MCP サーバーが短期の認証情報で AWS リソースを操作できると述べている。 前提: ロールは利用者の AWS アカウントの通常の IAM ロールで、その権限が認証情報でできることを決める。 推論: 認証情報でできることはロールの権限だけで決まるため、ロールが狭ければサンドボックス内のどのプロセスが届く範囲も狭くなる。 適用範囲: Kiro Web のサンドボックス用に設定する IAM ロール。 未確認: ロールの権限、信頼設定、セッション長に関する指針はエントリになく、AWS 環境での検証は行っていない。",
+     "en": "Basis: the entry says the agent, CLI tools and MCP servers can all use the short-lived credentials to reach AWS resources. Premises: the role is an ordinary IAM role in the user's AWS account, and its permissions decide what those credentials can do. Reasoning: what the credentials can do is bounded only by the role's permissions, so a narrower role limits what any process in the sandbox can reach. Scope: IAM role configured for the Kiro Web sandbox. Unverified: the entry gives no guidance on role permissions, trust settings or session limits, and behavior in an AWS environment was not tested."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "SECURITY",
+     "IAC"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "ロールの権限がそのままサンドボックスの到達範囲になるため、権限を絞るほど影響範囲が小さくなる可能性がある。",
+      "en": "The role's permissions become the reach of the sandbox, so narrowing them may shrink the blast radius."
+     },
+     "assumed_aws_context": {
+      "ja": "利用者の AWS アカウントに Kiro Web 用の IAM ロールを作成して設定する前提。",
+      "en": "The user creates and configures an IAM role in their own AWS account for Kiro Web."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "ロールを Kiro Web のサンドボックスに設定した場合に限る。",
+       "en": "Only when the role is configured for the Kiro Web sandbox."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "ロールに必要な権限や信頼設定の作り方は、エントリに書かれていない。",
+       "en": "How to build the role's permissions and trust settings is not stated."
+      },
+      {
+       "ja": "実際の AWS 環境での動作は検証していない。",
+       "en": "Behavior in a real AWS environment was not verified."
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Kiro Web のタスクから AWS リソースを読む、または操作する作業（CLI ツールや MCP サーバー経由を含む）を、長期のアクセスキーを渡さずに行える可能性がある。",
+     "en": "Tasks in Kiro Web that read or operate AWS resources, including through CLI tools or MCP servers, may be doable without handing over long-lived access keys."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "basis": "Basis: the entry says the sandbox receives short-lived credentials that refresh during the task and are removed afterwards. Premises: the task would otherwise need credentials supplied some other way. Reasoning: short-lived, auto-refreshed credentials that disappear at task end avoid storing a long-lived key for the sandbox. Scope: Kiro Web tasks that touch AWS. Unverified: how credentials were provided before this change is not described, so the comparison is an assumption.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、サンドボックスが短期の認証情報を受け取り、タスク中に更新され、完了後に削除されると述べている。 前提: この変更以前は、別の方法で認証情報を渡す必要があったこと。 推論: タスク終了時に消える短期の認証情報なら、サンドボックス用に長期のキーを保管する必要がない。 適用範囲: AWS を扱う Kiro Web のタスク。 未確認: 変更前の認証情報の渡し方はエントリに書かれていないため、比較は仮定である。",
+     "en": "Basis: the entry says the sandbox receives short-lived credentials that refresh during the task and are removed afterwards. Premises: the task would otherwise need credentials supplied some other way. Reasoning: short-lived, auto-refreshed credentials that disappear at task end avoid storing a long-lived key for the sandbox. Scope: Kiro Web tasks that touch AWS. Unverified: how credentials were provided before this change is not described, so the comparison is an assumption."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] Settings > Agent > Sandbox > AWS Credentials で、Kiro Web が引き受ける IAM ロールを設定する。",
+     "en": "[Official] Set up the IAM role that Kiro Web assumes under Settings > Agent > Sandbox > AWS Credentials."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] サードパーティサービスの Powers は、Agent 設定の Manage Powers から一度認可する。切断すれば、アクセスは直ちに取り消される。",
+     "en": "[Official] Authorize a Power for a third-party service once from Manage Powers in the Agent settings. Disconnecting revokes access immediately."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "[方法未確認] IAM ロールの権限ポリシーや信頼設定をどう作るかは、このエントリには書かれていない。",
+     "en": "[Method unconfirmed] The entry does not say how to build the IAM role's permission policy or trust settings."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM ロールの機能は、AWS リソースをサンドボックスから操作したい Kiro Web の利用者が対象で、ロールを設定した場合に認証情報が渡される。Powers の認可は、サードパーティサービスに接続する Powers が対象である。",
+     "en": "The IAM role feature applies to Kiro Web users who want the sandbox to reach AWS resources, and credentials are provided once a role is configured. The authorization flow applies to Powers that connect to third-party services."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "IAM ロールの設定に必要な AWS 側の権限や、利用できるプラン・リージョンは、このエントリには書かれていない。",
+     "en": "The entry does not state the AWS-side permissions needed to set up the role, or the plans and Regions where it is available."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "既に接続済みの Powers が再認可を必要とするかどうかは、このエントリには書かれていない。",
+     "en": "The entry does not say whether Powers that are already connected must be authorized again."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM ロールの認証情報は短期で、タスク中に自動更新され、タスク完了時に削除される。",
+     "en": "The IAM role credentials are short-lived, refresh automatically during the task and are removed when it completes."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Powers の認可では、トークンは保存時に暗号化され、サンドボックスにもエージェントにも公開されない。切断するとアクセスは直ちに取り消される。",
+     "en": "For Power authorization, tokens are encrypted at rest and not exposed to the sandbox or the agent, and disconnecting revokes access immediately."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "認証情報の有効期間の長さや、ロールの権限の絞り方に関する指針は、このエントリには書かれていない。",
+     "en": "The entry gives no credential lifetime or guidance on narrowing the role's permissions."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "認可フローのプロトコルの詳細や、対応するサービスの全一覧は、このエントリには書かれていない。Figma、Stripe、Supabase は例として挙げられている。",
+     "en": "The entry does not give protocol details of the authorization flow or the full list of supported services. Figma, Stripe and Supabase are named as examples."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro Web のサンドボックスが、設定した IAM ロールを引き受けて短期の AWS 認証情報を受け取り、タスク完了時に削除される。",
+    "en": "The Kiro Web sandbox assumes a configured IAM role and receives short-lived AWS credentials that are removed when the task completes."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "ロールの権限が広いとサンドボックス内の全プロセスが届くため、必要最小限の権限にする検討が考えられる。",
+    "en": "Because everything in the sandbox can use the credentials, giving the role only the permissions it needs may be worth considering."
+   },
+   "claim_ids": [
+    "aws-developer-impact-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Powers の認可は標準フローになり、一度の認可で再利用でき、切断で即時に取り消せる。トークンはサンドボックスに公開されない。",
+    "en": "Power authorization uses a standard flow, is reusable after one authorization, and is revoked immediately on disconnect. Tokens are not exposed to the sandbox."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "ロールの権限や信頼設定の作り方は、エントリでは未確認。",
+    "en": "How to build the role's permissions and trust settings is not confirmed by the entry."
+   },
+   "claim_ids": [
+    "how-to-use-3"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、公開日、正規 URL といったエントリのメタデータ行で、技術的な変更内容を含まない。",
+    "en": "Entry metadata lines (product, release date, canonical address) that carry no technical change."
+   }
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ]
+}

@@ -1,0 +1,528 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-32",
+ "input_sha256": "b4047bd3c29a7305febb802155c6fb977428788bd9d54704fc23cc34b4be7105",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.32.0: Folder-level write approvals, cloud sessions in non-interactive runs, workflow plan previews",
+  "ja": "Kiro CLI 2.32.0: フォルダ単位の書き込み承認、非対話実行でのクラウドセッション、ワークフローの計画プレビュー"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.32.0 では、V3 セッションがファイル書き込みの承認を求めたときにフォルダ全体を許可でき、その許可は ask または deny ルールが適用されない限り再利用されます。V3 の非対話実行は --cloud と --repo に対応します。ワークフローは、どのステップも実行する前に計画を表示して承認を求めます。非対話実行は stdout が閉じられていると非ゼロで終了し、シェルの承認は実際にコマンドを実行するシェルの構文で判定されます。",
+  "en": "Kiro CLI 2.32.0 lets you allow a whole folder when a V3 session asks to write a file, and the grant is reused unless an ask or deny rule applies. V3 non-interactive runs support --cloud and --repo. A workflow now shows its plan for approval before any step runs. Non-interactive runs also exit nonzero when stdout is closed, and shell approval now follows the syntax of the shell that runs the command."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の書き込み承認でフォルダを許可できます(セッション、ワークスペース、ユーザーのスコープ)。許可は、ask または deny ルールが適用されない限り再利用されます。",
+    "en": "You can allow a folder at a V3 write approval (session, workspace or user scope); the grant is reused unless an ask or deny rule applies."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の非対話実行が --cloud と --repo に対応し、クラウドセッション ID が表示されるため、セッションの再開や削除ができます。",
+    "en": "V3 non-interactive runs support --cloud and --repo; the cloud session ID is printed so the session can be resumed or deleted."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ワークフローは、ステップの実行前に計画を表示して承認を求め、平易な言葉による変更を受け付け、2 回の却下でレビューループを一時停止します。",
+    "en": "Workflows show their plan for approval before any step runs, accept plain-language changes, and pause review loops after two rejected reviews."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "非対話実行は stdout が閉じられると非ゼロで終了するようになり、終了ステータスを参照するスクリプトに影響します。",
+    "en": "Non-interactive runs now exit nonzero when stdout is closed; scripts that read the exit status are affected."
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "シェルコマンドの承認は、コマンドを実行するシェルの構文に従います。",
+    "en": "Shell command approval now follows the syntax of the shell that runs the command."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "新しい出力スタイル、任意の端末プログラム状態表示(KIRO_NO_PROGRAM_STATUS で無効化)、モデルフォールバックの変更、MCP レジストリの OAuth 設定への対応が含まれます。",
+    "en": "New output styles, optional terminal program status (opt out with KIRO_NO_PROGRAM_STATUS), model fallback changes and MCP registry OAuth settings are included."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-8",
+    "specific-changes-9",
+    "how-to-use-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Later writes inside that folder reuse the grant unless an `ask` or `deny` rule applies."
+  },
+  {
+   "ref_id": "e11",
+   "quote": "V3 non-interactive runs support `--cloud` and `--repo`."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Creating a workflow from a prompt also shows its plan for your approval before any step runs."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "V3 workflows accept plain-language changes to their remaining steps while they run."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Design steps can also use your configured MCP servers."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "V3 workflow review loops pause after two rejected reviews and ask you how to continue."
+  },
+  {
+   "ref_id": "e18",
+   "quote": "offers **Proactive**, **Explanatory**, and **Learning** output styles"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Subagents spawned from a V2 session now follow that session's model fallback configuration."
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Set `KIRO_NO_PROGRAM_STATUS` to opt out."
+  },
+  {
+   "ref_id": "e23",
+   "quote": "V3 Kiro CLI no longer bundles two native image libraries, `sharp` and `libvips`."
+  },
+  {
+   "ref_id": "e27",
+   "quote": "`--resume-id` of a cloud session now resumes it"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Non-interactive runs exit nonzero when stdout is closed instead of finishing the turn"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "V3 MCP servers from an organization MCP registry now use the registry's `oauth` and `oauthScopes` settings"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "V3 command approval now checks shell syntax for the shell that runs the command"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "Choosing None in the V2 `/model` fallback picker now turns fallback off for this machine and profile."
+  },
+  {
+   "ref_id": "e36",
+   "quote": "V3 turns no longer end early when the model spends its whole output budget on reasoning"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "V3 セッションがファイル書き込みの承認を求めたとき、選んだフォルダをこのセッションに限って許可できます。ワークスペース内のフォルダにはワークスペーススコープを、外のフォルダにはユーザースコープを使えます。そのフォルダ内への以降の書き込みは、ask または deny ルールが適用されない限り、この許可を再利用します。",
+     "en": "When a V3 session asks to write a file, you can allow a folder you choose for this session. A folder inside the workspace can also use workspace scope and a folder outside it can use user scope. Later writes in that folder reuse the grant unless an ask or deny rule applies."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 の非対話実行が --cloud と --repo に対応しました。プレーンテキスト出力にはクラウドセッション ID が表示され、後でセッションを再開または削除できます。クラウドセッションの --resume-id は、空のローカルセッションを始めずに、そのセッションを再開します。",
+     "en": "V3 non-interactive runs support --cloud and --repo. Plain-text output prints the cloud session ID so you can resume or delete the session later, and --resume-id of a cloud session now resumes it instead of starting an empty local session."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 のワークフローは、どのステップも実行する前に計画を表示します。/workflow run のピッカー選択では計画プレビュー付きの確認フォームが開き、プロンプトからワークフローを作成した場合も計画の承認を求められます。",
+     "en": "A V3 workflow now shows its plan before any step runs: picker selections in /workflow run open a confirmation form with a plan preview, and creating a workflow from a prompt shows the plan for your approval."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 のワークフローは、実行中に残りのステップへの平易な言葉による変更を受け付け、2 回レビューが却下されるとレビューループを一時停止します。コーディング、計画、設計のステップは Powers を使え、設計ステップは設定済みの MCP サーバーも使えます。",
+     "en": "V3 workflows accept plain-language changes to their remaining steps while they run, pause review loops after two rejected reviews, and let coding, planning and design steps use Powers. Design steps can also use your configured MCP servers."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14",
+     "e16",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 の /settings display に、Proactive、Explanatory、Learning の 3 つの出力スタイルが加わりました。OSC 7501 に対応する端末では、Kiro CLI が待機中、作業中、完了、承認や回答の待ち、エラー停止のどれかを表示できます。",
+     "en": "V3 /settings display offers three new output styles, Proactive, Explanatory and Learning. Terminals that support OSC 7501 can show whether Kiro CLI is idle, working, done, waiting for approval or an answer, or stopped by an error."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e18",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 のコマンド承認は、コマンドを実行するシェルの構文で判定されるようになり、承認プロンプトがそのシェルの解釈と一致します。エントリは例として fish を挙げています。",
+     "en": "V3 command approval now checks shell syntax for the shell that runs the command, so approval prompts match how that shell parses the command; the entry names fish as an example."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "非対話実行は、stdout が閉じられている場合に、ターンを完了させずに非ゼロで終了するようになりました。",
+     "en": "Non-interactive runs now exit nonzero when stdout is closed, instead of finishing the turn."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "モデルフォールバックの変更: V2 セッションから起動したサブエージェントがそのセッションのフォールバック設定に従います。V2 の /model フォールバックピッカーで None を選ぶと、このマシンとプロファイルでフォールバックがオフになります。",
+     "en": "Model fallback changes: subagents spawned from a V2 session follow that session's fallback configuration, and choosing None in the V2 /model fallback picker turns fallback off for this machine and profile."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e20",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "組織の MCP レジストリから取得した V3 の MCP サーバーは、レジストリの oauth と oauthScopes の設定を使います。モデルが出力予算をすべて推論に使っても、V3 のターンが早期に終了しなくなりました。V3 の Kiro CLI は、ネイティブ画像ライブラリの sharp と libvips を同梱しなくなりました。",
+     "en": "V3 MCP servers from an organization MCP registry now use the registry's oauth and oauthScopes settings, and V3 turns no longer end early when the model spends its whole output budget on reasoning. V3 Kiro CLI no longer bundles the native image libraries sharp and libvips."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e31",
+     "e36",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "このエントリには AWS サービスも AWS 固有の挙動も書かれておらず、AWS 開発との具体的な結び付きは根拠をもって示せません。",
+     "en": "The entry names no AWS service and no AWS-specific behavior, so a concrete link to AWS development cannot be supported from it."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "作業開始前に計画を確認するチームは、ワークフローの計画プレビューと平易な言葉による修正を使い、どのステップも実行する前に誤った計画を見つけられる可能性があります。",
+     "en": "A team that reviews plans before work starts may use the workflow plan preview and plain-language revisions to catch a wrong plan before any step runs."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e12",
+     "e14"
+    ],
+    "basis": "Basis: e12 and e14. Premises: the team runs multi-step V3 workflows. Reasoning: the plan is shown before steps run and remaining steps can be changed. Scope: V3 workflows only. Unverified: effect on rework or time.",
+    "basis_i18n": {
+     "ja": "根拠: e12 と e14。前提: チームが複数ステップの V3 ワークフローを使うこと。推論: ステップの実行前に計画が表示され、残りのステップを変更できる。適用範囲: V3 のワークフローのみ。未検証: 手戻りや所要時間への効果。",
+     "en": "Basis: e12 and e14. Premises: the team runs multi-step V3 workflows. Reasoning: the plan is shown before steps run and remaining steps can be changed. Scope: V3 workflows only. Unverified: effect on rework or time."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "公式に示された操作: 端末のプログラム状態の表示をやめるには、KIRO_NO_PROGRAM_STATUS を設定します。",
+     "en": "Official action: opt out of the terminal program status by setting KIRO_NO_PROGRAM_STATUS."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "公式に示された操作: V3 の非対話実行で --cloud と --repo を使い、表示されたクラウドセッション ID で後からセッションを再開または削除します。",
+     "en": "Official action: use --cloud and --repo in V3 non-interactive runs, and use the printed cloud session ID to resume or delete the session later."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "非対話実行の終了ステータスに依存するスクリプトがある場合は、stdout が閉じられたときの非ゼロ終了をどう扱うかを確認してください。具体的な移行手順はエントリに書かれていません(方法は未確認)。",
+     "en": "If a script depends on the exit status of a non-interactive run, check how it handles a nonzero exit when stdout is closed. The entry does not describe a specific migration step."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e29"
+    ],
+    "basis": "Basis: e29. Premises: a script or CI job reads the exit status. Reasoning: a new nonzero exit path can change pass or fail decisions. Scope: non-interactive runs with stdout closed. Unverified: how many existing jobs close stdout.",
+    "basis_i18n": {
+     "ja": "根拠: e29。前提: スクリプトや CI ジョブが終了ステータスを参照していること。推論: 非ゼロで終了する新しい経路は、成功・失敗の判定を変えうる。適用範囲: stdout が閉じられた非対話実行。未検証: 既存のジョブのうち stdout を閉じるものの数。",
+     "en": "Basis: e29. Premises: a script or CI job reads the exit status. Reasoning: a new nonzero exit path can change pass or fail decisions. Scope: non-interactive runs with stdout closed. Unverified: how many existing jobs close stdout."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "フォルダの許可は、V3 セッションがファイル書き込みの承認を求めたときに提示されます。ワークスペース内のフォルダにはワークスペーススコープが、外のフォルダにはユーザースコープが適用されます。",
+     "en": "Folder grants are offered when a V3 session asks to write a file; workspace scope applies to folders inside the workspace and user scope to folders outside it."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "端末のプログラム状態の表示は、OSC 7501 に対応する端末のみです。サブエージェントのフォールバック継承の対象は、V2 セッションから起動したサブエージェントです。",
+     "en": "Terminal program status appears only in terminals that support OSC 7501. Subagent fallback inheritance applies to subagents spawned from a V2 session."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e21",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "フォルダ書き込みの許可は、その書き込みに適用される ask または deny ルールを上書きしません。",
+     "en": "A folder write grant does not override an ask or deny rule that applies to the write."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "レビューループは 2 回レビューが却下されると一時停止します。V2 のフォールバックピッカーで None を選ぶと、1 つのセッションではなく、このマシンとプロファイルでフォールバックがオフになります。",
+     "en": "Review loops pause after two rejected reviews, and choosing None in the V2 fallback picker turns fallback off for this machine and profile, not for a single session."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e16",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "V3 の非対話実行を呼び出すスクリプトは、stdout が閉じられている場合、以前はターンが完了していたところで非ゼロの終了コードを受け取る可能性があります。",
+     "en": "Scripts that call V3 non-interactive runs may see a nonzero exit when stdout is closed, where the turn used to finish."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 の Kiro CLI は sharp と libvips を同梱しなくなりました。これらに依存していたものに影響があるかどうかは、エントリに書かれていません。",
+     "en": "V3 Kiro CLI no longer bundles sharp and libvips. The entry does not say whether anything that relied on them changes."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "書き込み権限を、セッション、ワークスペース、ユーザーのスコープでフォルダ単位に付与できるようになりました。ask と deny のルールは、この許可より優先されます。",
+     "en": "Write permissions can now be granted per folder at session, workspace or user scope. Ask and deny rules still take precedence over such a grant."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "コマンド承認が、コマンドを実行するシェルの構文に従うようになり、プロンプトの内容がシェルの解釈と一致します。",
+     "en": "Command approval now follows the syntax of the shell that runs the command, so prompts match how the shell parses the command."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "ワークスペーススコープとユーザースコープのフォルダ許可がどれだけ保持され、どこに保存されるかは、エントリに書かれていません。",
+     "en": "The entry does not say how long workspace-scope and user-scope folder grants persist or where they are stored."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that restates the items below.",
+    "ja": "以下の各項目を言い換えた概要文です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u11",
+    "u15",
+    "u17",
+    "u20"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Display and navigation improvements (approval scope display, focused step sessions, What's new text, session list refresh) with no stated condition or compatibility effect.",
+    "ja": "承認スコープの表示、ステップセッションの表示内容、What's new の文面、セッション一覧の更新という表示と操作性の改善で、条件や互換性への影響は書かれていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u23",
+    "u24",
+    "u26",
+    "u28",
+    "u32",
+    "u33",
+    "u35",
+    "u36",
+    "u37",
+    "u38",
+    "u39",
+    "u40"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual bug fixes in messages, session resume, crew stages and workflow messaging. Each states its own fix and carries no extra condition, migration step or compatibility effect.",
+    "ja": "メッセージ表示、セッション再開、crew のステージ、ワークフロー内のメッセージに関する個別のバグ修正です。いずれも修正内容のみで、追加の条件、移行手順、互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

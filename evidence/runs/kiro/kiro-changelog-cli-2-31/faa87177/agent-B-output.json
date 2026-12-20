@@ -1,0 +1,452 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-31",
+ "input_sha256": "412c148508b020a72149eedce20b5066bcfef2f65589e56c5e8e19e2d4167a18",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.31.0: Local command sandbox and autonomous mode for V3, MCP tools loaded on demand",
+  "ja": "Kiro CLI 2.31.0: V3 向けローカルコマンドサンドボックスと自律モード、MCP ツールのオンデマンド読み込み"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.31.0 では、ローカルコマンドサンドボックスとローカル自律モードがすべての V3 ユーザーで使えます。サンドボックスはリスクを下げますが、完全な隔離は保証しません。V3 は MCP ツールをオンデマンドで読み込み、設定を KIRO_HOME 配下に置き、保存済みのサンドボックス設定をヘッドレス実行にも適用します。保護なしで続行せず停止させたい実行には --sandbox を付けます。",
+  "en": "Kiro CLI 2.31.0 makes the local command sandbox and local autonomous mode available to every V3 user. The sandbox lowers risk but does not guarantee isolation. V3 also loads MCP tools on demand, keeps its configuration under KIRO_HOME, and applies a saved sandbox setting in headless runs; add --sandbox when a run must stop instead of continuing unprotected."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ローカルコマンドサンドボックス(/sandbox)とローカル自律モード(/autonomous on)が、すべての V3 ユーザーで使えます。サンドボックスの対象は、エージェントのシェルコマンド、その子プロセス、ローカルの stdio MCP サーバーのみです。",
+    "en": "The local command sandbox (/sandbox) and local autonomous mode (/autonomous on) are available to every V3 user. The sandbox covers agent shell commands, their child processes and local stdio MCP servers only."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サンドボックスは完全な隔離を保証できないため、コマンドは引き続き確認してください。",
+    "en": "The sandbox cannot guarantee complete isolation, so commands should still be reviewed."
+   },
+   "claim_ids": [
+    "constraints-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "enabled: true の sandbox.json はヘッドレス実行にも適用されます。保護なしで続行せず停止させたい実行には --sandbox を付けます。",
+    "en": "A saved sandbox.json with enabled: true now applies to V3 headless runs; add --sandbox when a run must stop instead of continuing unprotected."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "how-to-use-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 は MCP ツール定義をオンデマンドで読み込み、設定を KIRO_HOME 配下に保存します(絶対パスが必要で、そうでなければ ~/.kiro に戻ります)。",
+    "en": "V3 loads MCP tool definitions on demand and keeps its configuration under KIRO_HOME (absolute path required, otherwise it falls back to ~/.kiro)."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4",
+    "constraints-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "サンドボックス内の自律モードは長いローカルタスクに向く可能性がありますが、ネットワーク水準には注意が必要です。",
+    "en": "Autonomous mode inside the sandbox may fit long local tasks; the network level still needs care."
+   },
+   "claim_ids": [
+    "use-cases-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Run `/sandbox` to place agent shell commands and their child processes inside an operating-system sandbox."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "The sandbox reduces risk but cannot guarantee complete isolation, so keep reviewing proposed commands."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Run `/autonomous on` in a local V3 session when you want Kiro to work through a task without asking you to approve each shell command."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "V3 now loads MCP tool definitions only when needed, leaving more of the model context available for your work."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Set `KIRO_HOME` to an absolute path to keep separate Kiro profiles, such as work and personal."
+  },
+  {
+   "ref_id": "e18",
+   "quote": "A global or project `sandbox.json` with `enabled: true` now applies to V3 headless runs. Add `--sandbox` when the run must stop instead of continuing without protection."
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Kiro now falls back to `~/.kiro` when `KIRO_HOME` is a relative path, a filesystem root, your home directory, or one of its parents"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "they stop after 15 seconds"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "V3 MCP tools on streamable HTTP servers keep working after a server drops its session"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "GitHub and Google sign-ins no longer end when the authentication service returns a temporary error during token refresh"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "V1 `--no-interactive` runs now exit with the error that ended the turn instead of reporting an unrelated tool approval error"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "/sandbox で開始するローカルコマンドサンドボックスは、エージェントのシェルコマンドとその子プロセスを OS のサンドボックス内に置きます。外向きネットワークを遮断するか、一般的な開発用ホストに限定するか、開放するかを選べます。ローカルの stdio MCP サーバーも同じサンドボックス内で実行できます。",
+     "en": "The local command sandbox, started with /sandbox, puts agent shell commands and their child processes inside an operating-system sandbox. You choose whether outbound network access is blocked, limited to common development hosts, or open, and local stdio MCP servers can run inside it."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "/autonomous on を実行すると、ローカルの V3 セッションがシェルコマンドごとの承認を求めずにタスクを進めます。Kiro はまず Default エージェントに切り替え、ローカルコマンドサンドボックスを有効にします。",
+     "en": "/autonomous on lets a local V3 session work through a task without asking you to approve each shell command. Kiro switches to the Default agent and turns on the local command sandbox first."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 は MCP ツール定義を必要になったときだけ読み込み、モデルのコンテキストをより多く空けます。",
+     "en": "V3 loads MCP tool definitions only when needed, which leaves more of the model context free."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 はグローバル設定、サインイン、セッション、エージェント状態を KIRO_HOME 配下に保存し、既存の MCP サインインは一度だけそこへコピーされます。",
+     "en": "V3 stores global configuration, sign-ins, sessions and agent state under KIRO_HOME, and existing MCP sign-ins are copied there once."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "enabled: true を持つグローバルまたはプロジェクトの sandbox.json が、V3 のヘッドレス実行にも適用されるようになりました。",
+     "en": "A global or project sandbox.json with enabled: true now applies to V3 headless runs."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "修正: V1 の --no-interactive 実行は、ターンを終了させたエラーを報告します。クラウド設定と Kiro サービスへのリクエストは、ハングせず 15 秒で停止します。streamable HTTP の MCP ツールは、サーバーがセッションを切っても動作を続けます。GitHub と Google のサインインは、トークン更新時の一時的なエラーで終了しません。",
+     "en": "Fixes: V1 --no-interactive runs report the error that ended the turn; Kiro cloud and service requests stop after 15 seconds instead of hanging; streamable HTTP MCP tools survive a dropped session; GitHub and Google sign-ins survive a temporary token refresh error."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e20",
+     "e22",
+     "e23",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "サンドボックス内のエージェントのシェルコマンドがクラウド事業者のエンドポイントを呼び出す場合、選んだネットワーク水準によってその通信が遮断または許可される可能性があります。エントリは AWS サービスを挙げていないため、これは考察にとどまります。",
+     "en": "If an agent shell command in the sandbox calls cloud provider endpoints, the chosen network level may block or allow that traffic. The entry names no AWS service, so this is a consideration only."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Basis: e11 (outbound network access can be blocked, limited to common development hosts, or open). The entry names no AWS service. Premise: the user runs cloud CLI or SDK calls from agent shell commands. Reasoning: those calls are shell commands and follow the chosen level. Scope: sandboxed agent shell commands. Unverified: which hosts count as common development hosts.",
+    "basis_i18n": {
+     "ja": "根拠: e11(外向きネットワークは遮断、一般的な開発用ホストに限定、開放から選べる)。エントリは AWS サービスを挙げていません。前提: 利用者がエージェントのシェルコマンドからクラウドの CLI や SDK を呼び出すこと。推論: それらの呼び出しもシェルコマンドであり、選んだ水準に従う。適用範囲: サンドボックス内のエージェントのシェルコマンド。未検証: 一般的な開発用ホストに何が含まれるか。",
+     "en": "Basis: e11 (outbound network access can be blocked, limited to common development hosts, or open). The entry names no AWS service. Premise: the user runs cloud CLI or SDK calls from agent shell commands. Reasoning: those calls are shell commands and follow the chosen level. Scope: sandboxed agent shell commands. Unverified: which hosts count as common development hosts."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "contextual": {
+     "reasoning": {
+      "en": "The sandbox network level is applied to agent shell commands. A shell command that calls a cloud provider endpoint would then be blocked, limited or allowed by the chosen level.",
+      "ja": "サンドボックスのネットワーク水準は、エージェントのシェルコマンドに適用されます。クラウド事業者のエンドポイントを呼び出すシェルコマンドは、選んだ水準によって遮断、制限、許可のいずれかになります。"
+     },
+     "assumed_aws_context": {
+      "en": "A developer lets the agent run cloud CLI or SDK commands for AWS resources from a local shell.",
+      "ja": "開発者が、ローカルのシェルからエージェントに AWS リソース向けのクラウド CLI や SDK のコマンドを実行させている。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "Only when the sandbox is turned on with /sandbox and the commands run as agent shell commands.",
+       "ja": "/sandbox でサンドボックスを有効にし、コマンドがエージェントのシェルコマンドとして実行される場合のみ。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "Which hosts count as common development hosts, and whether AWS endpoints are among them, is not stated.",
+       "ja": "一般的な開発用ホストに何が含まれるか、AWS のエンドポイントがそこに含まれるかは書かれていません。"
+      },
+      {
+       "en": "No behavior was checked in an AWS environment.",
+       "ja": "AWS 環境での動作は確認していません。"
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "サンドボックス内で自律モードを使うと、承認プロンプトが作業を妨げる長いローカルタスクに向く可能性があります。ネットワークアクセスの水準を慎重に選ぶことが前提です。",
+     "en": "Running an agent with autonomous mode inside the sandbox may suit long local tasks where approval prompts interrupt work, if the network access level is chosen with care."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e14",
+     "e11"
+    ],
+    "basis": "Basis: e14 and e11. Premises: the task runs locally in V3. Reasoning: autonomous mode removes per-command approval and enables the sandbox first. Scope: local V3 sessions. Unverified: how well the sandbox contains any particular task.",
+    "basis_i18n": {
+     "ja": "根拠: e14 と e11。前提: タスクが V3 のローカルで動くこと。推論: 自律モードはコマンドごとの承認をなくし、先にサンドボックスを有効にする。適用範囲: ローカルの V3 セッション。未検証: 個別のタスクをサンドボックスがどこまで封じ込めるか。",
+     "en": "Basis: e14 and e11. Premises: the task runs locally in V3. Reasoning: autonomous mode removes per-command approval and enables the sandbox first. Scope: local V3 sessions. Unverified: how well the sandbox contains any particular task."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "公式に示された操作: /sandbox を実行してエージェントのシェルコマンドをサンドボックスに入れ、ネットワークアクセスの水準(遮断、一般的な開発用ホスト、開放)を選びます。",
+     "en": "Official action: run /sandbox to place agent shell commands in the sandbox, and choose the network access level (blocked, common development hosts, or open)."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "公式に示された操作: 保護なしで続行せず停止させたいヘッドレス実行には --sandbox を付けます。ローカルで自律的に作業させるには /autonomous on を実行します。",
+     "en": "Official action: when a headless run must stop instead of continuing without protection, add --sandbox. Run /autonomous on for local autonomous work."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e18",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "公式に示された操作: 仕事用と個人用など別々のプロファイルを保つには、KIRO_HOME を絶対パスに設定します。",
+     "en": "Official action: to keep separate profiles such as work and personal, set KIRO_HOME to an absolute path."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "サンドボックスの対象は、エージェントのシェルコマンド、その子プロセス、ローカルの stdio MCP サーバーです。エージェント本体、組み込みのファイルツール、リモート MCP サーバーはサンドボックスの外にあり、権限ルールは引き続きエージェントの操作を制御します。",
+     "en": "The sandbox covers agent shell commands, their child processes and local stdio MCP servers. The agent, built-in file tools and remote MCP servers stay outside it, and permission rules still govern agent actions."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "自律モードの対象はローカルの V3 セッションです。保存済みのサンドボックス設定がヘッドレス実行に適用されるのは、sandbox.json が enabled: true の場合のみです。",
+     "en": "Autonomous mode is for local V3 sessions. Saved sandbox settings apply to headless runs only when sandbox.json has enabled: true."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "サンドボックスはリスクを下げますが、完全な隔離は保証できないため、提案されたコマンドは引き続き確認する必要があります。",
+     "en": "The sandbox reduces risk but cannot guarantee complete isolation, so proposed commands should still be reviewed."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "KIRO_HOME が相対パス、ファイルシステムのルート、ホームディレクトリ、またはその親のいずれかの場合、Kiro は ~/.kiro に戻ります。",
+     "en": "If KIRO_HOME is a relative path, a filesystem root, your home directory or one of its parents, Kiro falls back to ~/.kiro."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "KIRO_HOME は絶対パスにします。既存の MCP サインインは一度だけコピーされます。元のコピーの削除についてはエントリに記載がありません。",
+     "en": "KIRO_HOME should be an absolute path. Existing MCP sign-ins are copied into it once; the entry does not describe removing the old copies."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "サンドボックスはシェルコマンドとその子プロセスを制限します。完全な隔離は保証できず、エージェントとリモート MCP サーバーは外側にあるため、コマンドの確認は引き続き利用者の役割です。",
+     "en": "The sandbox limits shell commands and their child processes. Because it cannot guarantee complete isolation and the agent and remote MCP servers stay outside it, reviewing commands remains the user's job."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "自律モードはコマンドごとのシェル承認を省きます。Kiro は先にローカルコマンドサンドボックスを有効にします。",
+     "en": "Autonomous mode skips per-command shell approval, and Kiro turns the local command sandbox on first."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "ネットワークを限定する選択肢で「一般的な開発用ホスト」に何が含まれるかは、エントリに書かれていません。",
+     "en": "The entry does not list which hosts count as common development hosts for the limited network option."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Tagline and overview sentence that restate the sections below.",
+    "ja": "以下の各項目を言い換えたキャッチコピーと概要文です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u19",
+    "u23"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Narrow display fixes (text sharpness of animated WebP images, code intelligence indicator in cloud sessions) with no stated condition or compatibility effect.",
+    "ja": "アニメーション WebP の文字の鮮明さとクラウドセッションのコードインテリジェンス表示という限定的な表示修正で、条件や互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

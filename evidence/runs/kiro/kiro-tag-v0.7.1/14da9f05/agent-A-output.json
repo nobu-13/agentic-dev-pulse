@@ -1,0 +1,277 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.7.1",
+ "input_sha256": "729d5da896498f8f352e48a8f41263f703839b3c2ca21070c5d28eb2068653d8",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-bb223b4d9b42-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.7.1: Hot patch reclaims agent view files to restore fast chat starts and tab switching",
+  "ja": "Kiro Crew v0.7.1: エージェントのビューファイルを回収してチャット開始とタブ切り替えの遅さを解消する緊急パッチ"
+ },
+ "summary": {
+  "ja": "この版は、エージェント単位のビューファイルが際限なく増えてチャットの開始が遅くなる、または開始できなくなる問題と、チャットタブの切り替えで止まる問題への緊急パッチである。清掃は次に開くセッションで自動的に行われる。AWS やセキュリティに関する記載はない。",
+  "en": "This hot patch addresses per-agent view files growing without bound, which slowed or blocked chat starts, and dashboard stalls when switching chat tabs. The cleanup runs automatically on the next session you open. The entry says nothing about AWS or security."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "are now reclaimed as soon as no running session holds one"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "the backend stopped loading agents at all, so chats failed to start"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "cleanup runs by itself on the next session you open."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "asks only for the rows it displays instead of the session's entire transcript"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Crew がエージェントバックエンド向けに公開するエージェント単位のビューファイルは、実行中のセッションが保持しなくなった時点で回収されるようになり、そのディレクトリが際限なく増えなくなった。",
+     "en": "The per-agent view files that Kiro Crew publishes for its agent backend are now reclaimed as soon as no running session holds one, so that directory no longer grows without bound."
+    },
+    "evidence_refs": [
+     "e8",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "従来は、エントリが数千に達したホストで、新しいチャットとバックグラウンドのサブエージェントごとに最初の応答まで数秒かかり、数千を超えるとバックエンドがエージェントを読み込めなくなってチャットを開始できなかった。",
+     "en": "Previously, on hosts where the directory had reached thousands of entries, every new chat and background subagent paid several seconds before its first reply, and past a few thousand the backend stopped loading agents so chats failed to start."
+    },
+    "evidence_refs": [
+     "e11",
+     "r2"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "再接続するチャットペインは、セッション全体のトランスクリプトではなく表示する行だけを要求するようになり、再読み込みされたメッセージは、すでに計算済みの伏せ字処理を再利用する。チャットタブの切り替えでダッシュボードが止まらなくなる。",
+     "en": "A reconnecting chat pane now asks only for the rows it displays instead of the session's entire transcript, and a message read again reuses the redaction already computed for it. Switching between chat tabs no longer stalls the dashboard."
+    },
+    "evidence_refs": [
+     "e14",
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "導入文は、この版をダッシュボードが遅くなっていた 2 つの経路（チャットの開始と、チャット間の移動）に対する緊急パッチとしている。",
+     "en": "The introduction describes this as a hot patch for two ways the dashboard had become slow: starting a chat and moving between chats."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS サービスや AWS 関連の用語を述べておらず、AWS 開発者への影響は判断できない。",
+     "en": "The entry names no AWS service or term, so impact on AWS developers cannot be determined."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "長期間稼働して多数のチャットとサブエージェントを起動してきたホストでは、チャットの開始が遅い、または開始できないという症状がこの版で解消される可能性がある。",
+     "en": "Hosts that have run for a long time and launched many chats and subagents may see slow or failing chat starts resolved by this version."
+    },
+    "evidence_refs": [
+     "e8",
+     "e11",
+     "r2"
+    ],
+    "basis": "Basis: the cited lines describe unbounded growth of the view-file directory and the resulting slow or failed chat starts, and the new reclamation. Premise: the host shows those symptoms. Reasoning: reclaiming the files removes the stated cause. Scope: only the symptom caused by that directory. Unverified: other causes of slow chat starts.",
+    "basis_i18n": {
+     "ja": "根拠：引用箇所は、ビューファイルのディレクトリが際限なく増えることと、その結果のチャット開始の遅延・失敗、および新しい回収の仕組みを述べる。前提：ホストがその症状を示している。推論：ファイルを回収すれば、記載された原因が取り除かれる。適用範囲：そのディレクトリが原因の症状のみ。未確認：チャット開始が遅い他の原因。",
+     "en": "Basis: the cited lines describe unbounded growth of the view-file directory and the resulting slow or failed chat starts, and the new reclamation. Premise: the host shows those symptoms. Reasoning: reclaiming the files removes the stated cause. Scope: only the symptom caused by that directory. Unverified: other causes of slow chat starts."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】清掃は次に開くセッションで自動的に実行されるので、利用者が手動で行う操作は述べられていない。",
+     "en": "[Official] The cleanup runs by itself on the next session you open, so no manual step is described."
+    },
+    "evidence_refs": [
+     "e12",
+     "r2"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "影響が大きいのは、ビューファイルのディレクトリが数千エントリに達したホストである。清掃は次に開くセッションで実行される。",
+     "en": "The impact is largest on hosts where the view-file directory had reached thousands of entries. The cleanup runs on the next session that is opened."
+    },
+    "evidence_refs": [
+     "e11",
+     "e12",
+     "r2"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ビューファイルが回収されるのは、実行中のセッションがそのファイルを保持していない場合に限られる。",
+     "en": "View files are reclaimed only when no running session holds them."
+    },
+    "evidence_refs": [
+     "e8",
+     "r2"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "互換性や移行への影響は、このエントリには書かれていない。",
+     "en": "Compatibility and migration impact are not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "セキュリティに関する変更は、このエントリには書かれていない。伏せ字処理の再利用は性能面の記述である。",
+     "en": "No security-related change is stated in this entry. The reuse of computed redaction is described as a performance matter."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "ディレクトリの場所、回収の頻度、削除されるファイルが再作成されたときの挙動は、このエントリからは判断できない。",
+     "en": "The directory location, how often reclamation runs and what happens when removed files are needed again cannot be determined from this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 5,
+   "last_line": 8,
+   "range_sha256": "30fe3696c9239147dc637562e3540a79d7f09acbd8da17f88988e3771157336b"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 12,
+   "last_line": 17,
+   "range_sha256": "b54fbf6e646f9db9b10ece1ffd88bd41af16045c94967257d70bf97659916d5e"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 19,
+   "last_line": 21,
+   "range_sha256": "9ce5fb17f762b3287b74082fc445227582acf29cea33a851278aded480118463"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "エージェント単位のビューファイルが、実行中のセッションが保持しなくなると回収され、ディレクトリの無制限な増加が止まる。",
+    "en": "Per-agent view files are reclaimed once no running session holds them, so the directory stops growing without bound."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "清掃は次に開くセッションで自動的に実行され、利用者の手動の操作は不要である。",
+    "en": "The cleanup runs automatically on the next session you open and no manual step is described."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "チャットペインは再接続時に表示する行だけを要求し、タブ切り替えでダッシュボードが止まらなくなる。",
+    "en": "A reconnecting chat pane requests only the rows it displays, so switching tabs no longer stalls the dashboard."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

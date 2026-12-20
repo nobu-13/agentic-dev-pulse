@@ -1,0 +1,550 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-1-24",
+ "input_sha256": "1742bd6c45acf52201b1f75e4875744f9910f3d976338dbac536a18cf104f4c9",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f5414f0d1c27-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 1.24.0: Skills, conversation compaction, 18-language code intelligence and web_fetch URL permissions",
+  "ja": "Kiro CLI 1.24.0: Skills、会話コンパクション、18 言語の Code Intelligence、web_fetch の URL 権限制御"
+ },
+ "summary": {
+  "en": "Kiro CLI 1.24.0 adds Skills, compaction with `/compact`, built-in code intelligence for 18 languages, pattern tools, external diff tools, web_fetch URL permissions and remote sign-in. use_aws now detects read-only operations.",
+  "ja": "Kiro CLI 1.24.0 は、Skills、`/compact` によるコンパクション、18 言語の組み込み Code Intelligence、pattern ツール、外部差分ツール、web_fetch の URL 権限、リモートでのサインインを追加する。use_aws は読み取り専用操作を判定するようになった。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Skills load only name and description at startup and need YAML frontmatter; write specific descriptions.",
+    "ja": "Skills は起動時に名前と説明のみを読み込み、YAML フロントマターが必要であるため、具体的な説明を書く。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/compact` and automatic compaction free context space; compaction creates a new session.",
+    "ja": "`/compact` と自動コンパクションがコンテキスト領域を空け、コンパクションは新しいセッションを作成する。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Built-in code intelligence covers 18 languages, and pattern tools use syntax-tree patterns.",
+    "ja": "組み込みの Code Intelligence が 18 言語に対応し、pattern ツールが構文木パターンを使う。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "web_fetch URL patterns let blocked entries override trusted ones, and unmatched URLs prompt for approval.",
+    "ja": "web_fetch の URL パターンではブロックが信頼を上書きし、一致しない URL は承認を求める。"
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "applicability-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The use_aws tool detects read-only operations and remote sign-in supports device code authentication for Builder ID and IAM Identity Center.",
+    "ja": "use_aws ツールが読み取り専用操作を判定し、リモートのサインインで Builder ID と IAM Identity Center のデバイスコード認証が使える。"
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "aws-developer-impact-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Only metadata (name and description) loads at startup"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Compaction also triggers automatically when your context window overflows"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Out-of-the-box code understanding for 18 languages"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "find and transform code using syntax-tree patterns rather than text regex"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Set your preference with `chat.diffTool` in your settings"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Blocked patterns take precedence over trusted ones"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "For Builder ID and IAM Identity Center, device code authentication works out of the box"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Indexes are now saved between sessions for nearly instant subsequent loads"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Add a **keyboardShortcut** to your agent configuration to quickly switch between agents"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Subagents now correctly prompt for permission before running shell commands"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "**/tools untrust** now works correctly after **/tools trust-all**"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "now support tilde expansion"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "crash in the grep tool when searching files containing multi-byte Unicode characters"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "includes both local and global file-based prompts"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Refined for improved accuracy"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "The **use_aws** tool now identifies readonly operations automatically"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Skills are a new resource type for large documentation sets: only the name and description load at startup and the full content loads on demand, and skill files need YAML frontmatter.",
+     "ja": "Skills は大規模なドキュメント群向けの新しいリソース種別で、起動時には名前と説明のみが読み込まれ、全文は必要時に読み込まれる。スキルファイルには YAML フロントマターが必要である。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Compaction summarizes the conversation history to free context space with `/compact`, and it also runs automatically when the context window overflows; it creates a new session.",
+     "ja": "コンパクションは `/compact` で会話履歴を要約してコンテキスト領域を空け、コンテキストウィンドウが溢れた場合は自動でも実行される。コンパクションは新しいセッションを作成する。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Built-in code intelligence covers 18 languages without LSP setup, and `/code overview` summarizes a workspace.",
+     "ja": "18 言語向けの組み込み Code Intelligence が LSP の設定なしで使え、`/code overview` でワークスペースの概要を確認できる。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "New pattern-search and pattern-rewrite tools find and transform code with syntax-tree patterns instead of text regex.",
+     "ja": "新しい pattern-search ツールと pattern-rewrite ツールが、テキストの正規表現ではなく構文木パターンでコードを検索・変換する。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `chat.diffTool` setting selects an external diff tool such as delta, difftastic or VS Code instead of the built-in inline diff.",
+     "ja": "`chat.diffTool` 設定で、組み込みのインライン差分の代わりに delta、difftastic、VS Code などの外部差分ツールを選べる。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agent configuration can now allow or block URLs for the web_fetch tool with regex patterns, and blocked patterns take precedence over trusted ones.",
+     "ja": "エージェント設定で、正規表現により web_fetch ツールの URL を許可またはブロックできるようになり、ブロックのパターンは信頼のパターンより優先される。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Google and GitHub sign-in now works on remote machines through port forwarding, and Builder ID and IAM Identity Center use device code authentication.",
+     "ja": "リモートマシンでの Google と GitHub のサインインがポートフォワーディング経由で使えるようになり、Builder ID と IAM Identity Center ではデバイスコード認証が使える。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Knowledge base indexes are saved between sessions, which the entry says makes later loads nearly instant.",
+     "ja": "ナレッジベースのインデックスがセッション間で保存され、エントリによれば 2 回目以降の読み込みがほぼ即時になる。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "An agent configuration can set a `keyboardShortcut` to switch agents, and pressing it again toggles back.",
+     "ja": "エージェント設定に `keyboardShortcut` を指定してエージェントを切り替えられ、もう一度押すと元に戻る。"
+    },
+    "evidence_refs": [
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: subagents now prompt for permission before shell commands, `/tools untrust` works after `/tools trust-all`, `/chat save` and `/chat load` accept tilde expansion, and a grep crash on multi-byte characters is fixed.",
+     "ja": "修正: サブエージェントがシェルコマンドの実行前に権限を確認するようになり、`/tools trust-all` の後でも `/tools untrust` が動作し、`/chat save` と `/chat load` がチルダ展開に対応し、マルチバイト文字での grep のクラッシュが修正された。"
+    },
+    "evidence_refs": [
+     "e30",
+     "e31",
+     "e32",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Tab completion for @prompts includes local and global file-based prompts, and the context usage indicator is refined.",
+     "ja": "@prompts のタブ補完にローカルとグローバルのファイルベースのプロンプトが含まれ、コンテキスト使用量の表示が改善された。"
+    },
+    "evidence_refs": [
+     "e25",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The use_aws tool now identifies read-only operations automatically, which reduces permission prompts for safe commands such as describe-* and list-*.",
+     "ja": "use_aws ツールが読み取り専用の操作を自動的に識別するようになり、describe-* や list-* のような安全なコマンドの権限確認が減る。"
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE",
+     "SECURITY"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Builder ID and IAM Identity Center sign-in uses device code authentication on remote machines: the URL and code are entered in a local browser.",
+     "ja": "リモートマシンでの Builder ID と IAM Identity Center のサインインにはデバイスコード認証が使われ、URL とコードをローカルのブラウザーで入力する。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "The pattern tools may reduce false matches during refactoring, such as matches inside string literals or comments, compared with text search.",
+     "ja": "pattern ツールは、テキスト検索と比べて、文字列リテラルやコメント内の一致のような、リファクタリング時の誤検出を減らせる可能性がある。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Basis: e14. Premises: syntax-tree matching ignores text inside literals and comments. Reasoning: the entry itself contrasts syntax-tree patterns with text regex. Scope: languages the tools support. Unverified: the supported languages and measured accuracy.",
+    "basis_i18n": {
+     "en": "Basis: e14. Premises: syntax-tree matching ignores text inside literals and comments. Reasoning: the entry itself contrasts syntax-tree patterns with text regex. Scope: languages the tools support. Unverified: the supported languages and measured accuracy.",
+     "ja": "根拠: e14。前提: 構文木のマッチングはリテラルやコメント内のテキストを対象にしない。推論: エントリ自身が構文木パターンとテキスト正規表現を対比している。適用範囲: ツールが対応する言語。未検証: 対応言語と実測の精度。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: write specific skill descriptions so the agent knows when to load the full content.",
+     "ja": "公式の案内: エージェントが全文を読み込むタイミングを判断できるよう、スキルの説明を具体的に書く。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Run `/compact` when approaching context limits.",
+     "ja": "コンテキストの上限に近づいたら `/compact` を実行する。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Set `chat.diffTool` in the settings to use an external diff tool.",
+     "ja": "外部差分ツールを使うには、設定で `chat.diffTool` を指定する。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Use `/code overview` for a workspace overview and `--silent` for cleaner output.",
+     "ja": "ワークスペースの概要には `/code overview` を、出力を簡潔にするには `--silent` を使う。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "Method unconfirmed: the entry gives no field names for the URL permission patterns in the agent configuration.",
+     "ja": "方法は未確認: エントリには、エージェント設定内の URL 権限パターンのフィールド名が記載されていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Compaction retention is configured with `compaction.excludeMessages` (minimum message pairs to keep) and `compaction.excludeContextWindowPercent` (minimum percentage to retain).",
+     "ja": "コンパクションの保持量は `compaction.excludeMessages`(保持する最小のメッセージペア数)と `compaction.excludeContextWindowPercent`(保持する最小の割合)で設定する。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "URLs that match no trusted pattern still prompt for approval.",
+     "ja": "信頼パターンに一致しない URL は、引き続き承認を求められる。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A skill file without YAML frontmatter and a specific description does not fit the documented model, since the agent decides when to load full content from that metadata.",
+     "ja": "YAML フロントマターと具体的な説明を持たないスキルファイルは、記載のモデルに合わない。エージェントはそのメタデータを基に全文を読み込むタイミングを判断するためである。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which languages outside the 18 listed need an LSP setup, or how the pattern tools handle languages beyond them.",
+     "ja": "エントリは、記載の 18 言語以外で LSP の設定が必要か、パターンツールがそれ以外の言語をどう扱うかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Compaction creates a new session, and the original session can be resumed with `/chat resume`.",
+     "ja": "コンパクションは新しいセッションを作成し、元のセッションは `/chat resume` で再開できる。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether existing documentation sets or agent configurations need changes to adopt skills.",
+     "ja": "エントリは、スキルを採用するために既存のドキュメントやエージェント設定の変更が必要かどうかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "web_fetch URL control lets blocked patterns override trusted ones, and unmatched URLs prompt for approval.",
+     "ja": "web_fetch の URL 制御では、ブロックのパターンが信頼のパターンを上書きし、一致しない URL は承認を求める。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Subagents now prompt for permission before running shell commands.",
+     "ja": "サブエージェントはシェルコマンドの実行前に権限を確認するようになった。"
+    },
+    "evidence_refs": [
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Automatic readonly detection in the use_aws tool may remove prompts only for operations it classifies as read-only, so how it classifies them is worth checking.",
+     "ja": "use_aws ツールの読み取り専用操作の自動判定は、読み取り専用と分類した操作の確認のみを省く可能性があり、その分類方法は確認する価値がある。"
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "basis": "Basis: e26. Premises: fewer prompts means some operations run without confirmation. Reasoning: the entry names describe-* and list-* as examples but not the full rule. Scope: the use_aws tool. Unverified: the classification rule and its edge cases.",
+    "basis_i18n": {
+     "en": "Basis: e26. Premises: fewer prompts means some operations run without confirmation. Reasoning: the entry names describe-* and list-* as examples but not the full rule. Scope: the use_aws tool. Unverified: the classification rule and its edge cases.",
+     "ja": "根拠: e26。前提: 確認が減るということは、一部の操作が確認なしで実行される。推論: エントリは describe-* と list-* を例示するが、全体の規則は示していない。適用範囲: use_aws ツール。未検証: 分類規則とその境界ケース。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how the use_aws tool decides that an operation is read-only beyond the describe-* and list-* examples.",
+     "ja": "エントリは、describe-* と list-* の例以外に、use_aws ツールが操作を読み取り専用と判断する方法を述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, date, patch note, canonical page address); they describe the entry and are not behavior changes.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、パッチ情報、正規ページの所在)であり、動作の変更ではない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that the sections below restate in detail.",
+    "ja": "詳細を以下の各項目が述べている概要文。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

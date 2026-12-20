@@ -1,0 +1,469 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-agents-run-for-days",
+ "input_sha256": "2a691f3e5197edf264ac98b0ee52f3841aa03ec3e22364910fda5042d8cdb627",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI のパフォーマンス改善: 長時間セッションのメモリ増加の抑制、入力遅延の解消、配布サイズの削減",
+  "en": "Kiro CLI performance: Flat memory in long sessions, faster typing, smaller downloads and quicker startup"
+ },
+ "summary": {
+  "ja": "Kiro CLI の長時間セッション向け性能改善の報告。古い完了済みターンをディスクのアーカイブへ移し、サブエージェントの状態を残さないことでメモリ増加を抑えた(Kiro CLI 2.22.0 以降)。macOS の署名処理で失われていた JIT エンタイトルメントを復元し(2.16.1)、p95 の再描画時間を 276.9 ms から 35.4 ms にした。配布サイズと起動時間も短縮された。数値はいずれも著者の計測環境での結果で、同じ比率が常に得られるとは限らない。",
+  "en": "A report on Kiro CLI performance for long-running sessions. Older completed turns now move to an archive on disk and finished subagents leave no state behind, which keeps memory from climbing (since Kiro CLI 2.22.0). Restoring a JIT entitlement that the macOS signing step had stripped (2.16.1) cut p95 repaint time from 276.9 ms to 35.4 ms. Download size and startup time also dropped. All figures come from the author's measurements and the same ratios are not guaranteed."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro CLI 2.22.0 以降、古い完了済みターンをディスクのアーカイブに移し、長時間セッションのメモリ増加を抑える。21 日分の模擬負荷で 21 日目のメモリは 370.5 MB から 193.5 MB。",
+    "en": "Since Kiro CLI 2.22.0, older completed turns move to an on-disk archive, limiting memory growth in long sessions. On a simulated 21-day workload memory on day 21 fell from 370.5 MB to 193.5 MB."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "macOS で失われていた JIT エンタイトルメントを復元し(2.16.1)、p95 再描画時間が 276.9 ms から 35.4 ms に。2.25.0 ではキー入力が p95 で 2.32 ms。",
+    "en": "Restoring the JIT entitlement lost on macOS (2.16.1) cut p95 repaint time from 276.9 ms to 35.4 ms; 2.25.0 shows keypresses at 2.32 ms p95."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "配布サイズと起動時間も短縮(macOS の現行 DMG は 358.2 MB、起動は中央値 0.414 秒)。起動時間の比較は異なるビルド同士の値。",
+    "en": "Download size and startup also dropped (current macOS DMG 358.2 MB, median startup 0.414 seconds); the startup comparison is across different builds."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "会話のアーカイブがディスクに保存されるため、保存場所と扱いを確認するとよい可能性がある(記事に記載なし)。",
+    "en": "Conversation archives are written to disk, so it may be worth checking where and how they are kept (not stated in the post)."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "watched the `kiro-cli` Bun process reach about 3 GB during a long-running session"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Memory kept climbing, and typing fell behind after a long response."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Memory needed to stop climbing after hours or days of work"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "older completed turns move to an archive on disk"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "By day 21, memory sat at 193.5 MB instead of 370.5 MB."
+  },
+  {
+   "ref_id": "e21",
+   "quote": "It has been available since [Kiro CLI 2.22.0]"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Restoring the entitlement moved p95 repaint time from 276.9 milliseconds to 35.4 milliseconds"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "a keypress now shows up in 2.32 milliseconds at p95"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "That measurement comes from [Kiro CLI 2.25.0]"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "I kept 15 long-running sessions open together on a 24 GB MacBook Pro"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "I budget 500 MB per session"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "If you want dozens running at once, cloud sessions are the better fit."
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Kiro also runs in CI/CD environments, pull-request reviews, and other automations."
+  },
+  {
+   "ref_id": "e36",
+   "quote": "The current macOS universal DMG is 358.2 MB to download and 654.6 MB installed."
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Its download went from about 674 MB to 154.5 MB"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "We also found the CLI reading and hashing two roughly 1.55 GB executable files during startup."
+  },
+  {
+   "ref_id": "e43",
+   "quote": "median warm startup went from 6.785 seconds to 0.414 seconds"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "The two numbers come from different builds"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "let you start typing while the rest loads in the background"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "[install or update Kiro CLI]"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "長時間セッションでメモリが増え続ける問題に対し、直近のターンだけをメモリに保持し、完了済みの古いターンをディスク上のアーカイブへ移すようにした。タスクが終わったサブエージェントは状態を残さない。`/transcript` と `/rewind` は必要時にアーカイブを読むため、会話全体は保たれる。Kiro CLI 2.22.0 以降で利用できる。",
+     "en": "To stop memory from climbing in long sessions, only recent turns stay in memory while older completed turns move to an archive on disk, and subagents with finished tasks leave no state behind. `/transcript` and `/rewind` read the archive when needed, so the whole conversation is kept. Available since Kiro CLI 2.22.0."
+    },
+    "evidence_refs": [
+     "e12",
+     "e13",
+     "e17",
+     "e19",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "21 日分の利用を模した負荷では、21 日目のメモリが 370.5 MB から 193.5 MB になり、直近 1 週間の増加(1 日約 10 MB)が横ばいになった。28 日分、672 ターン、10,752 回のサブエージェント呼び出しの負荷では最大 270.0 MB、終了時 174.9 MB だった。3 GB の例は一例であり、すべてのセッションで見られる比率ではない。",
+     "en": "In a workload simulating 21 days of use, memory on day 21 fell from 370.5 MB to 193.5 MB and the growth of about 10 MB a day over the last week went flat. A heavier four-week run with 672 turns and 10,752 subagent calls peaked at 270.0 MB and ended at 174.9 MB. The 3 GB case is one example, not a ratio to expect in every session."
+    },
+    "evidence_refs": [
+     "e20",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS の署名処理が埋め込み Bun ランタイムから JIT エンタイトルメントを取り除いていたため JavaScript が大幅に遅くなっていた。同じ 1,118 行の応答に対し 20 回のキー入力を行う比較で、エンタイトルメントの復元により p95 の再描画時間は 276.9 ms から 35.4 ms(約 7.8 倍高速)になった。この修正は Kiro CLI 2.16.1 で出荷された。",
+     "en": "A macOS signing step had stripped the JIT entitlement from the embedded Bun runtime, making JavaScript far slower. In a comparison replaying the same 1,118-line response with the same 20 keystrokes, restoring the entitlement cut p95 repaint time from 276.9 ms to 35.4 ms (about 7.8× faster). The fix shipped in Kiro CLI 2.16.1."
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "キー入力ごとの処理をさらに減らし、1,118 行の履歴が表示された状態でキー入力が画面に現れるまでの p95 が 2.32 ms(10 回の中央値、各回 2.30〜2.55 ms)になった。この計測は Kiro CLI 2.25.0 のもの。",
+     "en": "Per-keystroke work was cut further: with 1,118 lines of history on screen a keypress appears in 2.32 ms at p95 (median of 10 runs, each between 2.30 and 2.55 ms). This measurement is from Kiro CLI 2.25.0."
+    },
+    "evidence_refs": [
+     "e26",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "配布サイズが小さくなった。現行の macOS ユニバーサル DMG はダウンロード 358.2 MB、インストール後 654.6 MB(従来の記録は約 960 MB と約 1.8 GB)。Linux ARM64 はダウンロードが約 674 MB から 154.5 MB になった。従来の正確なサイズは残っておらず、割合は丸めた数値に基づく。",
+     "en": "Download size shrank. The current macOS universal DMG is 358.2 MB to download and 654.6 MB installed (earlier recorded as about 960 MB and about 1.8 GB). On Linux ARM64 the download fell from about 674 MB to 154.5 MB. Exact old sizes were not kept, so the percentages use rounded numbers."
+    },
+    "evidence_refs": [
+     "e36",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "起動時間が短くなった。起動から入力可能になるまでの暖機時の中央値は 6.785 秒から 0.414 秒。以前の値には、約 1.55 GB の実行ファイル 2 つを起動時に読み込んでハッシュ化する 5.77 秒の処理が含まれており、その除去が改善の一部。残りの読み込みをバックグラウンドで行い、先に入力できるようにもした。2 つの値は異なるビルドのもの。",
+     "en": "Startup got faster. The median warm time from launch to being able to type went from 6.785 seconds to 0.414 seconds. The earlier figure included a 5.77-second step that read and hashed two roughly 1.55 GB executables at startup, and removing it is part of the gain. Typing is also possible while the rest loads in the background. The two numbers come from different builds."
+    },
+    "evidence_refs": [
+     "e39",
+     "e43",
+     "e44",
+     "e46"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この記事は Kiro CLI の性能改善を述べるもので、AWS のサービスや利用者の AWS 環境への影響は述べていない。CI/CD での利用に触れているが、AWS のサービス名は挙がっていない。",
+     "en": "The post covers Kiro CLI performance and states no effect on AWS services or on the user's AWS environment. It mentions CI/CD use but names no AWS service."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "著者は 24 GB の MacBook Pro で 15 個の長時間セッションを、再起動なしに同時に開いたままにできたと述べる。ただしこれは著者の日常利用での数であり、保証ではない。多数のセッションを同時に動かしたい場合は、クラウドセッションのほうが向くとしている。",
+     "en": "The author kept 15 long-running sessions open on a 24 GB MacBook Pro without restarting them, a count from their own daily use and not a guarantee. For dozens of sessions at once the post says cloud sessions are the better fit."
+    },
+    "evidence_refs": [
+     "e30",
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は CI/CD 環境、プル リクエストのレビュー、その他の自動化でも動作する。ダウンロードが小さくなると、有用な作業が始まるまでの待ち時間が短くなるという説明。",
+     "en": "Kiro also runs in CI/CD environments, pull-request reviews and other automations, and the post says a smaller download shortens the wait before useful work begins."
+    },
+    "evidence_refs": [
+     "e35"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式の案内は、Kiro CLI のインストールまたは更新の手順(公式ドキュメント)に従うこと。個別の設定や操作は示されていない。",
+     "en": "The official pointer is to follow the install or update instructions in the Kiro CLI documentation. No separate setting or action is given."
+    },
+    "evidence_refs": [
+     "e49"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "メモリの修正を得るには、Kiro CLI 2.22.0 以降へ更新する必要があると考えられる。入力遅延の修正は 2.16.1 で出荷されたため、それ以降のバージョンに含まれる可能性が高い。",
+     "en": "To get the memory fix, you probably need to update to Kiro CLI 2.22.0 or later. The typing fix shipped in 2.16.1, so it is likely included in later versions."
+    },
+    "evidence_refs": [
+     "e21",
+     "e24"
+    ],
+    "basis": "Basis: e21 says the memory work is available since Kiro CLI 2.22.0 and e24 says the typing fix shipped in 2.16.1. Premise: version numbers increase and the fixes were not reverted later. Reasoning: updating yields both. Scope: Kiro CLI users only. Unverified: the post does not say whether later versions keep the fixes.",
+    "basis_i18n": {
+     "ja": "根拠: e21 はメモリ対策が Kiro CLI 2.22.0 以降で利用できると述べ、e24 は入力遅延の修正が 2.16.1 で出荷されたと述べる。前提: バージョン番号は単調に増え、修正が後のリリースで取り消されていない。推論: 更新すれば両方を得られる。適用範囲: Kiro CLI の利用者のみ。未確認: 後続バージョンで修正が維持されているかは記事に書かれていない。",
+     "en": "Basis: e21 says the memory work is available since Kiro CLI 2.22.0 and e24 says the typing fix shipped in 2.16.1. Premise: version numbers increase and the fixes were not reverted later. Reasoning: updating yields both. Scope: Kiro CLI users only. Unverified: the post does not say whether later versions keep the fixes."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリ増加の抑制は Kiro CLI 2.22.0 以降、入力遅延の修正は 2.16.1、キー入力 2.32 ms の計測は 2.25.0 の結果。それより前のバージョンにはこれらの改善が含まれない可能性がある。",
+     "en": "The memory change applies since Kiro CLI 2.22.0, the typing fix to 2.16.1, and the 2.32 ms keypress measurement to 2.25.0. Earlier versions may not include these improvements."
+    },
+    "evidence_refs": [
+     "e21",
+     "e24",
+     "e27"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "数値は条件付きで読む必要がある。メモリの比較は 21 日間を模した負荷、入力遅延の比較は同一応答と同一キー入力、起動時間は 10 回と 20 回の起動の比較で、起動時間は異なるビルド同士の値。野外で見られた約 3 GB と制御された最大 270 MB の実験は異なる設定である。",
+     "en": "The numbers need qualifying. Memory is compared on a simulated 21-day workload, typing on an identical response and keystrokes, and startup across 10 and 20 launches on different builds. The field observation of about 3 GB and the controlled 270 MB peak used different setups."
+    },
+    "evidence_refs": [
+     "e20",
+     "e21",
+     "e44"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "1 セッションあたり 500 MB という数値は、著者が計画のために設定した余裕で、測定値ではない(CLI 300 MB とエージェントサーバー 200 MB の合計)。",
+     "en": "The 500 MB per session figure is a planning allowance the author set (300 MB for the CLI plus 200 MB for the agent server), not a measured value."
+    },
+    "evidence_refs": [
+     "e32"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/transcript` と `/rewind` は、アーカイブに移した古いターンも引き続き読めるため、従来どおり使える。",
+     "en": "`/transcript` and `/rewind` keep working because they read the archived older turns when needed."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "古い完了済みターンがディスク上のアーカイブに保存されるため、会話内容がディスクに残る場所と扱いを確認する必要が生じる可能性がある。",
+     "en": "Because older completed turns are stored in an archive on disk, you may want to check where conversation content is kept on disk and how it is handled."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "basis": "Basis: e19 says older completed turns move to an archive on disk. Premise: conversations can hold sensitive data. Reasoning: content that was only in memory may now also exist on disk. Scope: users running long sessions. Unverified: storage location, encryption and deletion timing are not stated.",
+    "basis_i18n": {
+     "ja": "根拠: e19 は完了済みの古いターンがディスク上のアーカイブに移ると述べる。前提: 会話に機密情報が含まれる場合がある。推論: メモリ上だけだった内容がディスクにも存在する可能性がある。適用範囲: 長時間セッションを使う利用者。未確認: 保存場所、暗号化、削除のタイミングは記事に書かれていない。",
+     "en": "Basis: e19 says older completed turns move to an archive on disk. Premise: conversations can hold sensitive data. Reasoning: content that was only in memory may now also exist on disk. Scope: users running long sessions. Unverified: storage location, encryption and deletion timing are not stated."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "改善した配布サイズと起動時間が含まれる Kiro CLI のバージョンは、記事では示されていない。メモリは 2.22.0 以降、入力遅延は 2.16.1 と 2.25.0 のみが明記されている。",
+     "en": "The post does not say in which Kiro CLI version the download-size and startup improvements shipped. Only the memory change (2.22.0), the typing fix (2.16.1) and the keypress measurement (2.25.0) are tied to versions."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Windows と Linux x86 での数値、およびアーカイブの保存場所は記事に書かれていない。",
+     "en": "Figures for Windows and Linux x86, and the archive storage location, are not given."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、製品区分、カテゴリ、正規 URL といった記事のメタデータで、技術的な内容を含まない。",
+    "en": "Publication date, author, product tag, category and canonical URL are article metadata with no technical content."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7",
+    "u8",
+    "u9",
+    "u12",
+    "u14",
+    "u21",
+    "u27",
+    "u38",
+    "u40",
+    "u46",
+    "u48"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "著者の体験談、導入、場面転換、締めの文で、後段で数値付きで述べられる内容を繰り返すだけであり、独立した変更点や条件を含まない。",
+    "en": "Personal narrative, openings, transitions and closing remarks that restate what the numbered sections cover; they contain no separate change or condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u23",
+    "u29",
+    "u36",
+    "u43"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "グラフ画像の代替テキストで、本文の数値を繰り返す。起動時間のグラフには計測環境(macOS 26.6.2、Apple M5 Pro、48 GB RAM)が書かれているが、本文の主張に影響しない。",
+    "en": "Alt text for charts that repeat the figures in the body. The startup chart adds the test machine (macOS 26.6.2, Apple M5 Pro, 48 GB RAM), which does not change any claim."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "ja": "全チャンクを通して1つの分析にまとめた。",
+    "en": "All chunks were analyzed and merged in one integration pass."
+   }
+  }
+ }
+}

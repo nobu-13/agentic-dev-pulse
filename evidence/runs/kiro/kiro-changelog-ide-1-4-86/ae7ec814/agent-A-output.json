@@ -1,0 +1,476 @@
+{
+ "title": {
+  "ja": "Kiro IDE 1.4.86: Workflow タブと Steering 警告を追加し、IAM Identity Center の早期サインアウトとサブエージェントの file-scheme リソースの扱いを修正",
+  "en": "Kiro IDE 1.4.86: Workflow tab and Steering warnings added, fixes for early IAM Identity Center sign-out and sub-agent file-scheme resources"
+ },
+ "summary": {
+  "ja": "1.4.86 は、ワークフロー実行を専用の Workflow タブで開く機能と、Kiro が十分に使えなかった Steering ドキュメントを警告アイコンで示す機能を追加します。IAM Identity Center のセッションが最大期間に達したとき早期にサインアウトされる問題が修正され、再サインインするとサインインしたままになります。カスタムエージェントをサブエージェントとして実行すると、親エージェントの `file`-scheme リソースの代わりに自身のものを読み込みます。自身が宣言していない場合は親のものを引き継ぎます。Agent Focus、ログビュー、ネットワーク切断時の待機時間なども修正されています。",
+  "en": "Version 1.4.86 adds a Workflow tab for opening a workflow run and marks steering documents Kiro could not fully use with a warning icon. It fixes early sign-out when an IAM Identity Center session reaches its maximum duration, so signing in again at the end of a session now keeps you signed in. A custom agent run as a sub-agent now loads its own `file`-scheme resources instead of the parent agent's, and still inherits the parent's when it declares none. Agent Focus, log views and the wait before a network error also change."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "IAM Identity Center のセッションが最大期間に達しても、早期にサインアウトされなくなりました。セッション終了時に再サインインすると、サインインしたままになります。",
+    "en": "Kiro no longer signs you out early when an IAM Identity Center session reaches its maximum duration. When you sign in again at the end of a session, you now stay signed in."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サブエージェントとして動くカスタムエージェントは、親の `file`-scheme リソースの代わりに自身の `file`-scheme リソースを読み込みます。自身が宣言していなければ、親のものを引き継ぎます。",
+    "en": "A custom agent run as a sub-agent loads its own `file`-scheme resources in place of the parent's. A sub-agent that declares none still inherits the parent's."
+   },
+   "claim_ids": [
+    "specific-changes-9"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ワークフロー実行は、ステップツリーと選択したステップのトランスクリプトを並べた Workflow タブで開けます(Workflows が有効な場合)。",
+    "en": "With Workflows turned on, a workflow run opens in a Workflow tab with its step tree beside the selected step's transcript."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Agent Steering ビューは、Kiro が十分に使えなかった Steering ドキュメントに警告アイコンと問題数を表示します。",
+    "en": "The Agent Steering view marks a steering document Kiro could not fully use with a warning icon and a problem count."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ネットワークが切れたとき、Kiro はエラーを報告する前に、接続の復帰をより長く待ちます。",
+    "en": "When the network drops as a request is sent, Kiro now waits longer for the connection to return before reporting a network error."
+   },
+   "claim_ids": [
+    "specific-changes-11"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows を有効にしている場合、チャットの実行カードで「Open run」を選ぶと、実行が Workflow タブで開きます。ステップツリーが選択ステップのトランスクリプトの横に並び、ヘッダーに Pause、Resume、Stop があります。",
+     "en": "With Workflows turned on, selecting \"Open run\" on a run's card in chat opens the run in a Workflow tab, with the step tree beside the selected step's transcript and Pause, Resume and Stop in the header."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "About ダイアログに、ビルド日の下に Kiro Agent のバージョンが表示されます。",
+     "en": "The About dialog now lists the Kiro Agent version below the build date."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus で実行したままにしたプロジェクトを IDE から開くと、そのプロジェクトが表示されます。再度開いた後にウィンドウを閉じると、セッションを終了せず「Run in Background」が提示されます。",
+     "en": "A project left running in Agent Focus now appears when you open it from the IDE, and after you reopen it, closing its window offers \"Run in Background\" instead of ending its sessions."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro が Agent Focus で起動する設定のとき、エディタのウィンドウで開いたままにしたプロジェクトも、バックグラウンドで再度開きます。エディタで起動する場合の動作は変わりません。",
+     "en": "When Kiro is set to start in Agent Focus, it also reopens, in the background, the projects you left open in editor windows. Starting in the editor is unchanged."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM Identity Center のセッションが最大期間に達しても、早期にサインアウトされなくなりました。セッション終了時に再度サインインすると、サインインしたままになります。",
+     "en": "Kiro no longer signs you out early when an IAM Identity Center session reaches its maximum duration, and when you sign in again at the end of a session you now stay signed in."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Steering ビューは、Kiro が十分に使えなかった Steering ドキュメントに警告アイコンと問題数を表示します。ポインターを重ねると各問題と対処方法が見られます。",
+     "en": "The Agent Steering view marks a steering document Kiro could not fully use with a warning icon and a problem count, and hovering over it shows each problem and how to fix it."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組織が管理するサインインでは、Kiro が組織の設定を読み込み中または再試行中の間、MCP パネルは「組織が MCP を無効にした」と表示しなくなりました。組織が実際に MCP を無効にしている場合は、引き続きそう表示されます。",
+     "en": "For a sign-in managed by your organization, the MCP panel no longer says your organization disabled MCP while Kiro is still loading or retrying the organization's settings. When the organization has disabled MCP, the panel still says so."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Logs と Kiro - MCP Logs のビューは、エージェントのログフォルダが削除された後も更新され続けます。Windows では、ログファイルが増えても空のままになることがなくなりました。",
+     "en": "The Kiro Logs and Kiro - MCP Logs views keep updating after the agent's log folder is deleted, and on Windows they no longer stay empty while the log file grows."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブエージェントとして実行するカスタムエージェントは、親エージェントの `file`-scheme リソースの代わりに、自身の `file`-scheme リソースを読み込みます。自身が `file`-scheme リソースを宣言していないサブエージェントは、これまでどおり親の `file`-scheme リソースを引き継ぎます。",
+     "en": "A custom agent run as a sub-agent now loads its own `file`-scheme resources in place of the parent agent's `file`-scheme resources, and a sub-agent that declares none still inherits the parent agent's `file`-scheme resources."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "そのほか、エージェントがワークスペース外で編集したファイルで、View changes と View diff が空の「No Changed Files」タブを開かなくなりました。また、ワークフローの更新や別チャットからのメッセージが Kiro の作業開始と重なっても、プロンプトが失われなくなりました。",
+     "en": "Also fixed: View changes and View diff no longer open an empty \"No Changed Files\" tab for a file the agent edited outside your workspace folders, and your prompt is no longer lost when a workflow update or a message from another chat arrives just as Kiro starts working on it."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リクエスト送信時にネットワークが切れたとき、Kiro はネットワークエラーを報告する前に、接続が戻るのをより長く待ちます。待ち時間の長さは記載がありません。",
+     "en": "When your network drops as Kiro sends a request, Kiro now waits longer for the connection to return before reporting a network error. The entry does not state how long."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "text": {
+     "ja": "IAM Identity Center でサインインしている場合、セッションが最大期間に達したとき、以前は早期にサインアウトされることがありました。この版では、セッション終了時に再度サインインすると、サインインしたままになります。公式は、対象のセッション期間や IAM Identity Center 側の設定には触れていません。",
+     "en": "If you sign in through IAM Identity Center, an earlier version could sign you out early when the session reached its maximum duration. In this version, signing in again at the end of a session keeps you signed in. The entry says nothing about the session length or IAM Identity Center settings involved."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "カスタムエージェントを使うチームでは、サブエージェントごとに `file`-scheme リソースを宣言して、親エージェントのリソースとは別の資料を渡す構成が考えられます。",
+     "en": "Teams that use custom agents can give a sub-agent its own `file`-scheme resources, separate from the parent agent's resources."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "basis": "This follows from the sub-agent loading its own resources. The entry gives no real usage example.",
+    "basis_i18n": {
+     "ja": "サブエージェントが自身のリソースを読み込むという記載からの推論です。実際の運用例は記載がありません。",
+     "en": "This follows from the sub-agent loading its own resources. The entry gives no real usage example."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフロー実行を Workflow タブで開くには、Workflows を有効にして、チャットの実行カードで「Open run」を選びます。",
+     "en": "To open a workflow run in the Workflow tab, turn on Workflows and select \"Open run\" on the run's card in chat."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Steering ドキュメントの警告は、Agent Steering ビューの警告アイコンにポインターを重ねると、各問題と修正方法が表示されます。",
+     "en": "To see why a steering document shows a warning, hover over its warning icon in the Agent Steering view for each problem and how to fix it."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "サブエージェントとして使うカスタムエージェントで親の `file`-scheme リソースも読み込ませたい場合は、親のリソースを自身の定義に含めるか、自身のリソースを宣言しないことが考えられます。公式はこの方法を述べておらず、方法は未確認です。",
+     "en": "If a custom agent used as a sub-agent must also load the parent's `file`-scheme resources, a possible approach is to include them in its own definition or to declare none. The entry does not describe this, so the method is unconfirmed."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "basis": "This follows from the stated rules: inherit the parent's when none is declared, and use its own in place of the parent's when declared.",
+    "basis_i18n": {
+     "ja": "「自身が宣言していなければ親のものを引き継ぐ」「宣言していれば自身のものに置き換わる」という記載からの推論です。",
+     "en": "This follows from the stated rules: inherit the parent's when none is declared, and use its own in place of the parent's when declared."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflow タブは、Workflows を有効にしている場合に使えます。",
+     "en": "The Workflow tab applies when Workflows is turned on."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM Identity Center の早期サインアウトの修正は、セッションが最大期間に達した場合に関係します。",
+     "en": "The early sign-out fix concerns an IAM Identity Center session that reaches its maximum duration."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`file`-scheme リソースの変更は、サブエージェントとして実行するカスタムエージェントだけが対象です。",
+     "en": "The `file`-scheme resource change applies only to a custom agent run as a sub-agent."
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus で起動する設定のときだけ、エディタで開いたままのプロジェクトがバックグラウンドで再度開きます。エディタで起動する場合は変わりません。",
+     "en": "Projects left open in editor windows are reopened in the background only when Kiro is set to start in Agent Focus. Starting in the editor is unchanged."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組織が MCP を無効にしている場合は、MCP パネルは引き続きその旨を表示します。",
+     "en": "When your organization has disabled MCP, the MCP panel still says so."
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "サブエージェントとして使うカスタムエージェントが自身の `file`-scheme リソースを宣言していて、親のリソースにも依存していた場合は、この版から親のリソースが読み込まれず、動作が変わる可能性があります。",
+     "en": "A custom agent used as a sub-agent that declares its own `file`-scheme resources and also relied on the parent's may behave differently from this version, because the parent's resources are no longer loaded."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "basis": "This reasons from the stated replacement to a setup that assumed both were loaded. The entry does not say whether such setups exist.",
+    "basis_i18n": {
+     "ja": "「自身のものを親のものの代わりに読み込む」という記載から、両方が読み込まれる前提だった構成を推論しています。そのような構成の有無は記載がありません。",
+     "en": "This reasons from the stated replacement to a setup that assumed both were loaded. The entry does not say whether such setups exist."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM Identity Center のセッションが最大期間に達したときのサインアウトに関する修正です。公式は、認証情報の扱いや保護範囲の変更を述べていません。",
+     "en": "This is a fix to sign-out behavior when an IAM Identity Center session reaches its maximum duration. The entry does not describe a change to credential handling or protections."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "サブエージェントが読み込む `file`-scheme リソースの切り替えが、権限や機密情報の範囲に与える影響は、記載がありません。",
+     "en": "The entry does not say how switching the sub-agent's `file`-scheme resources affects permissions or the scope of sensitive information."
+    },
+    "evidence_refs": [],
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "ネットワーク切断時の待機時間の具体的な長さは、記載がありません。",
+     "en": "The entry does not state how long Kiro now waits when the network drops."
+    },
+    "evidence_refs": [],
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-4-86",
+ "input_sha256": "4a691a1233dfb38a472b6dae1826a345beab12a5c496f574bb8db91a946e43ed",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e29698f9a2a2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "The run opens in a Workflow tab with the step tree beside the selected step's transcript"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "now lists the Kiro Agent version below the build date"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "closing its window offers Run in Background instead of ending its sessions"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "it now also reopens, in the background, the projects you left open"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "no longer signs you out early when an IAM Identity Center session reaches its maximum duration"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "marks a steering document Kiro could not fully use with a warning icon and a problem count"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "the MCP panel no longer says your organization disabled MCP while Kiro is still loading"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "keep updating after the agent's log folder is deleted"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "no longer open an empty No Changed Files tab"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Your prompt is no longer lost"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "A custom agent run as a sub-agent now loads its own"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Kiro now waits longer for the connection to return before reporting a network error"
+  }
+ ],
+ "references": [],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリース情報の行(製品、バージョン、公開日、正規URL)であり、利用者の挙動を変える内容ではないため。",
+    "en": "These lines carry release metadata (product, version, date, canonical address) and describe no behavior a user would act on."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "冒頭の要約文で、後続の各項目を言い換えて並べただけで、別の変更を含まないため。",
+    "en": "The opening sentence only paraphrases the items listed below it and adds no separate change."
+   }
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

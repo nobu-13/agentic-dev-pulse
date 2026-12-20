@@ -1,0 +1,540 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-19",
+ "input_sha256": "8b5b3ea9488737d0dd1fe1e908ea68748f6a468f04271cdbb5d075622e557a91",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.19.0: Automatic recovery from stalled streams and spec review mouse support",
+  "ja": "Kiro CLI 2.19.0: 停止したストリームからの自動回復と spec レビューのマウス対応"
+ },
+ "summary": {
+  "ja": "バージョン 2.19.0 では、spec レビュー画面がマウスに対応し、停止または失敗したストリームからターンが回復するようになりました。アイドルウォッチドッグは無音が 60 秒続くと警告して 300 で取り消し、スロットリング、5xx エラー、接続断はバックオフ付きで再試行され、ストリーミング応答には既定で 60 分のタイムアウトがあります。`api.streamIdleSoftTimeout`、`api.streamIdleHardTimeout`、`api.timeout` で調整できます。パッチ 2.19.2 では、サブエージェントが親セッションの `/tools trust-all` を継承し、V3 の Windows の `cmd` の解析がフェイルクローズになりました。",
+  "en": "Version 2.19.0 adds mouse support to the spec review screen and makes turns recover from stalled or failed streams: an idle watchdog warns after 60 seconds of silence and cancels at 300, throttling, 5xx errors and connection drops are retried with backoff, and streaming responses get a 60-minute timeout by default, tunable with `api.streamIdleSoftTimeout`, `api.streamIdleHardTimeout` and `api.timeout`. Patch 2.19.2 makes subagents inherit `/tools trust-all` from the parent session and makes V3 Windows `cmd` parsing fail closed."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ターンは停止したストリームから回復します。アイドルウォッチドッグは 60 秒で警告し 300 で取り消し、失敗はバックオフ付きで再試行され、ストリーミングの既定のタイムアウトは 60 分です。",
+    "en": "Turns recover from stalled streams: an idle watchdog warns after 60 seconds and cancels at 300, failures are retried with backoff, and the default streaming timeout is 60 minutes."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サブエージェントは承認を求める代わりに、親セッションの `/tools trust-all` を継承します(パッチ 2.19.2)。",
+    "en": "Subagents inherit `/tools trust-all` from the parent session instead of prompting for approvals (patch 2.19.2)."
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の Windows の `cmd` コマンドの解析はフェイルクローズで、引用符でエスケープされた2つ目のコマンドは承認を回避できません(パッチ 2.19.2)。",
+    "en": "V3 Windows `cmd` command parsing fails closed, so a quote-escaped second command cannot skip approval (patch 2.19.2)."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "認識されないスラッシュコマンドはモデルに送られず拒否されるようになり、V3 の spec モードは明示的な選択が必要です。",
+    "en": "Unrecognized slash commands are now refused instead of being sent to the model, and V3 spec mode needs explicit selection."
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "非対話モードでは、`--output-format stream-json` が実行イベントを JSON Lines として標準出力へ出力します。",
+    "en": "In non-interactive mode, `--output-format stream-json` emits run events as JSON Lines on stdout."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "how-to-use-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "and a 60-minute streaming timeout mean a dropped connection or a throttled request no longer hangs or ends your turn"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Press `m` to toggle mouse support on or off"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "warns after 60 seconds of silence and cancels at 300"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "right away if read-only, otherwise when the turn ends"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "configurable via `api.subagentTimeout` (default 3600 seconds)"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "protocol revision 2026-07-28"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "trigger automatic compaction instead of retry loops"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "refreshes the token and retries instead of ending the turn"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Ctrl+C during a goal cancels the goal instead of exiting the CLI"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Unrecognized slash commands are refused"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "are no longer auto-injected by glob match"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "no longer request default OAuth scopes"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "match directory roots correctly"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "`--output-format stream-json` emits run events as JSON Lines on stdout"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "authenticate servers that provide their setup details by URL"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "offers to automatically upgrade agent configs to the V3 format"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "now requires explicit selection instead of being inferred from prompt phrasing"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "Subagents now inherit `/tools trust-all` from the parent session"
+  },
+  {
+   "ref_id": "e58",
+   "quote": "works with servers that require a registered callback URL"
+  },
+  {
+   "ref_id": "e64",
+   "quote": "now fails closed, so a quote-escaped second command cannot skip approval"
+  },
+  {
+   "ref_id": "e66",
+   "quote": "respect `.kiroignore`, keeping ignored paths out of results"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "include Always allow only when Kiro can save the decision"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "spec レビュー画面がマウスに対応しました。スクロールでドキュメントを移動し、クリックでカーソルを置けます。`m` キーでマウス対応のオン・オフを切り替えます。",
+     "en": "The spec review screen now supports the mouse: scroll to navigate the document and click to position the cursor. Press `m` to toggle mouse support on or off."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "停止した応答ストリームでターンがハングしなくなりました。アイドルウォッチドッグは無音が 60 秒続くと警告し、300 で取り消します。スロットリング、5xx エラー、接続断はバックオフ付きで自動的に再試行されます。ストリーミング応答には既定で 60 分のタイムアウトも設定されます。調整用の設定として `api.streamIdleSoftTimeout`、`api.streamIdleHardTimeout`、`api.timeout` が挙げられています。",
+     "en": "Turns no longer hang on a stalled response stream: an idle watchdog warns after 60 seconds of silence and cancels at 300, and throttling, 5xx errors and connection drops are retried automatically with backoff. Streaming responses also get a 60-minute timeout by default. The entry names the `api.streamIdleSoftTimeout`, `api.streamIdleHardTimeout` and `api.timeout` settings for tuning."
+    },
+    "evidence_refs": [
+     "e9",
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントの作業中に入力したコマンドは自動的に実行され、読み取り専用ならすぐに、それ以外はターンの終了時に実行されます。サブエージェントはアイドル期限を過ぎるとタイムアウトし、`api.subagentTimeout`(既定は 3600 秒)で設定できます。V3 は、プロトコルリビジョン 2026-07-28 を要求する MCP サーバーに接続できるようになりました。",
+     "en": "Commands entered while the agent is working now run automatically, right away if read-only and otherwise when the turn ends. Subagents time out after an idle deadline, configurable via `api.subagentTimeout` (default 3600 seconds). V3 now connects to MCP servers that require protocol revision 2026-07-28."
+    },
+    "evidence_refs": [
+     "e15",
+     "e17",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正: コンテキストウィンドウの超過は再試行ループではなく自動圧縮を起こし、ターンの途中で認証が失効してもターンを終了せずトークンを更新して再試行し(V2/V3)、ゴール中の Ctrl+C は CLI を終了せずゴールを取り消し、認識されないスラッシュコマンドはチャットとしてモデルに送られず拒否され、`fileMatch` または `manual` の包含設定を持つステアリングファイルは glob の一致では自動注入されなくなりました。",
+     "en": "Fixes: context-window overflows now trigger automatic compaction instead of retry loops; a mid-turn authentication expiry refreshes the token and retries instead of ending the turn (V2/V3); Ctrl+C during a goal cancels the goal instead of exiting the CLI; unrecognized slash commands are refused instead of being sent to the model as chat; and steering files with `fileMatch` or `manual` inclusion are no longer auto-injected by glob match."
+    },
+    "evidence_refs": [
+     "e20",
+     "e21",
+     "e24",
+     "e25",
+     "e31"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "レジストリの MCP サーバーは既定の OAuth スコープを要求しなくなり、Atlassian の MCP サーバーとの認証が修正されました。V3 の MCP OAuth は、セットアップ情報を URL で提供するサーバーを認証でき、登録済みのコールバック URL を要求するサーバーでも動作します(パッチ 2.19.2)。",
+     "en": "Registry MCP servers no longer request default OAuth scopes, which fixes authentication with Atlassian MCP servers. In V3, MCP OAuth can authenticate servers that provide their setup details by URL and works with servers that require a registered callback URL (patch 2.19.2)."
+    },
+    "evidence_refs": [
+     "e32",
+     "e45",
+     "e58"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.19.2: 非対話モードでは、`--output-format stream-json` が実行イベントを JSON Lines として標準出力へ出力し、プログラムから利用できます(V2 と V3)。V3 はエージェント設定を V3 形式へ自動でアップグレードするよう提案し、V3 の spec モードはプロンプトの言い回しからの推測ではなく明示的な選択が必要になりました。",
+     "en": "Patch 2.19.2: in non-interactive mode, `--output-format stream-json` emits run events as JSON Lines on stdout for programmatic use (V2 and V3). V3 offers to upgrade agent configs to the V3 format automatically, and V3 spec mode now requires explicit selection instead of being inferred from prompt phrasing."
+    },
+    "evidence_refs": [
+     "e43",
+     "e46",
+     "e47"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.19.1 では、V3 のファイル検索が `.kiroignore` に従い、無視されるパスが結果に含まれなくなり、シェルの承認の選択肢に Always allow が含まれるのは Kiro が判断を保存できる場合のみになりました。",
+     "en": "Patch 2.19.1 makes V3 file searches respect `.kiroignore` so ignored paths stay out of results, and shows shell approval choices that include Always allow only when Kiro can save the decision."
+    },
+    "evidence_refs": [
+     "e66",
+     "e69"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このリリースのエントリには AWS サービスへの言及がなく、AWS 固有の影響は判断できません。",
+     "en": "The entry names no AWS service in this release, so an AWS-specific effect cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "自動再試行、アイドルウォッチドッグ、コンテキスト超過時の自動圧縮は、長時間の無人実行を手動の介入なしに完了させる助けになる可能性があります。",
+     "en": "Automatic retries, the idle watchdog and the auto-compaction on context overflow may help long unattended runs finish without manual intervention."
+    },
+    "evidence_refs": [
+     "e9",
+     "e20"
+    ],
+    "basis": "The entry says dropped connections, throttling and context overflows no longer hang or end the turn. How often unattended runs fail today and how much this reduces it are not stated.",
+    "basis_i18n": {
+     "ja": "エントリは、接続断、スロットリング、コンテキスト超過でターンがハングしたり終了したりしなくなると述べています。無人実行が現在どの程度失敗するか、またこの変更でどれだけ減るかは記載されていません。",
+     "en": "The entry says dropped connections, throttling and context overflows no longer hang or end the turn. How often unattended runs fail today and how much this reduces it are not stated."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ストリーム回復を調整するには `api.streamIdleSoftTimeout`、`api.streamIdleHardTimeout`、`api.timeout` の設定を使い、サブエージェントには `api.subagentTimeout` を使います。",
+     "en": "To tune stream recovery, use the `api.streamIdleSoftTimeout`, `api.streamIdleHardTimeout` and `api.timeout` settings; for subagents use `api.subagentTimeout`."
+    },
+    "evidence_refs": [
+     "e13",
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スクリプトからは、非対話モードで `--output-format stream-json` を指定して Kiro CLI を実行し、標準出力から JSON Lines の実行イベントを読み取ります。",
+     "en": "For scripts, run Kiro CLI in non-interactive mode with `--output-format stream-json` to read run events as JSON Lines on stdout."
+    },
+    "evidence_refs": [
+     "e43"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アイドルウォッチドッグの値と 60 分のタイムアウトは既定値で、3つの `api.*` 設定で調整できます。サブエージェントのアイドルタイムアウトの既定は 3600 秒で、`api.subagentTimeout` で設定します。",
+     "en": "The idle watchdog numbers and the 60-minute timeout are defaults that the three `api.*` settings tune. The subagent idle timeout default is 3600 seconds and is set with `api.subagentTimeout`."
+    },
+    "evidence_refs": [
+     "e13",
+     "e17"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`fileMatch` または `manual` の包含設定を持つステアリングファイルは、glob が一致しても自動的には注入されなくなりました。",
+     "en": "Steering files with `fileMatch` or `manual` inclusion are no longer injected automatically when a glob matches."
+    },
+    "evidence_refs": [
+     "e31"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存のワークフローが前提にしている可能性のある動作が変わりました。認識されないスラッシュコマンドはチャットとしてモデルに送られず拒否され、V3 の spec モードは明示的に選択する必要があります。",
+     "en": "Behavior that existing workflows may rely on changed: unrecognized slash commands are refused instead of being sent to the model as chat, and V3 spec mode must be selected explicitly."
+    },
+    "evidence_refs": [
+     "e25",
+     "e47"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.19.2 では、V3 の Windows の `cmd` コマンドの解析がフェイルクローズになり、引用符でエスケープされた2つ目のコマンドが承認を回避できなくなりました。",
+     "en": "In patch 2.19.2, V3 Windows `cmd` command parsing now fails closed, so a quote-escaped second command cannot skip approval."
+    },
+    "evidence_refs": [
+     "e64"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.19.2 では、サブエージェントが承認を求める代わりに親セッションの `/tools trust-all` を継承します。`/tools trust-all` を使う場合、その信頼がサブエージェントにも及ぶようになった点に注意が必要です。",
+     "en": "In patch 2.19.2, subagents inherit `/tools trust-all` from the parent session instead of prompting for approvals. Anyone who uses `/tools trust-all` should know that this trust now extends to subagents."
+    },
+    "evidence_refs": [
+     "e48"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.19.1 以降、V3 のファイル検索は `.kiroignore` に従い、V3 のファイルシステム権限ルールはディレクトリのルートに正しく一致します。",
+     "en": "V3 file searches respect `.kiroignore` since patch 2.19.1, and V3 filesystem permission rules match directory roots correctly."
+    },
+    "evidence_refs": [
+     "e66",
+     "e36"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "ハードなアイドル取り消しの値 300 の単位(`60 seconds` の後に続く値)や、2つのしきい値をそれぞれどの `api.*` 設定が制御するかは、エントリに記載がありません。",
+     "en": "The entry does not state the unit of the value 300 for the hard idle cancel (it follows `60 seconds`), nor which `api.*` setting controls which of the two thresholds."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These header lines only state the product, version number, release date, latest patch date and canonical address of the entry. They carry no behavior change for users.",
+    "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、最新パッチの日付、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u14",
+    "u20",
+    "u21",
+    "u24",
+    "u25",
+    "u26",
+    "u27",
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These items cover tools that fail at once instead of lingering, `/goal` retries on transient errors, auth refresh and session commands after Kiro CLI updates itself, the visible active tool during subagent approval, a voice-helper error label, `/context clear` entries reappearing, re-attaching a removed resource and cancelled hooks affecting later runs. Each corrects one narrow edge case with no setting or migration step.",
+    "ja": "これらの項目は、利用できないツールを即座に失敗させる変更、`/goal` の一時的なエラーでの再試行、Kiro CLI の自己更新後の認証更新とセッションコマンド、サブエージェントの承認待ち中に表示されるアクティブなツール、音声ヘルパーのエラー表示、`/context clear` の項目が再び現れる問題、削除したリソースの再接続、取り消したフックが後の実行に影響する問題を扱います。いずれも限定的な不具合の修正で、設定や移行手順はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u31",
+    "u32",
+    "u33",
+    "u35",
+    "u37",
+    "u38"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These items concern stray characters after exit, how long V3 confirmation and error messages stay visible, `/model` falling back to the active model, JSON agent profiles accepting `null` for optional string fields, steering docs and slash commands carrying over between sessions, and an empty model list right after startup. They correct display or session-state edge cases with no setting or migration step.",
+    "ja": "これらの項目は、終了後にシェルへ残る余分な文字、V3 の確認メッセージとエラーメッセージの表示時間、利用できないモデルを選んだ場合の `/model` の動作、任意の文字列フィールドに `null` を受け付ける JSON のエージェントプロファイル、セッション間で引き継がれるステアリングドキュメントとスラッシュコマンド、起動直後のモデル一覧が空になる問題を扱います。表示とセッション状態の端のケースの補正で、設定や移行手順はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u36"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "This item makes V3 self-hosted MCP registries stop returning 403 on the catalog fetch. The entry gives no further condition, and it repairs one failure with no setting or migration step.",
+    "ja": "この項目は、V3 のセルフホストの MCP レジストリがカタログ取得時に 403 を返さなくなるようにするものです。エントリはこれ以外の条件を示しておらず、設定や移行手順を伴わない1件の不具合の修正です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u42",
+    "u48",
+    "u49",
+    "u52",
+    "u53",
+    "u55",
+    "u59",
+    "u61"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These patch 2.19.2 items cover images attached from prompt paths in local sessions, command output beside shell error messages, file names and timeout details in tool details, closing code blocks in streamed responses, terminal escape sequences in tool output, a warning for invalid hook matchers, retries after argument type mismatches and explanations for interrupted tool calls. They are display and error-message corrections with no setting or migration step.",
+    "ja": "パッチ 2.19.2 のこれらの項目は、ローカルセッションでのプロンプト内の画像パスからの画像の添付、シェルのエラーメッセージと並ぶコマンド出力、ツールの詳細のファイル名とタイムアウトの詳細、ストリーム応答でのコードブロックの終了、ツール出力内の端末エスケープシーケンス、不正なフックのマッチャーの警告、引数の型の不一致後の再試行、中断されたツール呼び出しの理由の説明に関するものです。表示とエラーメッセージの補正で、設定や移行手順はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u65",
+    "u66",
+    "u68",
+    "u69",
+    "u70",
+    "u71"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These patch 2.19.1 items cover faster V3 startup, retries when a connection closes while sending a request, recovery hints for large non-file tool output, `/knowledge` autocomplete with `rm` as an alias for `remove`, redrawing on tmux earlier than 3.7, and terminal formatting resets on exit. They are performance and terminal-display polish with no setting or migration step.",
+    "ja": "パッチ 2.19.1 のこれらの項目は、V3 の起動の高速化、リクエスト送信中に接続が閉じたときの再試行、ファイル以外のツール出力が大きい場合の回復の提案、`/knowledge` の補完と `remove` の別名としての `rm`、tmux 3.7 より前での再描画、終了時の端末書式のリセットに関するものです。性能と端末表示の改善で、設定や移行手順はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u47"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "This item changes what classic `/usage` shows, adding current usage and its comparison with plan limits. It is a display change only.",
+    "ja": "この項目はクラシックの `/usage` の表示を変えるもので、現在の使用量とプランの上限との比較を追加します。表示のみの変更です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u50",
+    "u51",
+    "u54",
+    "u57",
+    "u58",
+    "u60"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "en": "These patch 2.19.2 items (V3 `grep_search` and `file_search` results without explicit read permissions, include patterns with a path separator, the setting that turns off automatic context compaction, session startup waiting for unavailable MCP servers, MCP tools with structured results, and chats recovering from secure connection failures) were read but no claim was written. Each is a single line without conditions, so applicability and exceptions cannot be stated from the entry.",
+    "ja": "パッチ 2.19.2 のこれらの項目(明示的な読み取り権限のないセッションでの V3 の `grep_search` と `file_search` の結果、パス区切りを含む include パターン、自動コンテキスト圧縮を無効にする設定、利用できない MCP サーバーを待つセッション起動、構造化された結果を返す MCP ツール、安全な接続の失敗からの回復)は読みましたが、主張は書いていません。いずれも条件のない1行の記述で、適用範囲や例外をエントリから述べられないためです。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Each chunk was analyzed and the results were combined in one final pass.",
+    "ja": "各チャンクを分析したうえで、最後に一つの分析へまとめました。"
+   }
+  }
+ }
+}

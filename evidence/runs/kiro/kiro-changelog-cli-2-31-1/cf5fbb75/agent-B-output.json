@@ -1,0 +1,347 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-31-1",
+ "input_sha256": "3f700b170c2d0f14551b2d47e7e88ef130c533736dc66f11ba13dc5d66c98471",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.31.1: Mermaid diagrams render in chat, saved settings apply to V3 headless runs",
+  "ja": "Kiro CLI 2.31.1: チャットで Mermaid 図を描画、保存済み設定を V3 のヘッドレス実行に適用"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.31.1 は、エージェントの返信内のフローチャート、シーケンス図、状態遷移図、ER 図を Mermaid としてターミナルに描画し、未対応の構文ではソースを表示します。V3 の非対話実行は、保存済みのコンパクション設定と Tool Search 設定を適用します。モデルフォールバック、コンパクション、Windows のサンドボックス設定、分離された AWS パーティションでの IAM Identity Center サインイン、ワークフロー文面のエスケープシーケンスに関する修正が含まれます。",
+  "en": "Kiro CLI 2.31.1 draws Mermaid flowcharts, sequence, state and entity-relationship diagrams in agent replies, and shows the source for unsupported syntax. V3 non-interactive runs now apply saved compaction and Tool Search settings. Fixes cover model fallback on empty refusals, compaction, Windows sandbox setup, IAM Identity Center sign-in in isolated AWS partitions, and escape sequences in workflow text."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "返信内の Mermaid のフローチャート、シーケンス図、状態遷移図、ER 図がターミナルアートで描画されます。未対応の構文、大きすぎる図、ASCII アートがオフの場合はソースが表示されます。",
+    "en": "Mermaid flowchart, sequence, state and ER diagrams in replies render as terminal art; the source is shown for unsupported syntax, oversized diagrams or when ASCII art is off."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の非対話実行が、保存済みのコンパクション設定と Tool Search 設定を対話セッションと同様に適用します。",
+    "en": "V3 non-interactive runs now apply saved compaction and Tool Search settings like interactive sessions."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "モデルが応答テキストなしで拒否した場合もフォールバックが動作し、コンパクションは拒否を要約として保存しません。",
+    "en": "Model fallback runs when a model refuses without response text, and compaction no longer stores a refusal as the summary."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "分離された AWS パーティションでも IAM Identity Center のサインインを利用できるよう修正され、Windows の /sandbox setup は一時フォルダの外で実行されます。",
+    "en": "IAM Identity Center sign-in is fixed for isolated AWS partitions; /sandbox setup on Windows runs outside the temporary folder."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の /workflow で、レシピ文面からターミナルのエスケープシーケンスが出力されなくなりました。",
+    "en": "Workflow recipe text can no longer emit terminal escape sequences in V3 /workflow."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Flowcharts, sequence diagrams, state diagrams, and entity-relationship diagrams in agent replies now render as terminal art."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "V3 non-interactive runs now apply saved compaction and Tool Search settings, matching interactive sessions."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Model fallback now runs when a model refuses without response text"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Compaction no longer saves a model refusal as the conversation summary"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "`/sandbox setup` on Windows now runs outside the temporary folder, avoiding failures when policy blocks programs there."
+  },
+  {
+   "ref_id": "e19",
+   "quote": "IAM Identity Center sign-in now works in isolated AWS partitions"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "V3 `/workflow` no longer lets workflow recipe text emit terminal escape sequences"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "now marks a V3 session blocked while Kiro waits for permission or an answer"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "エージェントの返信内の Mermaid フローチャート、シーケンス図、状態遷移図、ER 図が、ターミナルアートとして描画されます。未対応の構文、大きすぎる図、ASCII アートがオフの場合は、Mermaid のソースが表示されます。",
+     "en": "Mermaid flowcharts, sequence diagrams, state diagrams and entity-relationship diagrams in agent replies now render as terminal art. Kiro shows the Mermaid source for unsupported syntax, oversized diagrams, or when ASCII art is off."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 の非対話実行が、保存済みのコンパクション設定と Tool Search 設定を適用し、対話セッションと揃いました。",
+     "en": "V3 non-interactive runs now apply saved compaction and Tool Search settings, matching interactive sessions."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "モデルが応答テキストなしで拒否した場合にもモデルフォールバックが動作し、コンパクションがモデルの拒否を会話の要約として保存しなくなりました。",
+     "en": "Model fallback now runs when a model refuses without response text, and compaction no longer saves a model refusal as the conversation summary."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e15",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "Windows で /sandbox setup が一時フォルダの外で実行されるようになり、ポリシーでそこでのプログラム実行が禁止されている場合の失敗を避けられます。",
+     "en": "On Windows, /sandbox setup now runs outside the temporary folder, which avoids failures when policy blocks programs there."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "ターミナルペインマネージャーの Herdr が、Kiro が権限や回答を待っている間、V3 セッションを blocked と表示します。V3 の /workflow は、ワークフローのレシピ文面がターミナルのエスケープシーケンスを出力できないようになりました。",
+     "en": "Herdr, a terminal pane manager, now marks a V3 session blocked while Kiro waits for permission or an answer. V3 /workflow no longer lets workflow recipe text emit terminal escape sequences."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "分離された AWS パーティションでも IAM Identity Center のサインインを利用できるようにする修正が記載されています。",
+     "en": "The source lists a fix that lets IAM Identity Center sign-in be used with isolated AWS partitions."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT"
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "分離された AWS パーティションで IAM Identity Center 経由のサインインを行うチームは、Kiro CLI のサインインを使えるようになった可能性があります。対象のパーティション名はエントリにありません。",
+     "en": "Teams that sign in through IAM Identity Center in an isolated AWS partition may now use Kiro CLI sign-in there; the entry does not name which partitions."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e19"
+    ],
+    "basis": "Basis: e19. Premises: the team uses IAM Identity Center in an isolated partition. Reasoning: the fix names that case. Scope: sign-in only. Unverified: which partitions, and behavior in a real account.",
+    "basis_i18n": {
+     "ja": "根拠: e19。前提: チームが分離されたパーティションで IAM Identity Center を使うこと。推論: 修正がその場合を名指ししている。適用範囲: サインインのみ。未検証: 対象パーティションと、実際のアカウントでの動作。",
+     "en": "Basis: e19. Premises: the team uses IAM Identity Center in an isolated partition. Reasoning: the fix names that case. Scope: sign-in only. Unverified: which partitions, and behavior in a real account."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "Mermaid の変更に必要な手順は、エントリにありません。ヘッドレス実行については、保存済み設定が適用されるようになったとだけ書かれているため、保存済みのコンパクション設定と Tool Search 設定を確認してください。",
+     "en": "The entry gives no step for the Mermaid change. For headless runs, the entry only says saved settings now apply, so check which compaction and Tool Search settings are saved."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "Mermaid の描画は、未対応の構文、大きすぎる図、ASCII アートがオフの場合にソース表示へ切り替わります。ヘッドレス設定の変更の対象は V3 の非対話実行です。",
+     "en": "The Mermaid rendering falls back to source for unsupported syntax, oversized diagrams or when ASCII art is off. The headless settings change applies to V3 non-interactive runs."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "Windows のサンドボックス設定の修正が関係するのは、ポリシーが一時フォルダ内のプログラムを禁止している場合です。",
+     "en": "The Windows sandbox setup fix matters when policy blocks programs in the temporary folder."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "非対話の V3 実行に適用されるのは保存済みのコンパクション設定と Tool Search 設定です。エントリは新しい設定名や値を示していません。",
+     "en": "Compaction and Tool Search settings are applied in non-interactive V3 runs only as saved settings; the entry gives no new setting names or values."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "保存済みのコンパクション設定と Tool Search 設定が、V3 の非対話実行でも対話セッションと同じ動作になります。これらを保存している場合、既存のヘッドレススクリプトの挙動が変わる可能性があります。",
+     "en": "Saved compaction and Tool Search settings now behave the same in V3 non-interactive runs as in interactive sessions, so existing headless scripts may see different behavior if those settings were saved."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "V3 の /workflow で、ワークフローのレシピ文面がターミナルのエスケープシーケンスを出力できなくなりました。",
+     "en": "V3 /workflow no longer lets workflow recipe text emit terminal escape sequences."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "エントリは、サインイン修正の対象となる分離された AWS パーティション名や Kiro CLI のエンジン(V2 か V3)を示していません。",
+     "en": "The entry does not name the isolated AWS partitions or the Kiro CLI engine (V2 or V3) the sign-in fix applies to."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that restates the items below.",
+    "ja": "以下の各項目を言い換えた概要文です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u11",
+    "u16"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Cosmetic fixes (two extra leading spaces in copied prompts, line breaks in /changelog output) with no stated condition or compatibility effect.",
+    "ja": "コピーしたプロンプトの先頭の余分な空白 2 つと /changelog の改行という見た目の修正で、条件や互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

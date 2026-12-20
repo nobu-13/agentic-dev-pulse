@@ -1,0 +1,593 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-1",
+ "input_sha256": "5758480a5b044d2c0cac9288c4131272a537429e5458fdb145a57d68d69697ff",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e29698f9a2a2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.1.0: PreCompact and PostCompact hooks and session credits in /usage",
+  "ja": "Kiro CLI 3.1.0: PreCompact・PostCompact フックと /usage でのセッションクレジット表示"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.1.0 adds `PreCompact` and `PostCompact` Hooks, session credit display, environment default settings through `KIRO_DEFAULT_SETTINGS`, an opt-in session recap and read access to parent memories for sub-agents. Agent `file`-scheme resources are now capped. Many fixes are also included.",
+  "ja": "Kiro CLI 3.1.0 は、`PreCompact` と `PostCompact` フック、セッションクレジットの表示、`KIRO_DEFAULT_SETTINGS` による環境の既定設定、オプトインの Session recap、サブエージェントによる親メモリの読み取りを追加します。エージェントの `file`-scheme リソースには上限が設けられました。多数の修正も含まれます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`PreCompact` and `PostCompact` Hooks run around compaction in CLI V3 sessions, and `/usage` and the status line can show session credits.",
+    "ja": "CLI V3 のセッションでは `PreCompact` と `PostCompact` フックが圧縮の前後に実行され、`/usage` とステータスラインにセッションのクレジットを表示できます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "On macOS and Linux, `KIRO_DEFAULT_SETTINGS` sets lowest-layer defaults from a root-owned file, and the user's `cli.json` overrides them.",
+    "ja": "macOS と Linux では、`KIRO_DEFAULT_SETTINGS` で root 所有ファイルから最下層の既定値を設定でき、利用者の `cli.json` が上書きします。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Session recap is opt-in and each recap uses credits; sub-agents can read, but not change, their parent's memories.",
+    "ja": "Session recap はオプトインで、要約のたびにクレジットを消費します。サブエージェントは親のメモリを読めますが、変更はできません。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Agent `file`-scheme resources are capped at 32 files and 100,000 characters.",
+    "ja": "エージェントの `file`-scheme リソースは 32 ファイル、100,000 文字に制限されます。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A `PreToolUse` Hook that exits 2 now blocks the tool call even with no reason, and `kiro-cli agent validate` exits non-zero for an invalid or missing agent configuration.",
+    "ja": "終了コード 2 の `PreToolUse` フックは理由がなくてもツール呼び出しをブロックし、`kiro-cli agent validate` は無効または存在しないエージェント設定で 0 以外で終了します。"
+   },
+   "claim_ids": [
+    "specific-changes-11",
+    "specific-changes-9"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "`PreCompact` Hooks run before manual or automatic compaction and can refuse it, while `PostCompact` Hooks run afterward and receive the summary"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "`/usage` now shows the credits your session has used so far"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "set `KIRO_DEFAULT_SETTINGS` to the absolute path of a root-owned settings file"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Each recap is an extra model call that uses credits"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "It cannot add, change, or delete them"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "it refuses the prompt with a sign-in message and does not save the prompt to the session"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "capped at 32 files and 100,000 characters. Large files are cut or skipped"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "`web_fetch` asks sites for Markdown"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "readable and writable only by your user"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "`git` commands prefixed with `GIT_DIR` or `GIT_WORK_TREE` ask for approval before they run"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "Agent requests reach the correct service hosts in isolated AWS Regions"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "A `PreToolUse` Hook that exits 2 blocks the tool call even when it gives no reason"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "exits non-zero when an agent configuration is invalid or missing"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "warn when an agent uses a tool V3 does not provide, such as `todo_list`"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "MCP tool results that return structured content include it as an extra JSON block"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "no longer deletes the logs of another running session"
+  },
+  {
+   "ref_id": "e63",
+   "quote": "reports pages over its 10 MB limit as too large"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "MCP and web tools stay on for users in your organization when a later profile check fails"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "Workflow runs land on the branch you have checked out"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "retries for 90 seconds"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "CLI V3 のセッションでは、`PreCompact` フックが手動または自動の圧縮の前に実行され、圧縮を拒否できます。`PostCompact` フックは圧縮後に実行され、要約を受け取ります。",
+     "en": "In CLI V3 sessions, `PreCompact` Hooks run before manual or automatic compaction and can refuse it, and `PostCompact` Hooks run afterward and receive the summary."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/usage` が、セッションがこれまでに使ったクレジットを表示するようになりました。`/settings display` の任意の Session credits セグメントでステータスラインに合計を表示でき、ワークフローモニターの各ステップ行にはそのステップのクレジットが表示されます。",
+     "en": "`/usage` now shows the credits the session has used so far. An optional Session credits segment under `/settings display` keeps the total in the status line, and workflow monitor step rows show each step's credits."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS と Linux では、`KIRO_DEFAULT_SETTINGS` に root 所有の設定ファイルの絶対パスを指定できます。その値は最下層として適用され、利用者自身の `cli.json` が上書きします。",
+     "en": "On macOS and Linux, `KIRO_DEFAULT_SETTINGS` can point to an absolute path of a root-owned settings file. Its values apply as the lowest layer and your own `cli.json` overrides them."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Session recap はオプトインで(`/settings` の Features、または `chat.enableSessionRecap`)、数秒間操作がないとプロンプトの上に短い要約を表示します。要約のたびに追加のモデル呼び出しが発生し、クレジットを消費します。",
+     "en": "Session recap is opt-in (`/settings` > Features, or `chat.enableSessionRecap`) and shows a short recap above the prompt after a few idle seconds. Each recap is an extra model call that uses credits."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブエージェントは、自分を起動したエージェントのメモリを読めますが、追加、変更、削除はできません。",
+     "en": "A sub-agent can read the memories of the agent that dispatched it but cannot add, change or delete them."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントの `file`-scheme リソースは 32 ファイルおよび 100,000 文字に制限され、大きなファイルは切り詰められるか、スキップされます。",
+     "en": "Agent `file`-scheme resources are capped at 32 files and 100,000 characters, and large files are cut or skipped."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインイントークンを取得できない場合、Kiro はサインインを促すメッセージでプロンプトを拒否し、プロンプトをセッションに保存しません。",
+     "en": "When Kiro cannot get a sign-in token, it refuses the prompt with a sign-in message and does not save the prompt to the session."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`web_fetch` はサイトに Markdown を要求し、構造化コンテンツを返す MCP ツールの結果は追加の JSON ブロックとしてそれを含み、ワークフローの実行はチェックアウト中のブランチに反映されます。",
+     "en": "`web_fetch` asks sites for Markdown, MCP tool results with structured content include it as an extra JSON block, and workflow runs land on the checked-out branch."
+    },
+    "evidence_refs": [
+     "e21",
+     "e25",
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli agent upgrade` と `/upgrade-agent` は、V3 が提供しないツール(例: `todo_list`)をエージェントが使う場合に警告し、`kiro-cli agent validate` はエージェント設定が無効または存在しない場合に 0 以外で終了します。",
+     "en": "`kiro-cli agent upgrade` and `/upgrade-agent` warn when an agent uses a tool V3 does not provide, such as `todo_list`, and `kiro-cli agent validate` exits non-zero when an agent configuration is invalid or missing."
+    },
+    "evidence_refs": [
+     "e43",
+     "e50"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションの開始が実行中の別セッションのログを削除しなくなり、`web_fetch` は 10 MB の上限を超えるページを大きすぎるものとして報告し、接続が応答しないプロンプトは 90 秒間再試行します。",
+     "en": "Starting a session no longer deletes the logs of another running session, `web_fetch` reports pages over its 10 MB limit as too large, and a prompt whose connection goes unanswered retries for 90 seconds."
+    },
+    "evidence_refs": [
+     "e37",
+     "e63",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "終了コード 2 で終了する `PreToolUse` フックは、理由を出力しない場合でもツール呼び出しをブロックするようになりました。",
+     "en": "A `PreToolUse` Hook that exits 2 now blocks the tool call even when it gives no reason."
+    },
+    "evidence_refs": [
+     "e53"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントのリクエストは、分離された AWS リージョンで正しいサービスホストに届くようになりました。",
+     "en": "Agent requests now reach the correct service hosts in isolated AWS Regions."
+    },
+    "evidence_refs": [
+     "e52"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`PreCompact` フックで古い履歴が要約される前に会話のコピーを保存し、`PostCompact` フックで要約をアーカイブまたはレビューできます。",
+     "en": "A `PreCompact` Hook can save a copy of the conversation before older history is summarized, and a `PostCompact` Hook can archive or review the summary."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: e10 states the hooks run around compaction, that PreCompact can refuse it and that PostCompact receives the summary; the same line names saving and archiving as purposes. Premises: the hook script is allowed to read or write where it stores copies. Reasoning: the lifecycle points make these uses possible. Scope: CLI V3 sessions. Unverified: hook payload fields and how a refusal is shown.",
+    "basis_i18n": {
+     "ja": "根拠: e10 はフックが圧縮の前後に実行され、PreCompact は圧縮を拒否でき、PostCompact は要約を受け取ると述べ、同じ行が保存やアーカイブを目的として挙げています。前提: フックのスクリプトがコピーの保存先に読み書きできます。推論: これらのライフサイクル点によりその用途が可能になります。適用範囲: CLI V3 のセッション。未検証: フックのペイロード項目と拒否時の表示。",
+     "en": "Basis: e10 states the hooks run around compaction, that PreCompact can refuse it and that PostCompact receives the summary; the same line names saving and archiving as purposes. Premises: the hook script is allowed to read or write where it stores copies. Reasoning: the lifecycle points make these uses possible. Scope: CLI V3 sessions. Unverified: hook payload fields and how a refusal is shown."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ステータスラインにセッションのクレジットを表示するには、`/settings display` で Session credits セグメントを有効にします。",
+     "en": "To see session credits in the status line, turn on the Session credits segment under `/settings display`."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS または Linux で環境ごとの既定値を配布するには、`KIRO_DEFAULT_SETTINGS` に root 所有の設定ファイルの絶対パスを指定します。",
+     "en": "To ship environment defaults on macOS or Linux, set `KIRO_DEFAULT_SETTINGS` to the absolute path of a root-owned settings file."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Session recap を使うには、`/settings` の Features で有効にするか、`chat.enableSessionRecap` を設定します。",
+     "en": "To use the session recap, turn it on under `/settings` > Features or set `chat.enableSessionRecap`."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`KIRO_DEFAULT_SETTINGS` と所有者のみの MCP ファイルは macOS と Linux が対象です。",
+     "en": "`KIRO_DEFAULT_SETTINGS` and the owner-only MCP file permissions are stated for macOS and Linux."
+    },
+    "evidence_refs": [
+     "e14",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "圧縮フックは CLI V3 のセッションで利用でき、`GIT_DIR` と `GIT_WORK_TREE` の承認は V2 エージェントハーネスに適用されます。",
+     "en": "The compaction Hooks are available in CLI V3 sessions, and the `GIT_DIR` and `GIT_WORK_TREE` approval applies in the V2 agent harness."
+    },
+    "evidence_refs": [
+     "e10",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`file`-scheme リソースの上限(32 ファイル、100,000 文字)により、大きなエージェントリソースは切り詰められるかスキップされます。",
+     "en": "The `file`-scheme resource caps (32 files, 100,000 characters) mean large agent resources are cut or skipped."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Session recap はオプトインで、要約のたびにクレジットを消費します。",
+     "en": "Session recap is opt-in and costs credits for every recap."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "新しい上限を超える `file`-scheme リソースを持つエージェントは、以前より読み込まれる内容が少なくなる可能性があり、V3 が提供しない `todo_list` などのツールを使うエージェントはアップグレードコマンドが警告します。",
+     "en": "Agents with `file`-scheme resources above the new caps may load less content than before, and agents that use a tool V3 does not provide, such as `todo_list`, are flagged by the upgrade commands."
+    },
+    "evidence_refs": [
+     "e18",
+     "e43"
+    ],
+    "basis": "Basis: e18 states the caps and that large files are cut or skipped; e43 states the upgrade warning. Premises: some agents exceed the caps or use unsupported tools. Reasoning: a cap can cut content that was previously loaded. Scope: users with large file resources or V2 agents being upgraded. Unverified: whether any given agent exceeds the caps, and whether earlier versions applied other limits.",
+    "basis_i18n": {
+     "ja": "根拠: e18 は上限と、大きなファイルが切り詰められるかスキップされることを述べ、e43 はアップグレード時の警告を述べています。前提: 一部のエージェントは上限を超えるか未対応のツールを使います。推論: 上限により、以前は読み込まれていた内容が切り詰められる可能性があります。適用範囲: 大きなファイルリソースを持つ利用者、またはアップグレードする V2 エージェント。未検証: 個々のエージェントが上限を超えるか、以前の版に別の制限があったか。",
+     "en": "Basis: e18 states the caps and that large files are cut or skipped; e43 states the upgrade warning. Premises: some agents exceed the caps or use unsupported tools. Reasoning: a cap can cut content that was previously loaded. Scope: users with large file resources or V2 agents being upgraded. Unverified: whether any given agent exceeds the caps, and whether earlier versions applied other limits."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS と Linux では、リモート MCP の登録ファイルと認証情報ファイルが利用者本人のみ読み書き可能になり、新しい認証情報フォルダーは所有者のみの権限で作成されます。",
+     "en": "On macOS and Linux, remote MCP registration and credential files are now readable and writable only by the user, and new credential folders are created with owner-only permissions."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 エージェントハーネスでは、`GIT_DIR` または `GIT_WORK_TREE` を前置した `git` コマンドは、実行前に承認を求めます。",
+     "en": "In the V2 agent harness, `git` commands prefixed with `GIT_DIR` or `GIT_WORK_TREE` ask for approval before they run."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "終了コード 2 の `PreToolUse` フックは理由がなくてもツール呼び出しをブロックし、後続のプロファイル確認が失敗しても、組織の利用者の MCP と Web ツールは有効のままです。",
+     "en": "A `PreToolUse` Hook that exits 2 blocks the tool call even without a reason, and MCP and web tools stay on for users in the organization when a later profile check fails."
+    },
+    "evidence_refs": [
+     "e53",
+     "e46"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`PreCompact` フックが拒否をどう伝えるか、`PostCompact` フックが要約以外にどのデータを受け取るかは、エントリに記載がありません。",
+     "en": "The entry does not say how a `PreCompact` Hook signals a refusal, or which data a `PostCompact` Hook receives beyond the summary."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "32 ファイルと 100,000 文字の上限が以前の制限に代わるものかは、エントリに記載がありません。",
+     "en": "The entry does not say whether the 32 file and 100,000 character caps replace an earlier limit."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースを要約した導入文で、独立した変更はありません。",
+    "en": "Introductory paragraph that summarizes the release; it adds no separate change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u17",
+    "u18",
+    "u24",
+    "u25",
+    "u27",
+    "u42",
+    "u46",
+    "u47",
+    "u52",
+    "u53",
+    "u54",
+    "u55",
+    "u56",
+    "u58",
+    "u59",
+    "u60",
+    "u63"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ターミナルの表示、通知、スクロール、サイズ変更、図の描画、フッター、出力形式の修正です。想定どおりの表示に戻すもので、操作や設定は不要です。",
+    "en": "Terminal display, notification, scrolling, resizing, diagram rendering, footer and output formatting corrections. They restore expected display behavior and need no action or configuration."
+   }
+  },
+  {
+   "unit_ids": [
+    "u26",
+    "u29",
+    "u30",
+    "u31",
+    "u32",
+    "u33",
+    "u34",
+    "u36",
+    "u37",
+    "u38",
+    "u39",
+    "u43",
+    "u45",
+    "u49",
+    "u57",
+    "u62"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "細かな正確性の修正です(応答行、サブエージェントとキューの挙動、MCP トークンエンドポイント障害時の処理、`/context show`、大きなセッション、シェルの代替選択、`str_replace` のリテラル置換、ワークフローと仕様の実行、空の応答、ナレッジベース一覧、stderr の行、`web_search` のメッセージ)。移行や操作の記載はなく、想定どおりの動作に戻すものです。",
+    "en": "Smaller correctness fixes (reply lines, sub-agent and queue behavior, MCP token outage handling, `/context show`, large sessions, shell fallback, literal replacement in `str_replace`, workflow and spec runs, empty replies, knowledge base listing, stderr lines, `web_search` message). They restore expected behavior without a stated migration or action."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, dates, canonical page address). They restate what the title and the release record already carry and describe no change.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)です。タイトルとリリース記録が既に示している内容の繰り返しで、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Both chunks were analyzed and merged into one set of claims.",
+    "ja": "2つのチャンクを分析し、1組の主張に統合しました。"
+   }
+  }
+ }
+}

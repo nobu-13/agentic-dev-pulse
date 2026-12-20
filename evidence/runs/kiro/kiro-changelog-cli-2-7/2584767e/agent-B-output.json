@@ -1,0 +1,412 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-7",
+ "input_sha256": "bf7bd69e7cefb62f72e461fa95a5cbd4aebdcf63fa32995e811d1aa1fc9ea554",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.7.0: `/goal` loops, queue steering mid-turn and a richer `/rewind` turn picker",
+  "ja": "Kiro CLI 2.7.0: `/goal` の反復ループ、ターン途中のキュー操舵、情報が増えた `/rewind` ターン選択"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.7.0 adds `/goal`, an iterative loop that must verify completion before it stops (default 5 iterations, set with `--max`), queue steering that delivers messages at the next tool boundary (toggle with `Ctrl+S`), and a `/rewind` picker that summarizes each turn. Custom agents now inherit default resources. Patch 2.7.1 adds an administrator web-tools warning and Windows and session fixes. The entry gives no required migration step.",
+  "ja": "Kiro CLI 2.7.0 では、完了を検証するまで止まらない反復ループ `/goal`（既定 5 回、`--max` で設定）、次のツール境界でメッセージを届けるキュー操舵（`Ctrl+S` で切り替え）、各ターンを要約表示する `/rewind` ピッカーが追加されました。カスタムエージェントは既定のリソースを継承するようになりました。パッチ 2.7.1 では、管理者が Web ツールを無効にした場合の警告と、Windows およびセッションの修正が入っています。エントリに必須の移行手順はありません。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/goal` runs an iterative loop that must verify completion before stopping (default 5 iterations, `--max` to change).",
+    "ja": "`/goal` は、完了を検証するまで止まらない反復ループです（既定 5 回、`--max` で変更）。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Queue steering delivers messages at the next tool boundary; `Ctrl+S` toggles steer and queue modes.",
+    "ja": "キュー操舵は次のツール境界でメッセージを届けます。`Ctrl+S` で操舵モードとキューモードを切り替えます。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Long `/goal` runs may take more actions per prompt; the entry does not describe approvals in the loop, so review approval settings first.",
+    "ja": "`/goal` の長時間の実行では1回のプロンプトあたりの操作が増える可能性があります。ループ内の承認は記載がないため、先に承認設定を確認してください。"
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Custom agents now inherit default resources, so an agent built to start empty may receive steering, skills or AGENTS.md content.",
+    "ja": "カスタムエージェントが既定のリソースを継承するため、空で始まる前提のエージェントがステアリング、スキル、AGENTS.md の内容を受け取る可能性があります。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.7.1 adds a warning when an administrator has disabled web tools and fixes Windows and session behavior.",
+    "ja": "パッチ 2.7.1 では、管理者が Web ツールを無効にした場合の警告が追加され、Windows とセッションの挙動が修正されました。"
+   },
+   "claim_ids": [
+    "specific-changes-8"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "keeps the agent running through multiple cycles of implementation and self-check (default: 5 iterations, configurable with `--max`)"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Send messages to the agent while it's working, and it picks them up at the next tool boundary"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "now shows a high-level summary of each turn"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Enable via `/settings display` or `kiro-cli settings chat.terminalTitle true`, then set the title text with `/title`"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "now use a consistent overlay frame with footer hints and ESC back-navigation"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Custom theme creation is now a step-by-step wizard with a live preview"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Custom agents now inherit default resources (steering files, skills, AGENTS.md) like built-in agents"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "now include the `.exe` extension, fixing tool invocation failures on Windows"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "when your administrator has disabled web tools"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Glob patterns in agent resource paths resolve correctly on Windows mapped drives"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "restore the model from the previous conversation instead of falling back to the default"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "now reaches the model in the same turn rather than requiring a follow-up prompt"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/goal` starts a loop in which the agent works toward an objective through several implementation and self-check cycles and must verify completion before it finishes. The default is 5 iterations, configurable with `--max`.",
+     "ja": "`/goal` は、エージェントが目的に向けて実装と自己確認のサイクルを繰り返し、完了を検証してから終了するループを開始します。既定は 5 回で、`--max` で設定できます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Queue steering lets you send messages while the agent works. The agent picks them up at the next tool boundary, so a correction does not require cancelling and restarting.",
+     "ja": "キュー操舵により、エージェントの作業中にメッセージを送れます。メッセージは次のツール境界で取り込まれるため、軌道修正のためにキャンセルして再開する必要はありません。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `/rewind` turn picker now shows a high-level summary of each turn.",
+     "ja": "`/rewind` のターン選択に、各ターンの概要が表示されるようになりました。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `chat.terminalTitle` setting sets a custom terminal tab title so several sessions can be told apart.",
+     "ja": "`chat.terminalTitle` 設定で端末タブのタイトルを指定でき、複数のセッションを見分けられます。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "All `/settings` subcommands now share an overlay frame with footer hints and ESC back-navigation, and `/settings theme` creates custom themes in a step-by-step wizard with a live preview.",
+     "ja": "`/settings` の全サブコマンドが、フッターのヒントと ESC での戻り操作を備えた共通のオーバーレイ枠を使うようになりました。`/settings theme` はライブプレビュー付きの段階的ウィザードでカスタムテーマを作成します。"
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Custom agents now inherit default resources (steering files, skills, AGENTS.md) like built-in agents, so they no longer start with empty context.",
+     "ja": "カスタムエージェントは、組み込みエージェントと同様に既定のリソース（ステアリングファイル、スキル、AGENTS.md）を継承し、空のコンテキストで始まらなくなりました。"
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Windows fixes: executable paths for `bun` and `node` now include the `.exe` extension, which fixes tool invocation failures.",
+     "ja": "Windows の修正: `bun` と `node` の実行ファイルのパスに `.exe` 拡張子が付くようになり、ツール呼び出しの失敗が解消されます。"
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.7.1: Kiro warns when an administrator has disabled web tools, glob patterns in agent resource paths resolve on Windows mapped drives, resumed `--classic` sessions restore the earlier model, and feedback on a tool rejection reaches the model in the same turn.",
+     "ja": "パッチ 2.7.1: 管理者が Web ツールを無効にしている場合に警告が表示され、エージェントのリソースパスの glob が Windows のマップドライブで正しく解決され、再開した `--classic` セッションが以前のモデルを復元し、ツール拒否時のフィードバックが同じターン内でモデルに届きます。"
+    },
+    "evidence_refs": [
+     "e25",
+     "e26",
+     "e27",
+     "e28"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS development workflow for this change, so no AWS impact is claimed.",
+     "ja": "このエントリは、この変更に関する AWS サービスや AWS 開発ワークフローを挙げていないため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry presents `/goal` for multi-step tasks where autonomous execution with a built-in completion check is wanted.",
+     "ja": "エントリは `/goal` を、完了確認を組み込んだ自律実行が望ましい複数手順のタスク向けとして紹介しています。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) Use `/goal` for a multi-step task; the loop runs until the acceptance criteria are met, up to the default of 5 iterations unless `--max` changes it.",
+     "ja": "（公式）複数手順のタスクには `/goal` を使います。ループは受け入れ基準が満たされるまで続き、既定の 5 回までです。`--max` で変更できます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) Press `Ctrl+S` to toggle between steer mode, which injects a message mid-turn, and queue mode, which buffers it until the turn ends.",
+     "ja": "（公式）`Ctrl+S` で、ターン途中にメッセージを差し込む操舵モードと、ターン終了まで溜めるキューモードを切り替えます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To show a terminal title, enable it with `/settings display` or `kiro-cli settings chat.terminalTitle true`, then set the text with `/title`.",
+     "ja": "（公式）端末タイトルを表示するには、`/settings display` または `kiro-cli settings chat.terminalTitle true` で有効化し、`/title` でタイトル文字列を設定します。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The Windows changes (`.exe` paths for `bun` and `node`, glob patterns on mapped drives) concern Windows hosts only.",
+     "ja": "Windows に関する変更（`bun` と `node` の `.exe` パス、マップドライブ上の glob）は Windows ホストのみが対象です。"
+    },
+    "evidence_refs": [
+     "e22",
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The web-tools warning appears when an administrator has disabled web tools. The model restore applies to resumed `--classic` sessions.",
+     "ja": "Web ツールの警告は、管理者が Web ツールを無効にしている場合に表示されます。モデルの復元は、再開した `--classic` セッションが対象です。"
+    },
+    "evidence_refs": [
+     "e25",
+     "e27"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state further exceptions beyond those given with each change.",
+     "ja": "このエントリは、各変更に付随する以外の例外を示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Custom agents that were designed to start without steering files, skills or AGENTS.md content may now receive that content, because they inherit default resources.",
+     "ja": "ステアリングファイル、スキル、AGENTS.md の内容なしで始まるように作られたカスタムエージェントは、既定のリソースを継承するため、それらの内容を受け取る可能性があります。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "basis": "e21 states custom agents now inherit default resources and no longer start empty; the effect on a specific custom agent depends on its configuration, which the entry does not describe.",
+    "basis_i18n": {
+     "en": "e21 states custom agents now inherit default resources and no longer start empty; the effect on a specific custom agent depends on its configuration, which the entry does not describe.",
+     "ja": "e21 はカスタムエージェントが既定のリソースを継承し、空で始まらなくなったと述べています。個々のカスタムエージェントへの影響は設定次第で、エントリには記載がありません。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A `/goal` loop runs several cycles without a new prompt for each, so one prompt may lead to more actions than a regular prompt. The entry does not describe how tool approvals apply inside the loop, so check your approval settings before long runs.",
+     "ja": "`/goal` ループは、サイクルごとに新しいプロンプトを入力せずに複数回動作するため、1つのプロンプトで通常のプロンプトより多くの操作が行われる可能性があります。ループ内でツールの承認がどう適用されるかはエントリに記載がないため、長時間の実行前に承認設定を確認してください。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "e11 says the loop runs through multiple cycles toward acceptance criteria; the approval behavior is not stated, so the caution is an inference.",
+    "basis_i18n": {
+     "en": "e11 says the loop runs through multiple cycles toward acceptance criteria; the approval behavior is not stated, so the caution is an inference.",
+     "ja": "e11 はループが受け入れ基準に向けて複数サイクル動作すると述べていますが、承認の挙動は記載がないため、この注意は推論です。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how acceptance criteria are given to `/goal`, or what happens when the iteration limit is reached before they are met.",
+     "ja": "受け入れ基準を `/goal` にどう渡すか、基準が満たされる前に反復上限に達した場合に何が起こるかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether queue steering and `/goal` follow the same tool approval rules as a regular prompt.",
+     "ja": "キュー操舵と `/goal` が通常のプロンプトと同じツール承認ルールに従うかどうかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+    "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The release introduction paragraph restates the sections that follow and adds no separate change.",
+    "ja": "リリース冒頭の紹介文は、続くセクションの内容を要約したもので、独立した変更を加えるものではありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

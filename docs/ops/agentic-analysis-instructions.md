@@ -404,3 +404,21 @@ The reader view (`adp.reader_view`) lays the stored sections out as Product Over
 6. Protection impact: is it clear what stops being protected, for whom, and how to keep the protection?
 7. Terms: is every product term either defined by the shipped glossary or explained from the source?
 8. Approval wording: does the text avoid saying that a person verified the facts? Publication approval is not a check of each fact.
+
+## T. Article title written by the agent (additive, optional `title` in the output)
+
+The output may carry a top-level `title` object with `en` and `ja`. For package kiro, Agent A, Agent B and the Integration agent write it for every analyzed article; the Kiro prompt additions in `docs/ops/scheduled-task-parameters/kiro.json` (`prompt_additions`) ask for it. The common prompts (`run-prompt.md`, `aidlc.json`, `kiro.json`) do not mention it, so an AI-DLC run is not asked for it. Without it the record keeps the seed title (product and version only), and the Quality Gate blocks that title (`TITLE_VERSION_ONLY`).
+
+- The title names the product and contains the version, and states the main confirmed change and its technical value, for example `Kiro IDE 0.7.0: Spec tasks run in parallel to shorten long refactors` (en) and the same meaning in natural Japanese. At least three content words (en) or eight characters (ja) remain after the product name, the version and stability words are removed. At most 140 characters per language.
+- The title is written from the confirmed evidence only. Never invent a change, a benefit or a number to make a title. The title must not claim more than the Summary and the claims it sits above.
+- A title that is only a version, only a product name, or a product name plus a version is refused (validator and Quality Gate).
+- If the sources do not give enough confirmed information for such a title, write no article: set `status` to `INSUFFICIENT_SOURCES` and omit `title` (a title with that status is refused). The run reports INSUFFICIENT_SOURCES and no record is published.
+- The Integration agent keeps the better grounded title of A and B, or writes one from the verified claims, and never a title that the kept claims do not support.
+- AI-DLC: not asked for. `AI-DLC vX.Y.Z: Main technical changes` stays the AI-DLC title and is unchanged.
+
+## U. Pipeline status lines and basis_i18n (additive, WP10 correction of two Pilot 2 findings)
+
+Two rules that the Quality Gate already enforced and that Pilot 2 broke in the first draft. No generation, wire identifier or schema changes (the CURRENT prompt contract stamp is unchanged, see `docs/ops/wp9-wp10-resume.md`).
+
+- **A line made by the pipeline is not a quote of the official source.** The bundle entry `e2` (locator `...-metadata:status-and-date`, for example `github_release_exists=false (tag only, ...); release_status=unknown ...` or a kiro.dev entry's `published=...; product=...`) is written by the program from collected metadata. It is not text of the official source. Cite it only as a `LINK` reference or in `classification` wording (for example the release classification TAG_ONLY), never as a `QUOTE` and never inside an `evidence` entry `{ref_id, quote}`. A verbatim quote must come from a line of `changelog_section` (the official CHANGELOG or kiro.dev entry text) or from a supplement. The Quality Gate blocks a status line cited as a QUOTE (`QUOTE_NOT_VERBATIM`).
+- **Every `basis` needs `basis_i18n`.** An `INFERENCE` item and a `CONTEXTUAL_IMPACT` item carry a `basis` string. Write `basis_i18n` with both `ja` and `en` next to it (`basis_i18n.ja` is what the Japanese page shows; without it the Japanese page would show English and the Gate reports `MISSING_LANGUAGE_FIELD`). `basis` and `basis_i18n.en` say the same thing. This also holds for the Integration output: copy `basis_i18n` when you keep a claim.

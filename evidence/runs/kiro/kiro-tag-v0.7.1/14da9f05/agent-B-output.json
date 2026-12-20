@@ -1,0 +1,205 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.7.1",
+ "input_sha256": "729d5da896498f8f352e48a8f41263f703839b3c2ca21070c5d28eb2068653d8",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-bb223b4d9b42-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "summary": {
+  "en": "Kiro Crew v0.7.1 is a hot patch for two kinds of dashboard slowness. Per-agent view files published for the agent backend are now reclaimed once no running session holds them, which removes multi-second delays and chat start failures seen when they had grown to thousands. Switching chat tabs also no longer stalls, because a reconnecting pane asks only for the rows it shows. Cleanup runs by itself on the next session opened. This version is a git tag only (release classification TAG_ONLY); the heading date is a CHANGELOG date, not a Release date.",
+  "ja": "Kiro Crew v0.7.1 は、ダッシュボードの 2 種類の遅さに対するホットパッチである。エージェントバックエンド向けに公開されるエージェントごとのビューファイルは、実行中のセッションが保持しなくなった時点で回収され、数千件に増えたときに生じていた数秒の遅延とチャット開始の失敗がなくなる。再接続するペインは表示する行だけを要求するため、チャットタブの切替でも止まらなくなった。クリーンアップは次に開くセッションで自動的に実行される。このバージョンは git タグのみ(リリース分類 TAG_ONLY)で、見出しの日付は CHANGELOG 上の日付であり Release の公開日ではない。"
+ },
+ "evidence": [],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Per-agent view files that Kiro Crew publishes for its agent backend are now reclaimed as soon as no running session holds one, so that directory no longer grows without bound.",
+     "ja": "Kiro Crew がエージェントバックエンド向けに公開するエージェントごとのビューファイルは、実行中のセッションが保持しなくなった時点で回収されるようになり、そのディレクトリが際限なく増えなくなった。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A pane that reconnects now requests only the rows it displays instead of the whole session transcript, and a message read again reuses the redaction already computed for it.",
+     "ja": "再接続するペインは、セッション全体の履歴ではなく表示する行だけを要求し、再度読まれるメッセージは計算済みのマスキング結果を再利用する。"
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The hot patch targets two slowness causes: slow chat start and slow movement between chats.",
+     "ja": "このホットパッチは、チャット開始の遅さとチャット間の移動の遅さという 2 つの原因を対象とする。"
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS-related behavior.",
+     "ja": "エントリは AWS サービスや AWS に関する動作に触れていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry describes fixes only and gives no separate use case.",
+     "ja": "エントリは修正のみを述べており、個別の利用場面は示していない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: no manual step is described; the cleanup runs by itself on the next session you open.",
+     "ja": "公式: 手動の手順は記載されていない。クリーンアップは次に開くセッションで自動的に実行される。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The slowdown affected hosts where the view-file directory had reached thousands of entries: each new chat and background subagent waited several seconds, and past a few thousand the backend stopped loading agents so chats failed to start.",
+     "ja": "影響を受けたのは、ビューファイルのディレクトリが数千件に達したホストで、新しいチャットやバックグラウンドのサブエージェントは最初の応答まで数秒待たされ、数千件を超えるとバックエンドがエージェントを読み込まなくなり、チャットが開始できなかった。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not give the exact thresholds beyond thousands of entries, or limits of the new reclaim rule.",
+     "ja": "エントリは数千件という目安以外の正確なしきい値や、新しい回収ルールの制限を示していない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not discuss compatibility effects of reclaiming the view files.",
+     "ja": "エントリはビューファイルの回収が互換性に与える影響を論じていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry states no security impact; redaction reuse is mentioned only as a performance measure.",
+     "ja": "エントリはセキュリティ上の影響を述べておらず、マスキング結果の再利用は性能対策としてのみ触れられている。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "Which earlier versions had the growth problem is not stated in the entry.",
+     "ja": "どの以前のバージョンで増加問題があったかは、エントリに記載がない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files"
+ ],
+ "title": {
+  "en": "Kiro Crew v0.7.1: Hot patch reclaims stale agent view files to fix slow chat start and tab switching",
+  "ja": "Kiro Crew v0.7.1: 古いエージェントビューファイルを回収してチャット開始とタブ切替の遅延を解消するホットパッチ"
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 8,
+   "range_sha256": "bdbe3154eebd59d0a5fdcf020af216acf7a76d2f2b47ec7c9328df724e87a6ff",
+   "note": "Release intro: hot patch for slow chat start and slow tab moves."
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 12,
+   "last_line": 17,
+   "range_sha256": "b54fbf6e646f9db9b10ece1ffd88bd41af16045c94967257d70bf97659916d5e",
+   "note": "Sessions and subagents fix: reclaim of per-agent view files, symptoms, automatic cleanup."
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 19,
+   "last_line": 21,
+   "range_sha256": "9ce5fb17f762b3287b74082fc445227582acf29cea33a851278aded480118463",
+   "note": "Chat panes fix: reconnecting pane requests only displayed rows; redaction reuse."
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

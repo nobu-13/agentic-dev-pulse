@@ -1,0 +1,369 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-ide-1-4-26",
+  "input_sha256": "d7832fbd3e0a739cf5676a7ccd298285ccf25d1d03c1b90b5337da79480a9b8f",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-2a437b6304a5-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro IDE 1.4.26: Use workflows control sets how often chats start workflows, plus Powers and agent terminal fixes",
+    "ja": "Kiro IDE 1.4.26: チャットでワークフローを使う頻度を選べる Use workflows 設定と、Powers およびエージェントのターミナルの修正"
+  },
+  "summary": {
+    "en": "Kiro IDE 1.4.26 adds a Use workflows control in the Workflows panel of a chat with three levels (Only when asked, Only for large tasks, As much as possible); new chats start at Only when asked, and plans and tool actions still follow existing review and permission controls. It also keeps CLI-installed Powers visible in the Powers panel, applies the Memory Off default when no level was chosen, and fixes agent terminal commands that contain an exclamation mark or started after a delay.",
+    "ja": "Kiro IDE 1.4.26 では、チャットの Workflows パネルに Use workflows コントロールが加わり、Only when asked、Only for large tasks、As much as possible の 3 段階から選べます。新しいチャットは Only when asked で始まり、計画とツール操作は従来のレビューと権限の制御に従います。あわせて Kiro CLI でインストールした Powers が Powers パネルに表示され続けるようになり、レベル未選択時には Memory の既定値 Off が適用され、感嘆符を含むエージェントのターミナルコマンドや遅れて開始されるコマンドの問題も修正されています。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e10",
+      "quote": "Only when asked, Only for large tasks, or As much as possible"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "remain visible in the Installed list of the Powers panel"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "from their own `plugin.json`"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "Existing choices remain unchanged"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "\"event not found\" in bash or stall waiting for a closing quote in zsh"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "no longer starts after a delay when shell integration was ready"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "instead of naming a model"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "no longer loses keyboard focus"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットの Workflows パネルにある Use workflows コントロールで、Kiro がワークフローを開始する頻度を Only when asked、Only for large tasks、As much as possible から選べます。選択は新しいローカルチャットでも記憶されます。",
+          "en": "A Use workflows control in the Workflows panel of a chat sets how often Kiro starts workflows: Only when asked, Only for large tasks, or As much as possible. Kiro remembers the choice for new local chats."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro CLI でインストールした Powers が、Powers パネルを壊したり消えたりせず、Installed 一覧に表示され続けます。",
+          "en": "Powers installed with the Kiro CLI now remain visible in the Installed list of the Powers panel instead of breaking the panel or disappearing from it."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "インストール済みのカスタム Power について、それ自身の plugin.json に書かれた説明、作者、リポジトリが Installed 一覧と詳細ビューで一貫して表示されます。",
+          "en": "Installed custom Powers show the description, author and repository from their own plugin.json consistently in the Installed list and the details view."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "レベルを選んでいない場合に、Memory の既定値 Off が適用されるようになりました。既存の選択は変わりません。",
+          "en": "Memory now applies the Off default when you have not chosen a level. Existing choices remain unchanged."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: 感嘆符を含むコマンド(感嘆符を含む文字列を echo する場合など)が、エージェントのターミナルで bash では event not found エラーになり、zsh では閉じ引用符を待って停止していました。",
+          "en": "Fixed: commands that contain an exclamation mark, such as echo with a string containing one, failed in the agent terminal with an event not found error in bash, or stalled waiting for a closing quote in zsh."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: プロンプトが入力を受け付ける前にシェル統合の準備ができていても、ターミナルコマンドが遅れて開始されていました。",
+          "en": "Fixed: a terminal command started after a delay even when shell integration was ready before the prompt accepted input."
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Auto モデルが応答を再試行するとき、再試行の通知は特定のモデル名ではなく、応答を完了できず再試行中であることを示す文になります。ステータスバーから開いた What's New を閉じてもキーボードフォーカスを失わなくなりました。",
+          "en": "When the Auto model retries a response, the retry notice now reads that the response could not be completed and Kiro is retrying, instead of naming a model. Closing What's New after opening it from the status bar no longer loses keyboard focus."
+        },
+        "evidence_refs": [
+          "e17",
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリは AWS のサービスや AWS 固有の動作に触れていないため、AWS 開発者への影響はここからは判断できません。",
+          "en": "The entry names no AWS service and gives no AWS-specific behavior, so an AWS developer impact is not determined from it."
+        },
+        "classification": "UNKNOWN",
+        "aws_impact_class": "NOT_STATED",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Only for large tasks は、通常の依頼は直接処理させ、複数ステップの作業だけをワークフローに任せたい場面に合う可能性があります。",
+          "en": "Choosing Only for large tasks may fit work where you want routine requests handled directly and only multi-step jobs handed to workflows."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "basis": "Follows from the entry describing that level as handing off multi-step work. The entry does not measure how well it separates tasks.",
+        "basis_i18n": {
+          "ja": "エントリがこのレベルを複数ステップの作業を任せるものと説明していることから導いた推論です。タスクの振り分けの精度はエントリでは測定されていません。",
+          "en": "Follows from the entry describing that level as handing off multi-step work. The entry does not measure how well it separates tasks."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】委任を 1 件ずつ自分で決めたい場合は Only when asked、複数ステップの作業を任せたい場合は Only for large tasks、大半のタスクをワークフローに回したい場合は As much as possible を選びます。",
+          "en": "[Official] Choose Only when asked if you want to decide each delegation yourself, Only for large tasks to hand off multi-step work, and As much as possible to route most tasks to workflows."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】Use workflows は、チャットの Workflows パネルで設定します。",
+          "en": "[Official] Set Use workflows in the Workflows panel of a chat."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "新しいチャットは Only when asked で始まります。ワークフロー自体のオン・オフは引き続き Kiro Agent: Workflows 設定で行います。",
+          "en": "New chats start at Only when asked. The Kiro Agent: Workflows setting still turns workflows on or off."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "どの Use workflows レベルを選んでも、ワークフローの計画とツール操作は従来のレビューと権限の制御に従います。",
+          "en": "Workflow plans and tool actions still follow the existing review and permission controls, whichever Use workflows level is chosen."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "EXISTING_CONTEXT"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "既存の Memory の選択は、既定値 Off の修正によって変更されません。",
+          "en": "Existing Memory choices remain unchanged by the Off default fix."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリは、Use workflows の選択が新しいローカルチャットで記憶されるとだけ述べており、リモートやクラウドのチャットで保持されるかは書かれていません。",
+          "en": "The entry does not say whether the Use workflows choice is kept for remote or cloud chats, only that Kiro remembers it for new local chats."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Use workflows のレベルを上げてもレビューを回避することにはなりません。ワークフローの計画とツール操作は従来のレビューと権限の制御に従います。",
+          "en": "Choosing a higher Use workflows level does not bypass review: workflow plans and tool actions still follow the existing review and permission controls."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、Use workflows のレベルがどのようにタスクを大きいと判定するかが書かれておらず、Only for large tasks が何を対象にするかはここでは定義できません。",
+          "en": "The entry does not say how the Use workflows levels decide that a task counts as large, so what Only for large tasks selects is not defined here."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "冒頭の段落は、下の各節で個別に述べられている変更の要約にすぎず、それらの節は上の各項目で分析済みであるため。",
+        "en": "The opening paragraph only summarizes changes that the sections below describe one by one, and those sections are analyzed in the claims above."
+      }
+    },
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Release header lines that only repeat the product name, version, release date or canonical address already held in the entry record; they describe no behavior.",
+        "ja": "リリース見出し部の行で、製品名、バージョン、公開日、正規アドレスを繰り返すだけであり、動作の変更を述べていないため。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "3 段階の Use workflows コントロールで、チャットで Kiro がワークフローを開始する頻度を選べます。新しいチャットは Only when asked で始まります。",
+        "en": "A Use workflows control with three levels sets how often Kiro starts workflows in a chat; new chats start at Only when asked."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "どの Use workflows レベルでも、計画とツール操作は従来のレビューと権限の制御に従います。",
+        "en": "Plans and tool actions still follow existing review and permission controls at every Use workflows level."
+      },
+      "claim_ids": [
+        "constraints-1",
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "CLI でインストールした Powers は Powers パネルに表示され続け、インストール済みのカスタム Power は plugin.json の内容が一貫して表示されます。",
+        "en": "CLI-installed Powers stay visible in the Powers panel, and installed custom Powers show their plugin.json details consistently."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "エージェントのターミナルの修正: 感嘆符を含むコマンドが bash で失敗したり zsh で停止したりしなくなり、シェル統合の準備ができていればコマンドが遅れて開始されなくなりました。",
+        "en": "Agent terminal fixes: commands containing an exclamation mark no longer fail in bash or stall in zsh, and commands no longer start late when shell integration was ready."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "specific-changes-6"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Memory の既定値 Off が適用されるのはレベルを選んでいない場合だけで、既存の選択は変わりません。",
+        "en": "Memory applies its Off default only when no level was chosen; existing choices remain unchanged."
+      },
+      "claim_ids": [
+        "specific-changes-4"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

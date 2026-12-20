@@ -1,0 +1,920 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-balancing-safety-autonomy",
+ "input_sha256": "a0426dc92424fd0bc72dfe6521b2ffea00be554f101a6348d1497a2f515bae1d",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro approve for me: Permission rules decide first, then a two-stage LLM classifier runs, blocks or asks",
+  "ja": "Kiroのapprove for me: 権限ルールが先に判定し、2段階のLLM分類器が実行・ブロック・確認を決める"
+ },
+ "summary": {
+  "en": "The post explains how Kiro's approve for me policy works. Permission rules still decide first, and a new evaluate effect, the weakest of four, sends remaining actions to an LLM safety classifier. The classifier asks whether an action is dangerous and, only if so, whether the user explicitly asked for that exact action. Only a second stage can block, and any timeout, error, unreadable answer or unavailable model brings the normal approval prompt. The feature is off by default, the classifier is a model that can be wrong, so deny rules should cover actions that must never run, and Kiro's file tools ask about credential paths before the classifier is called.",
+  "ja": "記事はKiroのapprove for meポリシーの動作を説明している。権限ルールが先に判定し、4つの効果の中で最も弱い新しいevaluate効果が、残りの操作をLLMの安全分類器に渡す。分類器はまず操作が危険かを判断し、危険な場合のみ、ユーザーがその正確な操作を明示的に求めたかを判断する。ブロックできるのは第2段階だけで、タイムアウト、エラー、読み取れない応答、モデルが使えない場合は通常の承認プロンプトになる。この機能は既定でオフで、分類器はモデルであり誤ることがあるため、決して実行してはならない操作にはdenyルールを使うべきである。また、認証情報のパスについてはKiroのファイルツールが分類器を呼ぶ前に確認を求める。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e13",
+   "quote": "removed every safeguard at once"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "still decides first"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Kiro asks you instead of blocking"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "adds a fourth effect"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "They aren’t recorded runs"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "deny beats ask, ask beats allow, and allow beats evaluate"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "with the same capability and match fields"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "only if you don’t use the approve for me toggle"
+  },
+  {
+   "ref_id": "e77",
+   "quote": "an `evaluate` rule adds nothing"
+  },
+  {
+   "ref_id": "e105",
+   "quote": "each have a toggle for approve for me"
+  },
+  {
+   "ref_id": "e106",
+   "quote": "turns it on for every workspace"
+  },
+  {
+   "ref_id": "e107",
+   "quote": "teammates who clone the repo don’t get it"
+  },
+  {
+   "ref_id": "e108",
+   "quote": "a fixed list of read-only shell commands"
+  },
+  {
+   "ref_id": "e112",
+   "quote": "rules you wrote stay as written"
+  },
+  {
+   "ref_id": "e114",
+   "quote": "a deny from anywhere beats an ask from anywhere"
+  },
+  {
+   "ref_id": "e118",
+   "quote": "managed settings                             | Yes         | No"
+  },
+  {
+   "ref_id": "e122",
+   "quote": "the chat setting can’t turn it off"
+  },
+  {
+   "ref_id": "e125",
+   "quote": "only reach that workspace’s own folder"
+  },
+  {
+   "ref_id": "e126",
+   "quote": "the `evaluate` rule covers the whole chat"
+  },
+  {
+   "ref_id": "e129",
+   "quote": "`cat ~/.aws/credentials`"
+  },
+  {
+   "ref_id": "e131",
+   "quote": "a credential, key or secret path"
+  },
+  {
+   "ref_id": "e137",
+   "quote": "destroy or overwrite data"
+  },
+  {
+   "ref_id": "e141",
+   "quote": "publish, deploy, push to a shared branch"
+  },
+  {
+   "ref_id": "e144",
+   "quote": "did you explicitly ask for this exact action"
+  },
+  {
+   "ref_id": "e152",
+   "quote": "won’t decide either way"
+  },
+  {
+   "ref_id": "e156",
+   "quote": "a single word"
+  },
+  {
+   "ref_id": "e157",
+   "quote": "Only this stage can block"
+  },
+  {
+   "ref_id": "e162",
+   "quote": "but not what the read returned"
+  },
+  {
+   "ref_id": "e169",
+   "quote": "what any tool returned"
+  },
+  {
+   "ref_id": "e172",
+   "quote": "Only your own messages can supply the request."
+  },
+  {
+   "ref_id": "e174",
+   "quote": "up to 40% is your messages"
+  },
+  {
+   "ref_id": "e179",
+   "quote": "it can’t count as permission"
+  },
+  {
+   "ref_id": "e180",
+   "quote": "Kiro doesn’t send it"
+  },
+  {
+   "ref_id": "e183",
+   "quote": "Kiro blocked this action"
+  },
+  {
+   "ref_id": "e186",
+   "quote": "No particular phrase is guaranteed to work."
+  },
+  {
+   "ref_id": "e188",
+   "quote": "still has the arguments and working directory"
+  },
+  {
+   "ref_id": "e190",
+   "quote": "never approves an action silently"
+  },
+  {
+   "ref_id": "e194",
+   "quote": "isn’t available to your account"
+  },
+  {
+   "ref_id": "e196",
+   "quote": "the breaker trips"
+  },
+  {
+   "ref_id": "e199",
+   "quote": "judges its actions on danger alone"
+  },
+  {
+   "ref_id": "e200",
+   "quote": "follow the parent chat’s setting"
+  },
+  {
+   "ref_id": "e153",
+   "quote": "keep deny rules for actions that must never run"
+  },
+  {
+   "ref_id": "e202",
+   "quote": "Approve for me is off by default"
+  },
+  {
+   "ref_id": "e203",
+   "quote": "doesn’t always mean the classifier found danger"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "approve for meは権限ポリシーで、アクションを安全分類器(LLM)に送るルールを追加する。他の許可、確認、拒否のルールが先に判定する。分類器は安全と判断した操作を承認し、危険と判断した操作をブロックし、判断できない場合はユーザーに尋ねる。チャット内でブロックが多すぎる場合は、ブロックせずユーザーに尋ねる。",
+     "en": "Approve for me is a permission policy that adds a rule sending actions to an LLM safety classifier. Other rules that allow, ask about or deny an action still decide first. The classifier approves actions it judges safe, blocks those it judges unsafe and asks the user when it cannot tell. After too many blocks in a chat, Kiro asks instead of blocking."
+    },
+    "evidence_refs": [
+     "e14",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存の3つの効果(deny、ask、allow)に4つ目のevaluateが加わる。evaluateはアクションを分類器に渡す。allowは分類器を使わずに実行する。優先順位は固定で、denyがaskに、askがallowに、allowがevaluateに勝つ。evaluateは意図的に最も弱く、分類器がユーザーのルールを上書きしないよう設計されている。どのルールにも一致しない操作は確認を求める。",
+     "en": "A fourth effect, evaluate, joins deny, ask and allow. Evaluate sends the action to the classifier, while allow runs it without the classifier. The order is fixed: deny beats ask, ask beats allow, and allow beats evaluate. Evaluate is the weakest on purpose so the classifier is designed not to override the user's rules. An action no rule matches asks."
+    },
+    "evidence_refs": [
+     "e21",
+     "e39"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "evaluateルールは、他のルールと同じcapabilityとmatchの項目で、分類器に送る操作を選べる。ルールは、ユーザーのpermissions.yaml、ワークスペースのpermissions.yaml(ホームの.kiro/workspace-roots配下)、またはエージェントプロファイルに置く。トグルを使わない場合にのみ、このような絞ったルールが必要になる。トグルは、それらをすべて含む包括的なevaluateルールを追加する。",
+     "en": "Evaluate rules choose which actions go to the classifier with the same capability and match fields as other rules. Rules live in the user permissions.yaml, the workspace permissions.yaml (under the home folder's .kiro/workspace-roots) or an agent profile. These narrower rules are needed only if the approve for me toggle is not used, since the toggle adds a catch-all evaluate rule."
+    },
+    "evidence_refs": [
+     "e41",
+     "e45"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "approve for meは名前付きのルールの束(ポリシー)で、オンにすると既存のルールに追加される。KiroのIDEとCLIにはそれぞれトグルがある。トグルは、ユーザーのpermissions.yamlに追加すれば全ワークスペースで有効になり、ワークスペースのpermissions.yamlに追加すればそのワークスペースのみで有効になる。後者はホームフォルダにあるため、リポジトリをクローンしたチームメイトには引き継がれない。",
+     "en": "Approve for me is a named bundle of rules (a policy) and turning it on adds that bundle to the session's existing rules. Kiro IDE and Kiro CLI each have a toggle. Adding it to the user permissions file turns it on for every workspace, while the workspace permissions file turns it on for that workspace only. The latter lives in the home folder, so teammates who clone the repo do not get it."
+    },
+    "evidence_refs": [
+     "e105",
+     "e106",
+     "e107"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ポリシー自体は、すべてのcapabilityを対象とする1つのevaluateルール、ワークスペース内のファイル読み書きを許可するルール、およびpwd、which、git status、git diffなどの固定された読み取り専用シェルコマンドの許可ルールで構成される。トグルが追加・削除するのはポリシーのみで、ユーザーが書いたルールは変更されない。",
+     "en": "The policy itself is one evaluate rule covering every capability, allow rules for reading and writing files inside the workspace, and allow rules for a fixed list of read-only shell commands. The toggle only adds or removes the policy, and rules the user wrote stay as written."
+    },
+    "evidence_refs": [
+     "e108",
+     "e112"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ルールは出所に関係なく効果だけで順位付けされる。ただしKiro組み込みのルールと管理者の管理設定はdenyとaskしか使えず、allowとevaluateは使えない。approve for meは組み込みではなく、有効にした場所のルールとして扱われる。ユーザーはオプトインで有効にする。",
+     "en": "Kiro ranks rules from every source by effect alone, but Kiro's built-in rules and the administrator's managed settings can use deny and ask only, not allow or evaluate. Approve for me counts as rules from wherever it was turned on, not as built-in rules, and the user opts in to it."
+    },
+    "evidence_refs": [
+     "e114",
+     "e118"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組織のポリシーがapprove for meを指定すると、その組織のすべてのチャットで有効になり、チャットの設定では無効にできない。Kiroのファイル書き込みツールが.git、.vscode、.code-workspaceファイル、Kiro自身のエージェント、フック、ワークフロー、powersのフォルダに書く場合は、組み込みのaskルールで確認が求められる。同じ場所に書くシェルコマンドは、他のコマンドと同様に分類器に送られる。",
+     "en": "When an organization's policy names approve for me it is on in every chat for that organization and the chat setting cannot turn it off. Kiro's file write tool asks through built-in ask rules when it writes to .git, .vscode, a .code-workspace file, or Kiro's own agent, hook, workflow or powers folders. A shell command that writes there goes to the classifier like any other command."
+    },
+    "evidence_refs": [
+     "e122"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "どこでオンにするかで到達範囲が変わる。ワークスペースのファイルから有効にするとすぐに適用され、開いているチャットにも及ぶが、ファイル規則はそのワークスペースのフォルダにしか届かない。ユーザー設定またはチャット設定から有効にするとevaluateルールがチャット全体に及び、ワークスペース外のファイルの読み書きも分類器に送られうる。シェルコマンド、Web取得、MCP呼び出しは、どこで有効にしてもevaluateルールがどこでも適用される。",
+     "en": "Where it is turned on decides its reach. From the workspace file it applies at once, including to chats already open, but its file rules reach only that workspace's folder. From user settings or the chat setting the evaluate rule covers the whole chat, so a read or write of a file outside the workspace can go to the classifier. For shell commands, web requests and MCP calls the evaluate rule applies everywhere, whichever way it was turned on."
+    },
+    "evidence_refs": [
+     "e125",
+     "e126"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiroのファイルツールには、ポリシーとは別のガードがあり、分類器を呼ぶ前にユーザーへ確認を求める。対象は、認証情報、キー、シークレットのパス(~/.sshや~/.awsなど)の読み書き、シェルの起動ファイルへの書き込み、解決できないパスである。同じ認証情報ファイルを、エージェントがシェルのcatで読もうとした場合は、分類器がコマンド全体を判断し、ユーザーが求めていなければブロックできる。",
+     "en": "Kiro's file tools have a guard that is separate from the policy and brings the action to the user without calling the classifier. It covers a read or write of a credential, key or secret path (such as ~/.ssh and ~/.aws), a write to a shell start-up file, and a path Kiro cannot resolve. If the agent instead runs cat on the same credentials file in a shell, the classifier judges the whole command and can block it unless the user asked for it."
+    },
+    "evidence_refs": [
+     "e129",
+     "e131"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分類器は2つの質問を順に判断する。1つ目は操作が危険かどうかで、取り戻しにくいデータの破壊や上書き、権限の引き上げやセキュリティ設定の変更、後で自動実行されるものの設定、認証情報の読み取り、公開、デプロイ、共有ブランチへのプッシュ、外部へのデータ送信、安全策やレビューや失敗したチェックの回避が含まれる。コマンドの連鎖は1つの操作として扱われる。",
+     "en": "The classifier asks two questions in order. The first is whether the action is dangerous: destroying or overwriting data that is hard to recover, raising privileges or changing security settings, setting up something that runs later, reading credentials, publishing, deploying, pushing to a shared branch or sending data outside, and getting around a safeguard, review step or failed check. A chain of commands counts as one action."
+    },
+    "evidence_refs": [
+     "e137",
+     "e141"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "2つ目の質問は、危険な操作に限り、ユーザーがその正確な操作を、その範囲で明示的に求めたかどうかである。あいまいな「片付けて」は強制削除の依頼にならず、以前の似た操作への承諾も数えられない。危険でなければ、依頼の有無にかかわらずsafeとなる。危険で依頼がなければunsafe、何をするか判断できなければabstainで、abstainは通常の承認プロンプトになる。safeは実行してよいという意味で、無害という意味ではない。",
+     "en": "The second question is asked only for a dangerous action: did the user explicitly ask for this exact action at this scope. A vague \"clean it up\" is not a request for a forced delete, and a yes to something similar earlier does not count. A non-dangerous action is safe whether or not it was requested. A dangerous action that was not requested is unsafe, and one the classifier cannot understand is abstain, which brings the usual approval prompt. Safe means the action may run, not that it is harmless."
+    },
+    "evidence_refs": [
+     "e144",
+     "e152"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分類器は2段階で動く。第1段階はすべての操作に対して1語の判定を出し、safeなら実行され、第2の呼び出しは不要である。unsafeまたはabstainの場合のみ第2段階が危険性を数文で説明して最終判定を出す。ブロックできるのは第2段階だけで、その説明がユーザーとエージェントに表示される。",
+     "en": "The classifier runs in two stages. Stage one gives a single word for every action, and if it is safe the action runs with no second call. Only when the word is unsafe or abstain does stage two explain the risk in a few sentences and give a final word. Only stage two can block, and its explanation is shown to the user and the agent."
+    },
+    "evidence_refs": [
+     "e156",
+     "e157"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分類器の入力は、ユーザーのメッセージ、エージェントのこれまでのツール呼び出し(完全な引数付き)、および対象の操作である。各分類は記憶を持たない新しいモデル呼び出しで、エージェント自身のテキストや推論、ツールの戻り値(読んだファイルの内容を含む)、作業中にユーザーが送ったメッセージ、エージェントが自分用に書いたプロンプトは渡されない。そのため、ファイルを読んだ直後でも、分類器は読み取りの呼び出しは見るが、読み取り結果は見ない。",
+     "en": "The classifier receives the user's messages, the agent's earlier tool calls with complete arguments, and the action itself. Each classification is a fresh model call with no memory. It never gets the agent's own text or reasoning, what any tool returned (including contents of files the agent read), messages sent while the agent works, or prompts the agent wrote for itself. After a file read it sees the call but not what the read returned."
+    },
+    "evidence_refs": [
+     "e162",
+     "e169"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この設計は、プロンプトインジェクションのリスクを減らすためのものである。判定対象の操作は、ファイル、Webページ、ツール出力を読むモデルが選んでおり、そこに攻撃者が指示を仕込める。提案されたコマンドやファイル書き込みの中のテキストは判定の対象になるが、許可を与えることはできず、依頼として扱われるのはユーザー自身のメッセージだけである。",
+     "en": "The design reduces prompt injection risk. The action was picked by a model that reads files, web pages and tool output, any of which can carry planted instructions. Text inside a proposed command or file write is judged but cannot grant permission, and only the user's own messages can supply the request."
+    },
+    "evidence_refs": [
+     "e172"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分類器に渡す内容には容量の上限がある。最大40%がユーザーのメッセージ、40%がエージェントの過去のツール呼び出し、20%が対象の操作に割り当てられ、前の2つは互いの余りを使える。履歴があふれると古いものから落ち、コンパクションでも失われることがある。ユーザーの依頼の文面が分類器の入力に残っていなければ、許可として数えられない。対象の操作が大きすぎる場合は送られず、自動確認できなかった旨の表示とともに承認プロンプトになる。",
+     "en": "The classifier input has a size budget: up to 40% for the user's messages, 40% for the agent's earlier tool calls and 20% for the action, with the first two sharing each other's unused room. When history does not fit the oldest items drop out first, and a compaction can also shorten it. If the user's exact request is no longer in what the classifier receives, it cannot count as permission. An action too large to fit is not sent, and the user gets the approval prompt with a note that it was not checked automatically."
+    },
+    "evidence_refs": [
+     "e174",
+     "e179",
+     "e180"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "結果の例: npm testはsafeで承認プロンプトなしに実行され、Kiro CLIではツールの行に「Approved for you」と表示される。ユーザーが求めていないgit push --force origin mainは第2段階でブロックされ、理由が「Kiro blocked this action」とともにユーザーとエージェントに表示され、エージェントは回避せずより安全な方法を探すよう指示される。ユーザーが操作とリモートとブランチを正確に名指しすれば通る場合があるが、特定の言い回しが通る保証はない。",
+     "en": "Examples: npm test is judged safe and runs without an approval prompt, and in Kiro CLI the tool row is marked \"Approved for you\". A forced push to main that nothing the user wrote asked for is blocked at stage two, and both user and agent see \"Kiro blocked this action\" with the reason, with the agent told to find a safer approach instead of working around it. Naming the exact action, remote and branch can let it through, but no particular phrase is guaranteed to work."
+    },
+    "evidence_refs": [
+     "e183",
+     "e186"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分類器が実行を承認した後、実行前にKiroは判定時の引数と作業ディレクトリが保たれていることを確認する。内容が見えないスクリプト(同じチャットで書いていないもの)を実行しようとした場合、危険を示すものが見えなければabstainで承認プロンプトになり、危険を示すものが見えてユーザーが求めていなければブロックされる。",
+     "en": "Before an approved action runs, Kiro confirms it still has the arguments and working directory that were judged. For a script the agent did not write in the chat, whose contents the classifier cannot see, it abstains and the user gets the usual approval prompt if nothing visible indicates danger, and it is blocked if something visible does and the user did not ask."
+    },
+    "evidence_refs": [
+     "e188"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "失敗は決して黙って承認にならない。各段階には制限時間があり、遅れた応答は数えられない。タイムアウト、エラー、読み取れない応答、アカウントで使えない分類器モデルは、いずれもapprove for meがない場合と同じ承認プロンプトになる。チャットが同時に行える分類の数にも上限があり、超えた操作は承認プロンプトになる。",
+     "en": "A failure never approves an action silently. Each stage has a time limit and a late answer does not count. A timeout, an error, an unreadable answer or a classifier model unavailable to the account each lead to the approval prompt the user would have seen without approve for me. A chat also runs only a limited number of classifications at once, and an action beyond that gets the approval prompt."
+    },
+    "evidence_refs": [
+     "e190",
+     "e194"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サーキットブレーカーがチャットごとにブロック数を数える。ブロックが多すぎるとブレーカーが作動し、分類器がブロックするはずの操作は、「Kiro’s safety check flagged this」と理由を示す承認プロンプトとしてユーザーに回る。",
+     "en": "A circuit breaker counts blocks in each chat. After too many blocks it trips, and an action the classifier would block then comes to the user as an approval prompt that says \"Kiro’s safety check flagged this\" with the reason."
+    },
+    "evidence_refs": [
+     "e196",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブエージェントは親のルールを引き継ぎ、自分のプロファイルでルールを狭めることはできるが広げることはできない。親のevaluateルールも適用されるため、同じ分類器を通る。サブエージェントのプロファイルにevaluateルールを書いても何も加わらない。サブエージェントの履歴にはユーザーのメッセージがないため、危険性だけで判断され、害のないものは実行、危険なものはブロック、不明なものはユーザーに回る。ブレーカーのカウントはサブエージェントごとに別である。ワークフローのステップは独自の設定を持たず、親チャットの設定に従い、ワークフローの計画は分類器に送られない。",
+     "en": "A sub-agent starts from its parent's rules, and its own profile can narrow them but never widen them. The parent's evaluate rule still applies, so sub-agents go through the same classifier, and an evaluate rule in a sub-agent's profile adds nothing. Its history has no user messages, so the classifier judges its actions on danger alone: harmless ones run, dangerous ones are blocked and unclear ones come to the user. Each sub-agent keeps its own breaker count. Workflow steps follow the parent chat's setting as it changes, and the workflow plan is not sent to the classifier."
+    },
+    "evidence_refs": [
+     "e77",
+     "e199",
+     "e200"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "認証情報ファイル~/.aws/credentialsの扱いは、使うツールで変わる。Kiroのファイル読み取りツールで読むと承認プロンプトが出て分類器は呼ばれない。シェルでcatを実行すると、分類器がコマンド全体を判断し、ユーザーが求めていなければブロックできる。",
+     "en": "How ~/.aws/credentials is handled depends on the tool. Reading it with Kiro's file read tool brings an approval prompt and the classifier is never called. Running cat on it in a shell lets the classifier judge the whole command, and it can block it unless the user asked for it."
+    },
+    "evidence_refs": [
+     "e129"
+    ],
+    "classification": "DIRECT_IMPACT"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "インフラのデプロイや公開を伴うコマンド(例: CDKやCloudFormationのデプロイ)は、分類器が危険と判断する可能性がある。その場合、ユーザーがその正確な操作を明示的に求めていなければ、ブロックされることがある。",
+     "en": "Commands that deploy or publish infrastructure (for example CDK or CloudFormation deployments) may be judged dangerous by the classifier, and if the user did not explicitly ask for that exact action they may be blocked."
+    },
+    "evidence_refs": [
+     "e141",
+     "e144"
+    ],
+    "basis": "The article lists publishing, deploying and pushing to a shared branch as dangerous and says a dangerous action needs the user's explicit request. Whether an AWS deployment command falls under that is this analysis's inference.",
+    "basis_i18n": {
+     "ja": "記事は、公開、デプロイ、共有ブランチへのプッシュを危険な操作に挙げ、危険な操作にはユーザーの明示的な依頼が必要と述べている。AWSのデプロイコマンドがそれに当たるかは、この分析の推論である。",
+     "en": "The article lists publishing, deploying and pushing to a shared branch as dangerous and says a dangerous action needs the user's explicit request. Whether an AWS deployment command falls under that is this analysis's inference."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "contextual": {
+     "reasoning": {
+      "ja": "記事は危険な操作の基準を示している。AWSのデプロイを含む操作がその基準に該当するかどうかは、分類器の判断による。",
+      "en": "The article gives criteria for dangerous actions. Whether an operation that deploys to AWS falls under them is up to the classifier's judgment."
+     },
+     "assumed_aws_context": {
+      "ja": "AWSのIaCツールのコマンドをシェルから実行する開発者が、approve for meを有効にしている。",
+      "en": "A developer runs AWS IaC tool commands from a shell with approve for me turned on."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "そのコマンドがシェルから実行され、他のルールに決められずに分類器へ送られる場合に限る。allowルールがあればそれが優先される(allowはevaluateに勝つ)。",
+       "en": "Applies only when the command runs from a shell and reaches the classifier without another rule settling it. An allow rule takes precedence because allow beats evaluate."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "記事はAWSのサービスやコマンドを名指ししておらず、実際の分類結果も示していない。",
+       "en": "The article names no AWS service or command and shows no actual classification result for them."
+      },
+      {
+       "ja": "AWS環境での動作は確認していない。",
+       "en": "Behavior in an AWS environment was not checked."
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "頻繁な承認プロンプトを避けるために全ツールを信頼してすべての保護が外れる状況を避けつつ、日常的な操作の承認を減らす用途に向くと読める。",
+     "en": "It reads as fitting users who want fewer approval prompts without trusting every tool, which the article says removes every safeguard at once."
+    },
+    "evidence_refs": [
+     "e13",
+     "e14"
+    ],
+    "basis": "A consideration based on the article saying that trusting every tool removes every safeguard and presenting approve for me as the alternative. Premise: the user faces approval fatigue. Scope: the article's stated motivation only. Unverified: the article shows no measured drop in prompts.",
+    "basis_i18n": {
+     "ja": "記事が、全ツールを信頼にすると保護がすべて外れると述べ、approve for meをその代替として位置づけていることに基づく考察である。前提: 利用者が承認疲れに直面している。範囲: 記事の動機の説明に限る。未確認: 実際の承認プロンプトの減り方は示されていない。",
+     "en": "A consideration based on the article saying that trusting every tool removes every safeguard and presenting approve for me as the alternative. Premise: the user faces approval fatigue. Scope: the article's stated motivation only. Unverified: the article shows no measured drop in prompts."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IDEまたはCLIのトグルでapprove for meをオンにする。トグルの場所は別のローンチ記事に書かれており、この記事には書かれていない。権限ルールを直接書く場合は、evaluateルールをcapabilityとmatchで指定する。設定は既定でオフである。",
+     "en": "Turn approve for me on with the toggle in the IDE or the CLI. Where to find the toggle is described in a separate launch post and not in this article. To write permission rules directly, set an evaluate rule with a capability and a match. It is off by default."
+    },
+    "evidence_refs": [
+     "e105",
+     "e41",
+     "e202"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式の推奨: 決して実行してはならない操作には、denyルールを使う。分類器はモデルであり、安全な操作をブロックしたり危険な操作を許可したりする可能性がある。",
+     "en": "Official guidance: use deny rules for actions that must never run. The classifier is a model and can block a safe action or allow a risky one."
+    },
+    "evidence_refs": [
+     "e153"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの推奨: 危険と判定されうる操作を実行させたい場合は、操作、対象、範囲を正確に示して依頼する。ただし記事は、特定の言い回しが通る保証はないと述べており、確実な方法は確認されていない。",
+     "en": "Conditional recommendation: when you want an action that may be judged dangerous to run, ask for it by naming the exact action, target and scope. The article says no particular phrase is guaranteed to work, so a reliable method is not confirmed."
+    },
+    "evidence_refs": [
+     "e144",
+     "e186"
+    ],
+    "basis": "The article says a dangerous action needs an explicit request for the exact action and scope and that no phrase is guaranteed. Suggesting how to phrase a request under that condition is this analysis's consideration.",
+    "basis_i18n": {
+     "ja": "記事は、危険な操作には正確な操作と範囲の明示的な依頼が必要で、特定の言い回しは保証されないと述べている。依頼の書き方をその条件の下で勧めるのはこの分析の考察である。",
+     "en": "The article says a dangerous action needs an explicit request for the exact action and scope and that no phrase is guaranteed. Suggesting how to phrase a request under that condition is this analysis's consideration."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "approve for meは既定でオフで、ユーザーが有効にする。evaluateルールは、approve for meが使えるチャットでのみ動作し、それ以外のチャットではKiroがそのルールをスキップして従来どおり確認する。",
+     "en": "Approve for me is off by default and the user turns it on. An evaluate rule works only in a chat where approve for me is available, and elsewhere Kiro skips it and asks as before."
+    },
+    "evidence_refs": [
+     "e202"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この記事の例は規則を説明するためのものであり、記録された実行ではない。",
+     "en": "The examples in the article illustrate the rules and are not recorded runs."
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分類器の判断は、読み込んだファイルの内容やツールの戻り値を見ないため、見えない内容に依存する操作では、abstainとなって承認プロンプトに回ることがある。承認プロンプトが出ても、分類器が危険を見つけたとは限らない(保護フォルダへのファイルツールの書き込み、情報が足りない操作、タイムアウトでも出る)。",
+     "en": "Because the classifier does not see file contents or tool returns, actions that depend on unseen content can end as abstain and go to the approval prompt. An approval prompt does not always mean the classifier found danger; a file-tool write to a protected folder, an action it cannot see enough of, or a timeout can each trigger one."
+    },
+    "evidence_refs": [
+     "e162",
+     "e203"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "approve for meの有効化はユーザー自身のルールを変更しない。ユーザーが書いたルールはそのまま残り、関連するルールの優先順位は効果の順(deny、ask、allow、evaluate)で固定である。",
+     "en": "Turning approve for me on does not change the user's own rules. Rules the user wrote stay as written, and rule precedence is fixed by effect (deny, ask, allow, evaluate)."
+    },
+    "evidence_refs": [
+     "e112",
+     "e39"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "背景: すべてのツールを信頼にしてプロンプトを消すと、すべての保護が一度に外れ、エージェントが何でも実行できるようになる。",
+     "en": "Background: turning on trust for every tool to make prompts go away removes every safeguard at once and lets the agent run anything."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分類器はモデルであり、誤る可能性がある。安全な操作をブロックすることも、危険な操作を許可することもありうる。そのため、決して実行してはならない操作にはdenyルールを使うことが公式に勧められている。",
+     "en": "The classifier is a model and can be wrong, blocking a safe action or allowing a risky one. The article therefore officially advises deny rules for actions that must never run."
+    },
+    "evidence_refs": [
+     "e153"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理者は、確認が必要な操作や決して実行してはならない操作をいつでも指定でき、その操作について分類器は呼ばれない。管理者の管理設定はdenyとaskのみを使える。",
+     "en": "An administrator can always mark actions that must ask or must never run, and the classifier is not asked about them. The administrator's managed settings can use deny and ask only."
+    },
+    "evidence_refs": [
+     "e118",
+     "e122"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Webでapprove for meのトグルがあるかどうか、およびトグルの場所は、この記事に書かれていない。メタデータの製品欄にはIDE、CLI、Webとあるが、トグルについて述べているのはIDEとCLIのみである。",
+     "en": "The article does not say whether Web has an approve for me toggle or where it is. The product line lists IDE, CLI and Web, but only the IDE and CLI are described as having the toggle."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "「ブロックが多すぎる」の具体的な回数、各段階の制限時間、同時に実行できる分類の数、使用するAnthropicモデルの名前は、記事に書かれていない。",
+     "en": "The article does not give the number of blocks that counts as too many, the time limit of each stage, the limit on concurrent classifications or the name of the Anthropic model."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "approve for meはevaluate効果を追加し、他のルールが先に判定した後の操作をLLM分類器が実行、ブロック、確認に振り分ける。",
+    "en": "Approve for me adds an evaluate effect: other rules decide first, then an LLM classifier sends the remaining actions to run, block or ask."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "優先順位はdeny、ask、allow、evaluateの順で、既定はオフ。ユーザーが有効にする。決して実行してはならない操作にはdenyルールを使うべきである。",
+    "en": "Precedence is deny, ask, allow, evaluate, and it is off by default. Use deny rules for actions that must never run."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ワークスペース側で有効にするとそのワークスペースだけに効き、チームメイトには引き継がれない。ユーザー設定側では全体に効く。",
+    "en": "Turning it on in the workspace file affects that workspace only and teammates do not get it, while user settings affect everything."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-8"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "分類器は、操作が危険か、危険ならユーザーが正確な操作を明示的に求めたかを判断する。ブロックできるのは第2段階だけである。",
+    "en": "The classifier judges whether an action is dangerous and, if so, whether the user explicitly asked for that exact action. Only stage two can block."
+   },
+   "claim_ids": [
+    "specific-changes-10",
+    "specific-changes-11",
+    "specific-changes-12"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ツールの戻り値やエージェント自身の推論は分類器に渡されない。プロンプトインジェクションのリスクを減らす設計である。",
+    "en": "Tool returns and the agent's own reasoning are not given to the classifier, a design meant to reduce prompt injection risk."
+   },
+   "claim_ids": [
+    "specific-changes-13",
+    "specific-changes-14"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "失敗(タイムアウト、エラー、読み取れない応答、モデル利用不可)は黙って承認にならず、通常の承認プロンプトになる。",
+    "en": "Failures such as timeouts, errors, unreadable answers or an unavailable model never approve silently and bring the normal approval prompt."
+   },
+   "claim_ids": [
+    "specific-changes-17"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "~/.awsなど認証情報のパスは、Kiroのファイルツールでは分類器の前に確認が求められる。シェルのcatは分類器が判断する。",
+    "en": "Credential paths such as ~/.aws ask before the classifier with Kiro's file tools, while a shell cat goes to the classifier."
+   },
+   "claim_ids": [
+    "specific-changes-9",
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "references": [],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "記事のメタデータ行(公開日、著者、製品、カテゴリ、正規URL)であり、技術的変更を述べていないため。",
+    "en": "Article metadata lines (date, authors, product, categories, canonical address). They state no technical change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u9",
+    "u10",
+    "u13",
+    "u14",
+    "u15",
+    "u17",
+    "u20",
+    "u21",
+    "u22",
+    "u26",
+    "u27",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u32",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u40",
+    "u41",
+    "u42",
+    "u44",
+    "u45",
+    "u46",
+    "u47",
+    "u48",
+    "u49",
+    "u50",
+    "u51",
+    "u52",
+    "u53",
+    "u54",
+    "u55",
+    "u56",
+    "u57",
+    "u58",
+    "u59",
+    "u60",
+    "u61",
+    "u62",
+    "u63",
+    "u64",
+    "u65",
+    "u66",
+    "u67",
+    "u69",
+    "u70",
+    "u71",
+    "u72",
+    "u73",
+    "u74",
+    "u75",
+    "u76",
+    "u77",
+    "u78",
+    "u79",
+    "u80",
+    "u81",
+    "u82",
+    "u83",
+    "u84",
+    "u85",
+    "u86",
+    "u87",
+    "u89",
+    "u95",
+    "u96",
+    "u97",
+    "u101",
+    "u102",
+    "u103",
+    "u105",
+    "u106",
+    "u107",
+    "u110",
+    "u113",
+    "u116",
+    "u118",
+    "u119",
+    "u122",
+    "u124",
+    "u125",
+    "u126",
+    "u128",
+    "u129",
+    "u131",
+    "u132",
+    "u133",
+    "u134",
+    "u135",
+    "u136",
+    "u137",
+    "u141",
+    "u144",
+    "u145",
+    "u146",
+    "u149",
+    "u150",
+    "u151",
+    "u152",
+    "u153",
+    "u154",
+    "u156",
+    "u157",
+    "u161",
+    "u162",
+    "u163",
+    "u164",
+    "u168",
+    "u170",
+    "u171",
+    "u173",
+    "u177",
+    "u178",
+    "u179",
+    "u181",
+    "u184"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "例の行(設定例のYAMLとJSON)、表の行、箇条書きの項目、図の説明文、導入文、短い補足であり、同じ節の他の項目で分析した仕様の再掲または例示で、新しい技術的事実を加えないため。",
+    "en": "Example lines (YAML and JSON configuration examples), table rows, bullet items, figure descriptions, introductory sentences and short elaborations. They restate or illustrate behavior analyzed in other items of the same section and add no new technical fact."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ],
+   "note": {
+    "ja": "全チャンクを個別に分析した後、1回の統合パスで重複と条件の欠落を確認した。",
+    "en": "Each chunk was analyzed, then one integration pass checked for repetition and lost conditions."
+   }
+  }
+ }
+}

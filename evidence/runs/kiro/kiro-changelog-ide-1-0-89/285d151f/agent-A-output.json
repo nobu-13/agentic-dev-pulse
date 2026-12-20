@@ -1,0 +1,660 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-89",
+ "input_sha256": "adb5b2381f97c4ee8966cc07e7c635dbfdccbab371f7e08ef2e0ed2c4842c4bd",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-767ee013d6cf-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro IDE 1.0.89: Agent Focus のセッション自動復元、権限プリセット、レガシー権限の自動移行停止、アイドル負荷の低減",
+  "en": "Kiro IDE 1.0.89: Agent Focus session restore, permission presets, legacy grants no longer auto-migrated, lower idle load"
+ },
+ "summary": {
+  "ja": "IDE 1.0.89 は、Agent Focus Mode の最後のセッションを起動時に自動で復元し、アイドル時の CPU 使用を下げ、多数の許可/拒否ルールがある場合の権限評価を速くする。エージェントプロファイルでは、`read-shell`、`edit-workspace`、`dev-shell` などの組み込み権限プリセットを参照できる。従来形式の権限にあるファイルの読み書きの許可は自動移行されなくなり、`edit-workspace` プリセットが代わりにカバーする。拡張思考に対応するモデルでも、既定で強制的に有効にはならない。エントリには自動更新の状態に関する 2 つの注記があり、日付のある 8 月 18 日付の注記は自動更新が再び有効になったと述べる。監督モードの承認、フック、ステアリング、ターミナル、セッション移行の不具合も多数修正される。",
+  "en": "IDE 1.0.89 restores the last Agent Focus Mode session automatically on launch, lowers idle CPU use, and speeds up permission checks for users with many allow/deny rules. Agent profiles can reference built-in permission presets such as `read-shell`, `edit-workspace` and `dev-shell`. File read and write grants from legacy permission formats are no longer auto-migrated, and the `edit-workspace` preset covers them instead. Models that support extended thinking no longer have it forced on by default. The entry carries two notes about auto-updates; the note dated August 18, 2026 says auto-updates are enabled again. Many fixes cover supervised-mode approvals, hooks, steering, terminal output and session migration."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "IDE auto-updates are enabled again"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Auto-updates are paused at this time"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Sessions restore automatically on launch"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "restores your last active Agent Focus Mode session when you reopen the IDE"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "reduce background resource consumption when Kiro is idle"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Permission checks run faster for users with many allow/deny rules"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "reflects your model's actual window size rather than a fixed estimate"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Organization prepaid credit packs now appear in the Account Dashboard"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "its name appears in the tool-call collapser"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "immediately updates the agent selector in chat"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "now use the model you selected rather than defaulting to a fixed model"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "no longer completes prematurely for commands with buffered output"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "tool calls disappearing from migrated sessions after reopening"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "The MCP client now paginates List calls"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Reference built-in permission presets like `read-shell`"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "File read/write grants from legacy permission formats are no longer auto-migrated"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "no longer have it forced on by default"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "not triggering the approval flow in supervised mode"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "not clearing across all windows when approved or denied in one"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Fixed hooks not firing when using custom agents. SessionStart hooks now trigger only on the first turn of a session"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "not matching files in other workspace roots in multi-root setups"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus Mode は、IDE を開き直したときに最後のアクティブなセッションを自動で復元する。手動で開き直す必要がない。",
+     "en": "Agent Focus Mode restores the last active session automatically when the IDE reopens, so you do not have to reopen it by hand."
+    },
+    "evidence_refs": [
+     "e12",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントプロファイルから、`read-shell`、`edit-workspace`、`dev-shell` などの組み込み権限プリセットを参照できる。個別のルールを一から書く必要はない。",
+     "en": "Agent profiles can reference built-in permission presets such as `read-shell`, `edit-workspace` and `dev-shell`, so individual rules do not have to be written from scratch."
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "従来形式の権限にあるファイルの読み書きの許可は自動移行されない。これらは `edit-workspace` プリセットがカバーし、過度に広い継承ルールを防ぐ。",
+     "en": "File read and write grants from legacy permission formats are no longer auto-migrated. The `edit-workspace` preset covers them, which prevents overly broad inherited rules."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "拡張思考に対応するモデルでも、既定では拡張思考が強制的に有効にならない。モデルと努力レベルの選択はそのまま尊重される。",
+     "en": "Models that support extended thinking no longer have it forced on by default, and the model and effort selection is respected as set."
+    },
+    "evidence_refs": [
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アイドル時の背景の資源消費が下がり、多数の許可/拒否ルールがある場合の権限チェックが速くなる。",
+     "en": "Background resource consumption while idle is lower, and permission checks run faster for users with many allow/deny rules."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コンテキスト使用率が、固定の推定ではなくモデルの実際のウィンドウサイズを反映する。仕様ワークフローのタスクは、固定のモデルではなく選択したモデルを使う。",
+     "en": "The context usage percentage reflects the model's actual window size rather than a fixed estimate, and spec workflow tasks use the model you selected instead of a fixed one."
+    },
+    "evidence_refs": [
+     "e16",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組織の前払いクレジットパックが、アカウントダッシュボードに残高と有効期限つきで表示される。フックが起動するとその名前がツール呼び出しの表示に出る。`.kiro/agents/` のエージェントプロファイルの変更は、再起動なしでチャットのエージェントセレクターに反映される。",
+     "en": "Organization prepaid credit packs are listed in the Account Dashboard with remaining balance and expiration. A fired hook's name is listed in the tool-call display, and changes to agent profiles in `.kiro/agents/` update the chat agent selector without a restart."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スタンドアロンの Run Command が、出力がバッファされるコマンドで早く完了してしまう不具合と、移行したセッションを開き直すとツール呼び出しが消える不具合が修正された。",
+     "en": "The standalone Run Command action no longer completes prematurely for commands with buffered output, and tool calls no longer disappear from migrated sessions after reopening."
+    },
+    "evidence_refs": [
+     "e23",
+     "e46"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP クライアントが List 呼び出しをページ分割し、多数のリソースやツールを公開するサーバーでもサイズ上限に当たらない。",
+     "en": "The MCP client paginates List calls, so servers that expose many resources or tools no longer hit size limits."
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`edit_code` と `semantic_rename` ツールが監督モードで承認フローを起動しない不具合と、一つのウィンドウで承認または拒否した権限リクエストが他のウィンドウで消えない不具合が修正された。",
+     "en": "Supervised mode now starts the approval flow for the `edit_code` and `semantic_rename` tools, and a permission request approved or denied in one window now clears in all windows."
+    },
+    "evidence_refs": [
+     "e30",
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "カスタムエージェントを使うときにフックが起動しない不具合が修正された。SessionStart フックはセッションの最初のターンでのみ起動する。",
+     "en": "Hooks now fire when custom agents are used, and SessionStart hooks trigger only on the first turn of a session."
+    },
+    "evidence_refs": [
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "マルチルート環境で、グローバルなステアリングルールの `fileMatch` パターンが他のワークスペースルートのファイルに一致しない不具合が修正された。",
+     "en": "Global steering rules with `fileMatch` patterns now match files in other workspace roots in multi-root setups."
+    },
+    "evidence_refs": [
+     "e36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エントリには自動更新の状態に関する 2 つの注記がある。8 月 18 日付の注記は、IDE の自動更新が再び有効になり、更新がバックグラウンドで自動的にダウンロードされると述べる。もう一方の注記は、自動更新が一時停止中であり、再開に取り組んでいると述べる。",
+     "en": "The entry carries two notes about auto-updates. The note dated August 18, 2026 says IDE auto-updates are enabled again and updates download automatically in the background. The other note says auto-updates are paused and that work to re-enable them is under way."
+    },
+    "evidence_refs": [
+     "e8",
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは AWS サービスに触れておらず、AWS 開発との具体的な関係は記載がない。",
+     "en": "The entry names no AWS service, so a concrete link to AWS development is not stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`read-shell`、`edit-workspace`、`dev-shell` などのプリセットを使うと、エージェントプロファイルの権限を設定でき、個別のルールを書く必要はない。",
+     "en": "Presets such as `read-shell`, `edit-workspace` and `dev-shell` let an agent profile set permissions, and individual rules do not have to be written."
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: 権限ルールを一から書く代わりに、エージェントプロファイルから組み込みの権限プリセットを参照する。",
+     "en": "Official: instead of writing permission rules from scratch, reference a built-in permission preset from the agent profile."
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付き: 従来形式の権限を持つ環境を更新した場合は、ファイルの読み書きの許可が自動移行されないため、必要な許可が `edit-workspace` プリセットでカバーされているかを確認する。",
+     "en": "Conditional: if you update an environment that has legacy-format permissions, check that the file read and write access you need is covered by the `edit-workspace` preset, because those grants are no longer auto-migrated."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "basis": "Line e26 says the grants that are not migrated are covered by `edit-workspace`. The premise is that the user relied on legacy read and write grants. The entry gives no checking method, so the method is unconfirmed.",
+    "basis_i18n": {
+     "ja": "e26 は移行されない許可を `edit-workspace` がカバーすると述べる。前提は、利用者が従来形式の読み書きの許可に依存していたこと。確認の具体的な方法はエントリにないため、方法は未確認である。",
+     "en": "Line e26 says the grants that are not migrated are covered by `edit-workspace`. The premise is that the user relied on legacy read and write grants. The entry gives no checking method, so the method is unconfirmed."
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: IDE を最新の 1.0.x にするには、注記に従って提供元のダウンロードページから直接ダウンロードする方法が示されている。一方、8 月 18 日付の注記は自動更新が再び有効だと述べ、手動で確認する手順は更新に関する文書にあるとする。",
+     "en": "Official: one note shows downloading the latest 1.0.x release directly from the downloads page. The note dated August 18, 2026 says auto-updates are enabled again and points to the upgrade documentation for checking manually."
+    },
+    "evidence_refs": [
+     "e9",
+     "e8"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自動移行の停止は、従来形式の権限からのファイル読み書きの許可が対象である。",
+     "en": "The end of auto-migration applies to file read and write grants from legacy permission formats."
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus のセッション復元は、IDE を開き直したときに行われる。",
+     "en": "Agent Focus session restore happens when the IDE is reopened."
+    },
+    "evidence_refs": [
+     "e12",
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アイドル時の資源消費の低減は、Kiro がアイドルのときが対象である。",
+     "en": "The reduction in background resource consumption applies when Kiro is idle."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール呼び出しの消失の修正は、移行したセッションを開き直したときが対象である。",
+     "en": "The tool call fix applies when a migrated session is reopened."
+    },
+    "evidence_refs": [
+     "e46"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "SessionStart フックは、セッションの最初のターンでのみ起動する。",
+     "en": "SessionStart hooks trigger only on the first turn of a session."
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プリペイドクレジットの表示は、組織のクレジットパックが対象である。",
+     "en": "Prepaid credit display applies to organization credit packs."
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "拡張思考が既定で強制されなくなる変更は、拡張思考に対応するモデルが対象である。",
+     "en": "The change to extended thinking applies to models that support it."
+    },
+    "evidence_refs": [
+     "e27"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "権限チェックの高速化は、許可/拒否ルールが多い利用者が対象である。",
+     "en": "The faster permission checks apply to users with many allow/deny rules."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プロファイルの変更が再起動なしで反映されるのは、`.kiro/agents/` のエージェントプロファイルを追加または変更したときである。フックの名前は、フックが起動したときに表示される。",
+     "en": "Agent profile changes apply without a restart when profiles in `.kiro/agents/` are added or modified. A hook's name shows when the hook fires."
+    },
+    "evidence_refs": [
+     "e19",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "権限リクエストが他のウィンドウで消えるのは、一つのウィンドウで承認または拒否した場合である。",
+     "en": "The permission request clears in other windows when it is approved or denied in one window."
+    },
+    "evidence_refs": [
+     "e31"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "監督モードの承認フローの修正は、`edit_code` と `semantic_rename` ツールが対象である。",
+     "en": "The supervised-mode approval fix applies to the `edit_code` and `semantic_rename` tools."
+    },
+    "evidence_refs": [
+     "e30"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "従来形式の権限にあるファイルの読み書きの許可は、自動移行されない。",
+     "en": "File read and write grants from legacy permission formats are not auto-migrated."
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "従来形式の権限にあるファイルの読み書きの許可が引き継がれなくなるため、更新後に既存の権限の効き方が変わる場合がある。許可の不足は `edit-workspace` プリセットで補える。",
+     "en": "Because file read and write grants from legacy formats are not carried over, how existing permissions apply can change after the update. The `edit-workspace` preset covers them."
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "従来形式の許可を自動移行しないのは、過度に広い継承ルールを防ぐためである。",
+     "en": "Legacy file grants are not auto-migrated so that overly broad inherited rules are prevented."
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "監督モードで `edit_code` と `semantic_rename` が承認フローを起動しない不具合が修正された。",
+     "en": "The bug where `edit_code` and `semantic_rename` did not start the approval flow in supervised mode is fixed."
+    },
+    "evidence_refs": [
+     "e30"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリには自動更新に関する 2 つの注記があり、現在どちらが有効かは、日付付きの注記以外に記載がない。",
+     "en": "Which of its two auto-update notes holds now is not stated beyond the dated note."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、版数、公開日、正規 URL を示すメタデータ行で、利用者に影響する変更ではない。",
+    "en": "These lines give the product, version, release date and canonical address. They are metadata, not changes that affect a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u27",
+    "u31",
+    "u36",
+    "u39",
+    "u42",
+    "u50"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "修正項目を分類する見出し行で、変更そのものではない。",
+    "en": "These are category labels that group the fixes below them, not changes themselves."
+   }
+  },
+  {
+   "unit_ids": [
+    "u11",
+    "u18",
+    "u20"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "セッションレールでの名前変更、モード説明の表示、ターミナル出力の表示形式に関する小さな使い勝手の改善で、設定や運用の変更は要らない。",
+    "en": "Small usability improvements (renaming sessions, mode descriptions, terminal output block) that need no configuration or operational change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u30",
+    "u33",
+    "u35",
+    "u37",
+    "u38",
+    "u40",
+    "u41"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "監督モードの状態表示、ターミナル出力、セッションタイトル、仕様タスク、再試行ボタンなどの個別の不具合修正で、利用者の操作や設定の変更は要らない。まとめて小さな修正として扱う。",
+    "en": "These are individual bug fixes for approval-state display, terminal output, partial text, spec task status and retry buttons. They need no user action or configuration change and are grouped as minor fixes."
+   }
+  },
+  {
+   "unit_ids": [
+    "u43",
+    "u45",
+    "u46",
+    "u47",
+    "u48",
+    "u49",
+    "u51"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "チャットとセッションの表示、メニュー、ウィンドウ、Windows のパス表示に関する個別の不具合修正で、利用者の操作や設定の変更は要らない。まとめて小さな修正として扱う。",
+    "en": "These are individual bug fixes for chat and session display, menus, windows and Windows path handling. They need no user action or configuration change and are grouped as minor fixes."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "従来形式の権限にあるファイルの読み書きの許可は自動移行されない。`edit-workspace` プリセットがカバーする。",
+    "en": "File read and write grants from legacy permission formats are no longer auto-migrated; the `edit-workspace` preset covers them."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "エージェントプロファイルから `read-shell`、`edit-workspace`、`dev-shell` などの組み込み権限プリセットを参照できる。",
+    "en": "Agent profiles can reference built-in permission presets such as `read-shell`, `edit-workspace` and `dev-shell`."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Agent Focus Mode は最後のセッションを自動で復元し、アイドル負荷と権限チェックの時間が減る。",
+    "en": "Agent Focus Mode restores the last session automatically, and idle load and permission check time go down."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "拡張思考に対応するモデルでも、既定では拡張思考が強制されない。",
+    "en": "Models that support extended thinking no longer have it forced on by default."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "自動更新に関する 2 つの注記があり、8 月 18 日付の注記は自動更新が再び有効になったと述べる。",
+    "en": "Two auto-update notes exist; the note dated August 18, 2026 says auto-updates are enabled again."
+   },
+   "claim_ids": [
+    "specific-changes-12"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "監督モードの承認、カスタムエージェントのフック、マルチルートのステアリングの不具合が修正された。",
+    "en": "Bugs in supervised-mode approvals, custom-agent hooks and multi-root steering were fixed."
+   },
+   "claim_ids": [
+    "specific-changes-9",
+    "specific-changes-10",
+    "specific-changes-11"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

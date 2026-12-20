@@ -12,6 +12,21 @@ from adp.util import canonical_json, iso, sha256_text, write_json
 NOW = datetime(2026, 12, 9, 0, 0, 0, tzinfo=timezone.utc)
 H = lambda s: sha256_text(s)  # noqa: E731
 _BASE = None
+# WP9 (2026-12-19): the kiro.dev sources enabled as collection targets on the owner's WP9 instruction (no explicit prohibition found; not permission).
+KIRO_DEV_ENABLED = frozenset({"kiro-changelog-feed", "kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md", "kiro-changelog-web-md",
+                              "kiro-blog-feed"})
+KIRO_DEV_NEW = ("kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md", "kiro-changelog-web-md")  # registry entries added in WP9
+
+
+def all_kiro_disabled_registry(now=NOW):
+    """The shipped registry with the owner enablement of the two Crew sources (Pilot 2 configuration) cleared in memory: the earlier state in which
+    every Kiro source was disabled. Used by tests of the disabled-source behavior. sources.json is read only."""
+    from adp.util import REPO_ROOT, read_json
+    doc = read_json(os.path.join(str(REPO_ROOT), "sources.json"))
+    for s in doc["sources"]:
+        if s["package_id"] == "kiro":
+            s.update(enabled=False, enabled_at=None, enabled_by=None, verified_at=None, verified_by=None)
+    return Registry(doc, now=now)
 
 
 def base_source():
@@ -19,6 +34,7 @@ def base_source():
     if _BASE is None:
         _BASE = copy.deepcopy(Registry.load().get("aidlc-tags"))
         _BASE.pop("final_eligibility", None)  # synthetic sources carry no real use scope or approval record
+        _BASE.pop("classification", None)  # legacy fixtures stay permission-first; collection-first tests add a classification explicitly
     return copy.deepcopy(_BASE)
 
 
@@ -263,3 +279,67 @@ def registered_era_details():
 def registered_era_record(uid):
     """The record of the site-data detail of uid at the registered revision era (the registered approved revision)."""
     return dict(registered_era_details())[uid + ".json"]["record"]
+
+
+# ---- Phase 2 evidence beside the protected Phase 0/1/1.1 evidence (integration of PR #18, test-contract-mapping.md) ----
+PHASE2_EVIDENCE_PR18_HEAD = "2fcc4ecfb9ea5934f19be6f6883b05f77e2d0001"  # PR #18 head: the 59 files under docs/evidence/phase-2 it carried
+
+
+def evidence_entries_without_phase2(ref_or_tree):
+    """`git ls-tree` entries of docs/evidence at a ref (a tree hash of docs/evidence itself is also accepted), without the phase-2 directory (which main did not have before PR #18)."""
+    import subprocess
+    from adp.util import REPO_ROOT
+    import re
+    # a tree hash of docs/evidence is a bare hex object name that git can resolve to a tree; anything else is a ref
+    is_tree = bool(re.fullmatch(r"[0-9a-f]{40}", ref_or_tree)) and subprocess.run(
+        ["git", "cat-file", "-t", ref_or_tree], cwd=str(REPO_ROOT), capture_output=True, text=True).stdout.strip() == "tree"
+    spec = ref_or_tree if is_tree else ref_or_tree + ":docs/evidence"
+    out = subprocess.run(["git", "ls-tree", spec], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True).stdout.splitlines()
+    return [l for l in out if l.split("\t", 1)[1] != "phase-2"]
+
+
+def phase2_evidence_changes_since_pr18():
+    """Rows `<status> <path>` for every change of docs/evidence/phase-2 since the PR #18 head that is not a pure addition. Later Phase 2
+    work may add files (the guard checks their path, content and ledger entry); a file PR #18 carried may not be modified, deleted or renamed."""
+    import subprocess
+    from adp.util import REPO_ROOT
+    out = subprocess.run(["git", "diff", "--name-status", "--no-renames", PHASE2_EVIDENCE_PR18_HEAD, "--", "docs/evidence/phase-2"],
+                         cwd=str(REPO_ROOT), capture_output=True, text=True, check=True).stdout.splitlines()
+    return [l.replace("\t", " ") for l in out if not l.startswith("A\t")]
+
+
+def aidlc_row(detail):
+    r = detail["record"]
+    return [r["update_id"], r["source_url"], r.get("canonical_key"), r.get("content_sha256"), detail["human_review"].get("reviewed_content_sha256")]
+
+
+def aidlc_34_contract_problems(golden_sha256):
+    """The AI-DLC 34 contract on current main, as properties (replaces a hash of the current data/site-data, which changed legitimately when
+    the 27 analyzed items received merge-gated content updates). Returns a list of problems; empty means:
+    - the 34 registered revisions (id, URL, canonical key, content hash, reviewed hash) still hash to the golden pinned before the updates;
+    - the current data has the same 34 ids, URLs and canonical keys, in the same order, and nothing else is added;
+    - each item either keeps its registered content hash or is a merge-gated update that supersedes exactly that hash;
+    - data/ differs from the registered era only by such content updates (data_changes_beyond_content_updates)."""
+    import glob
+    import hashlib
+    import json
+    from adp import publish_check as PC
+    from adp.util import REPO_ROOT
+    out = []
+    era = [aidlc_row(d) for _, d in registered_era_details()]
+    if len(era) != 34 or len({r[0] for r in era}) != 34:
+        out.append("registered era does not hold 34 distinct items: %d" % len(era))
+    if hashlib.sha256(json.dumps(era, separators=(",", ":")).encode()).hexdigest() != golden_sha256:
+        out.append("registered revisions differ from the golden")
+    cur_details = []
+    for f in sorted(glob.glob(os.path.join(str(REPO_ROOT), "data", "site-data", "updates", "*.json"))):
+        with open(f, encoding="utf-8") as fh:
+            cur_details.append(json.load(fh))
+    cur = [aidlc_row(d) for d in cur_details]
+    if [r[:3] for r in cur] != [r[:3] for r in era]:
+        out.append("ids, URLs or canonical keys changed")
+    for c, e, d in zip(cur, era, cur_details):
+        if c[3] != e[3] and (d["record"].get("supersedes_content_sha256") != e[3] or (d["record"].get("approval") or {}).get("approval_ref") != PC.MERGE_REF):
+            out.append("%s: content hash changed without a superseding merge-gated update" % c[0])
+    out.extend(data_changes_beyond_content_updates())
+    return out

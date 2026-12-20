@@ -1,0 +1,425 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-293",
+ "input_sha256": "26a93df20789324e104a108c7372450b3e7d9423f07139ce1b14537c083de2ad",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-767ee013d6cf-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro IDE 1.0.293: Agent Focus Mode でクラウドセッション(プレビュー)と通知カード、Windows のエージェント端末を PowerShell に固定",
+  "en": "Kiro IDE 1.0.293: Cloud Sessions preview and in-place attention cards in Agent Focus Mode, agent terminal pinned to PowerShell on Windows"
+ },
+ "summary": {
+  "ja": "IDE 1.0.293 は Agent Focus Mode にクラウドセッションをプレビューとして追加し、セッションレールの折りたたみ、その場で答えられる注意カード、戻る/進むの移動を加える。Windows ではエージェントの端末を PowerShell に固定する(利用者自身の端末と設定は変わらない)。`Always Allow` が保存されない不具合、macOS の更新ダウンロードの重複、MCP サーバー無効化の不具合、フックとファイル読み取りの不具合も修正する。公式の記載に移行手順はない。",
+  "en": "IDE 1.0.293 adds Cloud Sessions to Agent Focus Mode as a preview, together with a collapsible session rail, attention cards that can be answered in place, and back/forward navigation. On Windows it pins the agent's terminal to PowerShell; the user's own terminals and settings are untouched. It also fixes `Always Allow` not persisting, duplicate macOS update downloads, an MCP server disable problem, and hook and file-read tool problems. The entry gives no migration steps."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "fixes the macOS updater downloading every update twice"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Cloud Sessions are now available in Agent Focus Mode as a preview"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "When a session needs your input, an attention card appears next to the chat"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "The agent's terminal is now pinned to PowerShell on Windows, so the PowerShell-style commands the agent writes run the first time instead of failing under `cmd.exe`"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Fixed the macOS updater downloading each update at least twice"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Fixed `Always Allow` never persisting for commands with a bare `-` or `--` operand or a `./path` argument"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Fixed disabling an MCP server removing it from the MCP Servers panel when a custom registry is in use"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Fixed `UserPromptSubmit` command hooks in the new hook format receiving an empty prompt on stdin"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Fixed file-reading tool calls being rejected when the model left an optional field empty"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus Mode でクラウドセッションがプレビューとして使える。ローカルのセッションと並べてクラウド上で動くセッションを開始でき、対象リポジトリを選んでチャットの下に表示できる。モデルとエージェントの選択はローカルと同じである。",
+     "en": "Cloud Sessions are available in Agent Focus Mode as a preview. You can start a session that runs in the cloud next to local ones, choose the repositories it works against and keep them visible below the chat. It uses the same agent and model selectors as local sessions."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションレールをアイコンだけの表示に折りたためる。入力が必要なセッションでは、質問とエージェントの選択肢をボタンにした注意カードがチャットの横に出て、切り替えずに答えられる。タイトルバーから、セッションと設定の間を戻る/進むで移動できる。",
+     "en": "The session rail can collapse to an icon strip. When a session needs input, an attention card with the question and the agent's options as buttons shows up beside the chat, so you can answer in place. The title bar offers back and forward moves across sessions and settings."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows ではエージェントの端末が PowerShell に固定される。エージェントが書く PowerShell 形式のコマンドが `cmd.exe` で失敗せず、最初から動く。",
+     "en": "On Windows the agent's terminal is pinned to PowerShell, so the PowerShell-style commands the agent writes run the first time without failing under `cmd.exe`."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`./path` 引数や単独の `-` と `--` を含むコマンドで `Always Allow` が保存されず、毎回確認が出ていた不具合が修正された。",
+     "en": "A bug is fixed where `Always Allow` was never saved for commands with a `./path` argument or a bare `-` or `--` operand, which caused a prompt for the same command on every run."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しいフック形式の `UserPromptSubmit` コマンドフックが標準入力で空のプロンプトを受け取っていた不具合が修正された。",
+     "en": "A bug is fixed where `UserPromptSubmit` command hooks in the new hook format received an empty prompt on standard input."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "カスタムレジストリを使っているときに MCP サーバーを無効にすると MCP Servers パネルから消え、再び有効にできなかった不具合が修正された。",
+     "en": "A bug is fixed where disabling an MCP server removed it from the MCP Servers panel when a custom registry is in use, leaving no way to enable it again."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS の更新が少なくとも 2 回ダウンロードされる不具合と、取得済みの更新を待機中に数分ごとに再ダウンロードする不具合が修正された。",
+     "en": "On macOS, the updater no longer downloads each update at least twice, and no longer re-downloads a staged update every few minutes while it waits to install."
+    },
+    "evidence_refs": [
+     "e17",
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "任意項目をモデルが空にしたときにファイル読み取りツールの呼び出しが拒否され、セッションが止まる場合があった不具合が修正された。",
+     "en": "A bug is fixed where file-reading tool calls were rejected when the model left an optional field empty."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは AWS サービスに触れておらず、AWS 開発との具体的な関係は記載がない。",
+     "en": "The entry names no AWS service, so a concrete link to AWS development is not stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "入力待ちのセッションを、チャットの中で注意カードのボタンから答えられるため、複数のセッションを並行して動かす場面で使える。",
+     "en": "Attention cards let you answer a waiting session with buttons inside the chat, which fits work with several sessions running in parallel."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウド上で動くセッションをローカルのセッションと並べて開始し、作業対象のリポジトリを選べる。",
+     "en": "A session that runs in the cloud can be started next to local sessions, with its repositories chosen by the user."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: クラウドセッションを使うときは、セッションを開始して作業対象のリポジトリを選ぶ。詳細は、エントリが示すクラウドセッションの文書を参照する。",
+     "en": "Official: to use Cloud Sessions, start a session and choose the repositories it works against; the entry points to its Cloud Sessions documentation for details."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付き: Windows で、エージェントに実行させるコマンドの書式を `cmd.exe` 前提にしている場合は、端末が PowerShell に固定されたことを踏まえて見直す。",
+     "en": "Conditional: on Windows, if your instructions to the agent assume `cmd.exe` command syntax, review them now that the agent's terminal is pinned to PowerShell."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Line e14 says the agent terminal is pinned to PowerShell and the user's own terminals are untouched. The premise is that the user's instructions to the agent assume `cmd.exe` syntax. The entry gives no review method, so the method is unconfirmed.",
+    "basis_i18n": {
+     "ja": "e14 は端末が PowerShell に固定されると述べ、利用者自身の端末は変わらないと述べる。前提は、利用者がエージェント向けの指示で `cmd.exe` の書式を想定していること。見直しの具体的な方法はエントリにないため、方法は未確認である。",
+     "en": "Line e14 says the agent terminal is pinned to PowerShell and the user's own terminals are untouched. The premise is that the user's instructions to the agent assume `cmd.exe` syntax. The entry gives no review method, so the method is unconfirmed."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "PowerShell への固定が適用されるのは Windows のエージェント端末である。利用者自身の端末、既定のプロファイル、端末設定は変わらない。",
+     "en": "The PowerShell pinning applies to the agent's terminal on Windows. The user's own terminals, default profile and terminal settings are untouched."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーの無効化の不具合は、カスタムレジストリを使っている場合の問題である。",
+     "en": "The MCP server disable bug concerns setups where a custom registry is in use."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "注意カードは、セッションが入力を必要とするときに出る。この版はセッションレール、注意カード、戻る/進むの移動を加える。",
+     "en": "Attention cards show up when a session needs your input. This version adds the session rail, attention cards and back/forward navigation."
+    },
+    "evidence_refs": [
+     "e12",
+     "e8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ファイル読み取りツールの拒否は、モデルが任意項目を空にした場合に起きていた。",
+     "en": "The file-reading tool rejection happened when the model left an optional field empty."
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`UserPromptSubmit` の修正は、新しいフック形式のコマンドフックが対象である。",
+     "en": "The `UserPromptSubmit` fix applies to command hooks in the new hook format."
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションはプレビューである。注意パネルは自動では開かず、すでに画面に表示しているセッションについては自分から前面に出ない。",
+     "en": "Cloud Sessions are a preview. The attention panel never opens on its own and does not raise itself for the session already on screen."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Windows のエージェント端末が PowerShell に固定されるため、`cmd.exe` 形式を前提にしたコマンドの扱いが変わる可能性がある。",
+     "en": "Because the Windows agent terminal is pinned to PowerShell, how commands written for `cmd.exe` behave may change."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Line e14 states the pinning and avoiding failures under `cmd.exe`. The premise is that existing practice uses `cmd.exe` syntax. The scope is the agent terminal on Windows. Results of individual commands are unverified.",
+    "basis_i18n": {
+     "ja": "e14 は固定と `cmd.exe` での失敗の回避を述べる。前提は、既存の運用が `cmd.exe` の書式を使っていること。影響の範囲は Windows のエージェント端末に限る。未確認なのは個別のコマンドの結果である。",
+     "en": "Line e14 states the pinning and avoiding failures under `cmd.exe`. The premise is that existing practice uses `cmd.exe` syntax. The scope is the agent terminal on Windows. Results of individual commands are unverified."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリはセキュリティ上の注意や脆弱性の修正を記載していない。",
+     "en": "The entry states no security caution or vulnerability fix."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "クラウドセッションをプレビューで使える対象のアカウントやプラン、必要な設定は、エントリに記載がない。",
+     "en": "Which accounts or plans can use the Cloud Sessions preview, and what setup it needs, is not stated in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、版数、公開日、正規 URL を示すメタデータ行で、利用者に影響する変更ではない。",
+    "en": "These lines give the product, version, release date and canonical address. They are metadata, not changes that affect a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u13"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "通知の折り返しと重なりの表示改善で、操作や設定に影響しない見た目の調整である。",
+    "en": "This is a visual adjustment to notification wrapping and stacking that does not affect operation or settings."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Agent Focus Mode でクラウドセッションがプレビューとして使える。",
+    "en": "Cloud Sessions are available in Agent Focus Mode as a preview."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "折りたたみ可能なセッションレール、その場で答えられる注意カード、戻る/進むの移動が加わった。",
+    "en": "A collapsible session rail, attention cards answered in place, and back/forward navigation were added."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Windows のエージェント端末は PowerShell に固定される。利用者自身の端末と設定は変わらない。",
+    "en": "On Windows the agent's terminal is pinned to PowerShell; the user's own terminals and settings are untouched."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`Always Allow` が保存されない不具合と macOS の更新が重複してダウンロードされる不具合が修正された。",
+    "en": "Fixes landed for `Always Allow` not persisting and for duplicate macOS update downloads."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`UserPromptSubmit` フック、MCP サーバーの無効化、ファイル読み取りツールの不具合が修正された。",
+    "en": "Bugs in `UserPromptSubmit` hooks, MCP server disabling and file-reading tool calls were fixed."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6",
+    "specific-changes-8"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

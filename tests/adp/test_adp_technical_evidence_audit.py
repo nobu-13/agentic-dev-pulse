@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from adp import analysis as AN
+from adp import evidence_guard
 from adp import pinning as PIN
 from adp import publish_check as PC
 from adp import quality as Q
@@ -30,6 +31,7 @@ BASELINE_COMMIT = "1b6337484964e30044b762930d2f59ea1ee5e51b"
 MANIFEST_COMMIT = "6ea297476d3b7aad5c40212da124b3d25450ed58"
 EV_R2 = ROOT / "docs" / "evidence" / "phase-1" / "technical-evidence-audit-r2"
 VERSIONS = ("11.5", "11.4")
+PHASE1_PREFIXES = ("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/", "docs/evidence/phase-1/reproducible-recovery/", "docs/evidence/phase-1/independent-content-review/", "docs/evidence/phase-1/integrated-content-improvement/", "docs/evidence/phase-1/final-publication-readiness/", "docs/evidence/phase-1/approved-content-registration/")
 CLASSES = {"SUPPORTED", "PARTIALLY_SUPPORTED", "UNSUPPORTED", "CONTRADICTED", "INFERENCE", "UNKNOWN"}
 
 
@@ -206,7 +208,15 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
     for f in (ROOT / "docs" / "evidence").rglob("*"):
         rel = f.relative_to(ROOT).as_posix()
         if f.is_file() and rel not in manifest["files"] and "__pycache__" not in rel:
-            assert rel.startswith(("docs/evidence/phase-1/technical-evidence-audit", "docs/evidence/phase-1/dual-agent/", "docs/evidence/phase-1/dual-agent-optimization/", "docs/evidence/phase-1/backfill-readiness/", "docs/evidence/phase-1/backfill-closure/", "docs/evidence/phase-1/source-eligibility-final/", "docs/evidence/phase-1/source-registry-activation/", "docs/evidence/phase-1/reproducible-recovery/", "docs/evidence/phase-1/independent-content-review/", "docs/evidence/phase-1/integrated-content-improvement/", "docs/evidence/phase-1/final-publication-readiness/", "docs/evidence/phase-1/approved-content-registration/", "docs/evidence/phase-1.1/", "docs/evidence/ledgers/phase-1.1.json", "docs/evidence/ledgers/trust-anchor.json")), "unexpected new file under docs/evidence: %s" % rel
+            if rel.startswith("docs/evidence/phase-2/"):
+                continue  # governed by evidence_guard (ledger rules), checked once below
+            if rel.startswith("docs/evidence/phase-1.1/") or rel in evidence_guard.P11_LEDGER_FILES:
+                continue  # governed by evidence_guard (append-only against the merge base), checked once below
+            assert rel.startswith(PHASE1_PREFIXES), "unexpected new file under docs/evidence: %s" % rel
+    guard = evidence_guard.check_evidence(ROOT, manifest["files"], PHASE1_PREFIXES)
+    assert guard.violations == [], "evidence guard violations: %s" % guard.violations
+    for w in guard.warnings:
+        warnings.warn(w)
     for commit in (MANIFEST_COMMIT, BASELINE_COMMIT):
         if _git("cat-file", "-e", commit + "^{commit}").returncode != 0:
             warnings.warn("git history for %s is not available in this clone: the manifest check ran, the git cross-check did not" % commit[:7])
@@ -220,7 +230,58 @@ def test_past_evidence_is_byte_identical_to_the_baseline_commit():
             assert PIN.git_blob_sha(f.read_bytes()) == blob, "past evidence changed: %s" % path
     new = _git("status", "--porcelain", "--", "docs/evidence")
     for line in new.stdout.splitlines():
+        if line[3:].startswith("docs/evidence/phase-2/"):
+            continue  # the guard's porcelain rule governs phase-2 paths
+        if line[3:].startswith("docs/evidence/phase-1.1/"):
+            continue  # the guard's porcelain rule governs phase-1.1 paths (additions only)
         assert "technical-evidence-audit" in line or "docs/evidence/phase-1/dual-agent/" in line or "docs/evidence/phase-1/dual-agent-optimization/" in line, "unexpected change under docs/evidence: %s" % line
+
+
+_P11_ADDITIONS = ("A ", "AM", " A", "??")
+
+
+def _phase11_uncommitted_changes(root):
+    """Uncommitted modification, deletion, rename or type change of an existing Phase 1.1 evidence file or ledger file in the working tree of root.
+
+    The guard's porcelain rule lets the append-only ledger files change (they grow), and the past-evidence test above skips Phase 1.1 status lines.
+    This closes the gap at test time: only additions (new or untracked files) may be uncommitted there. Static, nothing is verified at runtime."""
+    raw = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "-z", "--untracked-files=all", "--", "docs/evidence"],
+                         capture_output=True, check=True).stdout
+    out = []
+    for xy, path, orig in evidence_guard.parse_porcelain_z(raw):
+        if any(p is not None and (p.startswith(evidence_guard.PHASE11_ROOT) or p in evidence_guard.P11_LEDGER_FILES) for p in (path, orig)):
+            if xy not in _P11_ADDITIONS:
+                out.append("%s %s" % (xy, path))
+    return out
+
+
+def test_no_uncommitted_change_to_existing_phase11_evidence_or_ledgers():
+    assert _phase11_uncommitted_changes(ROOT) == []
+
+
+def test_uncommitted_phase11_change_detection_sees_modify_delete_and_rename(tmp_path):
+    def run(*a):
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.invalid"] + list(a), check=True, capture_output=True)
+
+    ev, led = "docs/evidence/phase-1.1/a/f.json", evidence_guard.P11_LEDGER_FILES[0]
+    for rel in (ev, led, "docs/evidence/phase-1.1/a/g.json"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("{}\n", encoding="utf-8")
+    run("init", "-q")
+    run("add", ".")
+    run("commit", "-q", "-m", "base")
+    assert _phase11_uncommitted_changes(tmp_path) == []
+    (tmp_path / "docs/evidence/phase-1.1/a/new.json").write_text("{}\n", encoding="utf-8")  # an addition stays allowed
+    assert _phase11_uncommitted_changes(tmp_path) == []
+    (tmp_path / ev).write_text('{"x": 1}\n', encoding="utf-8")
+    (tmp_path / led).write_text('{"x": 1}\n', encoding="utf-8")
+    assert sorted(_phase11_uncommitted_changes(tmp_path)) == sorted([" M " + ev, " M " + led]), _phase11_uncommitted_changes(tmp_path)
+    run("checkout", "--", ".")
+    (tmp_path / "docs/evidence/phase-1.1/a/g.json").unlink()
+    assert _phase11_uncommitted_changes(tmp_path) == [" D docs/evidence/phase-1.1/a/g.json"]
+    run("checkout", "--", ".")
+    run("mv", ev, "docs/evidence/phase-1.1/a/h.json")
+    assert len(_phase11_uncommitted_changes(tmp_path)) == 1 and _phase11_uncommitted_changes(tmp_path)[0].startswith("R")
 
 
 def test_audit_documents_exist_and_state_the_limits():

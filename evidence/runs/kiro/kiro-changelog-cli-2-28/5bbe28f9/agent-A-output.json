@@ -1,0 +1,391 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-2-28",
+  "input_sha256": "f325f4195e2808238c5d5d6bc69966d220626b2fa4bd8c82af57e1f7767ab76f",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-14513963285c-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 2.28.0: Switch from Classic to 3.0 in the terminal, category-based V3 Hook matching and workflows-only delegation",
+    "ja": "Kiro CLI 2.28.0: Classic から 3.0 へ端末内で切り替え、V3 Hook のカテゴリ指定マッチ、委任を Workflows に統一"
+  },
+  "summary": {
+    "ja": "Kiro CLI 2.28.0 では、3.0 を実行できるホストで対話型の Classic セッションを始めると、3.0 への切り替えが提案されます。切り替えるとエージェント設定のアップグレードとコマンドの再実行も行われ、断った場合は約 1 週間ごとに再通知されます。ツールの前後で実行される V3 の Hooks は、shell、read、write、特定の MCP サーバーまたはツールなどのカテゴリで照合できます。**Workflows: sub-agent tool** の行は削除され、Workflows を有効にしている場合、V3 のチャットは常に workflows を通じて委任し、保存済みのこの設定は動作を変えなくなりました。また `/settings` > Display > Full Screen に **Copy on select** が追加され、Kiro の作業中でも `/model` と `/effort` を開け(選択は現在のターンの終了後に適用)、Windows の V2 での stdio MCP サーバーへの引数の受け渡しが修正されました。",
+    "en": "Kiro CLI 2.28.0 offers an interactive Classic session on a host that can run 3.0 a switch to 3.0 that also upgrades agent configurations and reruns the command (a declined offer returns about once a week), lets V3 Hooks that run before or after a tool match by category such as shell, read, write or a specific MCP server or tool, and removes the **Workflows: sub-agent tool** row so that, with Workflows enabled, V3 chat always delegates through workflows and its stored setting no longer changes behavior. It also adds a **Copy on select** option under `/settings` > Display > Full Screen, lets `/model` and `/effort` open while Kiro works (the choice applies after the current turn), and fixes argument passing to stdio MCP servers in V2 on Windows."
+  },
+  "evidence": [
+    {
+      "ref_id": "e11",
+      "quote": "When you start an interactive Classic session on a host that can run 3.0, Kiro now offers to switch"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "Hooks that run before or after a tool can now match by category, such as shell, read, write, or a specific MCP server or tool, instead of only by internal tool ID"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "`/model` and `/effort` now open their pickers while Kiro is working. Your choice applies after the current turn ends"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "V3 releases finished turns instead of keeping them in memory"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "It says whether the tool never started, finished, or has an unknown outcome"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "Turn it off to stop fullscreen mode from capturing text selection"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "arguments containing `|`, `&`, `%`, or spaces now reach directly resolved stdio MCP servers unchanged"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "its stored setting no longer changes behavior. With Workflows enabled, V3 chat always uses workflows for delegation."
+    },
+    {
+      "ref_id": "e23",
+      "quote": "stopped responding after a sub-agent finished"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "Fixed voice recording hints that pointed to the nonexistent `/settings voice`"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "3.0 を実行できるホストで対話型の Classic セッションを始めると、Kiro が切り替えを提案するようになりました。**Switch to 3.0 and upgrade my agent configs** を選ぶと、3.0 が既定として保存され、エージェント設定がアップグレードされ、コマンドが 3.0 で再実行されます。断った場合は、約 1 週間ごとに再通知されます。",
+          "en": "When you start an interactive Classic session on a host that can run 3.0, Kiro now offers to switch. Choosing **Switch to 3.0 and upgrade my agent configs** saves 3.0 as your default, upgrades your agent configurations and reruns your command in 3.0. If you decline, Kiro reminds you again about once a week."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 のセッションでは、ツールの前後で実行される Hooks が、内部のツール ID だけでなく、shell、read、write、特定の MCP サーバーまたはツールなどのカテゴリで照合できます。",
+          "en": "In V3 sessions, Hooks that run before or after a tool can match by category, such as shell, read, write, or a specific MCP server or tool, instead of only by internal tool ID."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro の作業中でも `/model` と `/effort` がピッカーを開けるようになり、選択は現在のターンの終了後に適用されます。",
+          "en": "`/model` and `/effort` now open their pickers while Kiro is working, and the choice applies after the current turn ends."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 は完了したターンをメモリに保持せず解放するため、非常に長いチャットでの蓄積が減ります。V3 のターンがツール呼び出しへの応答なしで終わった場合、Kiro はそのツールが開始されなかったのか、完了したのか、結果が不明なのかを示します。",
+          "en": "V3 releases finished turns instead of keeping them in memory, which reduces buildup in very long chats. When a V3 turn ends with a tool call unanswered, Kiro says whether the tool never started, finished, or has an unknown outcome."
+        },
+        "evidence_refs": [
+          "e16",
+          "e17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/settings` > Display > Full Screen に **Copy on select** が追加されました。オフにすると、フルスクリーンモードがテキスト選択を取得しなくなり、コピーをすでに処理している端末や tmux がその役割を担えます。",
+          "en": "`/settings` > Display > Full Screen adds **Copy on select**. Turning it off stops fullscreen mode from capturing text selection, so a terminal or tmux that already handles copying can do it instead."
+        },
+        "evidence_refs": [
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Windows の V2 セッションでは、`|`、`&`、`%`、スペースを含む引数が、直接解決される stdio の MCP サーバーへ変更されずに渡されます。",
+          "en": "In V2 sessions on Windows, arguments containing `|`, `&`, `%` or spaces now reach directly resolved stdio MCP servers unchanged."
+        },
+        "evidence_refs": [
+          "e19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**Workflows: sub-agent tool** の行は `/settings` > Features から削除され、保存済みのこの設定は動作を変えなくなりました。Workflows を有効にしている場合、V3 のチャットは常に workflows を使って委任します。同じロールを共有する並列のサブエージェントは別々の行になり、それぞれを個別に確認、承認できます。",
+          "en": "The **Workflows: sub-agent tool** row is removed from `/settings` > Features and its stored setting no longer changes behavior. With Workflows enabled, V3 chat always uses workflows for delegation, and parallel sub-agents that share a role get separate rows so each can be inspected and approved independently."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: V2 の TUI の会話がサブエージェントの終了後に応答しなくなることがなくなり、音声録音のヒントは存在しない `/settings voice` ではなく、有効な `kiro-cli settings` コマンドを示すようになりました。",
+          "en": "Fixes: V2 TUI conversations no longer stop responding after a sub-agent finishes, and voice recording hints no longer point to the nonexistent `/settings voice`; they now show valid `kiro-cli settings` commands."
+        },
+        "evidence_refs": [
+          "e23",
+          "e25"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや AWS 固有の動作が記載されていないため、AWS への影響は述べられません。",
+          "en": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Hook の作成者は、内部のツール ID を列挙する代わりに、すべての shell ツールなどのツールカテゴリ全体に 1 つのマッチャーを書けます。また、完了したターンが解放されるため、長い V3 のチャットが安定する可能性があります。",
+          "en": "Hook authors can write one matcher for a whole tool category, such as every shell tool, instead of listing internal tool IDs, and long V3 chats may stay steadier because finished turns are released."
+        },
+        "evidence_refs": [
+          "e13",
+          "e16"
+        ],
+        "basis": "Follows from the stated category matching and the stated release of finished turns. Premise: Hooks that currently list tool IDs, and chats long enough to build up memory. Scope: V3. Not verified: the memory reduction in any particular chat.",
+        "basis_i18n": {
+          "ja": "記載されたカテゴリによる照合と、完了したターンの解放から導いた考察です。前提は、現在ツール ID を列挙している Hooks があること、メモリが蓄積するほど長いチャットがあることです。適用範囲は V3 です。個々のチャットでのメモリ削減量は未確認です。",
+          "en": "Follows from the stated category matching and the stated release of finished turns. Premise: Hooks that currently list tool IDs, and chats long enough to build up memory. Scope: V3. Not verified: the memory reduction in any particular chat."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro が対話型の Classic セッションの 3.0 への切り替えを提案したら、Switch to 3.0 and upgrade my agent configs を選ぶと 3.0 を既定にできます。今は Classic のままにするには断ります。",
+          "en": "When Kiro offers to switch an interactive Classic session to 3.0, choose Switch to 3.0 and upgrade my agent configs to adopt 3.0 as your default; decline to stay on Classic for now."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "端末や tmux にコピーを任せるには、`/settings` > Display > Full Screen の **Copy on select** をオフにします。",
+          "en": "To let a terminal or tmux handle copying, turn off **Copy on select** under `/settings` > Display > Full Screen."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "切り替えの提案が表示されるのは、3.0 を実行できるホスト上の対話型 Classic セッションに限られます。カテゴリによる Hook の照合と委任の変更は V3 に、引数の受け渡しの修正は Windows の V2 に適用されます。",
+          "en": "The switch offer appears only for an interactive Classic session on a host that can run 3.0. Category-based Hook matching and the delegation change apply to V3; the argument-passing fix applies to V2 on Windows."
+        },
+        "evidence_refs": [
+          "e11",
+          "e13",
+          "e19"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "切り替えを選ぶとエージェント設定もアップグレードされ、コマンドが 3.0 で再実行されます。断った場合の提案は約 1 週間ごとに再表示されます。",
+          "en": "Choosing the switch also upgrades your agent configurations and reruns your command in 3.0, and a declined offer returns about once a week."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro の作業中に行った `/model` や `/effort` の選択は、現在のターンが終わった後にのみ適用されます。",
+          "en": "A `/model` or `/effort` choice made while Kiro is working applies only after the current turn ends."
+        },
+        "evidence_refs": [
+          "e15"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "保存済みの **Workflows: sub-agent tool** 設定は動作を変えなくなり、Workflows を有効にしている場合、V3 のチャットは常に workflows を使って委任します。",
+          "en": "The stored **Workflows: sub-agent tool** setting no longer changes behavior, and with Workflows enabled V3 chat always uses workflows for delegation."
+        },
+        "evidence_refs": [
+          "e21"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "メインチャットが workflow を介さずサブエージェントへ直接委任することに依存していた場合は、このバージョン以降、V3 の委任の動作が変わる可能性があります。",
+          "en": "Anyone who relied on the main chat delegating straight to sub-agents, outside a workflow, may see different delegation behavior in V3 from this version on."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "basis": "Follows from the stated rule that V3 chat always uses workflows for delegation when Workflows are enabled. Premise: a setup that delegated outside workflows before. Scope: V3 with Workflows enabled. Not verified: the previous behavior in each setup, which this entry does not describe.",
+        "basis_i18n": {
+          "ja": "Workflows を有効にした V3 のチャットが常に workflows を使って委任するという記載から導いた考察です。前提は、以前は workflow の外で委任していた構成があることです。適用範囲は Workflows を有効にした V3 です。各構成での以前の動作は、このエントリに記載がなく未確認です。",
+          "en": "Follows from the stated rule that V3 chat always uses workflows for delegation when Workflows are enabled. Premise: a setup that delegated outside workflows before. Scope: V3 with Workflows enabled. Not verified: the previous behavior in each setup, which this entry does not describe."
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリにはセキュリティ上の注意や権限の変更は記載されていません。複数のカテゴリに属するツールがカテゴリによる照合でどう扱われるかも記載されていません。",
+          "en": "The entry states no security advisory or permission change. It does not say how category matching treats a tool that belongs to more than one category."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "例として挙げられたもの以外にどのツールカテゴリがあるか、エージェント設定のアップグレードが何を変えるか、切り替えを元に戻せるかは、エントリに記載されていません。",
+          "en": "The entry does not say which tool categories exist beyond the examples given, what agent configuration upgrades change, or whether the switch can be undone."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u18",
+        "u22"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "アクティビティトレイの大きさと、エージェントモニターやセッションダッシュボードを離れた後のビューの位置に関する改善です。表示の改善であり、利用者の対応は不要です。",
+        "en": "Activity tray size and view placement after leaving the agent monitor or session dashboard. They are display refinements and need no user action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "エントリのヘッダー行(製品、バージョン、日付、正規ページ)、ここで分析した各節を要約した導入文、またはリンクのみの行です。それ自体に変更内容はありません。",
+        "en": "Entry header lines (product, version, dates, canonical page), the introductory paragraph that restates the sections analyzed here, or link-only lines. They carry no change of their own."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "3.0 を実行できるホストの対話型 Classic セッションには、3.0 を既定にし、エージェント設定をアップグレードしてコマンドを再実行する切り替えが提案され、断った場合は約 1 週間ごとに再提案されます。",
+        "en": "An interactive Classic session on a host that can run 3.0 is offered a switch that saves 3.0 as the default, upgrades agent configurations and reruns the command; a declined offer returns about once a week."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "constraints-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ツールの前後で実行される V3 の Hooks は、内部のツール ID だけでなく、カテゴリ(shell、read、write、特定の MCP サーバーまたはツール)で照合できます。",
+        "en": "V3 Hooks that run before or after a tool can match by category (shell, read, write, or a specific MCP server or tool), not only by internal tool ID."
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "**Workflows: sub-agent tool** の行は削除され、保存済みの設定は効果を持ちません。Workflows を有効にしている場合、V3 のチャットは常に workflows を通じて委任します。",
+        "en": "The **Workflows: sub-agent tool** row is removed and its stored setting has no effect; with Workflows enabled, V3 chat always delegates through workflows."
+      },
+      "claim_ids": [
+        "specific-changes-7",
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro の作業中でも `/model` と `/effort` を開け、選択は現在のターンの終了後に適用されます。",
+        "en": "`/model` and `/effort` can be opened while Kiro is working; the choice applies after the current turn ends."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

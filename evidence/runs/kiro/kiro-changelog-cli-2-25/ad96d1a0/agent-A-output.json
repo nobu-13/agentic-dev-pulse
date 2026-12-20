@@ -1,0 +1,361 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-2-25",
+  "input_sha256": "a1b4ec6d3223cb88c003c6849ead31b36ff520aeb6b75c2e94ad40a304248782",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-14513963285c-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 2.25.0: Install Powers from chat or the command line, V3 output styles and a `SessionEnd` Hook",
+    "ja": "Kiro CLI 2.25.0: チャットやコマンドラインからの Powers のインストール、V3 の出力スタイル、`SessionEnd` Hook"
+  },
+  "summary": {
+    "ja": "Kiro CLI 2.25.0 では、ローカルの V3 セッション(`/powers install`、`/powers uninstall`)またはチャットを開始せずに(`kiro-cli powers install`、`kiro-cli powers uninstall`)Powers をインストール、アンインストールできるようになりました。また、`/settings` に V3 の出力スタイルの選択、`/settings display` の Full Screen に **Scroll speed**(1、2、3 行、既定は 2 行)、V3 セッションの終了処理のための `SessionEnd` Hook トリガーが追加されました。修正には、V3 がファイルの読み取りと検索でワークスペースの `.kiroignore` ルールを尊重すること、V3 の `web_fetch` が別のオリジンまたは HTTP へのリダイレクトをブロックすることが含まれます。移行手順や破壊的変更は記載されていません。",
+    "en": "Kiro CLI 2.25.0 lets you install and uninstall Powers from a local V3 session (`/powers install`, `/powers uninstall`) or without starting chat (`kiro-cli powers install`, `kiro-cli powers uninstall`), adds a V3 output-style choice in `/settings`, a **Scroll speed** setting (1, 2 or 3 rows, default 2) under `/settings display` Full Screen, and a `SessionEnd` Hook trigger for V3 session teardown. Fixes include V3 honoring workspace `.kiroignore` rules when reading and searching files and V3 `web_fetch` blocking redirects to another origin or to HTTP. No migration step or breaking change is stated."
+  },
+  "evidence": [
+    {
+      "ref_id": "e11",
+      "quote": "In a local V3 session, run `/powers install <name|path>` to add a Power from the catalog or a local directory"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "The available choices include output styles supplied by upgraded agents"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "set **Scroll speed** to move the transcript by 1, 2, or 3 rows per mouse-wheel event. The default is 2 rows."
+    },
+    {
+      "ref_id": "e20",
+      "quote": "Use the new `SessionEnd` trigger to run a Hook when a V3 session shuts down"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "Kiro names the model that declined a request"
+    },
+    {
+      "ref_id": "e28",
+      "quote": "Sessions can start when Kiro cannot fetch the model list"
+    },
+    {
+      "ref_id": "e29",
+      "quote": "`fs_read` reports `(empty)` when it lists an empty directory"
+    },
+    {
+      "ref_id": "e30",
+      "quote": "V3 replays the history of V2 and classic sessions"
+    },
+    {
+      "ref_id": "e32",
+      "quote": "V3 honors workspace `.kiroignore` rules when reading and searching files"
+    },
+    {
+      "ref_id": "e33",
+      "quote": "V3 keeps authentication consistent after your identity changes"
+    },
+    {
+      "ref_id": "e34",
+      "quote": "V3 MCP OAuth accepts every documented `redirectUri` format"
+    },
+    {
+      "ref_id": "e35",
+      "quote": "V3 `web_fetch` blocks redirects to another origin or to HTTP"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ローカルの V3 セッションでは、`/powers install <name|path>` でカタログまたはローカルディレクトリから Power を追加し、`/powers uninstall <name>` で削除できます。Kiro は利用可能な Powers を更新するため、現在のセッションが更新後の一式を使えます。チャットを開始せずに、`kiro-cli powers install <name|path>` と `kiro-cli powers uninstall <name>` でも同じ操作ができます。",
+          "en": "In a local V3 session, `/powers install <name|path>` adds a Power from the catalog or a local directory and `/powers uninstall <name>` removes one, and Kiro refreshes the available Powers so the current session can use the updated set. Without starting chat, `kiro-cli powers install <name|path>` and `kiro-cli powers uninstall <name>` do the same."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 セッションで `/settings` を開くと、Kiro の応答の整形方法を選べます。選択肢には、アップグレードされたエージェントが提供する出力スタイルが含まれます。",
+          "en": "Opening `/settings` in a V3 session lets you choose how Kiro formats its responses. The choices include output styles supplied by upgraded agents."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/settings display` の新しい **Full Screen** 画面には **Scroll speed** 設定があり、マウスホイール 1 回あたり 1、2、3 行のいずれかでトランスクリプトが動き、既定は 2 行です。既存の **Start fullscreen** 設定もこの画面に含まれます。",
+          "en": "Under `/settings display`, the new **Full Screen** screen has a **Scroll speed** setting that moves the transcript by 1, 2 or 3 rows per mouse-wheel event, with a default of 2 rows. It also contains the existing **Start fullscreen** setting."
+        },
+        "evidence_refs": [
+          "e17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "新しい `SessionEnd` トリガーは、V3 セッションがシャットダウンするときに Hook を実行し、セッション単位の自動化に、クリーンアップなどの終了時の処理のためのイベントを提供します。",
+          "en": "The new `SessionEnd` trigger runs a Hook when a V3 session shuts down, giving session-level automation a teardown event for cleanup and other end-of-session tasks."
+        },
+        "evidence_refs": [
+          "e20"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: Kiro がリクエストを拒否したモデルの名前を示すこと、Kiro がモデル一覧を取得できなくてもセッションを開始できること、`fs_read` が空のディレクトリに対して `(empty)` を報告すること、V3 が V2 およびクラシックのセッションを空で開かずに履歴を再生することです。",
+          "en": "Fixes: Kiro names the model that declined a request; sessions can start when Kiro cannot fetch the model list; `fs_read` reports `(empty)` for an empty directory; and V3 replays the history of V2 and classic sessions instead of opening them empty."
+        },
+        "evidence_refs": [
+          "e24",
+          "e28",
+          "e29",
+          "e30"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アクセスやサインインに関わる V3 の修正: ファイルの読み取りと検索でワークスペースの `.kiroignore` ルールが尊重され、本人の ID が変わった後も認証の一貫性が保たれ、MCP OAuth が文書化されたすべての `redirectUri` 形式を受け付け、`web_fetch` は別のオリジンまたは HTTP へのリダイレクトをブロックします。",
+          "en": "V3 fixes with access or sign-in relevance: workspace `.kiroignore` rules are honored when reading and searching files, authentication stays consistent after your identity changes, MCP OAuth accepts every documented `redirectUri` format, and `web_fetch` blocks redirects to another origin or to HTTP."
+        },
+        "evidence_refs": [
+          "e32",
+          "e33",
+          "e34",
+          "e35"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや AWS 固有の動作が記載されていないため、AWS への影響は述べられません。",
+          "en": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "マシンやコンテナーに Powers 一式を用意するチームは、チャットを開かずにコマンドライン形式でインストールをスクリプト化でき、Hook の作成者は `SessionEnd` Hook で一時的なリソースを解放できる可能性があります。",
+          "en": "Teams that prepare machines or containers with a set of Powers could script installation with the command-line form instead of opening a chat, and Hook authors could release temporary resources in a `SessionEnd` Hook."
+        },
+        "evidence_refs": [
+          "e11",
+          "e20"
+        ],
+        "basis": "Follows from the stated command-line install form and the stated teardown purpose of `SessionEnd`. Premise: the team scripts setup or owns Hooks that create temporary state. Scope: V3 for `SessionEnd`, the CLI for installation. Not verified: how `SessionEnd` behaves on abnormal termination.",
+        "basis_i18n": {
+          "ja": "記載されたコマンドライン形式のインストールと、`SessionEnd` の終了処理という目的から導いた考察です。前提は、チームがセットアップをスクリプト化している、または一時的な状態を作る Hook を持つことです。適用範囲は、`SessionEnd` が V3、インストールが CLI です。異常終了時の `SessionEnd` の挙動は未確認です。",
+          "en": "Follows from the stated command-line install form and the stated teardown purpose of `SessionEnd`. Premise: the team scripts setup or owns Hooks that create temporary state. Scope: V3 for `SessionEnd`, the CLI for installation. Not verified: how `SessionEnd` behaves on abnormal termination."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ローカルの V3 セッションで Power を追加または削除するには、`/powers install <name|path>` または `/powers uninstall <name>` を実行します。",
+          "en": "To add or remove a Power from a local V3 session, run `/powers install <name|path>` or `/powers uninstall <name>`."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットを開始せずに Powers を管理するには、`kiro-cli powers install <name|path>` または `kiro-cli powers uninstall <name>` を実行します。",
+          "en": "To manage Powers without starting chat, run `kiro-cli powers install <name|path>` or `kiro-cli powers uninstall <name>`."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 セッションのシャットダウン時にクリーンアップを実行するには、Hook に `SessionEnd` トリガーを使います。",
+          "en": "To run cleanup when a V3 session shuts down, use the `SessionEnd` trigger for a Hook."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セッション内の `/powers install` と `/powers uninstall` はローカルの V3 セッション向けです。`SessionEnd` トリガー、出力スタイルの選択、V3 と記された修正は V3 に適用されます。",
+          "en": "In-session `/powers install` and `/powers uninstall` are for a local V3 session. The `SessionEnd` trigger, output-style choice and the fixes marked V3 apply to V3."
+        },
+        "evidence_refs": [
+          "e11",
+          "e20"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "選べる出力スタイルはエージェントによって異なります。アップグレードされたエージェントが一部を提供するためです。Scroll speed は 1、2、3 行のみ指定できます。",
+          "en": "The output styles you can choose depend on the agent, because upgraded agents supply some of them. Scroll speed accepts only 1, 2 or 3 rows."
+        },
+        "evidence_refs": [
+          "e14",
+          "e17"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "既存の **Start fullscreen** 設定は `/settings display` の新しい **Full Screen** 画面に含まれるため、メニュー内の場所が変わります。",
+          "en": "The existing **Start fullscreen** setting now sits in the new **Full Screen** screen of `/settings display`, so its location in the menu changes."
+        },
+        "evidence_refs": [
+          "e17"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 は、ファイルの読み取りと検索でワークスペースの `.kiroignore` ルールを尊重し、`web_fetch` は別のオリジンまたは HTTP へのリダイレクトをブロックします。これらの修正以前にどうだったかは記載されていません。",
+          "en": "V3 now honors workspace `.kiroignore` rules when reading and searching files, and `web_fetch` blocks redirects to another origin or to HTTP. The entry does not describe what happened before these fixes."
+        },
+        "evidence_refs": [
+          "e32",
+          "e35"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "セッションが異常終了した場合に `SessionEnd` が実行されるか、カタログに何が含まれるか、Power のインストールで確認が求められるかは、エントリに記載されていません。",
+          "en": "The entry does not say whether `SessionEnd` runs when a session ends abnormally, what the catalog contains, or whether installing a Power asks for confirmation."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u21",
+        "u23",
+        "u24",
+        "u29"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "モデル容量の通知文言、トランスクリプトの表示、ダッシュボードの速度、Markdown 表の描画に関する改善です。メッセージや表示を整えるもので、利用者の対応は不要です。",
+        "en": "Model capacity-notice wording, transcript indicators, dashboard speed and Markdown table rendering. They refine messages and display and need no user action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u10",
+        "u13",
+        "u16",
+        "u19"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "エントリのヘッダー行(製品、バージョン、日付、正規ページ)、ここで分析した各節を要約した導入文、またはリンクのみの行です。それ自体に変更内容はありません。",
+        "en": "Entry header lines (product, version, dates, canonical page), the introductory paragraph that restates the sections analyzed here, or link-only lines. They carry no change of their own."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Powers は、ローカルの V3 セッション(`/powers install`、`/powers uninstall`)またはチャットを開始せずに(`kiro-cli powers install`、`kiro-cli powers uninstall`)インストール、アンインストールできます。",
+        "en": "Powers can be installed and uninstalled from a local V3 session (`/powers install`, `/powers uninstall`) or without starting chat (`kiro-cli powers install`, `kiro-cli powers uninstall`)."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "how-to-use-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "V3 に、終了処理のための `SessionEnd` Hook トリガー、`/settings` の出力スタイルの選択、1、2、3 行の **Scroll speed** 設定(既定は 2 行)が追加されました。",
+        "en": "V3 gets a `SessionEnd` Hook trigger for teardown, an output-style choice in `/settings`, and a **Scroll speed** setting of 1, 2 or 3 rows (default 2)."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "specific-changes-2",
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "V3 は、ファイルの読み取りと検索でワークスペースの `.kiroignore` ルールを尊重し、`web_fetch` は別のオリジンまたは HTTP へのリダイレクトをブロックします。",
+        "en": "V3 honors workspace `.kiroignore` rules when reading and searching files, and `web_fetch` blocks redirects to another origin or to HTTP."
+      },
+      "claim_ids": [
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

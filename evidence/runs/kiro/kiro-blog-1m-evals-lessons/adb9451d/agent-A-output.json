@@ -1,0 +1,397 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-1m-evals-lessons",
+ "input_sha256": "c166aa4a681b73a61f6bfd030e7e0e5cecdc727b64ea2e6d7dba8e47273d7925",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiroの評価運用: 固定のpass/fail指標から利用実態に合わせた3層の評価へ",
+  "en": "Kiro evals: Moving from fixed pass/fail benchmarks to usage-matched, three-layer evaluation"
+ },
+ "summary": {
+  "ja": "Kiro チームが 100 万件規模の評価から得た教訓を述べた記事。固定の pass/fail ベンチマークは飽和し、ツール呼び出しの失敗や遅延、トークン消費を見逃すことがある。対策として、利用状況のカテゴリに合わせたベンチマーク構成、pass/fail・効率指標・LLM 審査の3層評価、調査やアンケートなど実利用のシグナルを組み合わせている。製品の新機能やリリースの事実ではなく、評価方法の説明である。",
+  "en": "A post in which the Kiro team describes lessons from running about a million evaluations. Fixed pass/fail benchmarks can saturate and hide tool-call failures, latency and token cost. The team responds by matching benchmark scenarios to usage categories, grading in three layers (pass/fail, efficiency signals, LLM-as-judge) and checking results against live user signals. It describes an evaluation method, not a product feature or release."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro チームは、固定の pass/fail ベンチマークは飽和し、ツール呼び出しの失敗やコストを見逃すと説明している。新モデルでツール呼び出しの 40% が失敗した例を挙げる。",
+    "en": "The Kiro team explains that fixed pass/fail benchmarks saturate and miss tool-call failures and cost, citing a new model whose tool calls failed 40% of the time."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "対策は3つ。利用状況に合わせたベンチマーク構成、pass/fail・効率指標・LLM 審査の3層評価、実利用シグナルによる検証。",
+    "en": "Three measures: usage-matched benchmark composition, three-layer grading (pass/fail, efficiency, LLM-as-judge) and validation against live user signals."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "制約: 複雑な構成(MCP サーバー、steering など)での評価は今後の課題で、シナリオ選定にも誤りが入りうる。製品の新機能ではなく利用者の操作は不要。",
+    "en": "Limits: evaluation with complex setups (MCP servers, steering) is future work and scenario selection can still be wrong. This is not a product feature and requires no user action."
+   },
+   "claim_ids": [
+    "constraints-1",
+    "constraints-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "there were tools failing on 40% of their calls"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "pass/fail signals may not be sufficient"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "A small change to a prompt, a tool description, or the model itself can shift behavior in ways nobody expected"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "it underemphasizes signals that are not part of its target use case"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "measuring usage from internal Amazon users of Kiro through aggregated categories. We group usage by 20+ task categories, 25+ domains"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "We track three layers of granularity with every benchmark."
+  },
+  {
+   "ref_id": "e18",
+   "quote": "ultimately real customer experience is the source of truth"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "dozens of changes that improved features, fixed bugs in the Kiro harnesses, and improved efficiency"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "the next commit fixed bugs that the pull request had introduced"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Future research will investigate how Kiro performs with complex customer configurations"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事は、固定の pass/fail ベンチマークの問題を3つ挙げる。(1) 飽和して回帰を検出できなくなる、(2) 二値の採点がコスト、所要時間、コード品質といった顧客に重要な情報を隠す、(3) ベンチマーク自体が顧客の使い方(言語、DevOps、コード理解など)を十分に表さない。",
+     "en": "The post names three problems with fixed pass/fail benchmarks: (1) saturation, so regressions go undetected, (2) binary grading hides cost, time and code quality that customers care about, and (3) the benchmark itself may under-represent customer use such as languages, DevOps and code understanding."
+    },
+    "evidence_refs": [
+     "e9",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "具体例として、新しいモデルを Kiro に追加した際、Terminal Bench 2.1 の合格率は想定どおりだったが、別モデル向けのツール説明が原因でツール呼び出しの 40% が無効な入力で失敗していた。合格率に表れなかったのは、モデルが試行錯誤して正しい送信方法に到達したため。",
+     "en": "As an example, when a new model was added to Kiro the Terminal Bench 2.1 pass rate matched expectations, yet tools failed on 40% of their calls because a tool description written for other models led the new model to send invalid inputs. The pass rate hid it because the model iterated until it found a valid call."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対策1: 内部の Amazon 利用者の利用を集計し、20 以上のタスクカテゴリ、25 以上のドメイン、プログラミング言語、セッションあたりのプロンプト数で分類してベンチマークのシナリオに同じラベルを付ける。不足するカテゴリはシナリオを追加し、定期的に更新するバージョン付きスイートにする。",
+     "en": "Measure 1: usage by internal Amazon users of Kiro is aggregated and grouped by 20+ task categories, 25+ domains, programming language and number of prompts per session. Benchmark scenarios get the same labels, categories with too few scenarios are filled, and the versioned suite is updated on a regular cadence."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対策2: 各ベンチマークを3層で評価する。第1層は pass/fail、第2層は遅延やトークン使用量などの出力シグナル(場合によりコード複雑度や生成物のサイズ)、第3層はコード品質や応答のトーンに対する LLM 審査。指標が悪化または改善した場合は軌跡を確認して原因を調べる。",
+     "en": "Measure 2: each benchmark is graded in three layers. The first is pass/fail, the second is output signals such as latency and token usage (in some cases code complexity or artifact size), and the third is LLM-as-judge ratings for code quality and response tone. A metric that moves prompts a review of the trajectories to find why."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対策3: アンケート、満足度の集計、利用者との会話などの実利用シグナルでベンチマークの結果を確認する。最終的な判断基準は実際の顧客体験だとしている。",
+     "en": "Measure 3: survey data, aggregated satisfaction ratings and conversations with users are used to check benchmark results, and real customer experience is treated as the final source of truth."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この手順を適用した後、プライベートを含む複数のベンチマークでツール失敗率、トークン効率、遅延を計測した。ツール失敗率のデータでツール説明の不整合を修正し、効率と評価の拡充から、機能改善、ハーネスのバグ修正、効率改善を含む数十件の変更につながった。",
+     "en": "After applying the approach, scenarios from many benchmarks (including private ones) were measured with attention to tool failure rate, token efficiency and latency. The failure-rate data fixed the inconsistent tool description, and the efficiency data and wider evals led to dozens of changes covering features, harness bug fixes and efficiency."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この記事は評価の方法を述べるもので、AWS のサービスやユーザーの AWS 環境への影響は述べていない。",
+     "en": "The post describes an evaluation method and states no effect on AWS services or on the user's AWS environment."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "自分のチームでコーディングエージェントを評価する場合、pass 率だけでなく、ツール失敗率、トークン使用量、遅延を併せて記録する、という考え方を参考にできる可能性がある。",
+     "en": "Teams that evaluate their own coding agents may borrow the idea of recording tool failure rate, token usage and latency alongside the pass rate."
+    },
+    "evidence_refs": [
+     "e9",
+     "e17",
+     "e12"
+    ],
+    "basis": "Basis: e12 says even small changes to prompts or tool descriptions can shift behavior, and e9 and e17 say pass/fail alone is not enough and that output signals such as latency and token usage are tracked too. Premise: the reader runs their own agent evaluations. Reasoning: the same idea may carry over. Scope: teams that operate an evaluation setup. Unverified: the post shows no results outside Kiro.",
+    "basis_i18n": {
+     "ja": "根拠: e12 はプロンプトやツール説明の小さな変更でも挙動が変わりうると述べ、e9 と e17 は pass/fail だけでは不十分で、遅延やトークン使用量などの出力シグナルも追跡すると述べる。前提: 読者が独自のエージェント評価を運用している。推論: 同じ考え方がそのまま適用できる場合がある。適用範囲: 評価基盤を持つチームのみ。未確認: Kiro 以外の環境での効果は記事に示されていない。",
+     "en": "Basis: e12 says even small changes to prompts or tool descriptions can shift behavior, and e9 and e17 say pass/fail alone is not enough and that output signals such as latency and token usage are tracked too. Premise: the reader runs their own agent evaluations. Reasoning: the same idea may carry over. Scope: teams that operate an evaluation setup. Unverified: the post shows no results outside Kiro."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "読者が取るべき操作や設定は記事に書かれていない。評価の仕組みは Kiro チーム側の運用で、利用者向けの手順やコマンドは示されていない。",
+     "en": "The post lists no action or setting for readers. The evaluation setup is run by the Kiro team and no user-facing steps or commands are given."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事の分類は内部の Amazon 利用者の利用状況から作られており、外部顧客の調査やアンケートで内部利用者の体験が近いことを確認している、という説明にとどまる。",
+     "en": "The categories are built from usage by internal Amazon users, and the post says surveys and conversations with external customers are used to check that internal users have a similar experience."
+    },
+    "evidence_refs": [
+     "e16",
+     "e18"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "現在の評価は Kiro の構成に制約がある。モデル選択と Kiro クライアントは顧客の利用に合わせているが、MCP サーバー、steering ファイル、長いスキル、コメントの多いコードベースなど複雑な構成での性能は今後の調査課題とされている。",
+     "en": "Current evaluations are limited by how Kiro is configured. Model selection and Kiro client are matched to customer usage, while complex configurations such as MCP servers, steering files, verbose skills and heavily commented codebases are left to future research."
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ベンチマークへのシナリオ選定も難しい。マージされ 5 つ星の評価を受けた内部プル リクエストを採用候補としたところ、直後のコミットがその不具合を修正していた。このようなケースを見分けるシナリオ選定の拡張が今後の研究対象とされている。",
+     "en": "Choosing scenarios is also hard. An internal pull request that was merged and rated 5 stars looked like a good benchmark case, but the next commit fixed bugs it had introduced. Scaling curation to catch such cases is listed as future research."
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "既存の Kiro の機能、設定、バージョンとの互換性への影響は、評価方法の説明であるため記事では述べられていない。",
+     "en": "Because the post describes an evaluation method, it states no effect on compatibility with existing Kiro features, settings or versions."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "評価に使う内部の利用データやアンケートデータの扱い(保持、匿名化など)は、記事では集計カテゴリを使うという以上に述べられていない。",
+     "en": "Beyond saying that usage is aggregated into categories, the post does not describe how internal usage and survey data are handled, for example retention or anonymization."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "評価スイートの公開範囲、非公開ベンチマークの内容、各指標の数値の推移は記事に示されていない。",
+     "en": "The post does not say what part of the suite is public, what the private benchmarks contain, or how each metric changed over time."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、カテゴリ、正規 URL といった記事のメタデータで、技術的な内容を含まない。",
+    "en": "Publication date, author, category and canonical URL are article metadata and hold no technical content."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6",
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "前置きの段落で、後続の節で詳しく述べられる問題(飽和、pass/fail の限界)の要約である。結論は specific_changes で扱っている。",
+    "en": "The opening paragraphs summarize problems (saturation, limits of pass/fail) that the later sections cover in detail; those are handled in specific_changes."
+   }
+  },
+  {
+   "unit_ids": [
+    "u8",
+    "u13"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "記事の構成を案内する一文と節の導入文で、追加の技術的内容や条件を含まない。",
+    "en": "A sentence that previews the post and a section lead-in; they add no technical content or conditions."
+   }
+  },
+  {
+   "unit_ids": [
+    "u10"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "評価が必要な理由の一般論(予測できない挙動の変化)で、Kiro 固有の変更や条件を含まない。",
+    "en": "A general argument for why evaluation is needed (behavior changes cannot be predicted); it states no Kiro-specific change or condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u17",
+    "u18",
+    "u19"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "評価サイクルの図の題名、説明文、代替テキストで、本文の3つの対策を繰り返しており新しい条件を含まない。",
+    "en": "Title, description and alt text of the evaluation-cycle diagram. They repeat the three measures already described and add no new condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "Kiro のダウンロードと関連記事へのリンクだけの行で、技術的な内容を含まない。",
+    "en": "Links to downloads and related posts only; no technical content."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "全チャンクを通して1つの分析にまとめた。",
+    "en": "All chunks were analyzed and merged in one integration pass."
+   }
+  }
+ }
+}

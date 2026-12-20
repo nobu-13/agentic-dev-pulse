@@ -1,0 +1,258 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-general-open-telemetry-exports",
+ "input_sha256": "3ddb90ecb60a378bce427f7f32ae86b74b48973fff2c1d3758395eb9f591c2c5",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-424837be59d7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro usage metrics export to OpenTelemetry platforms: per-user adoption and credit data from the Kiro console",
+  "ja": "Kiro の利用メトリクスを OpenTelemetry 対応基盤へエクスポート: ユーザー別の導入状況とクレジット消費を可視化"
+ },
+ "summary": {
+  "ja": "アカウント管理者は、Kiro コンソールで設定する 1 つのアカウントレベルのエクスポートにより、ユーザー別の Kiro 利用メトリクスを OpenTelemetry 互換の可観測性基盤へ送れます。設定には AWS Secrets Manager のシークレットと、外部から到達できる OTLP エンドポイントが必要で、メトリクスは毎日 02:00 UTC に既存の日次 CSV レポートと並行して配信されます。",
+  "en": "Account administrators can send per-user Kiro usage metrics to an OpenTelemetry-compatible observability platform from one account-level export set up in the Kiro console. Setup uses an AWS Secrets Manager secret and a publicly reachable OTLP endpoint, and metrics are delivered every day at 02:00 UTC alongside the existing daily CSV report."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "Account administrators can now send per-user Kiro usage metrics to their OpenTelemetry-compatible observability platform."
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Set up one account-level export in the Kiro console with an AWS Secrets Manager secret and a publicly reachable OTLP endpoint. Kiro delivers metrics server-side every day at 02:00 UTC."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アカウント管理者が、ユーザー別の Kiro 利用メトリクスを OpenTelemetry 互換の可観測性基盤へ送れるようになりました。導入状況、エンゲージメント、クレジット消費をユーザー別、モデル別に把握でき、各開発者の環境を個別に設定する必要はありません。",
+     "en": "Account administrators can now send per-user Kiro usage metrics to an OpenTelemetry-compatible observability platform. Adoption, engagement and credit consumption can be monitored by user and model without configuring individual developer environments."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "接続先として、Amazon CloudWatch、Datadog、Elastic、Honeycomb、OTLP レシーバー経由の OpenSearch、または OTLP/gRPC か HTTP/protobuf を使う独自のコレクターが挙げられています。",
+     "en": "The listed destinations are Amazon CloudWatch, Datadog, Elastic, Honeycomb, OpenSearch through an OTLP receiver, or your own collector using OTLP/gRPC or HTTP/protobuf."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "接続先に Amazon CloudWatch を含められ、設定には AWS Secrets Manager のシークレットを使います。",
+     "en": "Amazon CloudWatch can be a destination, and setup uses an AWS Secrets Manager secret."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "OPS_AUTOMATION"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "導入状況、エンゲージメント、クレジット消費を、ユーザー別とモデル別に監視する用途です。",
+     "en": "The stated use is to monitor adoption, engagement and credit consumption by user and model."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式記載: Kiro コンソールで、AWS Secrets Manager のシークレットと外部から到達できる OTLP エンドポイントを使い、アカウントレベルのエクスポートを 1 つ設定します。",
+     "en": "Official: in the Kiro console, set up one account-level export with an AWS Secrets Manager secret and a publicly reachable OTLP endpoint."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "方法は未確認: シークレットに格納する値の形式や、認証方式の具体的な設定項目は、このエントリには記載がありません。",
+     "en": "Method unconfirmed: the format of the value stored in the secret and the exact authentication settings are not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対象はアカウント管理者です。OTLP は既存の日次 CSV レポートと併用する位置づけで、Kiro のメトリクスをダッシュボードや監視ワークフローに直接組み込めます。",
+     "en": "The feature is for account administrators. OTLP is meant to be used alongside the existing daily CSV report to bring Kiro metrics into dashboards and monitoring workflows."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "設定には、AWS Secrets Manager のシークレットと、外部から到達できる OTLP エンドポイントが必要です。エクスポートはアカウントレベルで 1 つ設定します。",
+     "en": "Setup needs an AWS Secrets Manager secret and a publicly reachable OTLP endpoint. One account-level export is set up."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メトリクスは Kiro がサーバー側から毎日 02:00 UTC に配信します。",
+     "en": "Kiro delivers the metrics server-side every day at 02:00 UTC."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "OTLP のエクスポートは、既存の日次 CSV レポートと併せて使えます。",
+     "en": "The OTLP export can be used alongside the existing daily CSV report."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "OTLP エンドポイントは外部から到達できる必要があり、メトリクスはユーザー別のため、受信側のアクセス制御と、受け取るデータの扱いを事前に確認する価値があります。",
+     "en": "Because the OTLP endpoint must be publicly reachable and the metrics are per user, it can be worth checking the receiving side's access control and the handling of the received data beforehand."
+    },
+    "evidence_refs": [
+     "e8",
+     "e9"
+    ],
+    "basis": "Basis: The entry describes per-user metrics and a publicly reachable OTLP endpoint. Premises: Per-user metrics may carry information tied to individuals. Reasoning: User-level data reaches a publicly reachable receiver, so protection on the receiving side matters. Scope: Only where per-user metrics are sent to an external platform. Unverified: The exact metric fields, whether the endpoint is authenticated, and transport encryption.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、ユーザー別のメトリクスと、外部から到達できる OTLP エンドポイントを述べています。 前提: ユーザー別のメトリクスは、個人に紐づく情報を含み得ます。 推論: 外部から到達できる受信口にユーザー別データが届くため、受信側の保護が重要になります。 適用範囲: ユーザー別メトリクスを外部の基盤に送る場合に限ります。 未確認: 送られるメトリクスの具体的な項目、エンドポイントの認証の有無、通信の暗号化。",
+     "en": "Basis: The entry describes per-user metrics and a publicly reachable OTLP endpoint. Premises: Per-user metrics may carry information tied to individuals. Reasoning: User-level data reaches a publicly reachable receiver, so protection on the receiving side matters. Scope: Only where per-user metrics are sent to an external platform. Unverified: The exact metric fields, whether the endpoint is authenticated, and transport encryption."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "メトリクスの名前やスキーマ、配信に失敗した場合の再送の扱いは、このエントリには記載がありません。",
+     "en": "The metric names and schema, and how delivery failures are retried, are not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "アカウント管理者が、ユーザー別の Kiro 利用メトリクスを OpenTelemetry 互換の基盤へ送れるようになりました。日次 CSV レポートと併用できます。",
+    "en": "Account administrators can send per-user Kiro usage metrics to an OpenTelemetry-compatible platform, alongside the existing daily CSV report."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "設定には AWS Secrets Manager のシークレットと、外部から到達できる OTLP エンドポイントが必要で、配信は毎日 02:00 UTC です。",
+    "en": "Setup needs an AWS Secrets Manager secret and a publicly reachable OTLP endpoint, and delivery is daily at 02:00 UTC."
+   },
+   "claim_ids": [
+    "constraints-1",
+    "constraints-2",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "ユーザー別データを外部エンドポイントへ送るため、受信側のアクセス制御とデータの扱いを事前に確認することを検討してください。",
+    "en": "Because per-user data goes to an external endpoint, consider checking the receiver's access control and data handling first."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリのメタデータ行(製品名、公開日、正規 URL)や、動画・詳細ページへのリンクだけの行、見出し行で、利用者の技術判断に影響する変更内容を含まないため。",
+    "en": "These lines are entry metadata (product, date, canonical link), a video or documentation link only, or a heading, and carry no change that affects a technical decision."
+   }
+  }
+ ]
+}

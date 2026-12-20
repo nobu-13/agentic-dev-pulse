@@ -201,6 +201,17 @@ def test_release_class_must_be_consistent():
     assert "RELEASE_CLASS_WRONG" not in codes(rec(source_type="github_tag", release_status="unknown"))
 
 
+def test_versionless_kiro_dev_web_entry_needs_no_version_but_everything_else_does():
+    web = dict(version=None, source_type="changelog_page", canonical_key="https://kiro.dev/changelog/web/x", release_status="unknown",
+               published_date={"value": "2025-12-02", "precision": "day"})
+    assert "REQUIRED_INFO_MISSING" not in codes(rec(**web), sev="BLOCK")
+    assert "REQUIRED_INFO_MISSING" not in codes(rec(**{**web, "source_type": "blog_post"}), sev="BLOCK")
+    for bad in ({"published_date": None}, {"canonical_key": ""}, {"source_type": "github_tag", "release_status": "stable"},
+                {"source_type": "github_release", "release_status": "stable"}):
+        assert "REQUIRED_INFO_MISSING" in codes(rec(**{**web, **bad}), sev="BLOCK"), bad
+    assert "REQUIRED_INFO_MISSING" in codes(rec(**{**web, "update_id": ""}), sev="BLOCK")  # the other required fields still apply
+
+
 def test_missing_required_information_blocks():
     r = rec()
     r["summary"] = L("", "概要")

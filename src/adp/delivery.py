@@ -106,6 +106,7 @@ class GhApiRemote:
         if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", repo or ""):
             raise DeliveryError("BAD_REPO")
         self.repo, self.runner, self.enabled = repo, runner, enabled
+        self.api_calls = 0  # `gh api` calls this remote really sent to the runner (the measured delivery request count)
         self.env = os.environ if env is None else env
         # Write Gate result (adp.trust.evaluate_write_gate: a verdict string or a dict with "verdict"). Writes need
         # WRITE_CONDITIONS_MET; BLOCKED and NOT_VERIFIABLE never write.
@@ -131,6 +132,7 @@ class GhApiRemote:
                 args += ["-F", "%s=%s" % (k, "true" if v else "false")]  # typed field: a JSON boolean, not the string "true"
             else:
                 args += ["-f", "%s=%s" % (k, v)]
+        self.api_calls += 1
         code, out, err = self.runner(args)
         if code != 0:
             # Only a 404 means "does not exist". Any other failure must not look like absence (it would let the
@@ -306,9 +308,19 @@ def gate_binding_problem(gate_result, update_id, content_sha256, files):
     return None
 
 
+def batch_branch_name(members):
+    """Branch of a batched delivery (several records, ONE Draft PR): adp/batch-<n>/<hash8>, a pure function of the sorted (update_id, content8) members.
+    It matches BRANCH_RE like a single-update branch, so every branch guard applies unchanged."""
+    keys = sorted("%s/%s" % (u, content8(c)) for u, c in members)
+    return "adp/batch-%d/%s" % (len(keys), sha256_text("\n".join(keys))[:8])
+
+
 def deliver(remote, update_id, content_sha256, files, gate_result, title, body, dry_run=True, enabled=False,
-            base_tip=None):
+            base_tip=None, members=None):
     """Returns {"state", "branch", "reason_code", "steps", "dry_run"}. Never raises for expected refusals.
+
+    members (batched delivery only, default None = one update, behavior unchanged): [(update_id, content_sha256), ...] with at least two entries. The branch is
+    batch_branch_name(members); the Gate binding and the already-on-main re-check are applied to EVERY member; branch, PR, main-tip and read-back checks are the same.
 
     States: DRY_RUN_OK, DELIVERED, REFUSED_GATE, REFUSED_INPUT, STOPPED_ALREADY_PUBLISHED, STOPPED_BRANCH_EXISTS,
     STOPPED_PR_EXISTS, STOPPED_BASE_MOVED, FAILED_READBACK, FAILED_UNEXPECTED_PATHS, DUPLICATE_PR_DETECTED.
@@ -323,20 +335,28 @@ def deliver(remote, update_id, content_sha256, files, gate_result, title, body, 
     if gate_result.get("verdict") not in ("PASS", "REVIEW"):
         return stop("REFUSED_GATE", "GATE_" + str(gate_result.get("verdict")))
     try:
-        name = branch_name(update_id, content_sha256)
+        if members is not None:
+            members = [(u, c) for u, c in members]
+            if len(members) < 2 or len({u for u, _ in members}) != len(members):
+                raise DeliveryError("BAD_BATCH_MEMBERS")
+            name = batch_branch_name(members)
+        else:
+            members = [(update_id, content_sha256)]
+            name = branch_name(update_id, content_sha256)
         guard_branch(name)
         _check_files(files)
     except (DeliveryError, ValueError) as e:
         return stop("REFUSED_INPUT", getattr(e, "code", "BAD_INPUT"))
-    why = gate_binding_problem(gate_result, update_id, content_sha256, files)
-    if why:
-        return stop("REFUSED_GATE", why)
+    for uid, sha in members:
+        why = gate_binding_problem(gate_result, uid, sha, files)
+        if why:
+            return stop("REFUSED_GATE", why)
     out["branch"] = name
-    key = "%s/%s" % (update_id, content8(content_sha256))
     # pre-publication re-check
     steps.append("recheck")
-    if remote.run_on_main(key):
-        return stop("STOPPED_ALREADY_PUBLISHED", "ALREADY_ON_MAIN")
+    for uid, sha in members:
+        if remote.run_on_main("%s/%s" % (uid, content8(sha))):
+            return stop("STOPPED_ALREADY_PUBLISHED", "ALREADY_ON_MAIN")
     resume = False
     if remote.branch_exists(name):
         # An earlier run may have stopped after creating the branch and before opening the PR. That unfinished branch is

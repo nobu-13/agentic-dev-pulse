@@ -1,0 +1,390 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-16",
+ "input_sha256": "3c44a1b0a46510dec019267dee27259a16065bc8e6d026cb6de1a6f255a770c8",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.16.0: /tangent side-conversations and a per-tool token breakdown in /context",
+  "ja": "Kiro CLI 2.16.0: /tangent による分岐会話と /context のツール別トークン内訳"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.16.0 adds `/tangent` in V3 mode: side-conversations that inherit the full history, can be named, browsed with `/tangent ls` and left with `/tangent root`. `/context` now breaks token use down per tool, grouped by built-in, MCP server and agent, and the context usage percentage updates when `/model` changes models. Patch 2.16.2 loads powers that follow the open Agent Plugin format in V3 sessions, and patch 2.16.1 adds `kiro-cli crew`, which can install Kiro Crew on macOS and Linux when it is missing, and a configurable status line. Many V3 stability fixes are included.",
+  "ja": "Kiro CLI 2.16.0 は V3 モードに `/tangent` を追加します。全履歴を引き継ぐ分岐会話で、名前を付けたり、`/tangent ls` で閲覧したり、`/tangent root` で元の会話に戻れます。`/context` はツールごとのトークン使用量を組み込み・MCP サーバー・エージェント別に表示し、`/model` でモデルを切り替えるとコンテキスト使用率が再計算されます。パッチ 2.16.2 は Agent Plugin のオープンな形式に沿った powers を V3 セッションで読み込み、パッチ 2.16.1 は `kiro-cli crew`(macOS と Linux で Kiro Crew が未導入ならインストール可能)とステータスラインのカスタマイズを追加します。V3 の安定性に関する修正も多数含まれます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/tangent` branches side-conversations in V3, with `/tangent ls` and `/tangent root` for navigation.",
+    "ja": "V3 の `/tangent` は分岐会話を作り、`/tangent ls` と `/tangent root` で移動できます。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/context` now breaks usage down per tool by source, and the usage percentage follows model switches.",
+    "ja": "`/context` はツール別・提供元別に使用量を表示し、使用率はモデルの切替に追従します。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Powers in the open Agent Plugin format load in V3, and `/agent create` in classic mode writes a config that loads in both.",
+    "ja": "Agent Plugin 形式の powers が V3 で読み込まれ、classic の `/agent create` は両方で読み込める設定を出力します。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`kiro-cli crew` launches Kiro Crew; it can install Crew on macOS and Linux, not Windows.",
+    "ja": "`kiro-cli crew` は Kiro Crew を起動します。macOS と Linux ではインストールも可能で、Windows では不可です。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "jump straight back to the main conversation from any depth with **/tangent root**"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Per-tool consumption breakdown in `/context`, grouped by source (built-in, MCP server, agent)"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Context usage percentage now recalculates when switching models via `/model`"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Powers aligned with the open Agent Plugin format now load in V3 sessions"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "V3 spec sessions repair malformed spec files automatically"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Requests whose connection drops before any response headers arrive are now retried"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "produce a universal config that loads in both classic and V3 sessions"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Fixed a single malformed V3 MCP registry entry disabling the rest of the registry"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Kiro CLI can install Crew when it's missing"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "Customize your status line in `/settings`"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "`/agent create` uses AI-assisted generation by default"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Fixed V3 UserPromptSubmit command hooks not receiving the prompt text"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "Fixed V3 PowerShell \"Always Allow\" not persisting"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In V3 mode, `/tangent` branches into a side-conversation that inherits the conversation so far. Named tangents are created with `/tangent <name>`, `/tangent ls` opens a visual picker of the whole conversation tree, and `/tangent root` returns to the main conversation from any depth.",
+     "ja": "V3 モードの `/tangent` は、ここまでの会話を引き継ぐ分岐会話を作ります。`/tangent <name>` で名前付きの分岐を作成し、`/tangent ls` で会話ツリー全体を視覚的に選択でき、`/tangent root` でどの深さからでも元の会話に戻れます。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/context` now shows a per-tool consumption breakdown grouped by source (built-in, MCP server, agent), and the context usage percentage recalculates when you switch models with `/model`.",
+     "ja": "`/context` は、ツール別の消費内訳を提供元(組み込み、MCP サーバー、エージェント)ごとに表示し、`/model` でモデルを切り替えるとコンテキスト使用率が再計算されます。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.16.2: powers aligned with the open Agent Plugin format now load in V3 sessions, V3 spec sessions repair malformed spec files automatically, requests whose connection drops before any response headers arrive are retried, and agents created with `/agent create` in classic mode produce a universal config that loads in both classic and V3.",
+     "ja": "パッチ 2.16.2: Agent Plugin のオープンな形式に沿った powers が V3 セッションで読み込まれ、V3 の spec セッションは壊れた spec ファイルを自動修復し、応答ヘッダーが届く前に接続が切れたリクエストは再試行され、classic モードで `/agent create` したエージェントは classic と V3 の両方で読み込める共通設定になります。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e20",
+     "e29",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.16.1 adds `kiro-cli crew` to launch Kiro Crew. On macOS and Linux the CLI can install Crew when it is missing, with `--yes` or `-y` skipping the installation prompt; on Windows Crew must be installed separately first. The status line can now be customized in `/settings`.",
+     "ja": "パッチ 2.16.1 は Kiro Crew を起動する `kiro-cli crew` を追加します。macOS と Linux では Crew が未導入の場合に CLI がインストールでき、`--yes` または `-y` でインストール確認を省略できます。Windows では先に Crew を別途インストールする必要があります。ステータスラインは `/settings` でカスタマイズできるようになります。"
+    },
+    "evidence_refs": [
+     "e40",
+     "e41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In a local V3 session, `/agent create` now uses AI-assisted generation by default. Several V3 fixes cover hooks not receiving the prompt text, PowerShell \"Always Allow\" not persisting, and one malformed MCP registry entry disabling the whole registry.",
+     "ja": "ローカルの V3 セッションでは、`/agent create` が既定で AI 支援による生成を使います。V3 の修正として、フックがプロンプトテキストを受け取れない問題、PowerShell の「Always Allow」が保持されない問題、1つの不正な MCP レジストリ項目がレジストリ全体を無効にする問題が解消されます。"
+    },
+    "evidence_refs": [
+     "e43",
+     "e34",
+     "e33",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service, resource or deployment effect for tangents, context reporting, powers or Crew. No AWS impact is claimed.",
+     "ja": "エントリは、tangent、コンテキスト表示、powers、Crew のいずれについても、AWS のサービス、リソース、デプロイへの影響を述べていません。AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Developers can look something up in a tangent without adding it to the main thread, and can use the per-tool breakdown to see which MCP server or agent is using up the context window.",
+     "ja": "開発者は、メインのスレッドを汚さずに tangent で調べ物ができ、ツール別の内訳から、どの MCP サーバーやエージェントがコンテキストウィンドウを消費しているかを把握できます。"
+    },
+    "evidence_refs": [
+     "e12",
+     "e14"
+    ],
+    "basis": "Basis: the tangent and per-tool breakdown lines. Premises: the features work as described. Reasoning: branching isolates side questions; grouping by source locates large consumers. Scope: V3 for tangents. Unverified: how tangent history counts toward the context window is not described.",
+    "basis_i18n": {
+     "en": "Basis: the tangent and per-tool breakdown lines. Premises: the features work as described. Reasoning: branching isolates side questions; grouping by source locates large consumers. Scope: V3 for tangents. Unverified: how tangent history counts toward the context window is not described.",
+     "ja": "根拠: tangent とツール別内訳の記述。前提: 機能が記載どおりに動作すること。推論: 分岐により脇道の質問を分離でき、提供元別の集計で消費の大きい要素を特定できます。範囲: tangent は V3。未確認: tangent の履歴がコンテキストウィンドウにどう計上されるかは記載がありません。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Use `/tangent <name>` to start a named tangent, `/tangent ls` to browse the tree and `/tangent root` to return to the main conversation. Use `kiro-cli --v3` to run V3 mode. On Windows, install Kiro Crew separately before using `kiro-cli crew`.",
+     "ja": "名前付きの tangent は `/tangent <name>`、会話ツリーの閲覧は `/tangent ls`、元の会話への復帰は `/tangent root` を使います。V3 モードは `kiro-cli --v3` で起動します。Windows で `kiro-cli crew` を使う前に、Kiro Crew を別途インストールしてください。"
+    },
+    "evidence_refs": [
+     "e12",
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/tangent` is available in V3 mode only. The automatic Crew installation applies on macOS and Linux, not Windows, and the `/agent create` AI-assisted default applies in a local V3 session.",
+     "ja": "`/tangent` は V3 モードでのみ使えます。Crew の自動インストールは macOS と Linux が対象で Windows は対象外です。`/agent create` の AI 支援の既定はローカルの V3 セッションに適用されます。"
+    },
+    "evidence_refs": [
+     "e12",
+     "e40",
+     "e43"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On Windows, Crew is not installed by the CLI and must be installed separately first. Arguments after `crew` are forwarded directly to Crew.",
+     "ja": "Windows では CLI は Crew をインストールしないため、先に別途インストールする必要があります。`crew` の後ろの引数は Crew にそのまま渡されます。"
+    },
+    "evidence_refs": [
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agents created with `/agent create` in classic mode now produce a universal config that loads in both classic and V3 sessions, and powers in the open Agent Plugin format now load in V3.",
+     "ja": "classic モードで `/agent create` したエージェントは、classic と V3 の両方で読み込める共通設定になり、Agent Plugin のオープンな形式の powers は V3 で読み込まれます。"
+    },
+    "evidence_refs": [
+     "e30",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When Crew is missing on macOS or Linux, the CLI can install it, and `--yes` or `-y` skips the installation prompt. The entry names this only as a way to skip the prompt, so use it only where installing Crew is intended. A V3 PowerShell \"Always Allow\" persistence fix is also included.",
+     "ja": "macOS または Linux で Crew が未導入の場合、CLI がインストールでき、`--yes` または `-y` はインストール確認を省略します。エントリはこれを確認の省略としてのみ述べているため、Crew をインストールする意図がある場合に限って使ってください。V3 の PowerShell「Always Allow」の保持に関する修正も含まれます。"
+    },
+    "evidence_refs": [
+     "e40",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how a tangent's history is stored, whether tangents persist across sessions, or whether the powers Agent Plugin format changes how existing powers are written.",
+     "ja": "エントリは、tangent の履歴の保存方法、tangent がセッションをまたいで保持されるか、powers の Agent Plugin 形式が既存の powers の書き方を変えるかを述べていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u9"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata or an illustrative video or image link. These lines carry no behavior change for a user, so no claim is needed.",
+    "ja": "エントリの見出しメタデータ、または説明用の動画・画像リンクです。利用者にとっての動作変更を含まないため、個別の主張は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory paragraph that restates the sections below it; the changes it names are analyzed through the claims on those sections.",
+    "ja": "見出し直後の導入段落で、以下の各節の内容を要約したものです。挙げられた変更は各節に対する主張で分析しています。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u19",
+    "u20",
+    "u21",
+    "u22",
+    "u23",
+    "u24"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Menu, picker, display and terminal-output fixes (effort picker label, verbosity filter, wide output, subcommand descriptions, search ranking, Ctrl+O) affect how output is shown and need no user action.",
+    "ja": "effort ピッカーの表示、詳細度フィルタ、幅の広い出力、サブコマンドの説明、検索順位、Ctrl+O など、表示のみに関わる修正で、利用者の対応は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u25",
+    "u26",
+    "u29",
+    "u30",
+    "u33",
+    "u34",
+    "u36"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Narrow V3 and terminal fixes (prompt cursor, activity tray focus, welcome message, agent switch timing, duplicate error display, steering timing, interrupted tool calls) restore expected behavior with no configuration or migration impact.",
+    "ja": "プロンプトカーソル、アクティビティトレイのフォーカス、ウェルカムメッセージ、エージェント切替のタイミング、エラーの重複表示、ステアリングのタイミング、中断されたツール呼び出しなど、V3 と端末に関する限定的な修正で、期待動作を戻すだけのため設定や移行への影響はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u40",
+    "u42",
+    "u43",
+    "u44",
+    "u45"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Patch 2.16.1 performance and fix items (V2 macOS typing speed, `/context show` counting, interrupted tool call recovery, legacy agent profile picker, iTerm2 keyboard state) correct display or terminal behavior without configuration impact.",
+    "ja": "パッチ 2.16.1 の V2 の macOS での入力速度、`/context show` の集計、中断されたツール呼び出しからの回復、旧形式エージェントのピッカー表示、iTerm2 のキーボード状態は、表示や端末動作の修正で、設定への影響はありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

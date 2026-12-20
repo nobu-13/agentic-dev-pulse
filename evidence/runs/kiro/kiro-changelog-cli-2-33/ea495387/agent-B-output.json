@@ -1,0 +1,491 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-33",
+ "input_sha256": "8b53aab9f39f475386a7f81e92cf12a6bc5feb6e8a3b1e563358ced865a6e235",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.33.0: Workspace trust prompt before loading project configuration, plus workflow plan step trees",
+  "ja": "Kiro CLI 2.33.0: プロジェクト設定の読み込み前にワークスペースの信頼を確認、ワークフロー計画のステップツリー"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.33.0 は、対話型 V3 セッションで、フォルダのフック、エージェント、MCP サーバー、ステアリング、ワークフロー、言語サーバー設定を読み込む前に、そのフォルダを信頼するか確認します。回答はワークスペースルートごとに保存され、ホームディレクトリの信頼は保存されません。V3 のモデルフォールバック設定の復活、ワークフローのプルリクエスト監視が競合・失敗したチェック・レビュースレッドに反応する変更、サンドボックス、Windows のフック、モデルダウンロードの修正も含まれます。",
+  "en": "Kiro CLI 2.33.0 asks you to trust a folder in interactive V3 sessions before it loads that folder's hooks, agents, MCP servers, steering, workflows or language server configuration. The answer is saved per workspace root, and trust for the home directory is never saved. The release also restores model fallback settings in V3, lets workflow pull request watches act on conflicts, failed checks and review threads, and fixes sandbox, Windows hook and model download behavior."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "対話型 V3 セッションは、フォルダのフック、エージェント、MCP サーバー、ステアリング、ワークフロー、言語サーバー設定を読み込む前に、そのフォルダを信頼するか確認します。回答はワークスペースルートごとに保存され、ホームディレクトリでは保存されません。",
+    "en": "Interactive V3 sessions ask whether to trust a folder before loading its hooks, agents, MCP servers, steering, workflows or language server configuration; the answer is saved per workspace root and never for the home directory."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "プロジェクト設定を持つ既存のフォルダは、対話型 V3 セッションで信頼の回答を待つようになります。",
+    "en": "Existing folders with project configuration now wait for a trust answer in interactive V3 sessions."
+   },
+   "claim_ids": [
+    "compatibility-1",
+    "applicability-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 でモデルフォールバックを /model から再び設定できます。エージェントが対応していれば、保存した選択は引き継がれます。",
+    "en": "V3 model fallback can be set again through /model; a saved choice persists when the agent supports it."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ワークフローの計画はステップツリーで表示され、プルリクエスト監視は競合、失敗したチェック、返信されたレビュースレッドに反応します。",
+    "en": "Workflow plans show a step tree, and pull request watches now act on conflicts, failed checks and answered review threads."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サンドボックスのルール編集が実行中のサンドボックスに反映され、Windows のフックとモデルダウンロードのパスの問題が修正されました。",
+    "en": "Sandbox rule edits apply to the running sandbox, and Windows hook and model download path issues are fixed."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "specific-changes-7",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "Kiro CLI asks you to trust a folder before it loads that folder's hooks, agents, MCP servers, steering, workflows, or language server configuration."
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Choose **Trust, continue** or **Don't trust, exit**. Kiro saves your answer per workspace root under `~/.kiro/workspace-roots/`"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "A saved choice applies to the current session and persists for later sessions."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "With trust-all on, Kiro answers a workflow plan with the one-time Allow option instead of saving a grant."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "acts when the pull request has a merge conflict, a check fails, or a review thread gets an answer"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "The V2 `grep` tool scans files in parallel across CPU cores"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "changing project settings there cannot overwrite or delete them"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Editing V3 sandbox network rules in `permissions.yaml` now applies to the running sandbox"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "V3 sandbox network rules now match host names regardless of letter case"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "runs the SOP instead of sending the text as typed, also with `--no-interactive`"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "The V3 `code` tool no longer reports \"No diagnostics found\" for Python files with real errors"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "a `fileCheck` whose `jsonPath` starts with `$.`, such as `$.verdict`, now reads the field it names"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "V3 workflows now run when your organization turns off the Auto model instead of failing"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "On Windows, V3 hook commands no longer run a same-named program from the working directory"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "The semantic-search model download no longer extracts a file outside its model directory"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "対話型 V3 セッションは、フォルダで最初に起動したとき、そのフォルダのフック、エージェント、MCP サーバー、ステアリング、ワークフロー、言語サーバー設定を読み込む前に「Trust this workspace?」画面を表示します。回答はワークスペースルートごとに ~/.kiro/workspace-roots/ 配下へ保存されます。",
+     "en": "Interactive V3 sessions now show a Trust this workspace? screen the first time you start in a folder, before loading the folder's hooks, agents, MCP servers, steering, workflows or language server configuration. The answer is saved per workspace root under ~/.kiro/workspace-roots/."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 セッションでモデルフォールバックを再び設定できます。/model の設定ペインと /model fallback コマンドは、エージェントが対応している場合にフォールバック設定を保存し、保存した選択は現在のセッションと以降のセッションに適用されます。",
+     "en": "V3 sessions can set model fallback again. The /model settings pane and the /model fallback commands save the fallback configuration when the agent supports it, and a saved choice applies to the current and later sessions."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 のワークフローの計画承認では、何かが実行される前に展開できるコンパクトなステップツリーが表示されます。trust-all がオンの場合、Kiro は許可を保存せず、1 回限りの Allow で計画に答えます。",
+     "en": "A V3 workflow plan approval shows a compact step tree to expand before anything runs. With trust-all on, Kiro answers a workflow plan with the one-time Allow option instead of saving a grant."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "GitHub のプルリクエストを監視する V3 のワークフローは、マージ競合、チェックの失敗、レビュースレッドへの返信があったときに動作します。これらのいずれかが起きるまでは、これまでどおりモデルのターンなしで待機します。",
+     "en": "A V3 workflow that watches a GitHub pull request now acts when the pull request has a merge conflict, a check fails, or a review thread gets an answer, and it still waits without model turns until one of these events arrives."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V2 の grep ツールが CPU コアにまたがってファイルを並列に走査するようになり、エントリによれば大きなプロジェクトでの検索が速く終わります。",
+     "en": "The V2 grep tool now scans files in parallel across CPU cores, so searches on large projects finish sooner according to the entry."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "サンドボックスの修正: ホームディレクトリで、V3 の /sandbox がグローバルのサンドボックス設定をプロジェクト設定として扱わなくなりました。permissions.yaml で編集したネットワークルールが実行中のサンドボックスに適用されます。ホスト名のルールは大文字小文字を区別せず一致します。",
+     "en": "Sandbox fixes: in the home directory, V3 /sandbox no longer treats global sandbox settings as project settings; edited network rules in permissions.yaml now apply to the running sandbox; and host name rules match regardless of letter case."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e27",
+     "e28",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "セキュリティに関わる修正: Windows で V3 のフックコマンドが作業ディレクトリ内の同名プログラムを実行しなくなりました。セマンティック検索のモデルのダウンロードで、モデルディレクトリの外へファイルを展開しなくなりました。",
+     "en": "Security-relevant fixes: on Windows, V3 hook commands no longer run a same-named program from the working directory, and the semantic-search model download no longer extracts a file outside its model directory."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e38",
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "その他の修正: V3 の code ツールは、エラーのある Python ファイルで診断なしと報告せず、遅い言語サーバーの応答を待ちます。jsonPath が $. で始まる fileCheck が指定したフィールドを読むため、レビューループが承認で止まります。組織が Auto モデルをオフにしていても V3 のワークフローが実行されます。agent-sop のコマンドは --no-interactive でも SOP を実行します。",
+     "en": "Other fixes: the V3 code tool waits for slow language servers instead of reporting no diagnostics for Python files with errors, a fileCheck whose jsonPath starts with $. now reads the field it names so review loops stop on approval, V3 workflows run when the organization turns off the Auto model, and an agent-sop command runs the SOP also with --no-interactive."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e34",
+     "e36",
+     "e37",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "このエントリには AWS サービスも AWS 固有の挙動も書かれておらず、AWS 開発との具体的な結び付きは根拠をもって示せません。",
+     "en": "The entry names no AWS service and no AWS-specific behavior, so a concrete link to AWS development cannot be supported from it."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "見慣れないリポジトリやクローンしたばかりのリポジトリを Kiro CLI で開く開発者は、信頼プロンプトを使って、プロジェクトが定義したフックや MCP サーバーを読み込むかどうかを判断できる可能性があります。",
+     "en": "Developers who open unfamiliar or freshly cloned repositories with Kiro CLI may use the trust prompt to decide whether project-defined hooks and MCP servers should load."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "basis": "Basis: e8 and e10. Premises: the repository carries its own agent configuration. Reasoning: the trust screen appears before that configuration loads. Scope: interactive V3 sessions. Unverified: behavior in non-interactive runs.",
+    "basis_i18n": {
+     "ja": "根拠: e8 と e10。前提: リポジトリが独自のエージェント設定を持つこと。推論: 信頼画面はその設定の読み込み前に表示される。適用範囲: 対話型 V3 セッション。未検証: 非対話実行での動作。",
+     "en": "Basis: e8 and e10. Premises: the repository carries its own agent configuration. Reasoning: the trust screen appears before that configuration loads. Scope: interactive V3 sessions. Unverified: behavior in non-interactive runs."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "公式に示された操作: 「Trust this workspace?」画面で「Trust, continue」または「Don't trust, exit」を選びます。後で回答を変えるには、画面に示されたワークスペースごとのファイルから workspaceTrusted を削除します。",
+     "en": "Official action: on the Trust this workspace? screen, choose Trust, continue or Don't trust, exit. To change the answer later, remove workspaceTrusted from the per-workspace file that the screen names."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "公式に示された操作: フォールバックの選択を確認するには /model を開きます。",
+     "en": "Official action: open /model to confirm your fallback choice."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "クローンしたリポジトリで「Trust, continue」を選ぶ前に、そのリポジトリのフック、エージェント、MCP サーバー、ステアリング、ワークフロー、言語サーバー設定を確認してください。確認の方法はエントリに書かれていません(方法は未確認)。",
+     "en": "Before choosing Trust, continue in a cloned repository, review the hooks, agents, MCP servers, steering, workflows and language server configuration it carries. The entry does not say how to review them (method unconfirmed)."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e8"
+    ],
+    "basis": "Basis: e8 (these items load only after trust). Premises: the folder comes from a source you do not control. Reasoning: trusting lets that configuration load, so a prior review reduces surprise. Scope: first start in a folder. Unverified: the exact review procedure.",
+    "basis_i18n": {
+     "ja": "根拠: e8(これらは信頼後にのみ読み込まれる)。前提: フォルダが自分で管理していない出所のものであること。推論: 信頼するとその設定が読み込まれるため、事前の確認で想定外を減らせる。適用範囲: フォルダでの初回起動。未検証: 具体的な確認手順。",
+     "en": "Basis: e8 (these items load only after trust). Premises: the folder comes from a source you do not control. Reasoning: trusting lets that configuration load, so a prior review reduces surprise. Scope: first start in a folder. Unverified: the exact review procedure."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "ワークスペースの信頼は対話型 V3 セッションが対象です。画面はフォルダで最初に起動したときに表示され、回答はワークスペースルートごとに保持されます。",
+     "en": "Workspace trust applies to interactive V3 sessions. The screen appears the first time you start in a folder, and the answer is kept per workspace root."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "モデルフォールバック設定が保存されるのは、エージェントが対応している場合のみです。",
+     "en": "Model fallback settings are saved only when the agent supports it."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "ホームディレクトリの信頼は保存されないため、そこでは起動のたびに確認されます。「Don't trust, exit」を選ぶと、フォルダの設定を読み込まず起動を終了します。",
+     "en": "Trust for your home directory is never saved, so Kiro asks again at each launch there. Choosing Don't trust, exit ends the start instead of loading the folder's configuration."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "ワークフローのプルリクエスト監視は、マージ競合、失敗したチェック、返信されたレビュースレッドのいずれかが来るまで、引き続きモデルのターンなしで待機します。",
+     "en": "Workflow pull request watches still wait without model turns until a merge conflict, failed check or answered review thread arrives."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "既にフック、エージェント、MCP サーバー、ステアリング、ワークフロー、言語サーバー設定を持つフォルダは、対話型 V3 セッションで読み込まれる前に信頼の回答を待つようになります。サンドボックスのネットワークルールの編集は、以前は /sandbox off と /sandbox on の後でないと反映されませんでした。",
+     "en": "Folders that already carry hooks, agents, MCP servers, steering, workflows or language server configuration now wait for a trust answer before those load in an interactive V3 session. Sandbox network rule edits used to take effect only after /sandbox off and /sandbox on."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8",
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "ワークスペースの信頼により、クローンしたリポジトリが、信頼画面に答える前にフック、エージェント、MCP サーバー、ステアリング、ワークフロー、言語サーバー設定を通じてエージェントの動作を変えることはできなくなります。",
+     "en": "Workspace trust means a cloned repository can no longer change how the agent behaves through its hooks, agents, MCP servers, steering, workflows or language server configuration before you answer the trust screen."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "パスに関する 2 件の問題が修正されました。Windows のフックコマンドは作業ディレクトリ内の同名プログラムを実行せず、モデルのダウンロードはモデルディレクトリの外へファイルを展開しません。",
+     "en": "Two fixes close path issues: Windows hook commands no longer run a same-named program from the working directory, and the model download no longer extracts a file outside its model directory."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e38",
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "ホームディレクトリでプロジェクトのサンドボックス設定を変更しても、グローバルのサンドボックス設定を上書きしたり削除したりしなくなりました。",
+     "en": "In the home directory, changing project sandbox settings can no longer overwrite or delete the global sandbox settings."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "エントリは、非対話の V3 実行や V2 セッションでもワークスペースの信頼確認が行われるかどうかを示していません。",
+     "en": "The entry does not say whether non-interactive V3 runs or V2 sessions ask for workspace trust."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u16",
+    "u17"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Performance and error-message improvements (V3 memory over long sessions, the wording of throttling errors, Mermaid drawing details) with no stated condition or compatibility effect.",
+    "ja": "長時間セッションでの V3 のメモリ使用量、スロットリングエラーの文言、Mermaid の描画の細部という性能とメッセージの改善で、条件や互換性への影響は書かれていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u19",
+    "u20",
+    "u21",
+    "u22",
+    "u23",
+    "u24",
+    "u29",
+    "u30",
+    "u31",
+    "u33",
+    "u38",
+    "u39"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual display and command-completion fixes (terminal title, truncated replies, argument completion, duplicate agent listing, session search freeze, cloud config messages, Windows recipe paths, subcommand listing, /code summary). Each states its own fix and carries no extra condition or compatibility effect.",
+    "ja": "端末タイトル、途中で切れる返信、引数の補完、エージェントの重複表示、セッション検索の停止、クラウド設定のメッセージ、Windows のレシピパス、サブコマンドの一覧、/code summary といった表示とコマンド補完の個別修正です。いずれも修正内容のみで、追加の条件や互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

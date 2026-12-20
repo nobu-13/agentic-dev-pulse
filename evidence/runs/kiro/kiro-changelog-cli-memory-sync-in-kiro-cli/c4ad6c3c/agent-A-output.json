@@ -1,0 +1,331 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-memory-sync-in-kiro-cli",
+ "input_sha256": "824b3f845402176796f2f8fe389a724e2aa18c43d4cd9a650dad0ca3bc6e46a4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 3.8.0: デバイス間のメモリ同期、メモリのインポートとエクスポート、3 つの Memory 選択肢",
+  "en": "Kiro CLI 3.8.0: Sync memories across devices, import and export memories, three Memory choices"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.8.0 は、ローカルの V3 セッションで、Kiro アカウントを通じてメモリを他のデバイスと Kiro Web に引き継げるようにし、`/memories` の import と export を追加します。IAM Identity Center または外部 ID プロバイダーのプロファイルでは、最初に管理者が同期を許可する必要があります。`/memories` 設定は、3.5.0 のアクセスレベルとチェックボックスに代わる 3 つの選択肢になりました。",
+  "en": "Kiro CLI 3.8.0 lets memories follow you to your other devices and Kiro Web through your Kiro account in local V3 sessions, and adds `/memories` import and export. For profiles in IAM Identity Center or an external identity provider, an administrator must allow sync first. `/memories` config now offers three choices that replace the 3.5.0 access levels and checkbox."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "lets your memories follow you to your other devices"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "For profiles in IAM Identity Center or an external identity provider, an administrator first allows it"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "saves them as `kiro-memories.jsonl`"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "in place of the access levels and Automatic memory updates checkbox in Kiro CLI 3.5.0"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "`not synced yet`, or `kept on this machine`"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "waits for your response instead of being dismissed"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカルの V3 セッションで、メモリを他のデバイスに引き継げるようになりました。Kiro はメモリを Kiro アカウントに保存するため、サインインしたすべてのデバイスと Kiro Web で利用できます。`/memories` で `config` を選び、Sync memories across your account を選んで `Space` を押します。パネルには最後の同期の時刻と、このマシンのメモリのうちアカウントにある数が表示され、1 つのスイッチがアカウント全体に適用されます。",
+     "en": "In a local V3 session, memories can follow you to your other devices. Kiro keeps them in your Kiro account, so they follow you to every device you sign in to and to Kiro Web. In `/memories`, select `config`, then select Sync memories across your account and press `Space`. The panel shows when the last sync ran and how many of this machine's memories are in your account, and one switch covers your whole account."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/memories` import は、別のアシスタントや `.jsonl` ファイルからメモリを取り込み、`/memories` export は、メモリをクリップボードにコピーするか `kiro-memories.jsonl` として保存します。",
+     "en": "`/memories` import brings in memories from another assistant or a `.jsonl` file, and `/memories` export copies yours to the clipboard or saves them as `kiro-memories.jsonl`."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/memories` 設定は、Use and create new memories、Use but don't create、Off の 3 つの選択肢を提供します。Kiro CLI 3.5.0 のアクセスレベルと Automatic memory updates チェックボックスに代わるものです。",
+     "en": "`/memories` config offers three choices: Use and create new memories, Use but don't create, and Off. They replace the access levels and the Automatic memory updates checkbox of Kiro CLI 3.5.0."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/memories` の一覧は、各メモリのクラウド上の状態（`synced`、`not synced yet`、`kept on this machine` など）を表示します。",
+     "en": "The `/memories` list shows each memory's cloud state, such as `synced`, `not synced yet` or `kept on this machine`."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションの読み込み中に届いた質問や MCP の入力リクエストは、却下されず、応答を待つようになりました。",
+     "en": "A question or MCP input request that arrives while a V3 session loads now waits for your response instead of being dismissed."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IAM Identity Center または外部 ID プロバイダーのプロファイルでは、ユーザーがメモリ同期を有効にする前に、まず管理者が許可する必要があります。",
+     "en": "For profiles in IAM Identity Center or an external identity provider, an administrator first has to allow memory sync before a user can turn it on."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "SECURITY",
+     "HUMAN_GATE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "複数のマシンで作業する開発者は、各マシンで同じメモリを保てる可能性があり、インポートとエクスポートのコマンドは、Kiro と別のアシスタントの間でメモリを移す助けになる可能性があります。",
+     "en": "A developer who works on several machines may keep the same memories on each of them, and the import and export commands may help move memories between Kiro and another assistant."
+    },
+    "evidence_refs": [
+     "e8",
+     "e12"
+    ],
+    "basis": "Follows from the lines on devices, import from another assistant and export; premise: the developer uses several devices or assistants; unverified: how conflicts between devices are resolved and which assistants are supported.",
+    "basis_i18n": {
+     "ja": "デバイス、別のアシスタントからのインポート、エクスポートに関する行からの推論です。前提は開発者が複数のデバイスやアシスタントを使うことで、デバイス間の競合の解決方法と対応するアシスタントは未確認です。",
+     "en": "Follows from the lines on devices, import from another assistant and export; premise: the developer uses several devices or assistants; unverified: how conflicts between devices are resolved and which assistants are supported."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリを同期するには、ローカルの V3 セッションで `/memories` と入力して `config` を選び、Sync memories across your account を選んで `Space` を押します。IAM Identity Center または外部 ID プロバイダーのプロファイルでは、まず管理者が許可します（公式に示された手順）。",
+     "en": "To sync memories, type `/memories` in a local V3 session, select `config`, select Sync memories across your account and press `Space`. For profiles in IAM Identity Center or an external identity provider, an administrator first allows it (official)."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリを移すには、別のアシスタントや `.jsonl` ファイルには `/memories` import を、クリップボードや `kiro-memories.jsonl` には `/memories` export を使います。",
+     "en": "To move memories, use `/memories` import for another assistant or a `.jsonl` file, and `/memories` export for the clipboard or `kiro-memories.jsonl`."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリの同期、インポート、エクスポートはローカルの V3 セッションに適用されます。IAM Identity Center または外部 ID プロバイダーのプロファイルでは、最初に管理者が同期を許可する必要があります。",
+     "en": "Memory sync, import and export apply in local V3 sessions. In profiles in IAM Identity Center or an external identity provider, an administrator must allow sync first."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "同期のスイッチは 1 台のマシンではなくアカウント全体に適用され、一覧では、メモリが `kept on this machine` と表示されることがあります。",
+     "en": "One sync switch covers the whole account rather than a single machine, and a memory can show `kept on this machine` in the list."
+    },
+    "evidence_refs": [
+     "e10",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/memories` 設定の 3 つの Memory の選択肢は、Kiro CLI 3.5.0 のアクセスレベルと Automatic memory updates チェックボックスに代わるため、それらのコントロールで行った設定は、このリリース以降は別の形で表示されます。",
+     "en": "The three Memory choices in `/memories` config replace the access levels and the Automatic memory updates checkbox of Kiro CLI 3.5.0, so a setting made through those controls is presented differently after this release."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "同期を有効にするとメモリはマシンの外に出て Kiro アカウントに保存されるため、機微なプロジェクト情報を扱うチームでは、同期を有効にする前にメモリの内容を確認することが条件付きの推奨です。暗号化と保持期間はエントリに記載がありません。",
+     "en": "With sync on, memories leave the machine and are stored in the Kiro account, so reviewing what the memories contain before turning sync on is a conditional recommendation for teams that handle sensitive project details. The entry does not describe encryption or retention."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Follows from the line that says Kiro keeps memories in your Kiro account and that they follow you to every device and Kiro Web; premise: some memories contain sensitive details; unverified: encryption, retention and who can read the memories.",
+    "basis_i18n": {
+     "ja": "Kiro がメモリを Kiro アカウントに保存し、すべてのデバイスと Kiro Web に引き継ぐという行からの推論です。前提は一部のメモリに機微な情報が含まれることで、暗号化、保持期間、メモリを読める人は未確認です。",
+     "en": "Follows from the line that says Kiro keeps memories in your Kiro account and that they follow you to every device and Kiro Web; premise: some memories contain sensitive details; unverified: encryption, retention and who can read the memories."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、メモリの `kept on this machine` が何を意味するか、同期を無効にしたときにアカウント上のコピーがどうなるか、デバイス間の競合がどう解決されるかを述べていません。",
+     "en": "The entry does not say what `kept on this machine` means for a memory, what happens to the account copy when sync is turned off, or how conflicts between devices are resolved."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "メモリは Kiro アカウントを通じてデバイスと Kiro Web の間で同期でき、`/memories` 設定で `Space` を押して有効にします。",
+    "en": "Memories can sync across your devices and Kiro Web through your Kiro account, switched on in `/memories` config with `Space`."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "IAM Identity Center または外部 ID プロバイダーのプロファイルでは、最初に管理者が同期を許可する必要があります。",
+    "en": "For profiles in IAM Identity Center or an external identity provider, an administrator must allow sync first."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "applicability-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/memories` の import と export で、別のアシスタントや `.jsonl` ファイルからメモリを取り込み、クリップボードや `kiro-memories.jsonl` に書き出せます。",
+    "en": "`/memories` import and export move memories from another assistant or a `.jsonl` file and to the clipboard or `kiro-memories.jsonl`."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/memories` 設定は、3.5.0 のアクセスレベルとチェックボックスに代わる 3 つの選択肢になりました。",
+    "en": "`/memories` config now has three choices that replace the 3.5.0 access levels and checkbox."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "同期はメモリを Kiro アカウントに保存するため、有効にする前にその内容を確認することが条件付きの推奨です。",
+    "en": "Because sync stores memories in the Kiro account, reviewing their content before turning it on is a conditional recommendation."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, canonical address) carry no behavior change."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

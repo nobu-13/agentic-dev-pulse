@@ -1,0 +1,572 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-11",
+ "input_sha256": "e81978f47ff2e6a1f77f71e8fdbb18979bb4ba773665d6f5770a0c433c251beb",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-56e4cdca50ed-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.11: Enterprise MCP registry and model governance, document attachments and protected-file approval",
+  "ja": "Kiro IDE 0.11: エンタープライズ向け MCP レジストリとモデルのガバナンス、ドキュメント添付、保護対象ファイルの承認"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.11 gives enterprise administrators control over MCP servers (a hosted JSON registry, for administrators using IAM Identity Center) and over which models are available. Chat accepts up to 5 document attachments per message, sessions are evicted when storage exceeds 500 MB, and Kiro asks for confirmation before modifying sensitive workspace files such as mcp.json and .kiroignore regardless of autonomy mode. Patches add a private extension registry through OS policy, disable experimental WebGPU for CVE-2026-5281, fix MCP re-authentication, a checkpoint restore that deleted files, and the agent creating .git pointer files.",
+  "ja": "Kiro IDE 0.11 では、エンタープライズ管理者が MCP サーバー(IAM Identity Center を使う管理者向けの、ホスト型 JSON レジストリ)と利用可能なモデルを制御できる。チャットではメッセージごとに最大 5 件のドキュメントを添付でき、ストレージが 500 MB を超えるとセッションが削除され、mcp.json や .kiroignore などの機密性の高いワークスペースファイルを変更する前には、自律モードに関わらず確認が求められる。パッチでは、OS ポリシーによるプライベート拡張レジストリ、CVE-2026-5281 に対する実験的 WebGPU の無効化、MCP の再認証、ファイルを削除してしまうチェックポイント復元、エージェントによる .git ポインターファイルの作成の修正が加わった。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "using IAM Identity Center can now control which MCP servers their organization is allowed to use. Create a JSON registry file listing approved servers, host it over HTTPS"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Once enabled, only approved models appear in the model selector across both the IDE and CLI."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "You can attach up to 5 documents per message"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Least-recently-modified sessions are automatically evicted when storage exceeds 500 MB"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "prompts for confirmation before modifying sensitive workspace files like `mcp.json`, `.kiroignore`, `.vscode/` settings, `.git/`, and `.code-workspace` files, regardless of autonomy mode"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "hook command execution approval not working properly for multi-line shell commands"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "configure a private extension registry through OS-level policy"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "Disabled experimental WebGPU to mitigate CVE-2026-5281"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "Kiro now detects token expiry mid-session and automatically re-authenticates before the next tool call"
+  },
+  {
+   "ref_id": "e68",
+   "quote": "Type `/quick-spec` followed by a description"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "Invoke `/architecture-selection` to run a systematic architecture analysis"
+  },
+  {
+   "ref_id": "e70",
+   "quote": "skips property-based testing for scenarios where it doesn't apply, such as IaC templates"
+  },
+  {
+   "ref_id": "e71",
+   "quote": "Lowered the glibc requirement to 2.28+, expanding support to RHEL 8+ and Ubuntu 20.04+"
+  },
+  {
+   "ref_id": "e88",
+   "quote": "Fixed an issue where Kiro sometimes does not adhere to `.kiroignore`"
+  },
+  {
+   "ref_id": "e96",
+   "quote": "The tool approval dialog now shows the MCP server name next to the tool name"
+  },
+  {
+   "ref_id": "e100",
+   "quote": "Only files created by the agent are now removed on restore"
+  },
+  {
+   "ref_id": "e101",
+   "quote": "create `.git` pointer files, preventing a potential code execution risk through Git hooks"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "MCP registry governance: enterprise administrators using IAM Identity Center can control which MCP servers their organization may use. The registry is a JSON file listing approved servers, hosted over HTTPS, with its URL set in the Kiro console. The entry says Kiro syncs with it every 24 hours and enforces version-pinned access.",
+     "ja": "MCP レジストリのガバナンス: IAM Identity Center を使うエンタープライズ管理者は、組織が使える MCP サーバーを制御できる。レジストリは承認済みサーバーを列挙した JSON ファイルで、HTTPS でホストし、その URL を Kiro コンソールに設定する。エントリによれば、Kiro は 24 時間ごとに同期し、バージョンを固定したアクセスを強制する。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Model governance: administrators can curate an approved model list in the Kiro console and set a default model. Once enabled, only approved models appear in the model selector in both the IDE and CLI.",
+     "ja": "モデルのガバナンス: 管理者は Kiro コンソールで承認済みモデルの一覧を管理し、既定のモデルを設定できる。有効にすると、IDE と CLI の両方のモデルセレクターに承認済みモデルのみが表示される。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Documents can be attached to chat messages by pasting or dragging files, with up to 5 documents per message.",
+     "ja": "ファイルを貼り付けるかドラッグして、チャットメッセージにドキュメントを添付できる。1 メッセージあたり最大 5 件である。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Least-recently-modified sessions are automatically evicted when session storage exceeds 500 MB.",
+     "ja": "セッションのストレージが 500 MB を超えると、最後に更新されてから最も時間が経ったセッションが自動的に削除される。"
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Kiro now asks for confirmation before modifying sensitive workspace files such as mcp.json, .kiroignore, .vscode/ settings, .git/ and .code-workspace files, regardless of autonomy mode.",
+     "ja": "mcp.json、.kiroignore、.vscode/ の設定、.git/、.code-workspace ファイルなどの機密性の高いワークスペースファイルを変更する前に、自律モードに関わらず Kiro が確認を求めるようになった。"
+    },
+    "evidence_refs": [
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.11.133 lets administrators configure a private extension registry through OS-level policy (MDM, Group Policy or a policy file) without modifying the application bundle.",
+     "ja": "パッチ 0.11.133 では、管理者がアプリケーションバンドルを変更せずに、OS レベルのポリシー(MDM、グループポリシー、ポリシーファイル)でプライベート拡張レジストリを設定できる。"
+    },
+    "evidence_refs": [
+     "e49"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.11.132 detects OAuth token expiry mid-session and re-authenticates automatically before the next tool call, for MCP servers that do not issue refresh tokens.",
+     "ja": "パッチ 0.11.132 では、リフレッシュトークンを発行しない MCP サーバーについて、セッション中の OAuth トークンの期限切れを検出し、次のツール呼び出しの前に自動で再認証する。"
+    },
+    "evidence_refs": [
+     "e57"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.11.130 adds the /quick-spec and /architecture-selection slash commands, makes the spec workflow skip property-based testing where it does not apply (for example IaC templates), and lowers the glibc requirement to 2.28+.",
+     "ja": "パッチ 0.11.130 では、スラッシュコマンド /quick-spec と /architecture-selection が加わり、spec ワークフローは適用できない場面(例: IaC テンプレート)でプロパティベーステストを省くようになり、glibc の要件が 2.28 以上に下がった。"
+    },
+    "evidence_refs": [
+     "e68",
+     "e69",
+     "e70",
+     "e71"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "perspectives": [
+     "SECURITY"
+    ],
+    "text": {
+     "en": "The MCP registry governance applies to enterprise administrators who use IAM Identity Center. The entry states no effect on a user's own cloud resources.",
+     "ja": "MCP レジストリのガバナンスは、IAM Identity Center を使うエンタープライズ管理者が対象である。ユーザー自身のクラウドリソースへの影響はエントリに記載がない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no other AWS service. The IaC templates mentioned in patch 0.11.130 are not tied to an AWS service in the entry.",
+     "ja": "エントリは他の AWS サービスに触れていない。パッチ 0.11.130 に出てくる IaC テンプレートも、エントリでは AWS のサービスと結び付けられていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Organizations with data residency or tool-approval requirements can use the MCP registry and model approval list to limit what developers can use. This is a reading of the governance descriptions, not an outcome the entry reports.",
+     "ja": "データ所在地やツール承認の要件を持つ組織は、MCP レジストリと承認済みモデルの一覧を使って、開発者が使えるものを絞り込める可能性がある。ガバナンスの説明からの解釈であり、エントリが報告する結果ではない。"
+    },
+    "evidence_refs": [
+     "e12",
+     "e15"
+    ],
+    "basis": "Basis: the registry and model governance lines. Premises: the organization uses IAM Identity Center and the Kiro console. Reasoning: an approved list restricts what appears for users. Scope: enterprise administrators. Unverified: behavior when a server or model is removed from the list.",
+    "basis_i18n": {
+     "en": "Basis: the registry and model governance lines. Premises: the organization uses IAM Identity Center and the Kiro console. Reasoning: an approved list restricts what appears for users. Scope: enterprise administrators. Unverified: behavior when a server or model is removed from the list.",
+     "ja": "根拠: レジストリとモデルのガバナンスの行。前提: 組織が IAM Identity Center と Kiro コンソールを使っている。推論: 承認済みの一覧により、ユーザーに表示されるものが制限される。適用範囲: エンタープライズ管理者。未検証: サーバーやモデルを一覧から外したときの挙動。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "For MCP governance: create a JSON registry file listing approved servers, host it over HTTPS and configure the URL in the Kiro console. For model governance: turn on model access management in the Kiro console under Settings > Shared settings > Model availability, then curate the approved list.",
+     "ja": "MCP のガバナンス: 承認済みサーバーを列挙した JSON レジストリファイルを作り、HTTPS でホストし、その URL を Kiro コンソールに設定する。モデルのガバナンス: Kiro コンソールの Settings > Shared settings > Model availability でモデルアクセス管理を有効にし、承認済みの一覧を整える。"
+    },
+    "evidence_refs": [
+     "e12",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Type /quick-spec followed by a description to generate the three spec documents in one shot, and invoke /architecture-selection to run an architecture analysis between the requirements and design phases (patch 0.11.130).",
+     "ja": "/quick-spec に説明を続けて入力すると 3 つの spec 文書を一度に生成でき、/architecture-selection を呼ぶと、要件と設計の間でアーキテクチャの分析を実行できる(パッチ 0.11.130)。"
+    },
+    "evidence_refs": [
+     "e68",
+     "e69"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The registry and model governance apply to enterprise administrators; the registry requires IAM Identity Center. The extension registry policy is for administrators using MDM, Group Policy or a policy file. The glibc change applies to Linux users.",
+     "ja": "レジストリとモデルのガバナンスはエンタープライズ管理者が対象で、レジストリには IAM Identity Center が前提となる。拡張レジストリのポリシーは、MDM、グループポリシー、ポリシーファイルを使う管理者向けである。glibc の変更は Linux の利用者に関係する。"
+    },
+    "evidence_refs": [
+     "e12",
+     "e15",
+     "e49",
+     "e71"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Up to 5 documents can be attached per message, and sessions are evicted once storage exceeds 500 MB.",
+     "ja": "添付できるドキュメントは 1 メッセージあたり最大 5 件であり、ストレージが 500 MB を超えるとセッションが削除される。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Before approving a model, the entry says to check its row in the inference endpoint regions table against your data residency requirements, because lifecycle status does not determine routing and Experimental is not a proxy for global inference.",
+     "ja": "モデルを承認する前に、推論エンドポイントのリージョン表でそのモデルの行を確認し、データ所在地の要件と照らし合わせるよう、エントリは述べている。ライフサイクルの状態はルーティングを決めず、Experimental はグローバル推論の代わりにならないためである。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The confirmation before changing sensitive workspace files applies regardless of autonomy mode.",
+     "ja": "機密性の高いワークスペースファイルを変更する前の確認は、自律モードに関わらず適用される。"
+    },
+    "evidence_refs": [
+     "e29"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.11.130 lowers the glibc requirement to 2.28+, expanding support to RHEL 8+ and Ubuntu 20.04+.",
+     "ja": "パッチ 0.11.130 で glibc の要件が 2.28 以上に下がり、RHEL 8 以降と Ubuntu 20.04 以降に対応が広がった。"
+    },
+    "evidence_refs": [
+     "e71"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.11.63 changed checkpoint restore so that only files created by the agent are removed on restore. Before it, restore deleted files that existed before the agent session.",
+     "ja": "パッチ 0.11.63 で、チェックポイントの復元は、エージェントが作成したファイルだけを削除するようになった。それまでは、エージェントのセッション前から存在したファイルも削除されていた。"
+    },
+    "evidence_refs": [
+     "e100"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.11.63 fixed the agent being able to create .git pointer files, which prevents a potential code execution risk through Git hooks, and fixed checkpoint restore deleting files that existed before the agent session.",
+     "ja": "パッチ 0.11.63 で、エージェントが .git ポインターファイルを作成できる問題が修正され、Git hooks 経由で起こり得るコード実行のリスクが防がれる。エージェントのセッション前から存在したファイルをチェックポイントの復元が削除する問題も修正された。"
+    },
+    "evidence_refs": [
+     "e101",
+     "e100"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.11.133 disabled experimental WebGPU to mitigate CVE-2026-5281.",
+     "ja": "パッチ 0.11.133 で、CVE-2026-5281 を緩和するため、実験的な WebGPU が無効化された。"
+    },
+    "evidence_refs": [
+     "e55"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Approval and ignore handling were corrected: hook command approval for multi-line shell commands (0.11), Kiro not always adhering to .kiroignore (patch 0.11.107), and the tool approval dialog now names the MCP server (patch 0.11.63).",
+     "ja": "承認と除外設定の扱いが修正された。複数行のシェルコマンドに対する hook コマンドの承認(0.11)、Kiro が .kiroignore に従わないことがある問題(パッチ 0.11.107)、そしてツール承認ダイアログに MCP サーバー名が表示されるようになったこと(パッチ 0.11.63)である。"
+    },
+    "evidence_refs": [
+     "e34",
+     "e88",
+     "e96"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether MCP registry governance is available without IAM Identity Center, how users are notified when a session is evicted, or how the glibc 2.28+ requirement was tested.",
+     "ja": "IAM Identity Center なしで MCP レジストリのガバナンスを使えるか、セッションが削除されたときにユーザーへどう通知されるか、glibc 2.28 以上の要件がどう検証されたかは、エントリに記載がない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, date, canonical page); no user decision depends on them.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページ)であり、利用者の判断には影響しない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A general summary sentence of the release; its content is covered by the specific items.",
+    "ja": "リリース全体を要約する一文であり、内容は個別の項目で扱っている。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u12",
+    "u17",
+    "u18",
+    "u20",
+    "u21",
+    "u22",
+    "u23",
+    "u24",
+    "u25",
+    "u26",
+    "u28",
+    "u30",
+    "u31",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u37",
+    "u38",
+    "u39",
+    "u40",
+    "u41",
+    "u42",
+    "u45",
+    "u49",
+    "u50",
+    "u51",
+    "u52",
+    "u57",
+    "u58",
+    "u59",
+    "u60",
+    "u61",
+    "u62",
+    "u64",
+    "u70",
+    "u72",
+    "u73",
+    "u74",
+    "u75",
+    "u76",
+    "u77",
+    "u78",
+    "u79",
+    "u80",
+    "u82",
+    "u84",
+    "u87",
+    "u88",
+    "u89",
+    "u91",
+    "u93",
+    "u95",
+    "u96",
+    "u100",
+    "u101",
+    "u102",
+    "u103",
+    "u105"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual small improvements and bug fixes (chat performance and animation, rename symbol, web fetch, MCP connection sharing, in-chat search, login and token fixes, patch-level fixes for Windows, WSL, SSH, spec UI and other items) with no stated condition or migration effect.",
+    "ja": "個別の小さな改善と不具合修正(チャットの性能とアニメーション、シンボルの名前変更、Web 取得、MCP 接続の共有、チャット内検索、ログインとトークンの修正、Windows、WSL、SSH、spec UI などのパッチレベルの修正)であり、条件や移行への影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Both chunks were analyzed and the results merged into one analysis.",
+    "ja": "両方のチャンクを分析し、結果を 1 つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Enterprise administrators can control MCP servers (registry, with IAM Identity Center) and available models from the Kiro console.",
+    "ja": "エンタープライズ管理者は、Kiro コンソールから MCP サーバー(IAM Identity Center を使うレジストリ)と利用可能なモデルを制御できる。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro asks for confirmation before modifying sensitive workspace files such as mcp.json and .kiroignore, regardless of autonomy mode.",
+    "ja": "mcp.json や .kiroignore などの機密性の高いワークスペースファイルを変更する前に、自律モードに関わらず確認が求められる。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Chat accepts up to 5 document attachments per message, and sessions are evicted above 500 MB of storage.",
+    "ja": "チャットはメッセージごとに最大 5 件のドキュメント添付を受け付け、ストレージが 500 MB を超えるとセッションが削除される。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 0.11.63 fixed the agent creating .git pointer files and a checkpoint restore that deleted pre-existing files.",
+    "ja": "パッチ 0.11.63 で、エージェントによる .git ポインターファイルの作成と、既存ファイルを削除するチェックポイント復元が修正された。"
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 0.11.133 disabled experimental WebGPU to mitigate CVE-2026-5281.",
+    "ja": "パッチ 0.11.133 で、CVE-2026-5281 を緩和するため実験的な WebGPU が無効化された。"
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ]
+}

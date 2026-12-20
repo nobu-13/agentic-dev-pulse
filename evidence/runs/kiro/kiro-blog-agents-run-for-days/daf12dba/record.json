@@ -1,0 +1,1452 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/blog/agents-run-for-days",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e12",
+        "e13"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Situation before the changes (existing context): in a long session the kiro-cli Bun process could reach about 3 GB, memory kept climbing, and typing fell behind after a long response.",
+        "ja": "変更前の状況(既存の背景): 長時間のセッションで、kiro-cliのBunプロセスが約3GBに達することがあり、メモリが増え続け、長い応答の後に入力が遅れた。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e19",
+        "e21"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To stop memory from climbing in long sessions, the CLI keeps recent turns in memory and moves older completed turns to an archive on disk. Subagents with finished tasks stop leaving state behind. `/transcript` and `/rewind` read the archive when needed, so the whole conversation is kept. Available since Kiro CLI 2.22.0.",
+        "ja": "長時間セッションでメモリが増え続ける問題に対し、CLI は直近のターンだけをメモリに保持し、完了済みの古いターンをディスク上のアーカイブへ移す。タスクが終わったサブエージェントは状態を残さなくなった。`/transcript` と `/rewind` は必要時にアーカイブを読むため、会話全体は保たれる。Kiro CLI 2.22.0 以降で利用できる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In a workload that simulates 21 days of use, memory at day 21 was 193.5 MB instead of 370.5 MB. It used to add about 10 MB a day in the last week and now stays flat. A heavier four-week run with 672 turns and 10,752 subagent calls peaked at 270.0 MB and finished at 174.9 MB.",
+        "ja": "21日分の利用を模擬した負荷で、21日目のメモリは370.5MBではなく193.5MBだった。以前は最後の1週間に1日あたり約10MBずつ増えていたが、現在は横ばいである。28日分の重い負荷(672ターン、10,752回のサブエージェント呼び出し)では、ピークが270.0MB、終了時が174.9MBだった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e24"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A macOS signing step had stripped the JIT entitlement from the embedded Bun runtime, making JavaScript far slower. In a comparison replaying the same 1,118-line response with the same 20 keystrokes, restoring the entitlement cut p95 repaint time from 276.9 ms to 35.4 ms (about 7.8× faster). The fix shipped in Kiro CLI 2.16.1.",
+        "ja": "macOS の署名処理が埋め込み Bun ランタイムから JIT エンタイトルメントを取り除いていたため JavaScript が大幅に遅くなっていた。同じ 1,118 行の応答に対し 20 回のキー入力を行う比較で、エンタイトルメントの復元により p95 の再描画時間は 276.9 ms から 35.4 ms(約 7.8 倍高速)になった。この修正は Kiro CLI 2.16.1 で出荷された。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e26",
+        "e27"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Per-keystroke work was cut further: with 1,118 lines of history on screen a keypress appears in 2.32 ms at p95 (median of 10 runs, each between 2.30 and 2.55 ms). This measurement is from Kiro CLI 2.25.0.",
+        "ja": "キー入力ごとの処理をさらに減らし、1,118 行の履歴が表示された状態でキー入力が画面に現れるまでの p95 が 2.32 ms(10 回の中央値、各回 2.30〜2.55 ms)になった。この計測は Kiro CLI 2.25.0 のもの。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e36",
+        "e37"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The macOS universal DMG is now 358.2 MB to download and 654.6 MB installed. The article records the earlier build as about 960 MB and about 1.8 GB, roughly 63% and 64% smaller. Linux ARM64 went from about 674 MB to 154.5 MB to download and from about 1.1 GB to 272.1 MB installed, 77% and 75% smaller. Exact sizes of the old builds were not kept, so the percentages use rounded numbers.",
+        "ja": "macOSユニバーサルDMGはダウンロード358.2MB、インストール後654.6MBになった。記事は以前を約960MBと約1.8GBとしており、約63%と64%の縮小にあたる。Linux ARM64はダウンロードが約674MBから154.5MB、インストール後が約1.1GBから272.1MBで、77%と75%の縮小とされる。古いビルドの正確なサイズは残っておらず、割合は丸めた数値による。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e39",
+        "e43",
+        "e46"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "At startup the CLI read and hashed two executable files of roughly 1.55 GB each, which took 5.77 seconds. Repeated work was removed and the rest loads in the background so typing can start first. Median warm time from launch to typing went from 6.785 s to 0.414 s, and the optimized build met the under-half-second p95 target. Embedded runtimes and the TUI were also compressed.",
+        "ja": "起動時にCLIが約1.55GBの実行ファイル2つを読み込みハッシュ化していた(この処理に5.77秒)。繰り返しの処理を取り除き、残りをバックグラウンドで読み込むようにして、入力を先に始められるようにした。ウォーム起動から入力可能までの中央値は6.785秒から0.414秒になり、p95で0.5秒未満という目標を満たした。埋め込みランタイムとTUIの圧縮も行われた。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e30",
+        "e32"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "As a capacity guide, the author kept 15 long-running sessions open together on a 24 GB MacBook Pro without closing them. For planning, each session is budgeted at 500 MB (300 MB for the CLI and 200 MB for the agent server), so 15 sessions use 7.5 GB. The 500 MB is an allowance set above measured use.",
+        "ja": "セッション数の目安として、筆者は24GBのMacBook Proで長時間セッション15個を閉じずに同時に開いていた。計画上は1セッションあたり500MB(CLI 300MB、エージェントサーバー200MB)を見込み、15セッションで7.5GBとなる。この500MBは計測値より大きく設定した余裕である。"
+      }
+    },
+    {
+      "basis": "The article says Kiro runs in CI/CD and automations and that a smaller download means less waiting. Applying it to pipelines on AWS is this analysis's inference.",
+      "basis_i18n": {
+        "en": "The article says Kiro runs in CI/CD and automations and that a smaller download means less waiting. Applying it to pipelines on AWS is this analysis's inference.",
+        "ja": "記事はKiroがCI/CDなどでも動くと述べ、小さいダウンロードで待ち時間が減ると述べている。AWS上のパイプラインに当てはめるのはこの分析の推論である。"
+      },
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Applies only when the pipeline downloads the CLI without caching it.",
+            "ja": "パイプラインがCLIをキャッシュせずに取得している場合に限る。"
+          },
+          {
+            "en": "The size reductions are shown for macOS and Linux ARM64 only; other platforms are not shown in the article.",
+            "ja": "サイズ縮小の対象はmacOSとLinux ARM64で、その他のプラットフォームは記事に示されていない。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "The assumed AWS context is a CI/CD pipeline on AWS that fetches the CLI on each run. The article names no AWS service.",
+          "ja": "想定するAWS環境は、CLIを実行ごとに取得するAWS上のCI/CDパイプラインである。記事はAWSのサービスを名指ししていない。"
+        },
+        "reasoning": {
+          "en": "If a build environment downloads the CLI on each run, a smaller download can shorten setup time.",
+          "ja": "ビルド環境でCLIを毎回取得する構成では、取得サイズの縮小が準備時間の短縮につながりうる。"
+        },
+        "unverified_items": [
+          {
+            "en": "No measurement was made in an AWS environment.",
+            "ja": "AWS環境での実測は行っていない。"
+          },
+          {
+            "en": "The article does not say which version brought the size reduction.",
+            "ja": "縮小が入ったバージョンは記事に書かれていない。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "e35",
+        "e36"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Where Kiro CLI runs in CI/CD or pull-request review automation, the smaller download may reduce the wait before useful work begins.",
+        "ja": "CI/CDやプルリクエストレビューなどの自動化でKiro CLIを実行する場合、ダウンロードの縮小は実行前の待ち時間を減らす可能性がある。"
+      }
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e33",
+        "e30"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "For dozens of sessions at once, the post says cloud sessions are the better fit. The 15-session count is from the author's own daily use on a 24 GB MacBook Pro and is not a guarantee.",
+        "ja": "数十個のセッションを同時に動かしたい場合は、クラウドセッションのほうが向くとしている。15 セッションという数は、著者が 24 GB の MacBook Pro で日常的に使った結果であり、保証ではない。"
+      }
+    },
+    {
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e35"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Kiro also runs in CI/CD environments, pull-request reviews and other automations, and the post says a smaller download shortens the wait before useful work begins.",
+        "ja": "Kiro は CI/CD 環境、プル リクエストのレビュー、その他の自動化でも動作する。ダウンロードが小さくなると、有用な作業が始まるまでの待ち時間が短くなるという説明。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e49",
+        "e21",
+        "e27"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The official pointer is to install or update Kiro CLI following the documentation. No separate setting or action is given. The memory archive is available since 2.22.0, the typing fix shipped in 2.16.1 and the keypress measurement is from 2.25.0.",
+        "ja": "公式の案内は、ドキュメントに従って Kiro CLI をインストールまたは更新すること。個別の設定や操作は示されていない。メモリのアーカイブ化は 2.22.0 以降、入力遅延の修正は 2.16.1、キー入力の計測は 2.25.0 のもの。"
+      }
+    },
+    {
+      "basis": "Basis: e21 says the memory work is available since Kiro CLI 2.22.0 and e24 says the typing fix shipped in 2.16.1. Premise: version numbers increase and the fixes were not reverted later. Reasoning: updating yields both. Scope: Kiro CLI users only. Unverified: the post does not say whether later versions keep the fixes.",
+      "basis_i18n": {
+        "en": "Basis: e21 says the memory work is available since Kiro CLI 2.22.0 and e24 says the typing fix shipped in 2.16.1. Premise: version numbers increase and the fixes were not reverted later. Reasoning: updating yields both. Scope: Kiro CLI users only. Unverified: the post does not say whether later versions keep the fixes.",
+        "ja": "根拠: e21 はメモリ対策が Kiro CLI 2.22.0 以降で利用できると述べ、e24 は入力遅延の修正が 2.16.1 で出荷されたと述べる。前提: バージョン番号は単調に増え、修正が後のリリースで取り消されていない。推論: 更新すれば両方を得られる。適用範囲: Kiro CLI の利用者のみ。未確認: 後続バージョンで修正が維持されているかは記事に書かれていない。"
+      },
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e21",
+        "e24"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "To get the memory fix, you probably need to update to Kiro CLI 2.22.0 or later. The typing fix shipped in 2.16.1, so it is likely included in later versions.",
+        "ja": "メモリの修正を得るには、Kiro CLI 2.22.0 以降へ更新する必要があると考えられる。入力遅延の修正は 2.16.1 で出荷されたため、それ以降のバージョンに含まれる可能性が高い。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e21",
+        "e24",
+        "e27"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The memory change applies since Kiro CLI 2.22.0, the typing fix to 2.16.1, and the 2.32 ms keypress measurement to 2.25.0. Earlier versions may not include these improvements.",
+        "ja": "メモリ増加の抑制は Kiro CLI 2.22.0 以降、入力遅延の修正は 2.16.1、キー入力 2.32 ms の計測は 2.25.0 の結果。それより前のバージョンにはこれらの改善が含まれない可能性がある。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e45",
+        "e24"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The startup measurement was taken on macOS 26.6.2, Apple M5 Pro, 48 GB RAM. The typing fix addresses a problem in the macOS signing step.",
+        "ja": "起動時間の測定は、macOS 26.6.2、Apple M5 Pro、48GB RAMで行われた。キー入力の修正は、macOSの署名処理に起因する問題を対象としている。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e20",
+        "e21",
+        "e44"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The numbers need qualifying. Memory is compared on a simulated 21-day workload, typing on an identical response and keystrokes, and startup across 10 and 20 launches on different builds, where the earlier startup figure includes the repeated hashing work. The field observation of about 3 GB and the controlled 270 MB peak used different setups, and the 3 GB session is one example, not a ratio to expect in every session.",
+        "ja": "数値は条件付きで読む必要がある。メモリの比較は 21 日間を模した負荷、入力遅延の比較は同一応答と同一キー入力、起動時間は 10 回と 20 回の起動の比較で、起動時間は異なるビルド同士の値であり、以前の値には繰り返しのハッシュ処理が含まれる。野外で見られた約 3 GB と制御された最大 270 MB の実験は異なる設定で、3 GB のセッションは一例であり、すべてのセッションで期待できる比率ではない。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e30",
+        "e32"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The 500 MB per session figure is a planning allowance the author set (300 MB for the CLI plus 200 MB for the agent server), not a measured value, and the count of 15 sessions comes from the author's own daily use.",
+        "ja": "1 セッションあたり 500 MB という数値は、著者が計画のために設定した余裕で測定値ではない(CLI 300 MB とエージェントサーバー 200 MB の合計)。15 セッションという数は著者自身の日常利用に基づく。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "/transcript and /rewind still read archived older turns when needed, so the whole conversation remains available.",
+        "ja": "/transcriptと/rewindは、アーカイブされた古いターンも必要なときに読み込むため、会話全体を引き続き利用できる。"
+      }
+    },
+    {
+      "basis": "Basis: e19 says older completed turns move to an archive on disk. Premise: conversations can hold sensitive data. Reasoning: content that was only in memory may now also exist on disk. Scope: users running long sessions. Unverified: storage location, encryption and deletion timing are not stated.",
+      "basis_i18n": {
+        "en": "Basis: e19 says older completed turns move to an archive on disk. Premise: conversations can hold sensitive data. Reasoning: content that was only in memory may now also exist on disk. Scope: users running long sessions. Unverified: storage location, encryption and deletion timing are not stated.",
+        "ja": "根拠: e19 は完了済みの古いターンがディスク上のアーカイブに移ると述べる。前提: 会話に機密情報が含まれる場合がある。推論: メモリ上だけだった内容がディスクにも存在する可能性がある。適用範囲: 長時間セッションを使う利用者。未確認: 保存場所、暗号化、削除のタイミングは記事に書かれていない。"
+      },
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because older completed turns are stored in an archive on disk, you may want to check where conversation content is kept on disk and how it is handled.",
+        "ja": "古い完了済みターンがディスク上のアーカイブに保存されるため、会話内容がディスクに残る場所と扱いを確認する必要が生じる可能性がある。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The article gives no security details about where archived turns are stored or how they are handled.",
+        "ja": "記事は、アーカイブされたターンの保存場所や扱いについて、セキュリティ上の説明をしていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say in which Kiro CLI version the download-size and startup improvements shipped. Only the memory change (2.22.0), the typing fix (2.16.1) and the keypress measurement (2.25.0) are tied to versions.",
+        "ja": "改善した配布サイズと起動時間が含まれる Kiro CLI のバージョンは、記事では示されていない。メモリは 2.22.0 以降、入力遅延は 2.16.1 と 2.25.0 のみが明記されている。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post gives no size or startup figures for platforms other than macOS and Linux ARM64, such as Windows and Linux x86.",
+        "ja": "macOS と Linux ARM64 以外のプラットフォーム(Windows や Linux x86 など)でのサイズや起動時間の数値は、記事に書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "daf12dba5f1d788bd1ea2f205a6ed28b2c5f3fdb5b0edcd92752653157836f29",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-blog-agents-run-for-days",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "watched the `kiro-cli` Bun process reach about 3 GB during a long-running session",
+      "file_line": 19,
+      "locator": "ENTRY.md:section-line-14",
+      "quote_sha256": "087f92b76cd0d0044c158132015793bf28e3608bf043e9918eed6bf6a85da599",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e0d72c15c42e407939cbb7f1c644b8aedbea1cfa13580f8f693e073a0b3d746d",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "Memory kept climbing, and typing fell behind after a long response.",
+      "file_line": 21,
+      "locator": "ENTRY.md:section-line-16",
+      "quote_sha256": "80ae77c6a0e72486d7df6d595633f26330f464d458017f91dcf72b17e5238c99",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5f9d4a53256953ffdb1a3f050fb30ec5763d26a5d5dcdf881a46cdb1959a5e75",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "older completed turns move to an archive on disk",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "642cdec5c561082bbb06800ca93c828fd6bedd07061992826ae5daceb0bbcc4f",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5ff7f567f373b0f34055ecb707d8f77321cb7dbe48c92064c9ea3950a9083346",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "It has been available since [Kiro CLI 2.22.0]",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "866265ab46c7ece73c229cb398ae880edefab3eee1c5ad0298e8cb2318dddc80",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "faac36952d9a20247a5d04a85e4fe91d3f1cf308bd97f8c285d0ee2d7ab81be8",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "By day 21, memory sat at 193.5 MB instead of 370.5 MB.",
+      "file_line": 35,
+      "locator": "ENTRY.md:section-line-30",
+      "quote_sha256": "dc0305e9f39d445a16633fcfcd0acf987ad9977aa7d4924ef33a48214677cd76",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "00ebfd7aee7dbe6ea41f8df01b69cc1687a0770b3d48a0fb74203c5a18f34740",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "Restoring the entitlement moved p95 repaint time from 276.9 milliseconds to 35.4 milliseconds",
+      "file_line": 43,
+      "locator": "ENTRY.md:section-line-38",
+      "quote_sha256": "7a15b9a6c647549d837d9772eef439784b67cca0b027925e398fd1bc522eed2d",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0e9b32ecfb277bdfcbff0f9c4e6060a07749b1c1e19219aece06ce790e22f485",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "a keypress now shows up in 2.32 milliseconds at p95",
+      "file_line": 47,
+      "locator": "ENTRY.md:section-line-42",
+      "quote_sha256": "9852fdfc9470b063c0e716ae298cb117738b9aa82f13c18390e2f049b868251e",
+      "ref_id": "e26",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "04d4e31fec02012c22f5baf87ac090a7a24d029f8104788c9f2c2f725e8a3001",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "That measurement comes from [Kiro CLI 2.25.0]",
+      "file_line": 49,
+      "locator": "ENTRY.md:section-line-44",
+      "quote_sha256": "0095c10a0c226f15d6b2fa61f7c36a45ea2c3484ca087cce7b16628b265784d5",
+      "ref_id": "e27",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "26f6e8e319f7fd69358cc63b1f5e26a3d8513815a3655bf688b4ed1354062d06",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "The current macOS universal DMG is 358.2 MB to download and 654.6 MB installed.",
+      "file_line": 67,
+      "locator": "ENTRY.md:section-line-62",
+      "quote_sha256": "3ff7acca41246b85f9e52880f40bee5cdd5d2c01f833d3f1ea12338f635001bd",
+      "ref_id": "e36",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f9904aca409e8cda9bc92bb1bf44dc2b19d32b985f134f3315e5a3a9144ddf70",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "Its download went from about 674 MB to 154.5 MB",
+      "file_line": 69,
+      "locator": "ENTRY.md:section-line-64",
+      "quote_sha256": "308bb254cd9a750887c8d3dd14d2c71c0b09de59533f698f42f7fdf5edc7831e",
+      "ref_id": "e37",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c96baa0048629f42ad47c5b30676a1f724439863010a34eca747d62ef0ad2262",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "We also found the CLI reading and hashing two roughly 1.55 GB executable files during startup.",
+      "file_line": 73,
+      "locator": "ENTRY.md:section-line-68",
+      "quote_sha256": "f514ef5513266078dbed3fd74744dbbc567a47a99ccdd30e69ebc957beb6b10d",
+      "ref_id": "e39",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f7b19516e3d05ef889eda2f4169b908956f092c1923465449f647c5067430f3c",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "median warm startup went from 6.785 seconds to 0.414 seconds",
+      "file_line": 81,
+      "locator": "ENTRY.md:section-line-76",
+      "quote_sha256": "e65969fd8806d5eadf8e04c0caee4fc6b068241669baab0a57c94713d5cc45b1",
+      "ref_id": "e43",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "188ead30bd41a58144e051a3f8c54fbf8683b089fa161690ce7195478fd7e9ff",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "let you start typing while the rest loads in the background",
+      "file_line": 87,
+      "locator": "ENTRY.md:section-line-82",
+      "quote_sha256": "fae319590393dfb012841acfba44f043adefaaf749849c053736f1ea112cb255",
+      "ref_id": "e46",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "73ceee6163b68bd24688bbd12db11d6e3ea8bb81f98075b8141249390798d0c5",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "I kept 15 long-running sessions open together on a 24 GB MacBook Pro",
+      "file_line": 55,
+      "locator": "ENTRY.md:section-line-50",
+      "quote_sha256": "37d66a14fdbd1367d8e8398b965cfbdfe0bdb24788ad3576910a49a97cadae62",
+      "ref_id": "e30",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "489c2e26ec395c773eaaf8e530c891bbc03080cb3884e85516cbc5895622dd1c",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "I budget 500 MB per session",
+      "file_line": 59,
+      "locator": "ENTRY.md:section-line-54",
+      "quote_sha256": "2522c4201aa7952c3d39d824be823379f0e4aa1a483e44e26060a2f5424cee74",
+      "ref_id": "e32",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0d59bf59d78d9de1056e29d305e72aab572e8ad636445d8477c41c517a2db5d5",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "Kiro also runs in CI/CD environments, pull-request reviews, and other automations.",
+      "file_line": 65,
+      "locator": "ENTRY.md:section-line-60",
+      "quote_sha256": "ab78b3dde1e047b567b853425e14af045235902e70d0c7f9892c2393b0b9b500",
+      "ref_id": "e35",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c676d889e189ff7bcf30d387be2aa5563c87cacab7fd2344e1baf1295c0498f8",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "If you want dozens running at once, cloud sessions are the better fit.",
+      "file_line": 61,
+      "locator": "ENTRY.md:section-line-56",
+      "quote_sha256": "70b3c3ecdfcf9317f17c56e30721f67ac8759a5f965173418d91077b11a09fbc",
+      "ref_id": "e33",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8c6521961de91b3443f034cbb21155d0570c8ca4313e2c0c2abeb8125c8d478b",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "[install or update Kiro CLI]",
+      "file_line": 93,
+      "locator": "ENTRY.md:section-line-88",
+      "quote_sha256": "f02571ecbfc2ee767343f5a39c9eb14d1c04e7cacd8995a387109f32939ac5c8",
+      "ref_id": "e49",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e0bc63b205d4eaebd0e1d046f3a391dac8f212d864ce074f61fe9181f6a35b0d",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "Measured on macOS 26.6.2, Apple M5 Pro, 48 GB RAM.",
+      "file_line": 85,
+      "locator": "ENTRY.md:section-line-80",
+      "quote_sha256": "30e926ecb414064fb0cbd70207167768d63046062046ae82c24a09d9e186efd7",
+      "ref_id": "e45",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9a57b6c4590577fa7993a98e7ebeb95328c24ce2f20d1fea90f82573935d8975",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    },
+    {
+      "excerpt": "The two numbers come from different builds",
+      "file_line": 83,
+      "locator": "ENTRY.md:section-line-78",
+      "quote_sha256": "be023fbff7fda7fa81f2d5a8d63547b434773a0ffa4fec5b7fe89eaa79fe65d7",
+      "ref_id": "e44",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "64f7c07a57cd45715595e7f381011c186cb68ce7b5dc58aad06ac12c82144a15",
+      "update_id": "kiro-blog-agents-run-for-days",
+      "url": "https://kiro.dev/blog/agents-run-for-days"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-11-23"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T09:44:50Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "2a691f3e5197edf264ac98b0ee52f3841aa03ec3e22364910fda5042d8cdb627",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "fed85acbf24a74da7be94980aba70b432be5eb8540f1b3f3e4ad0c7ec0e19ddb",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-2",
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Since Kiro CLI 2.22.0, older completed turns move to an on-disk archive and finished subagents leave no state behind. On a simulated 21-day workload memory on day 21 fell from 370.5 MB to 193.5 MB and growth went flat.",
+            "ja": "Kiro CLI 2.22.0 以降、古い完了済みターンはディスクのアーカイブへ移り、完了したサブエージェントは状態を残さない。21 日分の模擬負荷で 21 日目のメモリは 370.5 MB から 193.5 MB になり、増加は横ばいになった。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-4",
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Restoring the JIT entitlement that the macOS signing step had stripped (2.16.1) cut p95 repaint time from 276.9 ms to 35.4 ms. A keypress shows in 2.32 ms at p95 in a 2.25.0 measurement.",
+            "ja": "macOS の署名処理で取り除かれていた JIT エンタイトルメントを復元し(2.16.1)、p95 の再描画時間が 276.9 ms から 35.4 ms になった。2.25.0 の計測ではキー入力は p95 で 2.32 ms で表示される。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-6",
+            "specific-changes-7",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Downloads shrank (current macOS DMG 358.2 MB) and median warm startup is 0.414 s, but the post names no Kiro CLI version for these, and the two startup figures come from different builds.",
+            "ja": "ダウンロードサイズが縮小し(macOS の現行 DMG は 358.2 MB)、ウォーム起動の中央値は 0.414 秒になった。ただし対応する Kiro CLI のバージョンは記事になく、2 つの起動時間は異なるビルドの値である。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "security-considerations-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Because older turns are stored in an on-disk archive, it may be worth checking where and how conversation content is kept; the post does not say.",
+            "ja": "古いターンがディスク上のアーカイブに保存されるため、会話内容の保存場所と扱いを確認するとよい可能性がある。記事には書かれていない。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "aws-developer-impact-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Where CI/CD or pull-request automation downloads the CLI on each run, the smaller download may shorten the setup wait.",
+            "ja": "CI/CD やプルリクエストの自動化で実行ごとに CLI を取得している場合、ダウンロードの縮小が準備の待ち時間を短くする可能性がある。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 20,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Publication date, author, product tag, category and canonical URL are article metadata with no technical content.",
+            "ja": "公開日、著者、製品区分、カテゴリ、正規 URL といった記事のメタデータで、技術的な内容を含まない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Personal narrative, openings, transitions and closing remarks that restate what the numbered sections cover; they contain no separate change or condition.",
+            "ja": "著者の体験談、導入、場面転換、締めの文で、後段で数値付きで述べられる内容を繰り返すだけであり、独立した変更点や条件を含まない。"
+          },
+          "unit_ids": [
+            "u7",
+            "u8",
+            "u9",
+            "u12",
+            "u14",
+            "u21",
+            "u27",
+            "u38",
+            "u40",
+            "u46",
+            "u48"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Alt text for charts that repeat the figures in the body. The startup chart adds the test machine (macOS 26.6.2, Apple M5 Pro, 48 GB RAM), which does not change any claim.",
+            "ja": "グラフ画像の代替テキストで、本文の数値を繰り返す。起動時間のグラフには計測環境(macOS 26.6.2、Apple M5 Pro、48 GB RAM)が書かれているが、本文の主張に影響しない。"
+          },
+          "unit_ids": [
+            "u16",
+            "u23",
+            "u29",
+            "u36"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Personal introduction, motivation, figure descriptions and closing sentences. They add no technical fact beyond the figures and changes analyzed in other items.",
+            "ja": "体験談の導入、動機の説明、図の代替テキスト、締めくくりの文であり、本文の数値と変更の分析に新しい技術的事実を加えないため。"
+          },
+          "unit_ids": [
+            "u15"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 21,
+      "not_analyzed": 0,
+      "units_total": 41,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 9363,
+        "first_line": 5,
+        "last_line": 95,
+        "lines": 48
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c2",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": true,
+      "section_range": {
+        "chars": 9363,
+        "first_line": 5,
+        "last_line": 96,
+        "nonblank_lines": 48
+      },
+      "split": true,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "5689909a97fcddcd8c5b7e79e43832894e884b964fe0d06e550cef668b217fc9",
+          "run_id": "dual-906a24e59328-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "7912a962ec3a3ff1ec72d6a4aa1e98dfbab693c8627b72b3ada4e8f194311c31",
+          "run_id": "dual-906a24e59328-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "99d4b012de7ca6f071c56afec06f8da9c55ff4149b55983f58b3d34dfabbf67c",
+          "run_id": "dual-906a24e59328-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 5,
+        "A_ONLY": 2,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 9,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-906a24e59328",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "2a691f3e5197edf264ac98b0ee52f3841aa03ec3e22364910fda5042d8cdb627",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 41,
+            "numerator": 20
+          },
+          "analyzed_cited": 20,
+          "disposition_coverage": {
+            "denominator": 41,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 41
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 2,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 21,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u7",
+            "u8",
+            "u9",
+            "u12",
+            "u14",
+            "u15",
+            "u16",
+            "u21",
+            "u23",
+            "u27",
+            "u29",
+            "u36",
+            "u38",
+            "u40",
+            "u46",
+            "u48"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1190,
+          "quotes": 20,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 41,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['1.1', '272.1', '63', '64'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-6"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`/rewind`', '`/transcript`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-15"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['2.16.1', '2.22.0', '2.25.0'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-17"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['3']",
+            "where": "specific-changes-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['174.9', '193.5', '21', '270.0']",
+            "where": "specific-changes-3"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1.1', '1.8', '154.5', '272.1']",
+            "where": "specific-changes-6"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['0.414', '1.55', '5.77', '6.785']",
+            "where": "specific-changes-7"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['15', '200', '24', '300']",
+            "where": "specific-changes-8"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['48']",
+            "where": "applicability-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "constraints-2"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 4,
+            "P2": 8,
+            "P3": 13,
+            "P4": 0,
+            "entries_before_grouping": 35,
+            "total": 25
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-6",
+              "text": "classified AGREEMENT but code/number tokens ['1.1', '272.1', '63', '64'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-15",
+              "text": "classified AGREEMENT but code/number tokens ['`/rewind`', '`/transcript`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-17",
+              "text": "classified AGREEMENT but code/number tokens ['2.16.1', '2.22.0', '2.25.0'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (after,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-7",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (if,once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-2",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-1",
+              "text": "cited source line has condition words (if) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "compatibility-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-3",
+              "text": "code or number tokens differ between ja and en: ['174.9', '193.5', '21', '270.0']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "HEDGE_PARITY",
+                "NEGATION_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-8",
+              "text": "code or number tokens differ between ja and en: ['15', '200', '24', '300']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "code or number tokens differ between ja and en: ['48']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "constraints-2",
+              "text": "code or number tokens differ between ja and en: ['1']"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-5",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "a FACT item hedges; use INFERENCE with a basis"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-3",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "Where Kiro CLI runs in CI/CD or pull-request review automation, the smaller download may reduce the wait before useful w"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-2",
+              "text": "To get the memory fix, you probably need to update to Kiro CLI 2.22.0 or later. The typing fix shipped in 2.16.1, so it "
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "Because older completed turns are stored in an archive on disk, you may want to check where conversation content is kept"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "The article gives no security details about where archived turns are stored or how they are handled."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The post does not say in which Kiro CLI version the download-size and startup improvements shipped. Only the memory chan"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The post gives no size or startup figures for platforms other than macOS and Linux ARM64, such as Windows and Linux x86."
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "e153c3ede96f9cbed169f030ed4e6f76a5c7f99fb6ecb09310391b3cfb889950",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (if) but no applicability item cites the same unit",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,when) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (if,once) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "use_cases[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "quick_summary[2]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "daf12dba5f1d788bd1ea2f205a6ed28b2c5f3fdb5b0edcd92752653157836f29",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a3e72d5f0eb53abb059369ee273603c5e198e498952b6f28cab45bd5e37185ac",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/agents-run-for-days.md"
+    },
+    {
+      "content_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "blog/agents-run-for-days.md",
+      "raw_sha256": "4e3ad42f8961d972de56b67148178e8b3867f716f0d51c2e36707f29ec265bfc",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/agents-run-for-days.md"
+    }
+  ],
+  "source_type": "blog_post",
+  "source_url": "https://kiro.dev/blog/agents-run-for-days.md",
+  "summary": {
+    "en": "The Kiro CLI team reports performance work for long-running sessions. Since Kiro CLI 2.22.0, older completed turns move to an archive on disk and finished subagents leave no state behind, so memory stopped growing in a simulated 21-day workload (193.5 MB instead of 370.5 MB on day 21). Restoring a JIT entitlement that the macOS signing step had stripped (2.16.1) cut p95 repaint time from 276.9 ms to 35.4 ms. Smaller downloads and a median warm startup of 0.414 s are also reported, but no version is named for them. The figures come from different setups and builds, and the 3 GB session is one example, not a ratio to expect in every session.",
+    "ja": "Kiro CLI チームが長時間セッション向けの性能改善を報告している。Kiro CLI 2.22.0 以降、古い完了済みターンはディスクのアーカイブへ移り、完了したサブエージェントは状態を残さないため、21 日分の模擬負荷でメモリの増加が止まった(21 日目で 370.5 MB ではなく 193.5 MB)。macOS の署名処理で取り除かれていた JIT エンタイトルメントを復元し(2.16.1)、p95 の再描画時間は 276.9 ms から 35.4 ms になった。配布サイズの縮小とウォーム起動の中央値 0.414 秒も報告されているが、対応するバージョンは示されていない。数値は異なる条件とビルドによるもので、3 GB のセッションは一例であり、すべてのセッションで期待できる比率ではない。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI long sessions: Memory levels off, p95 keypress at 2.32 ms, smaller downloads and quicker startup",
+    "ja": "Kiro CLI の長時間セッション: メモリ増加の抑制、p95 のキー入力 2.32 ms、配布サイズの縮小と起動の高速化"
+  },
+  "update_id": "kiro-blog-agents-run-for-days",
+  "updated_date": null,
+  "version": null
+}
