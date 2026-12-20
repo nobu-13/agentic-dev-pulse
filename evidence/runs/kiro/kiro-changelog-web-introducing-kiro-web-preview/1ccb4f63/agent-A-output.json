@@ -1,0 +1,366 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-web-introducing-kiro-web-preview",
+ "input_sha256": "344b70e68797a62e92227d22f2cf076ce955ae5e0876fd878de40db1235cbb80",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-b565777288e9-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Web (Preview): Browser agent with collaborative and autonomous modes, multi-repo sessions and isolated sandboxes",
+  "ja": "Kiro Web (プレビュー): 共同・自律の 2 つのモード、複数リポジトリのセッション、分離サンドボックスを備えたブラウザ版エージェント"
+ },
+ "summary": {
+  "ja": "Kiro Web (Preview) が、Kiro Pro、Pro+、Power の利用者向けに公開されました。エージェントと会話して調査や修正を進めるほか、最後までの作業を任せてプルリクエストとして受け取れます。既定の共同モードに加え、Autonomous mode ではエージェントが質問、計画、サブエージェントへの委任、PR の作成まで担当します。GitHub の issue（`kiro` ラベルや `/kiro` コメント）から作業を割り当て、PR のコメントで更新を依頼でき、複数のリポジトリを 1 つのセッションで扱えます。ステアリングファイルは `.kiro/steering/` から読み込まれ、各タスクは分離されたサンドボックスで実行されます。",
+  "en": "Kiro Web (Preview) is available for Kiro Pro, Pro+ and Power users. You can chat with the agent to explore and fix things, or hand off end-to-end tasks that finish as pull requests. Besides the default collaborative mode, Autonomous mode lets the agent ask questions, plan, delegate to sub-agents and open the PR itself. Work can be assigned from GitHub issues (the `kiro` label or a `/kiro` comment), PR comments drive updates, and one session can cover multiple repositories. Steering files load from `.kiro/steering/`, and every task runs in an isolated sandbox."
+ },
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "for Kiro Pro, Pro+, and Power users. Chat with the agent to explore ideas, fix bugs, and shape changes, or hand off end-to-end tasks that finish as pull requests."
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Toggle on **Autonomous mode** when you want the agent to own the outcome. It asks clarifying questions upfront, builds a plan, delegates to specialized sub-agents, and opens a PR automatically."
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Assign work from GitHub issues with the `kiro` label or a `/kiro` comment."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Steering files in `.kiro/steering/` load your patterns at the start of every session, using the same format that works in Kiro IDE and Kiro CLI."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "tears everything down when the task completes. You control network access, environment variables, secrets, and MCP servers from the agent settings page."
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Web (Preview) が公開された。エージェントと会話してアイデアの検討やバグ修正、変更の形作りを行うか、最後まで任せてプルリクエストとして完了させる使い方ができる。1 つのセッションで複数のリポジトリにまたがる 1 つの変更を調整できる。",
+     "en": "Kiro Web (Preview) is now available. You can chat with the agent to explore ideas, fix bugs and shape changes, or hand off end-to-end tasks that finish as pull requests, and coordinate one change across multiple repositories in a single session."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "2 つの作業モードがある。既定の共同モードでは利用者が会話を進める。Autonomous mode をオンにすると、エージェントが最初に確認の質問をし、計画を立て、専門のサブエージェントに委任し、PR を自動で開く。",
+     "en": "There are two working modes. In the default collaborative mode you drive the conversation. With Autonomous mode on, the agent asks clarifying questions first, builds a plan, delegates to specialized sub-agents and opens a PR automatically."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションの開始時に作業対象のリポジトリを選ぶ。エージェントはそれらを分離されたサンドボックスにクローンし、共有ライブラリから依存サービスやクライアントまで、1 回の実行で編集と PR を調整する。作業は `kiro` ラベル付きの GitHub issue、または `/kiro` コメントで割り当てる。エージェントは機能ブランチを作り、利用者に代わってコミットし、詳細な説明付きの PR を開く。",
+     "en": "You select the repositories at the start of a session. The agent clones them into an isolated sandbox and coordinates edits and pull requests across all of them in one run, from shared libraries to dependent services and clients. Work is assigned from GitHub issues with the `kiro` label or a `/kiro` comment, and the agent creates feature branches, commits on your behalf and opens pull requests with detailed descriptions."
+    },
+    "evidence_refs": [
+     "e11",
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "PR にコメントを付けるとエージェントがそれを拾って更新をプッシュする。`/kiro all` はすべてのレビュアーの指摘をまとめて処理し、`/kiro fix` は 1 つの会話スレッドずつ対応する。",
+     "en": "When you review a PR with comments, the agent picks them up and pushes updates. `/kiro all` addresses every reviewer's feedback at once, and `/kiro fix` handles one conversation thread at a time."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チームの標準や規約は、`.kiro/steering/` のステアリングファイルでエージェントに伝える。ファイルは各セッションの開始時に読み込まれる。PR コメントでエージェントに教えることもでき、そのフィードバックは全リポジトリの今後の作業に引き継がれる。",
+     "en": "Team standards and conventions are given to the agent through steering files in `.kiro/steering/`, loaded at the start of every session. You can also teach the agent through PR comments, and that feedback carries forward to future work across all repositories."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "すべてのタスクは専用の分離されたサンドボックスで実行される。エージェントはリポジトリをクローンし、検出したプロジェクト設定から環境を構成し、タスクの完了時にすべてを破棄する。ネットワークアクセス、環境変数、シークレット、MCP サーバーはエージェント設定ページで管理する。",
+     "en": "Every task runs in its own isolated sandbox. The agent clones your repositories, configures the environment from detected project settings, and tears everything down when the task completes. You control network access, environment variables, secrets and MCP servers from the agent settings page."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS のサービスや AWS 固有の挙動を挙げていないため、AWS 開発者への影響は確認できない。",
+     "en": "The entry names no AWS service or AWS-specific behavior, so the impact on AWS developers cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "共有ライブラリとそれに依存するサービスを別々のリポジトリで持つチームでは、1 つの変更を 1 つのセッションにまとめて調整できる可能性がある。",
+     "en": "A team that keeps a shared library and the services that depend on it in separate repositories may be able to coordinate one change in a single session."
+    },
+    "evidence_refs": [
+     "e7",
+     "e11"
+    ],
+    "basis": "Basis: the entry says one session coordinates edits and pull requests across the selected repositories, from shared libraries to dependent services and clients. Premises: the repositories are on GitHub and are selected at the start of the session. Reasoning: one run that edits several repositories removes the need to hand changes from one repository to the next by hand. Scope: multi-repository changes in a GitHub-based workflow. Unverified: how well cross-repository changes work in practice, and any limit on the number of repositories, are not stated.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、選んだリポジトリにまたがる編集と PR を 1 つのセッションで調整でき、共有ライブラリから依存サービスやクライアントまで扱えると述べている。 前提: リポジトリが GitHub 上にあり、セッションの開始時に選ばれること。 推論: 複数のリポジトリを 1 回の実行で編集できれば、変更を手作業で順に受け渡す必要が減る。 適用範囲: GitHub を使った複数リポジトリの変更。 未確認: 実際にどれだけうまく動くかや、リポジトリ数の上限は書かれていない。",
+     "en": "Basis: the entry says one session coordinates edits and pull requests across the selected repositories, from shared libraries to dependent services and clients. Premises: the repositories are on GitHub and are selected at the start of the session. Reasoning: one run that edits several repositories removes the need to hand changes from one repository to the next by hand. Scope: multi-repository changes in a GitHub-based workflow. Unverified: how well cross-repository changes work in practice, and any limit on the number of repositories, are not stated."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] 自律的に任せたいときは Autonomous mode をオンにする。既定は共同モードである。",
+     "en": "[Official] Turn on Autonomous mode when you want the agent to own the outcome. The default is collaborative mode."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] 作業は、`kiro` ラベル付きの GitHub issue か `/kiro` コメントで割り当てる。",
+     "en": "[Official] Assign work from a GitHub issue with the `kiro` label or with a `/kiro` comment."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] PR のレビュー後は、`/kiro all` ですべての指摘をまとめて、または `/kiro fix` で 1 スレッドずつ処理させる。",
+     "en": "[Official] After reviewing a PR, use `/kiro all` to address all feedback at once, or `/kiro fix` to handle one thread at a time."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] ネットワークアクセス、環境変数、シークレット、MCP サーバーはエージェント設定ページで管理する。",
+     "en": "[Official] Manage network access, environment variables, secrets and MCP servers from the agent settings page."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Web (Preview) の対象は Kiro Pro、Pro+、Power の利用者である。issue と PR の流れは GitHub のリポジトリを前提に説明されている。",
+     "en": "Kiro Web (Preview) is for Kiro Pro, Pro+ and Power users. The issue and PR workflow is described for GitHub repositories."
+    },
+    "evidence_refs": [
+     "e7",
+     "e11"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この機能は Preview と表示されている。",
+     "en": "The feature is labeled Preview."
+    },
+    "evidence_refs": [
+     "e7"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "1 回のセッションで扱えるリポジトリ数や、サンドボックスの資源上限は、このエントリには書かれていない。",
+     "en": "The entry does not state how many repositories one session can hold or the sandbox resource limits."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ステアリングファイルの形式は Kiro IDE と Kiro CLI で使われているものと同じである（既存の挙動）。",
+     "en": "The steering file format is the same one used in Kiro IDE and Kiro CLI (existing behavior)."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "各タスクは分離されたサンドボックスで実行され、完了時にすべて破棄される。ネットワークアクセス、環境変数、シークレット、MCP サーバーは利用者が設定する。",
+     "en": "Each task runs in an isolated sandbox that is torn down when the task completes, and the user controls network access, environment variables, secrets and MCP servers."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] タスクにネットワークアクセスやシークレットが必要な場合は、そのタスクに要る範囲だけを設定すると、サンドボックスの露出を小さくできる可能性がある。",
+     "en": "[Conditional] If a task needs network access or secrets, setting only what that task needs may keep the sandbox's exposure smaller."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "Basis: the entry says the user controls network access, environment variables, secrets and MCP servers per the agent settings page. Premises: the task does not need broad access. Reasoning: less access configured means less that a misbehaving task can reach. Scope: tasks that need network access or secrets. Unverified: the isolation strength of the sandbox, how secrets are stored, and any default network policy are not described.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、ネットワークアクセス、環境変数、シークレット、MCP サーバーを利用者がエージェント設定ページで管理すると述べている。 前提: タスクが広いアクセスを必要としないこと。 推論: 設定するアクセスが少ないほど、誤動作したタスクが届く範囲も小さい。 適用範囲: ネットワークアクセスやシークレットが必要なタスク。 未確認: サンドボックスの分離の強さ、シークレットの保管方法、既定のネットワーク方針は書かれていない。",
+     "en": "Basis: the entry says the user controls network access, environment variables, secrets and MCP servers per the agent settings page. Premises: the task does not need broad access. Reasoning: less access configured means less that a misbehaving task can reach. Scope: tasks that need network access or secrets. Unverified: the isolation strength of the sandbox, how secrets are stored, and any default network policy are not described."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Preview 期間中の利用量の上限、料金、一般提供の時期は、このエントリには書かれていない。",
+     "en": "The entry does not state usage limits, pricing or the timing of general availability during the Preview."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "「専門のサブエージェント」の種類や挙動は、このエントリには書かれていない。",
+     "en": "The entry does not describe the kinds or behavior of the specialized sub-agents."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro Web (Preview) は Kiro Pro、Pro+、Power の利用者向けで、会話での作業と、プルリクエストで完了するエンドツーエンドの委任の両方ができる。",
+    "en": "Kiro Web (Preview) is for Kiro Pro, Pro+ and Power users, and supports both chat-driven work and end-to-end handoff that finishes as pull requests."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Autonomous mode では、エージェントが質問、計画、サブエージェントへの委任、PR の作成まで担当する。既定は共同モード。",
+    "en": "In Autonomous mode the agent asks questions, plans, delegates to sub-agents and opens the PR; the default is collaborative mode."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`kiro` ラベル、`/kiro` コメント、`/kiro all`、`/kiro fix` で GitHub 上の作業を割り当て、レビュー指摘に対応させる。",
+    "en": "The `kiro` label, `/kiro` comments, `/kiro all` and `/kiro fix` assign GitHub work and handle review feedback."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "タスクは分離されたサンドボックスで実行され、ネットワークアクセスやシークレットは利用者が設定する。",
+    "en": "Tasks run in isolated sandboxes, and the user sets network access and secrets."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、公開日、正規 URL といったエントリのメタデータ行で、技術的な変更内容を含まない。",
+    "en": "Entry metadata lines (product, release date, canonical address) that carry no technical change."
+   }
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ]
+}

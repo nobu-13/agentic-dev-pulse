@@ -1,0 +1,517 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-1-27",
+  "input_sha256": "690651b30301171573a13e32f7c64d3d8a05a9c64c3be1436ef06ea7b2964063",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-f5414f0d1c27-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 1.27: AI-assisted agent creation, tiered tool trust and session settings",
+    "ja": "Kiro CLI 1.27: AI 支援のエージェント作成、段階的なツール信頼、セッション設定ツールを追加"
+  },
+  "summary": {
+    "ja": "Kiro CLI 1.27 は `/agent create` を既定で AI 支援にし、ツールの信頼範囲を段階的に選べるピッカーと、設定ファイルを変えずに一時的に設定を変えるセッション設定ツールを追加した。`/agent generate` が引き続き使えるかはエントリに書かれていない。",
+    "en": "Kiro CLI 1.27 makes `/agent create` AI-assisted by default, adds a picker for tiered tool trust scopes and adds a session settings tool for temporary changes without editing config files. The entry does not say whether `/agent generate` still works."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`/agent create` が既定で AI 支援モードになり、`/agent generate` の流れをまとめた。従来のフローは `--manual`。",
+        "en": "`/agent create` now defaults to AI-assisted mode and merges the `/agent generate` workflow. Use `--manual` for the previous flow."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "how-to-use-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ツールの信頼を段階的に選べる(shell は正確なコマンドからワイルドカード、read/write はパスからツール全体)。",
+        "en": "Tool trust can be scoped in tiers (shell from exact command to wildcards, read and write from paths to the whole tool)."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "security-considerations-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "信頼の範囲は必要最小限を選ぶのが望ましい(条件付きの推奨)。",
+        "en": "Choose the narrowest trust scope that fits (a conditional recommendation)."
+      },
+      "claim_ids": [
+        "how-to-use-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "セッション設定ツールで、設定ファイルを変えずに一時的に設定を変えられる。上書きはセッション終了で戻る。",
+        "en": "The session settings tool changes settings temporarily without touching config files. Overrides reset when the session ends."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "UNKNOWN",
+      "text": {
+        "ja": "`/agent generate` が引き続き使えるかは未記載で、互換性は確認が必要。",
+        "en": "Whether `/agent generate` still works is not stated, so check compatibility."
+      },
+      "claim_ids": [
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`/agent edit` が検証せずに書き込んで設定を壊しうる問題が修正された。",
+        "en": "A fix covers `/agent edit` writing without validation, which could corrupt a config."
+      },
+      "claim_ids": [
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`$VISUAL` が `$EDITOR` より優先される。",
+        "en": "`$VISUAL` takes priority over `$EDITOR`."
+      },
+      "claim_ids": [
+        "compatibility-2"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e11",
+      "quote": "Describe what you want your agent to do and Kiro generates the agent configuration for you. Pass `--manual` to use the previous editor-based creation flow"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "tiered scopes — trust the exact command, the command with any arguments, or the base command with wildcards"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "reset automatically when the session ends"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "interactive picker when no agent name is provided"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "accepts workspace and global as values"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "The `--from` flag resolves faster when creating agents"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "falls back to Tree-sitter for code structure extraction"
+    },
+    {
+      "ref_id": "e23",
+      "quote": "Error messages now show required fields"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "indicate which transport type failed"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "Ctrl+C not interrupting"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "context usage percentage not resetting"
+    },
+    {
+      "ref_id": "e28",
+      "quote": "subagents not respecting the model"
+    },
+    {
+      "ref_id": "e29",
+      "quote": "not resolving `file://` URIs"
+    },
+    {
+      "ref_id": "e30",
+      "quote": "which could corrupt the original config"
+    },
+    {
+      "ref_id": "e31",
+      "quote": "not displaying the source location"
+    },
+    {
+      "ref_id": "e32",
+      "quote": "placed in the wrong folder"
+    },
+    {
+      "ref_id": "e33",
+      "quote": "prompting for a directory instead of defaulting to global"
+    },
+    {
+      "ref_id": "e34",
+      "quote": "`$VISUAL` over `$EDITOR`"
+    },
+    {
+      "ref_id": "e35",
+      "quote": "ASCII banner and UI noise showing"
+    },
+    {
+      "ref_id": "e36",
+      "quote": "Fixed raw mode panic"
+    },
+    {
+      "ref_id": "e37",
+      "quote": "sending requests without checking server capabilities"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/agent create` が既定で AI 支援モードになり、従来の `/agent generate` の流れを 1 つのコマンドにまとめた。やりたいことを説明すると、Kiro がエージェント設定を生成する。`--manual` を付けると従来のエディタ中心の作成フローを使える。作成時の引数を直接指定すれば、対話メニューを省略できる。",
+          "en": "`/agent create` now defaults to AI-assisted mode and merges the previous `/agent generate` workflow into one command. You describe what the agent should do and Kiro generates the configuration. `--manual` selects the previous editor-based creation flow, and passing creation arguments at invocation skips the interactive menu."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro がツールの使用を求めるときに、信頼の範囲を選べる対話ピッカーが表示される。shell コマンドでは、正確なコマンド、任意の引数付きのコマンド、ワイルドカード付きの基本コマンドの段階から選ぶ。read と write ツールでは、特定のファイルパス、含まれるディレクトリ、ツール全体から選ぶ。意味のない段階は省かれ、連結された shell コマンドも自動で扱われる。",
+          "en": "When Kiro asks to use a tool, an interactive picker lets you choose how broadly to trust it. For shell commands you choose among tiered scopes: the exact command, the command with any arguments, or the base command with wildcards. For read and write tools you scope trust to specific file paths, the containing directory or the entire tool. Tiers that are not meaningful are skipped, and chained shell commands are handled automatically."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セッション設定ツールが追加された。エージェントに頼んで、モデルの設定、機能の切り替え、動作の調整を設定ファイルを変えずに一時的に行える。セッションの上書きはメモリ上にのみ適用され、セッション終了時に自動でリセットされる。",
+          "en": "A session settings tool is added. You can ask the agent to change model preferences, toggle features or tweak behavior temporarily without modifying config files. Session overrides apply in memory only and reset automatically when the session ends."
+        },
+        "evidence_refs": [
+          "e17"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "改善: 名前なしの `/agent edit` と `/agent set-default` が対話ピッカーを表示する。`--directory` フラグが workspace と global を受け付け、対応するシステムのエージェントディレクトリに解決される。`--from` フラグが速くなった。",
+          "en": "Improvements: `/agent edit` and `/agent set-default` present an interactive picker when no agent name is given. The `--directory` flag accepts workspace and global, which resolve to the corresponding system agent directories. The `--from` flag resolves faster."
+        },
+        "evidence_refs": [
+          "e19",
+          "e20",
+          "e21"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "改善: 言語サーバーがドキュメントシンボルに対応しない場合、コード構造の抽出に Tree-sitter へフォールバックする。ツール検証のエラーに必須フィールドが表示され、MCP のトランスポートエラーは失敗したトランスポートの種類を示す。",
+          "en": "Improvements: when a language server lacks document symbol support, code structure extraction falls back to Tree-sitter. Tool validation errors show the required fields, and MCP transport errors indicate which transport type failed."
+        },
+        "evidence_refs": [
+          "e22",
+          "e23",
+          "e24"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: Ctrl+C が現在の操作を中断せず、プロンプトに戻らない問題(修正後は子プロセスの後始末とカーソルの復元も行う)。コンテキスト使用率がエージェントの切り替えやコンテキストサイズの異なるモデルへの切り替えでリセットされない問題。サブエージェントが設定のモデルを無視する問題。",
+          "en": "Fixes: Ctrl+C not interrupting the current operation (it now returns to the prompt, cleans up child processes and restores the cursor); context usage percentage not resetting when swapping agents or switching to a model with a different context window; and subagents not respecting the model in their configuration."
+        },
+        "evidence_refs": [
+          "e26",
+          "e27",
+          "e28"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: サブエージェントと ACP エージェントの設定でシステムプロンプトの file URI が設定ファイルの場所からの相対で解決されない問題。`/agent edit` が変更を検証せずに書き込み、元の設定を壊しうる問題。`/agent list` が新規作成のエージェントの場所を表示しない問題。`--directory` で作成したエージェントが誤ったフォルダに置かれる問題。AI 支援の作成がグローバルを既定にせずディレクトリを尋ねる問題。",
+          "en": "Fixes: system prompts in subagent and ACP agent configs not resolving file URIs relative to the config file location; `/agent edit` not validating changes before writing, which could corrupt the original config; `/agent list` not showing the source location of new agents; agents created with `--directory` being placed in the wrong folder; and AI-assisted creation prompting for a directory instead of defaulting to global."
+        },
+        "evidence_refs": [
+          "e29",
+          "e30",
+          "e31",
+          "e32",
+          "e33"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: エディタの設定が Unix の慣習(`$VISUAL` を `$EDITOR` より優先)に従う。非対話モード(パイプされた stdio)で ASCII バナーと UI のノイズが出る問題、制御端末のない stdio パイプでの起動時の raw モードのパニック、LSP クライアントがサーバーの機能を確認せずにリクエストを送る問題が修正された。",
+          "en": "Fixes: the editor preference now follows the Unix convention (`$VISUAL` over `$EDITOR`); the ASCII banner and UI noise in non-interactive mode (piped stdio), a raw mode panic when spawned with piped stdio and no controlling terminal, and the LSP client sending requests without checking server capabilities are fixed."
+        },
+        "evidence_refs": [
+          "e34",
+          "e35",
+          "e36",
+          "e37"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや用語への言及がなく、AWS 開発者への影響はソースからは判断できない。",
+          "en": "The entry names no AWS service or term, so an effect on AWS development cannot be determined from the source."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "チームで、よく使う shell コマンドだけを正確なコマンド単位で信頼し、それ以外は都度確認する、といった運用が考えられる。",
+          "en": "A team could trust only a few frequently used shell commands at the exact-command level and keep confirming everything else."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "basis": "Basis: e14 (tiered trust scopes for shell commands, from the exact command to wildcards). Premises: the team runs a small set of repeated commands. Reasoning: an exact-command tier is the narrowest of the offered scopes. Scope: shell, read and write tool prompts. Unverified: how the trust choices persist and whether they can be reviewed later.",
+        "basis_i18n": {
+          "ja": "根拠: e14(shell コマンドの段階的な信頼範囲。正確なコマンドからワイルドカードまで)。前提: チームが決まった少数のコマンドを繰り返し実行すること。推論: 正確なコマンド単位は、提示された範囲のうち最も狭い。適用範囲: shell、read、write ツールの確認。未検証: 信頼の選択がどのように保持され、後で見直せるか。",
+          "en": "Basis: e14 (tiered trust scopes for shell commands, from the exact command to wildcards). Premises: the team runs a small set of repeated commands. Reasoning: an exact-command tier is the narrowest of the offered scopes. Scope: shell, read and write tool prompts. Unverified: how the trust choices persist and whether they can be reviewed later."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] 従来のエディタ中心のエージェント作成を使うには、`/agent create` に `--manual` を付ける。",
+          "en": "[Official] To use the previous editor-based agent creation, pass `--manual` to `/agent create`."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] ツールの使用を求められたら、対話ピッカーで信頼の広さを選ぶ。",
+          "en": "[Official] When Kiro asks to use a tool, choose the trust scope in the interactive picker."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "[条件付き] 信頼の範囲は、必要な操作を満たす最も狭いものを選ぶのが望ましい。ワイルドカード付きの基本コマンドは、正確なコマンドより広い範囲を信頼する。",
+          "en": "[Conditional] Choose the narrowest trust scope that covers the operation you need. The base command with wildcards trusts a wider range than the exact command."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "basis": "Basis: e14 (the offered tiers run from the exact command to wildcards). Premises: a narrower scope exposes fewer unreviewed commands. Reasoning: a tier that matches more commands trusts more. Scope: shell trust choices. Unverified: the matching rules of each tier.",
+        "basis_i18n": {
+          "ja": "根拠: e14(提示された段階は、正確なコマンドからワイルドカードまで)。前提: 範囲が狭いほど、未確認のコマンドを許す範囲が小さいこと。推論: より多くのコマンドに一致する段階は、より多くを信頼する。適用範囲: shell の信頼の選択。未検証: 各段階の一致規則。",
+          "en": "Basis: e14 (the offered tiers run from the exact command to wildcards). Premises: a narrower scope exposes fewer unreviewed commands. Reasoning: a tier that matches more commands trusts more. Scope: shell trust choices. Unverified: the matching rules of each tier."
+        }
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] システムのエージェントディレクトリを指定するには、`--directory` フラグに workspace または global を渡す。",
+          "en": "[Official] To target a system agent directory, pass workspace or global to the `--directory` flag."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[方法未確認] セッション設定ツールで変更できる設定の一覧と頼み方は、このエントリには書かれていない。リンク先のリファレンスで確認する必要がある。",
+          "en": "[Method unconfirmed] The entry does not list which settings the session settings tool can change or how to ask for them. This has to be checked in the linked reference."
+        },
+        "evidence_refs": [
+          "e17"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "対話ピッカーは、名前を指定せずに `/agent edit` や `/agent set-default` を使った場合に表示される。",
+          "en": "The interactive picker for `/agent edit` and `/agent set-default` appears when no agent name is provided."
+        },
+        "evidence_refs": [
+          "e19"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Tree-sitter へのフォールバックは、言語サーバーがドキュメントシンボルに対応しない場合に働く。",
+          "en": "The Tree-sitter fallback applies when a language server does not support document symbols."
+        },
+        "evidence_refs": [
+          "e22"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セッション設定の上書きはメモリ上のみで、セッションが終わると自動でリセットされる。設定ファイルには保存されない。",
+          "en": "Session setting overrides live in memory only and reset when the session ends. They are not written to config files."
+        },
+        "evidence_refs": [
+          "e17"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "`/agent generate` コマンドが引き続き使えるかどうかは、エントリに書かれていない。エントリは、その流れが `/agent create` にまとめられたと述べている。",
+          "en": "The entry does not say whether the `/agent generate` command still works. It states that the workflow was merged into `/agent create`."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エディタの設定は Unix の慣習に従い、`$VISUAL` が `$EDITOR` より優先される。",
+          "en": "The editor preference now follows the Unix convention, with `$VISUAL` taking priority over `$EDITOR`."
+        },
+        "evidence_refs": [
+          "e34"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/agent edit` が変更を検証せずに書き込み、元の設定を壊しうる問題が修正された。",
+          "en": "A fix addresses `/agent edit` writing changes without validation, which could corrupt the original config."
+        },
+        "evidence_refs": [
+          "e30"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "信頼の範囲を段階的に選べるようになり、read と write ツールではファイルパスやディレクトリに限定できる。",
+          "en": "Trust can now be scoped in tiers, and for the read and write tools it can be limited to file paths or directories."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "セッション設定ツールで変更できる設定の範囲と、信頼の選択が保存される期間は、このエントリには書かれていない。",
+          "en": "The range of settings the session settings tool can change and how long a trust choice is kept are not stated in this entry."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報(製品、バージョン、日付、正規 URL)の見出し行で、挙動の変更ではない。",
+        "en": "Header lines with release metadata (product, version, date, canonical link), not a behavior change."
+      }
+    },
+    {
+      "unit_ids": [
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "後続の各節の内容を要約した導入文で、各変更は節ごとに分析している。",
+        "en": "An overview line that summarizes the sections below; each change is analyzed under its own section."
+      }
+    },
+    {
+      "unit_ids": [
+        "u8",
+        "u11",
+        "u14"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "デモ動画へのリンク行で、変更内容を述べていない。",
+        "en": "Links to demo videos that do not describe a change by themselves."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1398 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/cli/1-27",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`/agent create` now defaults to AI-assisted mode and merges the previous `/agent generate` workflow into one command. You describe what the agent should do and Kiro generates the configuration. `--manual` selects the previous editor-based creation flow, and passing creation arguments at invocation skips the interactive menu.",
+        "ja": "`/agent create` が既定で AI 支援モードになり、従来の `/agent generate` の流れを 1 つのコマンドにまとめた。やりたいことを説明すると、Kiro がエージェント設定を生成する。`--manual` を付けると従来のエディタ中心の作成フローを使える。作成時の引数を直接指定すれば、対話メニューを省略できる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "When Kiro asks to use a tool, an interactive picker lets you choose how broadly to trust it. For shell commands you choose among tiered scopes: the exact command, the command with any arguments, or the base command with wildcards. For read and write tools you scope trust to specific file paths, the containing directory or the entire tool. Tiers that are not meaningful are skipped, and chained shell commands are handled automatically.",
+        "ja": "Kiro がツールの使用を求めるときに、信頼の範囲を選べる対話ピッカーが表示される。shell コマンドでは、正確なコマンド、任意の引数付きのコマンド、ワイルドカード付きの基本コマンドの段階から選ぶ。read と write ツールでは、特定のファイルパス、含まれるディレクトリ、ツール全体から選ぶ。意味のない段階は省かれ、連結された shell コマンドも自動で扱われる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A session settings tool is added. You can ask the agent to change model preferences, toggle features or tweak behavior temporarily without modifying config files. Session overrides apply in memory only and reset automatically when the session ends.",
+        "ja": "セッション設定ツールが追加された。エージェントに頼んで、モデルの設定、機能の切り替え、動作の調整を設定ファイルを変えずに一時的に行える。セッションの上書きはメモリ上にのみ適用され、セッション終了時に自動でリセットされる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e19",
+        "e20",
+        "e21"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Improvements: `/agent edit` and `/agent set-default` present an interactive picker when no agent name is given. The `--directory` flag accepts workspace and global, which resolve to the corresponding system agent directories. The `--from` flag resolves faster.",
+        "ja": "改善: 名前なしの `/agent edit` と `/agent set-default` が対話ピッカーを表示する。`--directory` フラグが workspace と global を受け付け、対応するシステムのエージェントディレクトリに解決される。`--from` フラグが速くなった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e22",
+        "e23",
+        "e24"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Improvements: when a language server lacks document symbol support, code structure extraction falls back to Tree-sitter. Tool validation errors show the required fields, and MCP transport errors indicate which transport type failed.",
+        "ja": "改善: 言語サーバーがドキュメントシンボルに対応しない場合、コード構造の抽出に Tree-sitter へフォールバックする。ツール検証のエラーに必須フィールドが表示され、MCP のトランスポートエラーは失敗したトランスポートの種類を示す。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e26",
+        "e27",
+        "e28"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Fixes: Ctrl+C not interrupting the current operation (it now returns to the prompt, cleans up child processes and restores the cursor); context usage percentage not resetting when swapping agents or switching to a model with a different context window; and subagents not respecting the model in their configuration.",
+        "ja": "修正: Ctrl+C が現在の操作を中断せず、プロンプトに戻らない問題(修正後は子プロセスの後始末とカーソルの復元も行う)。コンテキスト使用率がエージェントの切り替えやコンテキストサイズの異なるモデルへの切り替えでリセットされない問題。サブエージェントが設定のモデルを無視する問題。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e29",
+        "e30",
+        "e31",
+        "e32",
+        "e33"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Fixes: system prompts in subagent and ACP agent configs not resolving file URIs relative to the config file location; `/agent edit` not validating changes before writing, which could corrupt the original config; `/agent list` not showing the source location of new agents; agents created with `--directory` being placed in the wrong folder; and AI-assisted creation prompting for a directory instead of defaulting to global.",
+        "ja": "修正: サブエージェントと ACP エージェントの設定でシステムプロンプトの file URI が設定ファイルの場所からの相対で解決されない問題。`/agent edit` が変更を検証せずに書き込み、元の設定を壊しうる問題。`/agent list` が新規作成のエージェントの場所を表示しない問題。`--directory` で作成したエージェントが誤ったフォルダに置かれる問題。AI 支援の作成がグローバルを既定にせずディレクトリを尋ねる問題。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e34",
+        "e35",
+        "e36",
+        "e37"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Fixes: the editor preference now follows the Unix convention (`$VISUAL` over `$EDITOR`); the ASCII banner and UI noise in non-interactive mode (piped stdio), a raw mode panic when spawned with piped stdio and no controlling terminal, and the LSP client sending requests without checking server capabilities are fixed.",
+        "ja": "修正: エディタの設定が Unix の慣習(`$VISUAL` を `$EDITOR` より優先)に従う。非対話モード(パイプされた stdio)で ASCII バナーと UI のノイズが出る問題、制御端末のない stdio パイプでの起動時の raw モードのパニック、LSP クライアントがサーバーの機能を確認せずにリクエストを送る問題が修正された。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry names no AWS service or AWS-specific behavior, so no AWS developer impact can be stated from it.",
+        "ja": "エントリには AWS のサービスや AWS 固有の動作が挙げられておらず、AWS 開発者への影響はここからは述べられない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Basis: e14 (tiered trust scopes for shell commands, from the exact command to wildcards). Premises: the team runs a small set of repeated commands. Reasoning: an exact-command tier is the narrowest of the offered scopes. Scope: shell, read and write tool prompts. Unverified: how the trust choices persist and whether they can be reviewed later.",
+      "basis_i18n": {
+        "en": "Basis: e14 (tiered trust scopes for shell commands, from the exact command to wildcards). Premises: the team runs a small set of repeated commands. Reasoning: an exact-command tier is the narrowest of the offered scopes. Scope: shell, read and write tool prompts. Unverified: how the trust choices persist and whether they can be reviewed later.",
+        "ja": "根拠: e14(shell コマンドの段階的な信頼範囲。正確なコマンドからワイルドカードまで)。前提: チームが決まった少数のコマンドを繰り返し実行すること。推論: 正確なコマンド単位は、提示された範囲のうち最も狭い。適用範囲: shell、read、write ツールの確認。未検証: 信頼の選択がどのように保持され、後で見直せるか。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "A team could trust only a few frequently used shell commands at the exact-command level and keep confirming everything else.",
+        "ja": "チームで、よく使う shell コマンドだけを正確なコマンド単位で信頼し、それ以外は都度確認する、といった運用が考えられる。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "[Official] To use the previous editor-based agent creation, pass `--manual` to `/agent create`.",
+        "ja": "[公式] 従来のエディタ中心のエージェント作成を使うには、`/agent create` に `--manual` を付ける。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "[Official] When Kiro asks to use a tool, choose the trust scope in the interactive picker.",
+        "ja": "[公式] ツールの使用を求められたら、対話ピッカーで信頼の広さを選ぶ。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "[Official] To target a system agent directory, pass workspace or global to the `--directory` flag.",
+        "ja": "[公式] システムのエージェントディレクトリを指定するには、`--directory` フラグに workspace または global を渡す。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Method unconfirmed: the entry names no command or syntax for the session settings tool; it describes asking the agent to adjust settings.",
+        "ja": "方法は未確認: エントリにはセッション設定ツールのコマンドや構文が記載されておらず、エージェントに設定の調整を依頼することだけが述べられている。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The interactive picker for `/agent edit` and `/agent set-default` appears when no agent name is provided.",
+        "ja": "対話ピッカーは、名前を指定せずに `/agent edit` や `/agent set-default` を使った場合に表示される。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e22"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The Tree-sitter fallback applies when a language server does not support document symbols.",
+        "ja": "Tree-sitter へのフォールバックは、言語サーバーがドキュメントシンボルに対応しない場合に働く。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Session setting overrides live in memory only and reset when the session ends. They are not written to config files.",
+        "ja": "セッション設定の上書きはメモリ上のみで、セッションが終わると自動でリセットされる。設定ファイルには保存されない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "compatibility-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say whether the `/agent generate` command still works. It states that the workflow was merged into `/agent create`.",
+        "ja": "`/agent generate` コマンドが引き続き使えるかどうかは、エントリに書かれていない。エントリは、その流れが `/agent create` にまとめられたと述べている。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e34"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The editor preference now follows the Unix convention, with `$VISUAL` taking priority over `$EDITOR`.",
+        "ja": "エディタの設定は Unix の慣習に従い、`$VISUAL` が `$EDITOR` より優先される。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e30"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A fix addresses `/agent edit` writing changes without validation, which could corrupt the original config.",
+        "ja": "`/agent edit` が変更を検証せずに書き込み、元の設定を壊しうる問題が修正された。"
+      }
+    },
+    {
+      "basis": "Basis: e14 (tiers from exact command to wildcards or whole tool). Premises: a broader trust scope runs more commands without a prompt. Reasoning: scope width decides how much runs unattended. Scope: the trust picker. Unverified: how a stored trust choice is persisted or revoked, which the entry does not state.",
+      "basis_i18n": {
+        "en": "Basis: e14 (tiers from exact command to wildcards or whole tool). Premises: a broader trust scope runs more commands without a prompt. Reasoning: scope width decides how much runs unattended. Scope: the trust picker. Unverified: how a stored trust choice is persisted or revoked, which the entry does not state.",
+        "ja": "根拠: e14(完全一致からワイルドカードやツール全体までの段階)。前提: 信頼の範囲が広いほど、確認なしで実行されるコマンドが増える。推論: 範囲の広さが、無人で実行される量を決める。適用範囲: 信頼のピッカー。未検証: 保存された信頼の選択がどう保持・取り消しされるか(エントリに記載なし)。"
+      },
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Choosing the wildcard or whole-tool trust tier grants broader permission than the exact-command tier, so the narrowest tier that fits may be the safer choice.",
+        "ja": "ワイルドカードやツール全体の信頼の段階は、完全一致の段階より広い権限を与えるため、目的に合う最も狭い段階を選ぶ方が安全な可能性がある。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not state which settings the session settings tool can change or whether a change needs approval, and it does not say how a trust choice made in the picker is stored, how long it is kept or how it is revoked.",
+        "ja": "エントリは、セッション設定ツールが変更できる設定の範囲や変更に承認が必要かどうかを述べておらず、ピッカーで行った信頼の選択がどのように保存され、どのくらい保持され、どう取り消されるかも述べていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "2cbefb7f2a27951a252e07ad61b30900c59faa4140bfe0109c22922e1bbe37b7",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-cli-1-27",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Describe what you want your agent to do and Kiro generates the agent configuration for you. Pass `--manual` to use the previous editor-based creation flow",
+      "file_line": 18,
+      "locator": "ENTRY.md:section-line-13",
+      "quote_sha256": "ee8adcf4bf7e23f121d13194a1f07c7674e4beb9c0c2b302afb9b860bc56c48f",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8b8c91a81b4ac54a965d3dac478a39be3a4912da473b5d36f243015fdaac5073",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "tiered scopes — trust the exact command, the command with any arguments, or the base command with wildcards",
+      "file_line": 24,
+      "locator": "ENTRY.md:section-line-19",
+      "quote_sha256": "75a3a6b1b672736eb598aff7b1834a3235dd1a6372be1f901c086bc13963ec28",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "65cfd9b248ecd8b23c679174fcd172ef9e2897e56180bce2f1136e1efbe77f64",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "reset automatically when the session ends",
+      "file_line": 30,
+      "locator": "ENTRY.md:section-line-25",
+      "quote_sha256": "c33683bdaf089ec5c0bef4d4a7eb69be88c49f7c15d6d45214c5a1621c45a9b0",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2017af9be4d229a067f02c52fd3b4ca9e7fe148d17563becabea5d1c39b7bb70",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "interactive picker when no agent name is provided",
+      "file_line": 34,
+      "locator": "ENTRY.md:section-line-29",
+      "quote_sha256": "cea6fe867b40cd4e1cca0945c9a4af0026075d2ca0ad3dba048512b5e0343ed1",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0ee4425bf5f45badee0d16f9ab0554a1769f6e5b724b77daf142db637c5b9566",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "accepts workspace and global as values",
+      "file_line": 35,
+      "locator": "ENTRY.md:section-line-30",
+      "quote_sha256": "7badaef495e5c9448f94fc9508c99ab83b9418ed5f3ddc7e5e9b424899398dd5",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ca3d9e3248257fae79c2e26736a23bd82feafb9091e1e1af58cce8f205374aef",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "The `--from` flag resolves faster when creating agents",
+      "file_line": 36,
+      "locator": "ENTRY.md:section-line-31",
+      "quote_sha256": "8f831d121369befd2b3252ef2a1b7c8731f5a981f3625dd14ab5eb9ea60da183",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b5d6068fcbc92db8c9d090633628fa34e8a7485f97ba53f8cdd76a013361d4ff",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "falls back to Tree-sitter for code structure extraction",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "7d8e3085fb77cc28ffb6014576f697b6fa8092be48ce2a08ac6e382057fb1413",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "cd06fbf723965040a2ea55122f8feb471cda238dbcd436b8a6843d532ca0da70",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "Error messages now show required fields",
+      "file_line": 38,
+      "locator": "ENTRY.md:section-line-33",
+      "quote_sha256": "cb0d1613e650a176e2d49c8944576320a16c195ed18cb496dab86b43eadf5a8a",
+      "ref_id": "e23",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f11df62bb06307e15b028a92e5c3b3a7b70af49db8d1ac91e1a385d7c7a56cdf",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "indicate which transport type failed",
+      "file_line": 39,
+      "locator": "ENTRY.md:section-line-34",
+      "quote_sha256": "c544c69f216cc12532d6c1ef0321447964f907f77e0ac4129a0f6faa70039fd1",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0d4af00f9dcc905969e566e0f6776fd3987bb79e10d22b3f149a65418aacd6ed",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "Ctrl+C not interrupting",
+      "file_line": 43,
+      "locator": "ENTRY.md:section-line-38",
+      "quote_sha256": "de6dcf674c7fd33590c54741eca6a8db87f87c68b34b0d8607f0bb48cfcf7ee2",
+      "ref_id": "e26",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "11b854cf5dd282186c77510382808073ac477e016dabdcf31895b5aef44e521d",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "context usage percentage not resetting",
+      "file_line": 44,
+      "locator": "ENTRY.md:section-line-39",
+      "quote_sha256": "3aa0015bbcb640d04d4fbcd349a71850cf92ba694ad7e5d60786bd11537099f4",
+      "ref_id": "e27",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ff95f54b5192420a45e7953d17b5ca40a771e4d3126d91f84aa4f89177798443",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "subagents not respecting the model",
+      "file_line": 45,
+      "locator": "ENTRY.md:section-line-40",
+      "quote_sha256": "c49b93f9e7bf9aba49ad3ebd38464991754b7c41d387560216a9c8b26207c7d2",
+      "ref_id": "e28",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "435eb2009a74b5bf711efb73bc292987ca964c40996268cf288bf6c9da083524",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "not resolving `file://` URIs",
+      "file_line": 46,
+      "locator": "ENTRY.md:section-line-41",
+      "quote_sha256": "3c35f5ad3095bd78e9f80373595397f747f842b873d095b513d97d65941db4ee",
+      "ref_id": "e29",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b5ae6ec58ae62aac84bb6183cb4be162b4beeb76765a32800515edc64e65d9c3",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "which could corrupt the original config",
+      "file_line": 47,
+      "locator": "ENTRY.md:section-line-42",
+      "quote_sha256": "15db43c8199166b9d0572a61c1f0650ff19b7288e11cf14192ce7100674aae29",
+      "ref_id": "e30",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e99cf583e0b8cd0c06d0cc3acb92e7f4f4310906a8bf2118ef0f38d6256cd20a",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "not displaying the source location",
+      "file_line": 48,
+      "locator": "ENTRY.md:section-line-43",
+      "quote_sha256": "3bea66149e62c4501a080188ee3c32c3de60783a77af739bad26b59e309a4543",
+      "ref_id": "e31",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e4739a9673ee487d42d737697cb467c6fedaf818607b37282dbd9ca649032942",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "placed in the wrong folder",
+      "file_line": 49,
+      "locator": "ENTRY.md:section-line-44",
+      "quote_sha256": "e870698e2d480e425d2d6ebeb7f19b48de1b24e7a97f3e6255567c6f572a12c3",
+      "ref_id": "e32",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "be298b33d0c8c50fd1fb6c3cf06a77c3ef5f2a31e1a6d12059d8627a7e90e7ee",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "prompting for a directory instead of defaulting to global",
+      "file_line": 50,
+      "locator": "ENTRY.md:section-line-45",
+      "quote_sha256": "81050c1c22aa84342eaa9db0fb32dead7124402ecd85b5609255c2cbbb692069",
+      "ref_id": "e33",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "58e3c2cd0fa9920c26338a80fb6b41b160a68e6ee62abea3048491760ce96436",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "`$VISUAL` over `$EDITOR`",
+      "file_line": 51,
+      "locator": "ENTRY.md:section-line-46",
+      "quote_sha256": "6416c3e381391d8993203fd1e376ab235c8333c68eb9d15018a5cb89e2901152",
+      "ref_id": "e34",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "066606f755e46335efb9cfbbdfedf67d42d13bb568ad3faed72a600ade6e5e0b",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "ASCII banner and UI noise showing",
+      "file_line": 52,
+      "locator": "ENTRY.md:section-line-47",
+      "quote_sha256": "47a56967f0979726e62ff210e68b6f3795f0dd5e2d2fd28839620ffe3cb43b9e",
+      "ref_id": "e35",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "30c52d7b7c738a6ac03cbd2545378d2bac618cdc4976cae30f8517f9a7e2b3a7",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "Fixed raw mode panic",
+      "file_line": 53,
+      "locator": "ENTRY.md:section-line-48",
+      "quote_sha256": "9b1ed7ed975ca3ae8876ad4fd2d781644f7104f54a6649a3c29d7c4786eab38d",
+      "ref_id": "e36",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "4874bd93f2d0a77a09daebce0d3399f6aa8472c561a9ac8b70282d1ac3dacf31",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    },
+    {
+      "excerpt": "sending requests without checking server capabilities",
+      "file_line": 54,
+      "locator": "ENTRY.md:section-line-49",
+      "quote_sha256": "1884eb324a83f63968138197b0db43a238835e1b2fd6860b4d7915ea4b5ba3fb",
+      "ref_id": "e37",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c04e6ee516bd70f97bc37ff7028aefbd7cd579a8ffd0a49d3a539180a0336512",
+      "update_id": "kiro-changelog-cli-1-27",
+      "url": "https://kiro.dev/changelog/cli/1-27"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-03-02"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T00:27:48Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "690651b30301171573a13e32f7c64d3d8a05a9c64c3be1436ef06ea7b2964063",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "712840c5d8082e17bc99894878adf6c065293766d6922b24d95e0eaa2dc435ba",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`/agent create` now defaults to AI-assisted mode and merges the previous `/agent generate` workflow; `--manual` selects the previous editor-based flow.",
+            "ja": "`/agent create` は既定で AI 支援モードになり、従来の `/agent generate` のワークフローを統合する。`--manual` で従来のエディタベースのフローを選べる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "compatibility-1"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "The entry does not say whether `/agent generate` still works, so check scripts or habits that use it.",
+            "ja": "`/agent generate` が引き続き使えるかはエントリに記載がないため、これを使うスクリプトや運用を確認する。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-2",
+            "how-to-use-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "An interactive picker sets how broadly a tool is trusted, from the exact command to wildcards or the whole tool.",
+            "ja": "対話型ピッカーで、完全一致のコマンドからワイルドカードやツール全体まで、ツールをどの範囲で信頼するかを選べる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "security-considerations-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Broader trust scopes run more without a prompt; choose the narrowest scope that fits.",
+            "ja": "信頼範囲が広いほどプロンプトなしで実行される範囲が広がる。条件に合う最も狭い範囲を選ぶ。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The session settings tool changes settings temporarily without touching config files; overrides stay in memory and reset when the session ends.",
+            "ja": "セッション設定ツールは設定ファイルを変更せずに一時的に設定を変える。上書きはメモリ上にとどまり、セッション終了時にリセットされる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "security-considerations-1",
+            "compatibility-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`/agent edit` now validates changes before writing, which fixes a possible config corruption, and the editor preference follows `$VISUAL` over `$EDITOR`.",
+            "ja": "`/agent edit` は書き込み前に変更を検証するようになり、設定が壊れる可能性が修正された。エディタの設定は `$EDITOR` より `$VISUAL` を優先する。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8"
+        ],
+        "unknowns": [
+          "unknowns-1"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 21,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Release metadata lines (product, version, date, patch note, canonical page address); they describe the entry and are not behavior changes.",
+            "ja": "リリースのメタデータ行(製品、バージョン、日付、パッチ情報、正規ページの所在)であり、動作の変更ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Overview sentence that the sections below restate in detail.",
+            "ja": "詳細を以下の各項目が述べている概要文。"
+          },
+          "unit_ids": [
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Video link lines with no text change.",
+            "ja": "変更内容を含まない動画リンク行。"
+          },
+          "unit_ids": [
+            "u8",
+            "u11",
+            "u14"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Minor items: agent creation speed with --from, a context percentage reset, an /agent list display detail, and LSP request capability checks; they carry no compatibility effect in the entry.",
+            "ja": "軽微な項目: --from によるエージェント作成の高速化、コンテキスト使用率のリセット、/agent list の表示の詳細、LSP のリクエスト時の機能確認。エントリでは互換性への影響は記載されていない。"
+          },
+          "unit_ids": [
+            "u19",
+            "u25",
+            "u29",
+            "u35"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 8,
+      "not_analyzed": 0,
+      "units_total": 29,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 4260,
+        "first_line": 5,
+        "last_line": 54,
+        "lines": 35
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 4260,
+        "first_line": 5,
+        "last_line": 55,
+        "nonblank_lines": 35
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "9ceb8b1dd808672fcf199d1b7cd6be7b7bdb53aca9031e30cde9a3f7da41dc3f",
+          "run_id": "dual-f5414f0d1c27-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "e90d0e7b285f1b539a64df784d10586065b26a2d4bca8fb55fabc55159862160",
+          "run_id": "dual-f5414f0d1c27-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "713f310f6ed5bb44ba2875a3da2f2d849e669609f4bfd36d0b661a6dde623877",
+          "run_id": "dual-f5414f0d1c27-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 3,
+        "A_ONLY": 0,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 10,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-f5414f0d1c27",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "690651b30301171573a13e32f7c64d3d8a05a9c64c3be1436ef06ea7b2964063",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 29,
+            "numerator": 21
+          },
+          "analyzed_cited": 21,
+          "disposition_coverage": {
+            "denominator": 29,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 29
+          },
+          "high_priority": {
+            "cited": 3,
+            "minor": [
+              "u6"
+            ],
+            "not_analyzed": [],
+            "total": 4,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 8,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u8",
+            "u11",
+            "u14"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 982,
+          "quotes": 21,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u6"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 29,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "specific-changes-1"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 0,
+            "P2": 11,
+            "P3": 10,
+            "P4": 0,
+            "entries_before_grouping": 33,
+            "total": 21
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-2",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-1",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-5",
+              "text": "cited source line has condition words (required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-7",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-1",
+              "text": "code or number tokens differ between ja and en: ['1']"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-6",
+              "text": "hedging appears in ja only"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The entry names no AWS service or AWS-specific behavior, so no AWS developer impact can be stated from it."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "The entry does not say whether the `/agent generate` command still works. It states that the workflow was merged into `/"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "Choosing the wildcard or whole-tool trust tier grants broader permission than the exact-command tier, so the narrowest t"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not state which settings the session settings tool can change or whether a change needs approval, and it "
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "79776a70f007182c719586c308e1af1f2963e44fa24cdabac16979c9513326fc",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (required) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6",
+        "where": "change_coverage"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "quick_summary[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "quick_summary[5]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "quick_summary[5]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "2cbefb7f2a27951a252e07ad61b30900c59faa4140bfe0109c22922e1bbe37b7",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-cli-md",
+      "url": "https://kiro.dev/changelog/cli/1-27.md"
+    },
+    {
+      "content_sha256": "2cbefb7f2a27951a252e07ad61b30900c59faa4140bfe0109c22922e1bbe37b7",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/1-27.md"
+    },
+    {
+      "content_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/cli/1-27.md",
+      "raw_sha256": "7b5300974eee237067bfa587608f0aa06866e82044565f68f5988ac6c01147f4",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/1-27.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/cli/1-27.md",
+  "summary": {
+    "en": "Kiro CLI 1.27 makes `/agent create` AI-assisted by default (it merges the previous `/agent generate` workflow, and `--manual` selects the previous editor-based flow), adds an interactive picker that scopes tool trust in tiers (exact command, command with any arguments or base command with wildcards for shell; specific paths, the containing directory or the entire tool for read and write), and adds a session settings tool whose overrides stay in memory and reset when the session ends. `/agent edit` now validates changes before writing, and the editor preference follows `$VISUAL` over `$EDITOR`. The entry does not say whether `/agent generate` still works, how a trust choice is stored or revoked, or which settings the session settings tool can change. Wider trust scopes run more commands without a prompt, so choose the narrowest scope that fits.",
+    "ja": "Kiro CLI 1.27 は、`/agent create` を既定で AI 支援にし(従来の `/agent generate` のワークフローを統合し、`--manual` で従来のエディタベースのフローを選べる)、ツールの信頼範囲を段階的に選べる対話型ピッカー(shell は完全一致のコマンド、任意の引数を持つコマンド、ワイルドカード付きの基本コマンド。read と write は特定のパス、含まれるディレクトリ、ツール全体)と、上書きがメモリ上にとどまりセッション終了時にリセットされるセッション設定ツールを追加する。`/agent edit` は書き込み前に変更を検証するようになり、エディタの設定は `$EDITOR` より `$VISUAL` を優先する。`/agent generate` が引き続き使えるか、信頼の選択がどのように保存・取り消されるか、セッション設定ツールが変更できる設定の範囲はエントリに記載がない。広い信頼範囲はプロンプトなしで実行されるコマンドを増やすため、条件に合う最も狭い範囲を選ぶ。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI 1.27: AI-assisted /agent create, tiered tool trust scopes and in-memory session settings",
+    "ja": "Kiro CLI 1.27: AI 支援の /agent create、段階的なツール信頼スコープ、メモリ上のセッション設定"
+  },
+  "update_id": "kiro-changelog-cli-1-27",
+  "updated_date": null,
+  "version": "1.27"
+}

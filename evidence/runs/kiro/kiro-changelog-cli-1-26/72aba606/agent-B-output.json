@@ -1,0 +1,487 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-1-26",
+  "input_sha256": "8b4e5f07ad5d9fc3e4803b787f84e29fa3f369f3d34f5a769bc99209d414f867",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-f5414f0d1c27-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 1.26.0: Inline @path file references, direct model selection and tool token counts",
+    "ja": "Kiro CLI 1.26.0: @path によるファイル参照、モデルの直接選択、ツールのトークン数表示を追加"
+  },
+  "summary": {
+    "ja": "Kiro CLI 1.26.0 は **@path** によるファイルとディレクトリの参照、**/model** の直接選択、**/tools** のトークン数表示、スキルの既定エージェントでの自動利用を追加した。`/agent set-default` は名前の指定が必要。",
+    "en": "Kiro CLI 1.26.0 adds **@path** file and directory references, direct **/model** selection, token counts in **/tools**, and automatic skill availability for the default agent. `/agent set-default` requires a name."
+  },
+  "quick_summary": [
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "**@path** 構文でファイルやディレクトリツリーをメッセージに直接含められる。トークンを節約できるが、機密ファイルの参照には注意が必要。",
+        "en": "**@path** syntax includes files and directory trees directly in messages. It saves tokens, but sensitive files need care."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "security-considerations-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "**/model** でタブ補完とあいまい一致による直接選択ができる。",
+        "en": "**/model** supports direct selection with tab completion and fuzzy matching."
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "**/tools** がツールごと・提供元ごとの推定トークン数を表示する。",
+        "en": "**/tools** shows estimated token counts per tool and per origin."
+      },
+      "claim_ids": [
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`/agent set-default` は名前の指定が必要。以前の挙動はエントリに書かれていないので、名前なしで使っている場合は確認する。",
+        "en": "`/agent set-default` requires a name. The earlier behavior is not stated in the entry, so check any usage without a name."
+      },
+      "claim_ids": [
+        "constraints-1",
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`.kiro/skills/` と `~/.kiro/skills/` のスキルが既定のエージェントで自動的に使える。",
+        "en": "Skills in `.kiro/skills/` and `~/.kiro/skills/` are automatically available to the default agent."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "大きな MCP ツールの説明は切り詰めずに警告を表示する。起動時ヒントは `chat.enablePromptHints` で制御できる。",
+        "en": "Large MCP tool descriptions show warnings instead of being truncated, and startup hints are controlled by `chat.enablePromptHints`."
+      },
+      "claim_ids": [
+        "specific-changes-6"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`/clear` の表示、ACP の既定エージェントの読み込み、MCP プロセスの終了処理など、多くの不具合が修正された。",
+        "en": "Many bugs are fixed, including the `/clear` display, ACP default agent loading and MCP process shutdown."
+      },
+      "claim_ids": [
+        "specific-changes-7",
+        "specific-changes-8"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e11",
+      "quote": "**@path** syntax. Content is expanded inline before sending, avoiding tool calls and saving tokens"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "now supports direct selection with tab completion and fuzzy matching"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "now displays estimated token counts for each tool and totals per origin"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "`/agent edit` opens the current agent when no name provided; `/agent set-default` requires a name parameter"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "Skills from `.kiro/skills/` and `~/.kiro/skills/` are now automatically available to the default agent"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "now displays glob patterns for easier removal"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "Agent edit commands default to the current agent when no arguments provided"
+    },
+    {
+      "ref_id": "e23",
+      "quote": "Large MCP tool descriptions now show warnings instead of being truncated"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "Enhanced search algorithm for better accuracy"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "New `chat.enablePromptHints` setting to control startup hint display"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "Shell prompts now display immediately without waiting for newlines"
+    },
+    {
+      "ref_id": "e28",
+      "quote": "Respect `--no-interactive` flag in subagent indicator"
+    },
+    {
+      "ref_id": "e29",
+      "quote": "Fixed failures in subagent tool and ACP subcommand"
+    },
+    {
+      "ref_id": "e30",
+      "quote": "Support agent lookup when filename differs from name field"
+    },
+    {
+      "ref_id": "e31",
+      "quote": "Now reports clientInfo (name and version) to language servers"
+    },
+    {
+      "ref_id": "e32",
+      "quote": "Fixed default agent loading"
+    },
+    {
+      "ref_id": "e33",
+      "quote": "Fixed `/clear` showing garbled ANSI output instead of confirmation"
+    },
+    {
+      "ref_id": "e34",
+      "quote": "Fixed duplicate steering patterns when running from home directory"
+    },
+    {
+      "ref_id": "e35",
+      "quote": "Gracefully shut down MCP server processes on CLI exit"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "メッセージ内で **@path** 構文を使い、ファイルの内容やディレクトリツリーを直接含められる。内容は送信前にインラインで展開されるため、ツール呼び出しを避けてトークンを節約できる。`@src/main.rs` はファイル内容を、`@src/` はディレクトリツリーを挿入する。",
+          "en": "Inline file and directory references are added with **@path** syntax. Content is expanded inline before sending, which avoids tool calls and saves tokens. `@src/main.rs` injects file contents and `@src/` shows a directory tree."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**/model** コマンドがタブ補完とあいまい一致による直接選択に対応した。`/model claude-opus-4.6` のようにモデル名を指定すると、すぐに切り替わる。",
+          "en": "The **/model** command supports direct selection with tab completion and fuzzy matching. Naming a model, as in `/model claude-opus-4.6`, switches to it immediately."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**/tools** コマンドが各ツールの推定トークン数と、提供元ごとの合計を表示する。MCP サーバーと組み込みツールによるコンテキストウィンドウの使用量を把握できる。",
+          "en": "The **/tools** command shows estimated token counts for each tool and totals per origin, which helps you see context window usage from MCP servers and native tools."
+        },
+        "evidence_refs": [
+          "e17"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/agent edit` は名前を指定しないと現在のエージェントを開く。`/agent set-default` は名前の指定が必要。エージェントの編集コマンドは引数がなければ現在のエージェントを対象にする。",
+          "en": "`/agent edit` opens the current agent when no name is provided, while `/agent set-default` requires a name parameter. Agent edit commands default to the current agent when no arguments are given."
+        },
+        "evidence_refs": [
+          "e19",
+          "e22"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`.kiro/skills/` と `~/.kiro/skills/` のスキルが、既定のエージェントで自動的に使えるようになった。**/context show** で利用可能なスキルを確認でき、グロブパターンも表示される。",
+          "en": "Skills from `.kiro/skills/` and `~/.kiro/skills/` are now available to the default agent automatically. `/context show` lists the available skills and now displays glob patterns for easier removal."
+        },
+        "evidence_refs": [
+          "e20",
+          "e21"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "大きな MCP ツールの説明は、切り詰めずに警告を表示する。Introspect の検索アルゴリズムが改善された。新しい設定 `chat.enablePromptHints` で起動時のヒント表示を制御できる。",
+          "en": "Large MCP tool descriptions now show warnings instead of being truncated. The Introspect search algorithm is improved. A new `chat.enablePromptHints` setting controls the startup hint display."
+        },
+        "evidence_refs": [
+          "e23",
+          "e24",
+          "e25"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: シェルのプロンプトが改行を待たずに即座に表示される。サブエージェント表示が `--no-interactive` を尊重する。コンパクションのサブエージェントツールと ACP サブコマンドでの失敗が修正された。ファイル名が name フィールドと異なるエージェントも検索できる。LSP クライアントが clientInfo(名前とバージョン)を言語サーバーに報告する。",
+          "en": "Fixes: shell prompts show immediately without waiting for newlines; the subagent indicator respects `--no-interactive`; failures in the subagent tool and ACP subcommand are fixed; agent lookup works when the filename differs from the name field; and the LSP client reports clientInfo (name and version) to language servers."
+        },
+        "evidence_refs": [
+          "e27",
+          "e28",
+          "e29",
+          "e30",
+          "e31"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: ACP の既定エージェントの読み込み、`/clear` が確認メッセージではなく乱れた ANSI 出力を表示する問題、ホームディレクトリから実行したときのステアリングパターンの重複が修正された。MCP サーバーのプロセスは CLI の終了時に正常に停止される。",
+          "en": "Fixes: ACP default agent loading, `/clear` showing garbled ANSI output instead of a confirmation, and duplicate steering patterns when running from the home directory are fixed. MCP server processes are shut down gracefully on CLI exit."
+        },
+        "evidence_refs": [
+          "e32",
+          "e33",
+          "e34",
+          "e35"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや用語への言及がなく、AWS 開発者への影響はソースからは判断できない。",
+          "en": "The entry names no AWS service or term, so an effect on AWS development cannot be determined from the source."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "**/tools** のトークン数を見て、コンテキストを多く使う MCP サーバーやツールを見直す、という使い方が考えられる。",
+          "en": "A team could use the **/tools** token counts to review which MCP servers or tools take up the most context."
+        },
+        "evidence_refs": [
+          "e17"
+        ],
+        "basis": "Basis: e17 (estimated token counts per tool and per origin, to understand context window usage). Premises: several MCP servers are connected. Reasoning: per-origin totals show which source uses the most context. Scope: sessions with MCP servers. Unverified: how accurate the estimates are.",
+        "basis_i18n": {
+          "ja": "根拠: e17(ツールごと・提供元ごとの推定トークン数。コンテキストウィンドウの使用量の把握に使う)。前提: 複数の MCP サーバーが接続されていること。推論: 提供元ごとの合計から、どこが最もコンテキストを使っているか分かる。適用範囲: MCP サーバーを使うセッション。未検証: 推定値の精度。",
+          "en": "Basis: e17 (estimated token counts per tool and per origin, to understand context window usage). Premises: several MCP servers are connected. Reasoning: per-origin totals show which source uses the most context. Scope: sessions with MCP servers. Unverified: how accurate the estimates are."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] ファイル内容を直接含めるには **@path** 構文を使う。ディレクトリツリーを含めるには末尾に `/` を付ける(例: `@src/`)。",
+          "en": "[Official] Use **@path** syntax to include file contents. Use a trailing `/` for a directory tree, as in `@src/`."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] モデルは **/model** でタブ補完またはあいまい一致を使って直接選ぶ。",
+          "en": "[Official] Select a model directly with **/model**, using tab completion or fuzzy matching."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] 利用できるスキルは `/context show` で確認する。",
+          "en": "[Official] Use `/context show` to see the available skills."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] 起動時のヒント表示を制御するには、設定 `chat.enablePromptHints` を使う。",
+          "en": "[Official] To control the startup hint display, use the `chat.enablePromptHints` setting."
+        },
+        "evidence_refs": [
+          "e25"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`.kiro/skills/` と `~/.kiro/skills/` のスキルが自動で使えるのは、既定のエージェントである。",
+          "en": "Skills from `.kiro/skills/` and `~/.kiro/skills/` are available automatically to the default agent."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/agent edit` が現在のエージェントを開くのは、名前を指定しなかった場合である。",
+          "en": "`/agent edit` opens the current agent when no name is provided."
+        },
+        "evidence_refs": [
+          "e19"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/agent set-default` は名前のパラメータが必要である。",
+          "en": "`/agent set-default` requires a name parameter."
+        },
+        "evidence_refs": [
+          "e19"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/agent set-default` には名前の指定が必要だとエントリは述べている。以前のバージョンで名前なしの場合にどう動いたかは、エントリには書かれていない。",
+          "en": "The entry states that `/agent set-default` requires a name parameter. It does not say how earlier versions behaved without a name."
+        },
+        "evidence_refs": [
+          "e19"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "**@path** はファイルの内容を送信前にメッセージへ展開するため、機密情報を含むファイルを参照すると、その内容が会話に含まれる。機密ファイルは参照しないのが望ましい。",
+          "en": "Because **@path** expands file contents into the message before sending, referencing a file that holds secrets places those contents in the conversation. It is advisable not to reference sensitive files."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "basis": "Basis: e11 (content is expanded inline before sending). Premises: the referenced file contains sensitive data and the conversation is sent to a model service. Reasoning: inline expansion means the file text is part of the message. Scope: files referenced with @path. Unverified: whether Kiro CLI filters or asks before expanding sensitive files.",
+        "basis_i18n": {
+          "ja": "根拠: e11(内容は送信前にインラインで展開される)。前提: 参照したファイルに機密情報が含まれ、会話がモデルのサービスへ送られること。推論: インライン展開により、ファイルの内容がメッセージの一部になる。適用範囲: @path で参照したファイル。未検証: Kiro CLI が機密ファイルを除外したり、展開前に確認したりするかどうか。",
+          "en": "Basis: e11 (content is expanded inline before sending). Premises: the referenced file contains sensitive data and the conversation is sent to a model service. Reasoning: inline expansion means the file text is part of the message. Scope: files referenced with @path. Unverified: whether Kiro CLI filters or asks before expanding sensitive files."
+        }
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP サーバーのプロセスは、CLI の終了時に正常に停止されるようになった。",
+          "en": "MCP server processes are now shut down gracefully when the CLI exits."
+        },
+        "evidence_refs": [
+          "e35"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "**@path** で展開できるファイルの大きさや種類の上限は、エントリに書かれていない。",
+          "en": "The entry does not state limits on the size or type of files that **@path** can expand."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報(製品、バージョン、日付、正規 URL)の見出し行で、挙動の変更ではない。",
+        "en": "Header lines with release metadata (product, version, date, canonical link), not a behavior change."
+      }
+    },
+    {
+      "unit_ids": [
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "後続の各節の内容を列挙した導入文で、各変更は節ごとに分析している。",
+        "en": "An overview line that lists the sections below; each change is analyzed under its own section."
+      }
+    },
+    {
+      "unit_ids": [
+        "u8",
+        "u11",
+        "u14"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "デモ動画へのリンク行で、変更内容を述べていない。",
+        "en": "Links to demo videos that do not describe a change by themselves."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

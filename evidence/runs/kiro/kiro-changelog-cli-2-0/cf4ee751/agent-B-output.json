@@ -1,0 +1,469 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-2-0",
+  "input_sha256": "cf4d9fae02c2282dca06a32564e6205a362e5d68e6197dc84a681b1161f3c9ba",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-f5414f0d1c27-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 2.0: Windows support, headless mode for CI/CD and terminal UI as default",
+    "ja": "Kiro CLI 2.0: Windows 対応、CI/CD 向けヘッドレスモード、既定になったターミナル UI"
+  },
+  "summary": {
+    "ja": "Kiro CLI 2.0 は Windows 11 に対応し、CI/CD 向けのヘッドレスモード(API キー認証は Pro、Pro+、Power の契約者向け)を追加し、ターミナル UI を既定にした。従来のインターフェースを使うには `--classic` か `chat.ui` の設定が必要。パッチ 2.0.1 で非対話モードの `--trust-all-tools` が修正された。",
+    "en": "Kiro CLI 2.0 adds Windows 11 support, a headless mode for CI/CD (API key authentication for Pro, Pro+ and Power subscribers) and makes the terminal UI the default. Keeping the classic interface requires `--classic` or the `chat.ui` setting. Patch 2.0.1 fixes `--trust-all-tools` in non-interactive mode."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro CLI が Windows 11 でネイティブに動作する。インストールは PowerShell から行う。",
+        "en": "Kiro CLI runs natively on Windows 11, installed from PowerShell."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ヘッドレスモードが追加された。`KIRO_API_KEY` と `--no-interactive` で非対話に実行でき、API キー認証は Pro、Pro+、Power の契約者が使える。",
+        "en": "Headless mode is added. Run it non-interactively with `KIRO_API_KEY` and `--no-interactive`. API key authentication is for Pro, Pro+ and Power subscribers."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "how-to-use-1",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ターミナル UI が既定になった。従来のインターフェースは `--classic` または `chat.ui` の設定で戻せる。",
+        "en": "The terminal UI is now the default. The classic interface returns with `--classic` or the `chat.ui` setting."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "compatibility-1",
+        "how-to-use-5"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "権限の事前付与には `--trust-tools` で範囲を絞るのが望ましい(書式は未確認)。",
+        "en": "When granting permissions upfront, prefer narrowing with `--trust-tools` (the syntax is unconfirmed)."
+      },
+      "claim_ids": [
+        "how-to-use-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "`--trust-all-tools` が非対話モードで無視される問題は、パッチ 2.0.1 で修正された。",
+        "en": "Patch 2.0.1 fixes `--trust-all-tools` being ignored in non-interactive mode."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "how-to-use-4"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "サブエージェントがタスクの依存関係に対応した。独立したステップは並列に動く。",
+        "en": "Subagents support task dependencies, and independent steps run in parallel."
+      },
+      "claim_ids": [
+        "specific-changes-4"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "`KIRO_API_KEY` は秘密情報として扱うのが望ましい。",
+        "en": "Treat `KIRO_API_KEY` as a secret."
+      },
+      "claim_ids": [
+        "security-considerations-2",
+        "security-considerations-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e9",
+      "quote": "graduates the terminal UI from experimental to the default experience"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "Kiro CLI now runs natively on Windows 11"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "Use `--trust-all-tools` or `--trust-tools` to grant tool permissions upfront. API key authentication is available for Pro, Pro+, and Power subscribers"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "Switch back to the classic interface anytime with `--classic` or `kiro-cli settings chat.ui \"classic\"`"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "Patch 2.0.1 (2026-04-16, UTC)"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "`--trust-all-tools` being ignored in non-interactive mode"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro CLI が Windows 11 でネイティブに動作するようになった。macOS や Linux と同じエージェント型のコーディング体験が使え、ターミナル UI、ヘッドレスモード、カスタムエージェント、MCP サーバーも含まれる。インストールは PowerShell から行い、バックグラウンドで自動更新される。",
+          "en": "Kiro CLI now runs natively on Windows 11. Windows users get the same agentic coding experience as on macOS and Linux, including the terminal UI, headless mode, custom agents and MCP servers. Installation is from PowerShell, and background auto-updates keep it current."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ヘッドレスモードが追加され、ブラウザのない環境でも CI/CD パイプラインや自動化スクリプトから Kiro CLI を非対話で実行できる。`KIRO_API_KEY` 環境変数で API キー認証を行い、`--no-interactive` でプロンプトを渡すと、Kiro が最後まで実行する。ツールの権限は `--trust-all-tools` または `--trust-tools` で事前に付与できる。API キー認証は Pro、Pro+、Power の契約者が使え、企業の管理者はガバナンス設定で API キーの生成を制御できる。",
+          "en": "Headless mode is added. It runs Kiro CLI non-interactively in CI/CD pipelines, automation scripts and environments without a browser. You authenticate with an API key in the `KIRO_API_KEY` environment variable, pass a prompt with `--no-interactive`, and Kiro executes it end-to-end. Tool permissions can be granted upfront with `--trust-all-tools` or `--trust-tools`. API key authentication is available for Pro, Pro+ and Power subscribers, and enterprise admins can control API key generation through governance settings."
+        },
+        "evidence_refs": [
+          "e15"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ターミナル UI が実験的な状態から既定のチャットインターフェースになった。シンタックスハイライト付き Markdown、対話オーバーレイパネル、ツールの進捗表示、キーボードショートカットが使える。サブエージェントの動きは crew monitor(`Ctrl+G`)で追え、`/theme`、`/copy`、`/transcript`、`/guide`、`/spawn` が使える。",
+          "en": "The terminal UI graduates from experimental to the default chat interface. It offers syntax-highlighted markdown, interactive overlay panels, visual tool progress and keyboard shortcuts. The crew monitor (`Ctrl+G`) tracks subagent activity, and `/theme`, `/copy`, `/transcript`, `/guide` and `/spawn` are available."
+        },
+        "evidence_refs": [
+          "e9",
+          "e18"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サブエージェントがタスクの依存関係に対応した。たとえばコードベースの分析、モジュールのリファクタリング、テストの実行を順に行い、各ステップは前のステップの完了を待ち、独立したステップは並列に動く。",
+          "en": "Subagents now support task dependencies. For example, analyze a codebase, then refactor modules, then run tests, with each step waiting for the previous one while independent steps run in parallel."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.0.1 は、非対話モードで `--trust-all-tools` が無視される問題を修正した。",
+          "en": "Patch 2.0.1 fixes `--trust-all-tools` being ignored in non-interactive mode."
+        },
+        "evidence_refs": [
+          "e21"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "ヘッドレスモードは CI/CD の自動化向けで、AWS 上のパイプラインに Kiro CLI を組み込む場合にも関係しうる。この関連はエントリが述べているものではなく、推論である。",
+          "en": "Headless mode targets CI/CD automation, so it may also matter when Kiro CLI is added to pipelines hosted on AWS. The entry itself does not state this link, so it is an inference."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "basis": "Basis: e15 (headless mode for CI/CD pipelines, API key authentication, no browser needed). Premises: a team builds or deploys on AWS with a CI/CD service. Reasoning: a non-interactive mode with API key authentication fits automated build environments in general. Scope: automation that invokes Kiro CLI. Unverified: behavior in any specific AWS service, network and credential constraints.",
+        "basis_i18n": {
+          "ja": "根拠: e15(CI/CD パイプライン向けのヘッドレスモード、API キー認証、ブラウザ不要)。前提: チームが AWS 上で CI/CD サービスを使ってビルドやデプロイを行っていること。推論: API キー認証を使う非対話モードは、一般に自動化されたビルド環境に合う。適用範囲: Kiro CLI を呼び出す自動化。未検証: 個別の AWS サービスでの動作、ネットワークや認証情報の制約。",
+          "en": "Basis: e15 (headless mode for CI/CD pipelines, API key authentication, no browser needed). Premises: a team builds or deploys on AWS with a CI/CD service. Reasoning: a non-interactive mode with API key authentication fits automated build environments in general. Scope: automation that invokes Kiro CLI. Unverified: behavior in any specific AWS service, network and credential constraints."
+        },
+        "classification": "CONTEXTUAL_IMPACT",
+        "perspectives": [
+          "CI_CD",
+          "OPS_AUTOMATION",
+          "SECURITY"
+        ],
+        "contextual": {
+          "reasoning": {
+            "ja": "エントリはヘッドレスモードを CI/CD パイプラインや自動化スクリプト向けと述べており、AWS のサービスは挙げていない。CI/CD の環境が AWS 上にある場合に、同じ考え方を当てはめられる。",
+            "en": "The entry describes headless mode for CI/CD pipelines and automation scripts and names no AWS service. If the CI/CD environment is hosted on AWS, the same reasoning can be applied."
+          },
+          "assumed_aws_context": {
+            "ja": "AWS 上でホストされた CI/CD サービスのビルドやジョブから、Kiro CLI を非対話で呼び出す想定。",
+            "en": "A build or job on a CI/CD service hosted on AWS invokes Kiro CLI non-interactively."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "API キー認証が使える契約(Pro、Pro+、Power)であること。",
+              "en": "The subscription allows API key authentication (Pro, Pro+ or Power)."
+            },
+            {
+              "ja": "CI/CD の環境で環境変数を安全に渡せること。",
+              "en": "The CI/CD environment can pass an environment variable safely."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "個別の AWS サービスでの動作は未確認である。",
+              "en": "Behavior in any specific AWS service is unconfirmed."
+            },
+            {
+              "ja": "必要なネットワーク接続や権限は、エントリには書かれていない。",
+              "en": "Required network access and permissions are not stated in the entry."
+            }
+          ]
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "CI/CD パイプラインのジョブで、プロンプトを渡して Kiro CLI を非対話で実行し、コードの変更や確認を自動化する使い方が考えられる。",
+          "en": "A pipeline job could pass a prompt to Kiro CLI non-interactively to automate code changes or checks."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "basis": "Basis: e15 (headless mode for CI/CD pipelines and automation scripts, with a prompt passed through --no-interactive). Premises: the job has an API key and the permissions it needs. Reasoning: a non-interactive end-to-end run suits unattended jobs. Scope: automation for subscribers who can use API keys. Unverified: result quality and failure handling in unattended runs.",
+        "basis_i18n": {
+          "ja": "根拠: e15(CI/CD パイプラインと自動化スクリプト向けのヘッドレスモード。`--no-interactive` でプロンプトを渡す)。前提: ジョブが API キーと必要な権限を持つこと。推論: 最後まで非対話で実行できるため、無人のジョブに向く。適用範囲: API キーを使える契約者の自動化。未検証: 無人実行での結果の質と失敗時の扱い。",
+          "en": "Basis: e15 (headless mode for CI/CD pipelines and automation scripts, with a prompt passed through --no-interactive). Premises: the job has an API key and the permissions it needs. Reasoning: a non-interactive end-to-end run suits unattended jobs. Scope: automation for subscribers who can use API keys. Unverified: result quality and failure handling in unattended runs."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] ヘッドレスで実行するには、`KIRO_API_KEY` 環境変数に API キーを設定し、`--no-interactive` でプロンプトを渡す。",
+          "en": "[Official] To run headless, set the API key in the `KIRO_API_KEY` environment variable and pass a prompt with `--no-interactive`."
+        },
+        "evidence_refs": [
+          "e15"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] ツールの権限を事前に付与するには、`--trust-all-tools` または `--trust-tools` を使う。",
+          "en": "[Official] To grant tool permissions upfront, use `--trust-all-tools` or `--trust-tools`."
+        },
+        "evidence_refs": [
+          "e15"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "[条件付き] 権限を事前に付与する場合は、`--trust-all-tools` よりも `--trust-tools` で必要なツールだけに絞るほうが、信頼する範囲が狭くなる。`--trust-tools` に渡す値の書き方はエントリに書かれておらず、方法は未確認である。",
+          "en": "[Conditional] When granting permissions upfront, `--trust-tools` limits trust to the tools you need and is narrower than `--trust-all-tools`. The entry does not show how to write the value for `--trust-tools`, so the method is unconfirmed."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "basis": "Basis: e15 (two ways to grant tool permissions upfront, one of them named trust-all). Premises: the job needs only some tools. Reasoning: naming tools trusts fewer tools than trusting all of them. Scope: headless runs. Unverified: the syntax of the --trust-tools value and any default limits.",
+        "basis_i18n": {
+          "ja": "根拠: e15(権限を事前に付与する 2 つの方法。一方は名前が trust-all)。前提: ジョブが一部のツールだけを必要とすること。推論: ツールを指定すれば、すべてを信頼するより信頼する範囲が狭い。適用範囲: ヘッドレスでの実行。未検証: `--trust-tools` の値の書式と既定の制限。",
+          "en": "Basis: e15 (two ways to grant tool permissions upfront, one of them named trust-all). Premises: the job needs only some tools. Reasoning: naming tools trusts fewer tools than trusting all of them. Scope: headless runs. Unverified: the syntax of the --trust-tools value and any default limits."
+        }
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "[条件付き] ヘッドレスで `--trust-all-tools` に頼る実行は、非対話モードで無視される問題を修正したパッチ 2.0.1 以降を使う。",
+          "en": "[Conditional] If headless runs rely on `--trust-all-tools`, use patch 2.0.1 or later, which fixes it being ignored in non-interactive mode."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "basis": "Basis: e21 (the fix for --trust-all-tools being ignored in non-interactive mode, released in 2.0.1). Premises: the run is non-interactive and relies on the flag. Reasoning: a run on an earlier build may not apply the flag. Scope: non-interactive runs before 2.0.1. Unverified: whether 2.0.0 shows the problem in every setup.",
+        "basis_i18n": {
+          "ja": "根拠: e21(2.0.1 で修正された、非対話モードで `--trust-all-tools` が無視される問題)。前提: 実行が非対話で、このフラグに頼っていること。推論: それ以前のビルドではフラグが適用されない可能性がある。適用範囲: 2.0.1 より前の非対話の実行。未検証: 2.0.0 がすべての環境でこの問題を示すかどうか。",
+          "en": "Basis: e21 (the fix for --trust-all-tools being ignored in non-interactive mode, released in 2.0.1). Premises: the run is non-interactive and relies on the flag. Reasoning: a run on an earlier build may not apply the flag. Scope: non-interactive runs before 2.0.1. Unverified: whether 2.0.0 shows the problem in every setup."
+        }
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] 従来のインターフェースに戻すには、`--classic` を使うか、`kiro-cli settings chat.ui \"classic\"` で設定する。",
+          "en": "[Official] To go back to the classic interface, use `--classic` or set it with `kiro-cli settings chat.ui \"classic\"`."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[方法未確認] Windows での具体的なインストールコマンドは、エントリに書かれていない。リンク先のインストールドキュメントで確認する必要がある。",
+          "en": "[Method unconfirmed] The entry does not give the install command for Windows. It has to be checked in the linked installation documentation."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ヘッドレスモードの API キー認証は、Pro、Pro+、Power の契約者が使える。",
+          "en": "API key authentication for headless mode is available for Pro, Pro+ and Power subscribers."
+        },
+        "evidence_refs": [
+          "e15"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Windows 版の対象は Windows 11 である。",
+          "en": "The Windows support covers Windows 11."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "パッチ 2.0.1(2026-04-16)の修正は、そのパッチ以降に適用される。",
+          "en": "The patch 2.0.1 fix (2026-04-16) applies from that patch onward."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "Windows 11 以外の Windows バージョンでの動作は、エントリに書かれていない。",
+          "en": "The entry does not state behavior on Windows versions other than Windows 11."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ターミナル UI が既定になったため、従来のインターフェースを使い続けたい場合は、`--classic` を指定するか `chat.ui` を `classic` に設定する必要がある。",
+          "en": "Because the terminal UI is now the default, users who want to keep the classic interface need to pass `--classic` or set `chat.ui` to `classic`."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "企業の管理者は、ガバナンス設定で API キーの生成を制御できる。",
+          "en": "Enterprise admins can control API key generation through governance settings."
+        },
+        "evidence_refs": [
+          "e15"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "`KIRO_API_KEY` は認証情報にあたるため、CI/CD では平文のログや設定ファイルに残さず、CI の秘密情報の保管機能で渡すのが望ましい。",
+          "en": "Because `KIRO_API_KEY` is a credential, it is advisable to pass it through the secret storage of your CI/CD system and keep it out of plain logs and config files."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "basis": "Basis: e15 (authentication with an API key in an environment variable). Premises: the pipeline logs output and stores configuration in a repository. Reasoning: a credential in an environment variable can leak through logs or committed files if handled carelessly. Scope: CI/CD headless runs. Unverified: whether Kiro CLI masks the key in its output.",
+        "basis_i18n": {
+          "ja": "根拠: e15(環境変数の API キーによる認証)。前提: パイプラインが出力をログに残し、設定をリポジトリに保存すること。推論: 環境変数の認証情報は、扱いが雑だとログやコミットされたファイルから漏れうる。適用範囲: CI/CD でのヘッドレス実行。未検証: Kiro CLI が出力中のキーを隠すかどうか。",
+          "en": "Basis: e15 (authentication with an API key in an environment variable). Premises: the pipeline logs output and stores configuration in a repository. Reasoning: a credential in an environment variable can leak through logs or committed files if handled carelessly. Scope: CI/CD headless runs. Unverified: whether Kiro CLI masks the key in its output."
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "エントリの冒頭は、サブエージェント、フック、MCP 設定に関する新機能に触れているが、本文にはサブエージェントのタスク依存関係以外の詳細がない。",
+          "en": "The entry opening mentions new capabilities for subagents, hooks and MCP configuration, but the body gives details only for subagent task dependencies."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報(製品、バージョン、日付、最新パッチ、正規 URL)の見出し行で、挙動の変更ではない。",
+        "en": "Header lines with release metadata (product, version, date, latest patch, canonical link), not a behavior change."
+      }
+    },
+    {
+      "unit_ids": [
+        "u9",
+        "u12",
+        "u15"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "デモ動画へのリンク行で、変更内容を述べていない。",
+        "en": "Links to demo videos that do not describe a change by themselves."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

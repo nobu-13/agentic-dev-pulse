@@ -1,0 +1,466 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-0",
+ "input_sha256": "cf4d9fae02c2282dca06a32564e6205a362e5d68e6197dc84a681b1161f3c9ba",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f5414f0d1c27-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.0: Native Windows support, headless mode for CI/CD and the terminal UI as the default interface",
+  "ja": "Kiro CLI 2.0: Windows のネイティブ対応、CI/CD 向けヘッドレスモード、既定インターフェースとなるターミナル UI"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.0 runs natively on Windows 11, adds headless mode with `KIRO_API_KEY` for CI/CD, makes the terminal UI the default (`--classic` restores the old one) and adds subagent task dependencies. Patch 2.0.1 fixes `--trust-all-tools` in non-interactive mode.",
+  "ja": "Kiro CLI 2.0 は Windows 11 でネイティブに動作し、CI/CD 向けに `KIRO_API_KEY` を使うヘッドレスモードを追加し、ターミナル UI を既定にし(`--classic` で従来のものに戻せる)、サブエージェントのタスク依存関係に対応する。パッチ 2.0.1 は非対話モードの `--trust-all-tools` を修正する。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro CLI runs natively on Windows 11.",
+    "ja": "Kiro CLI が Windows 11 でネイティブに動作する。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Headless mode runs non-interactively with `KIRO_API_KEY` and `--no-interactive`, for Pro, Pro+ and Power subscribers.",
+    "ja": "ヘッドレスモードは `KIRO_API_KEY` と `--no-interactive` で非対話に実行でき、Pro、Pro+、Power の契約者が対象である。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The terminal UI is now the default; `--classic` restores the classic interface.",
+    "ja": "ターミナル UI が既定になり、`--classic` で従来のインターフェースに戻せる。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.0.1 fixes `--trust-all-tools` being ignored in non-interactive mode.",
+    "ja": "パッチ 2.0.1 は、非対話モードで `--trust-all-tools` が無視される問題を修正する。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "applicability-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Unattended runs with `--trust-all-tools` and an API key may need narrower trust and careful key handling.",
+    "ja": "`--trust-all-tools` と API キーを使う無人の実行では、より狭い信頼範囲とキーの慎重な取り扱いが必要かもしれない。"
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The entry does not describe the hooks and MCP configuration changes its overview mentions.",
+    "ja": "エントリは、概要で触れているフックと MCP 設定の変更を説明していない。"
+   },
+   "claim_ids": [
+    "unknowns-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "Kiro CLI now runs natively on Windows 11"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Use `--trust-all-tools` or `--trust-tools` to grant tool permissions upfront. API key authentication is available for Pro, Pro+, and Power subscribers"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "graduates the terminal UI from experimental to the default experience"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "The terminal UI is now the default chat interface"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Patch 2.0.1"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Fixed `--trust-all-tools` being ignored in non-interactive mode"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro CLI runs natively on Windows 11, installs from PowerShell and updates itself in the background; the terminal UI, headless mode, custom agents and MCP servers are included.",
+     "ja": "Kiro CLI が Windows 11 でネイティブに動作し、PowerShell からインストールでき、バックグラウンドで自動更新される。ターミナル UI、ヘッドレスモード、カスタムエージェント、MCP サーバーも利用できる。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Headless mode runs Kiro CLI non-interactively for CI/CD pipelines and automation: authenticate with an API key in the `KIRO_API_KEY` environment variable, pass a prompt with `--no-interactive`, and grant tool permissions upfront with `--trust-all-tools` or `--trust-tools`.",
+     "ja": "ヘッドレスモードにより、CI/CD パイプラインや自動化で Kiro CLI を非対話で実行できる。環境変数 `KIRO_API_KEY` の API キーで認証し、`--no-interactive` でプロンプトを渡し、`--trust-all-tools` または `--trust-tools` でツール権限を事前に付与する。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The terminal UI is now the default chat interface instead of experimental; the entry lists a crew monitor on `Ctrl+G`, `/theme`, `/copy`, `/transcript`, `/guide` and `/spawn`.",
+     "ja": "ターミナル UI は実験的な位置づけから既定のチャットインターフェースになった。エントリには、`Ctrl+G` のクルーモニター、`/theme`、`/copy`、`/transcript`、`/guide`、`/spawn` が挙げられている。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Subagents now support task dependencies, so a step can wait for the previous one while independent steps run in parallel.",
+     "ja": "サブエージェントがタスクの依存関係に対応し、あるステップが前のステップの完了を待つ一方、独立したステップは並列に実行できる。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.0.1 fixes `--trust-all-tools` being ignored in non-interactive mode.",
+     "ja": "パッチ 2.0.1 は、非対話モードで `--trust-all-tools` が無視される問題を修正する。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Headless mode may let CI/CD pipelines hosted by AWS services call Kiro CLI non-interactively, but the entry names no AWS service.",
+     "ja": "ヘッドレスモードにより、AWS のサービス上で動く CI/CD パイプラインから Kiro CLI を非対話で呼び出せる可能性があるが、エントリは AWS のサービスを挙げていない。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "Basis: e15 (CI/CD and automation use, API key from an environment variable). Premises: an AWS developer operates pipelines hosted by AWS services. Reasoning: a CLI that needs no browser and reads a key from the environment fits such pipelines. Scope: pipelines that can set environment variables and reach Kiro. Unverified: any AWS service integration, network requirements and secret storage method.",
+    "basis_i18n": {
+     "en": "Basis: e15 (CI/CD and automation use, API key from an environment variable). Premises: an AWS developer operates pipelines hosted by AWS services. Reasoning: a CLI that needs no browser and reads a key from the environment fits such pipelines. Scope: pipelines that can set environment variables and reach Kiro. Unverified: any AWS service integration, network requirements and secret storage method.",
+     "ja": "根拠: e15(CI/CD と自動化での利用、環境変数の API キー)。前提: AWS 開発者が AWS のサービス上でパイプラインを実行する。推論: ブラウザー不要で環境変数からキーを読む CLI は、そのようなパイプラインに合う。適用範囲: 環境変数を設定でき Kiro に到達できるパイプライン。未検証: AWS サービスとの統合、ネットワーク要件、シークレットの保管方法。"
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "contextual": {
+     "reasoning": {
+      "en": "Headless mode is designed for CI/CD and automation per the entry; reading the key from an environment variable is a pattern pipelines commonly support.",
+      "ja": "エントリによればヘッドレスモードは CI/CD と自動化向けに設計されており、環境変数からキーを読む方式はパイプラインで一般的に扱える。"
+     },
+     "assumed_aws_context": {
+      "en": "The pipeline is hosted by AWS services such as a managed build service.",
+      "ja": "パイプラインがマネージドなビルドサービスなどの AWS のサービス上で動作する。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "The runner can reach Kiro services and set the `KIRO_API_KEY` variable.",
+       "ja": "実行環境が Kiro のサービスに到達でき、`KIRO_API_KEY` 変数を設定できる。"
+      },
+      {
+       "en": "The account holds a Pro, Pro+ or Power subscription.",
+       "ja": "アカウントが Pro、Pro+、Power のいずれかの契約を持つ。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "Whether any specific AWS service was used with headless mode.",
+       "ja": "ヘッドレスモードで特定の AWS サービスが使われたか。"
+      },
+      {
+       "en": "How the key is stored securely in an AWS pipeline.",
+       "ja": "AWS のパイプラインでキーを安全に保管する方法。"
+      }
+     ]
+    },
+    "perspectives": [
+     "CI_CD",
+     "OPS_AUTOMATION"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Subagent task dependencies may suit a sequence such as analyzing a codebase, then refactoring modules, then running tests, as the entry's own example describes.",
+     "ja": "サブエージェントのタスク依存関係は、エントリ自身の例にあるような、コードベースの分析、モジュールのリファクタリング、テスト実行という順序の作業に向く可能性がある。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "basis": "Basis: e18 (example of dependent steps with parallel independent steps). Premises: the task can be split into ordered and independent steps. Reasoning: dependencies let ordered steps wait while others run in parallel. Scope: work that a user splits across subagents. Unverified: how dependencies are declared and any measured benefit.",
+    "basis_i18n": {
+     "en": "Basis: e18 (example of dependent steps with parallel independent steps). Premises: the task can be split into ordered and independent steps. Reasoning: dependencies let ordered steps wait while others run in parallel. Scope: work that a user splits across subagents. Unverified: how dependencies are declared and any measured benefit.",
+     "ja": "根拠: e18(依存するステップと並列の独立したステップの例)。前提: タスクを順序のあるステップと独立したステップに分けられる。推論: 依存関係により、順序のあるステップは待機し、他のステップは並列に動く。適用範囲: 利用者がサブエージェントに分担させる作業。未検証: 依存関係の宣言方法と実測の効果。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "For a headless run, set the `KIRO_API_KEY` environment variable and pass the prompt with `--no-interactive`.",
+     "ja": "ヘッドレス実行では、環境変数 `KIRO_API_KEY` を設定し、`--no-interactive` でプロンプトを渡す。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Grant tool permissions upfront with `--trust-all-tools` or `--trust-tools`, and use version 2.0.1 or later when relying on `--trust-all-tools` in non-interactive mode.",
+     "ja": "ツール権限は `--trust-all-tools` または `--trust-tools` で事前に付与し、非対話モードで `--trust-all-tools` に依存する場合は 2.0.1 以降を使う。"
+    },
+    "evidence_refs": [
+     "e15",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To return to the classic interface, use `--classic` or `kiro-cli settings chat.ui \"classic\"`.",
+     "ja": "従来のインターフェースに戻すには、`--classic` または `kiro-cli settings chat.ui \"classic\"` を使う。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "Method unconfirmed: the entry does not give the argument syntax of `--trust-tools` or how an administrator disables API key generation.",
+     "ja": "方法は未確認: エントリには、`--trust-tools` の引数の構文や、管理者が API キーの生成を制御する方法が記載されていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "API key authentication is available for Pro, Pro+ and Power subscribers, and enterprise administrators can control API key generation through governance settings.",
+     "ja": "API キー認証は Pro、Pro+、Power の契約者が利用でき、エンタープライズ管理者はガバナンス設定で API キーの生成を制御できる。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The fix for `--trust-all-tools` applies from patch 2.0.1, so version 2.0.0 is affected.",
+     "ja": "`--trust-all-tools` の修正はパッチ 2.0.1 以降に適用されるため、バージョン 2.0.0 が影響を受ける。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Windows support is stated for Windows 11 only.",
+     "ja": "Windows 対応は Windows 11 のみが記載されている。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not describe the hooks and MCP configuration capabilities that its overview mentions, so they cannot be analyzed.",
+     "ja": "エントリは、概要で触れているフックと MCP 設定の機能を説明しておらず、分析できない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The terminal UI is now the default, and the classic interface returns with `--classic` or `kiro-cli settings chat.ui \"classic\"`.",
+     "ja": "ターミナル UI が既定になり、従来のインターフェースは `--classic` または `kiro-cli settings chat.ui \"classic\"` で戻せる。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Version 2.0.0 ignored `--trust-all-tools` in non-interactive mode, so headless runs on that version may have prompted for or denied tool permissions instead of granting them.",
+     "ja": "バージョン 2.0.0 では非対話モードで `--trust-all-tools` が無視されたため、そのバージョンのヘッドレス実行では、ツール権限が付与されず、確認や拒否になっていた可能性がある。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "basis": "Basis: e21. Premises: ignoring the flag means permissions were not granted upfront. Reasoning: without upfront trust, a non-interactive run cannot ask a person. Scope: runs on 2.0.0 with --no-interactive and --trust-all-tools. Unverified: the actual outcome in 2.0.0 (prompt, denial or failure).",
+    "basis_i18n": {
+     "en": "Basis: e21. Premises: ignoring the flag means permissions were not granted upfront. Reasoning: without upfront trust, a non-interactive run cannot ask a person. Scope: runs on 2.0.0 with --no-interactive and --trust-all-tools. Unverified: the actual outcome in 2.0.0 (prompt, denial or failure).",
+     "ja": "根拠: e21。前提: フラグが無視されると、ツール権限が事前に付与されない。推論: 事前の信頼がなければ、非対話の実行では人に確認できない。適用範囲: 2.0.0 で --no-interactive と --trust-all-tools を使う実行。未検証: 2.0.0 での実際の結果(確認、拒否、失敗のいずれか)。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Enterprise administrators can control API key generation through governance settings.",
+     "ja": "エンタープライズ管理者は、ガバナンス設定で API キーの生成を制御できる。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "`--trust-all-tools` grants every tool permission upfront in an unattended run, so a narrower `--trust-tools` list may fit better where it suffices, and the API key in `KIRO_API_KEY` is a credential to keep out of logs and source files.",
+     "ja": "`--trust-all-tools` は無人の実行ですべてのツール権限を事前に付与するため、足りる場合はより狭い `--trust-tools` の指定が適している可能性があり、`KIRO_API_KEY` の API キーはログやソースファイルに含めない資格情報として扱う必要がある。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "Basis: e15 (upfront permission flags and an API key in an environment variable). Premises: the run has no person to approve actions, and the key authenticates the account. Reasoning: broader trust and a leaked key widen the impact of a mistake. Scope: headless runs. Unverified: how `--trust-tools` is scoped and what the key can access.",
+    "basis_i18n": {
+     "en": "Basis: e15 (upfront permission flags and an API key in an environment variable). Premises: the run has no person to approve actions, and the key authenticates the account. Reasoning: broader trust and a leaked key widen the impact of a mistake. Scope: headless runs. Unverified: how `--trust-tools` is scoped and what the key can access.",
+     "ja": "根拠: e15(事前の権限付与フラグと環境変数の API キー)。前提: 実行には操作を承認する人がおらず、キーはアカウントを認証する。推論: 広い信頼範囲とキーの漏えいは、誤りの影響を広げる。適用範囲: ヘッドレス実行。未検証: `--trust-tools` の範囲指定の方法と、キーでアクセスできる範囲。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not describe what changed for hooks and MCP configuration, which its overview says are part of the release.",
+     "ja": "エントリは、概要でリリースに含まれるとしているフックと MCP 設定について、何が変わったかを説明していない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, date, patch note, canonical page address); they describe the entry and are not behavior changes.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、パッチ情報、正規ページの所在)であり、動作の変更ではない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that the sections below restate in detail.",
+    "ja": "詳細を以下の各項目が述べている概要文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u12",
+    "u15"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video link lines with no text change.",
+    "ja": "変更内容を含まない動画リンク行。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

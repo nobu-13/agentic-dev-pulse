@@ -1,0 +1,586 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-1-24",
+  "input_sha256": "1742bd6c45acf52201b1f75e4875744f9910f3d976338dbac536a18cf104f4c9",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-f5414f0d1c27-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 1.24.0: Skills, custom diff tools, built-in code intelligence and compaction",
+    "ja": "Kiro CLI 1.24.0: スキル、外部差分ツール、組み込みコードインテリジェンス、会話コンパクションを追加"
+  },
+  "summary": {
+    "ja": "Kiro CLI 1.24.0 はスキル(メタデータのみ先に読み込み)、外部差分ツール、18 言語の組み込みコード理解、**/compact** と自動コンパクション、web_fetch の URL 権限、リモートでの認証改善を追加した。web_fetch ではブロックが信頼より優先され、一致しない URL は承認を求められる。",
+    "en": "Kiro CLI 1.24.0 adds skills (metadata first), external diff tools, built-in code understanding for 18 languages, **/compact** and automatic compaction, web_fetch URL permissions and improved remote authentication. For web_fetch, blocked patterns win over trusted ones and unmatched URLs prompt for approval."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "スキルが追加された。起動時はメタデータのみ読み込み、全文は必要時に読み込む。YAML フロントマターが必要。",
+        "en": "Skills are added. Only metadata loads at startup, the full content loads on demand, and YAML frontmatter is required."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "how-to-use-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "18 言語で LSP のセットアップなしにコード理解が使え、構文木パターンの検索・変換ツールが加わった。",
+        "en": "Code understanding works for 18 languages without LSP setup, and syntax-tree pattern search and rewrite tools are added."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "specific-changes-3",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "**/compact** と自動コンパクションが追加された。保持量は 2 つの設定で調整できる。",
+        "en": "**/compact** and automatic compaction are added, with two settings to adjust retention."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "how-to-use-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "web_fetch の URL 権限をきめ細かく制御できる。ブロックが信頼より優先され、一致しない URL は承認を求められる。",
+        "en": "web_fetch URL permissions are now granular. Blocked patterns win over trusted ones, and unmatched URLs prompt for approval."
+      },
+      "claim_ids": [
+        "specific-changes-6",
+        "constraints-1",
+        "security-considerations-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "リモートマシンでの認証が改善された。Builder ID と IAM Identity Center はデバイスコード認証がそのまま使える。",
+        "en": "Authentication on remote machines is improved. Device code authentication works out of the box for Builder ID and IAM Identity Center."
+      },
+      "claim_ids": [
+        "specific-changes-7",
+        "aws-developer-impact-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "**use_aws** が読み取り専用の操作を自動識別し、許可プロンプトを減らす。",
+        "en": "**use_aws** identifies readonly operations automatically and reduces permission prompts."
+      },
+      "claim_ids": [
+        "specific-changes-10",
+        "aws-developer-impact-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "外部の差分ツールを `chat.diffTool` で設定できる。",
+        "en": "External diff tools can be set with `chat.diffTool`."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "how-to-use-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "サブエージェントのシェル実行前の権限確認など、複数の不具合が修正された。",
+        "en": "Several bugs are fixed, including subagent permission prompts before shell commands."
+      },
+      "claim_ids": [
+        "specific-changes-13",
+        "security-considerations-2"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e10",
+      "quote": "full content loads on demand when the agent needs it. Skill files require YAML frontmatter with descriptive metadata"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "Set your preference with `chat.diffTool` in your settings"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "**pattern-search** and **pattern-rewrite** tools let the agent find and transform code using syntax-tree patterns"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "Out-of-the-box code understanding for 18 languages — no LSP setup required"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "Compaction also triggers automatically when your context window overflows. Configure retention with **compaction.excludeMessages**"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "Blocked patterns take precedence over trusted ones. URLs not matching trusted patterns will prompt for approval"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "For Builder ID and IAM Identity Center, device code authentication works out of the box"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "Indexes are now saved between sessions for nearly instant subsequent loads"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "now includes both local and global file-based prompts"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "**Enhanced AWS tool** - The **use_aws** tool now identifies readonly operations automatically"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "Refined for improved accuracy"
+    },
+    {
+      "ref_id": "e28",
+      "quote": "Add a **keyboardShortcut** to your agent configuration to quickly switch between agents"
+    },
+    {
+      "ref_id": "e30",
+      "quote": "Subagents now correctly prompt for permission before running shell commands"
+    },
+    {
+      "ref_id": "e31",
+      "quote": "**/tools untrust** now works correctly after **/tools trust-all**"
+    },
+    {
+      "ref_id": "e32",
+      "quote": "now support tilde expansion"
+    },
+    {
+      "ref_id": "e33",
+      "quote": "Fixed a crash in the grep tool when searching files containing multi-byte Unicode characters"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "スキルが新しいリソースタイプとして追加された。大規模なドキュメント群向けで、起動時に読み込むのは名前と説明のメタデータのみで、全文はエージェントが必要とした時に読み込む。スキルファイルには説明的なメタデータを持つ YAML フロントマターが必要。",
+          "en": "Skills are added as a new resource type for large documentation sets. Only the metadata (name and description) loads at startup, and the full content loads on demand when the agent needs it. Skill files require YAML frontmatter with descriptive metadata."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "外部の差分ツール(delta、difftastic、VS Code など)を組み込みのインライン差分の代わりに設定できる。設定は `chat.diffTool` で行う。",
+          "en": "External diff tools such as delta, difftastic or VS Code can be configured instead of the built-in inline diff, using `chat.diffTool` in the settings."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "新しい **pattern-search** と **pattern-rewrite** のツールで、エージェントは正規表現ではなく構文木パターンでコードを検索・変換できる。",
+          "en": "New **pattern-search** and **pattern-rewrite** tools let the agent find and transform code with syntax-tree patterns instead of text regex."
+        },
+        "evidence_refs": [
+          "e14"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "18 言語について、LSP のセットアップなしで使える組み込みのコード理解が追加された。**/code overview** コマンドでワークスペースの概要を示し、**--silent** で出力を抑えられる。",
+          "en": "Built-in code understanding for 18 languages is added and needs no LSP setup. The **/code overview** command summarizes a workspace, and **--silent** gives cleaner output."
+        },
+        "evidence_refs": [
+          "e16"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**/compact** コマンドで会話履歴を要約してコンテキストを空けられる。コンテキストウィンドウが溢れると自動でもコンパクションが働く。保持量は **compaction.excludeMessages**(保持する最小のメッセージペア数)と **compaction.excludeContextWindowPercent**(保持する最小の割合)で設定する。",
+          "en": "The **/compact** command summarizes conversation history to free up context. Compaction also triggers automatically when the context window overflows. Retention is set with **compaction.excludeMessages** (minimum message pairs to keep) and **compaction.excludeContextWindowPercent** (minimum percentage to retain)."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "web_fetch ツールで、エージェント設定の正規表現により、自動許可する信頼済みドメインとブロックするサイトを指定できる。",
+          "en": "For the web_fetch tool, agent configuration can use regex patterns to auto-allow trusted domains and block specific sites."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "SSH、SSM、コンテナなどのリモート環境で Kiro CLI を動かすとき、Google または GitHub でのサインインがポートフォワーディングで使える。Builder ID と IAM Identity Center ではデバイスコード認証がそのまま使える。",
+          "en": "On remote machines (SSH, SSM or containers), sign-in with Google or GitHub now works with port forwarding. For Builder ID and IAM Identity Center, device code authentication works out of the box."
+        },
+        "evidence_refs": [
+          "e22"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ナレッジベースのインデックスがセッション間で保存され、2 回目以降の読み込みがほぼ即時になる。内容は必要に応じて読み込まれ、起動時間が短くなる。",
+          "en": "Knowledge base indexes are saved between sessions, so later loads are nearly instant. Content loads on demand, which shortens startup."
+        },
+        "evidence_refs": [
+          "e24"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**@prompts** のタブ補完にローカルとグローバルの両方のファイルベースのプロンプトが含まれるようになった。",
+          "en": "Tab completion for **@prompts** now includes both local and global file-based prompts."
+        },
+        "evidence_refs": [
+          "e25"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**use_aws** ツールが読み取り専用の操作を自動で識別し、**describe-**\\* や **list-**\\* のような安全なコマンドの許可プロンプトを減らす。",
+          "en": "The **use_aws** tool now identifies readonly operations automatically, which reduces permission prompts for safe commands such as **describe-**\\* and **list-**\\*."
+        },
+        "evidence_refs": [
+          "e26"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コンテキスト使用量の表示の精度が改善された。",
+          "en": "The context usage indicator is refined for better accuracy."
+        },
+        "evidence_refs": [
+          "e27"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エージェント設定に **keyboardShortcut** を追加すると、ショートカットでエージェントを切り替えられ、もう一度押すと戻る。切り替え時の **welcomeMessage** は任意。",
+          "en": "A **keyboardShortcut** in the agent configuration switches agents with a key press, and pressing it again toggles back. An optional **welcomeMessage** shows on switching."
+        },
+        "evidence_refs": [
+          "e28"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: サブエージェントがシェルコマンド実行前に権限を確認するようになった。**/tools untrust** が **/tools trust-all** の後でも正しく動く。**/chat save** と **/chat load** がチルダ展開に対応した。grep ツールが複数バイトの Unicode 文字を含むファイルの検索でクラッシュする問題が修正された。",
+          "en": "Fixes: subagents now prompt for permission before running shell commands, **/tools untrust** works after **/tools trust-all**, **/chat save** and **/chat load** support tilde expansion, and a grep tool crash on files with multi-byte Unicode characters is fixed."
+        },
+        "evidence_refs": [
+          "e30",
+          "e31",
+          "e32",
+          "e33"
+        ]
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "**use_aws** ツールは読み取り専用の AWS 操作を自動で識別し、**describe-**\\* や **list-**\\* などの安全なコマンドの許可プロンプトを減らす。",
+          "en": "The AWS tool (**use_aws**) now identifies readonly operations automatically and reduces permission prompts for safe commands such as **describe-**\\* and **list-**\\*."
+        },
+        "evidence_refs": [
+          "e26"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE",
+          "SECURITY"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "リモートマシンでは、Builder ID と IAM Identity Center のデバイスコード認証がそのまま使え、URL とコードをローカルのブラウザに入力すればよい。",
+          "en": "On remote machines, device code authentication for Builder ID and IAM Identity Center works out of the box. You enter the URL and code in your local browser."
+        },
+        "evidence_refs": [
+          "e22"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "社内の運用手順書や大きなリファレンスをスキルとして置き、起動時のコンテキスト消費を抑えつつ、必要な時だけ全文を読ませる使い方が考えられる。",
+          "en": "A team could keep large runbooks or reference documents as skills so that startup context stays small and the full text is read only when needed."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "basis": "Basis: e10 (skills for large documentation sets, metadata at startup, full content on demand). Premises: the team has large documents that are not always needed. Reasoning: loading metadata only keeps startup context small. Scope: large documentation sets. Unverified: how reliably the agent picks the right skill from the description.",
+        "basis_i18n": {
+          "ja": "根拠: e10(大規模ドキュメント向けのスキル。起動時はメタデータのみ、全文は必要時)。前提: 常には必要としない大きな文書があること。推論: メタデータだけを読み込めば起動時のコンテキストを小さく保てる。適用範囲: 大規模なドキュメント群。未検証: 説明からエージェントが適切なスキルをどの程度確実に選べるか。",
+          "en": "Basis: e10 (skills for large documentation sets, metadata at startup, full content on demand). Premises: the team has large documents that are not always needed. Reasoning: loading metadata only keeps startup context small. Scope: large documentation sets. Unverified: how reliably the agent picks the right skill from the description."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] スキルファイルには YAML フロントマターを付け、エージェントがいつ全文を読み込むべきか分かるよう、具体的な説明を書く。",
+          "en": "[Official] Give skill files YAML frontmatter and write specific descriptions so that the agent knows when to load the full content."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] 外部の差分ツールを使うには、設定で `chat.diffTool` を指定する。",
+          "en": "[Official] To use an external diff tool, set `chat.diffTool` in your settings."
+        },
+        "evidence_refs": [
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] コンテキストの上限に近づいたら **/compact** を使う。保持量は **compaction.excludeMessages** と **compaction.excludeContextWindowPercent** で調整する。",
+          "en": "[Official] When you approach the context limit, use **/compact**. Adjust retention with **compaction.excludeMessages** and **compaction.excludeContextWindowPercent**."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] web_fetch の URL を制御するには、エージェント設定に正規表現で信頼するパターンとブロックするパターンを書く。",
+          "en": "[Official] To control web_fetch URLs, write regex patterns for trusted and blocked sites in the agent configuration."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[方法未確認] URL パターンを書く設定項目の名前は、このエントリには書かれていない。リンク先のリファレンスで確認する必要がある。",
+          "en": "[Method unconfirmed] The entry does not name the configuration field for the URL patterns. It has to be checked in the linked reference."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "[公式] エージェントの切り替えショートカットを使うには、エージェント設定に **keyboardShortcut** を追加する。",
+          "en": "[Official] To use an agent switching shortcut, add **keyboardShortcut** to the agent configuration."
+        },
+        "evidence_refs": [
+          "e28"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "スキルは、起動時にはメタデータだけを読み込み、全文はエージェントが必要としたときにのみ読み込む。",
+          "en": "Skills load only their metadata at startup. The full content loads only when the agent needs it."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "リモート認証の改善は、SSH、SSM、コンテナなどのリモートマシンで Kiro CLI を実行する場合に関係する。",
+          "en": "The remote authentication improvement concerns running Kiro CLI on remote machines, whether over SSH, SSM or in containers."
+        },
+        "evidence_refs": [
+          "e22"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コンパクションは、コンテキストウィンドウが溢れたときに自動でも働く。",
+          "en": "Compaction also triggers automatically when the context window overflows."
+        },
+        "evidence_refs": [
+          "e18"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "web_fetch の URL 設定では、ブロックのパターンが信頼のパターンより優先される。信頼パターンに一致しない URL は承認を求められる。",
+          "en": "In the web_fetch URL settings, blocked patterns take precedence over trusted ones. URLs that do not match a trusted pattern prompt for approval."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組み込みのコード理解が LSP のセットアップなしで使えるのは、Bash、C、C++、C#、Elixir、Go、Java、JavaScript、Kotlin、Lua、PHP、Python、Ruby、Rust、Scala、Swift、TSX、TypeScript の 18 言語である。",
+          "en": "Built-in code understanding without LSP setup covers 18 languages: Bash, C, C++, C#, Elixir, Go, Java, JavaScript, Kotlin, Lua, PHP, Python, Ruby, Rust, Scala, Swift, TSX and TypeScript."
+        },
+        "evidence_refs": [
+          "e16"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "既存の設定や既存のスキル・コンパクション設定の移行に関する記述は、このエントリにはない。",
+          "en": "The entry has no statement about migrating existing settings, skills or compaction behavior."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "web_fetch の URL 許可・ブロック設定は、エージェントがアクセスできる URL を制御する手段になる。一致しない URL は承認を求められる。",
+          "en": "The web_fetch URL allow and block settings give a way to control which URLs agents can reach. URLs that do not match a trusted pattern prompt for approval."
+        },
+        "evidence_refs": [
+          "e20"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正により、サブエージェントはシェルコマンドを実行する前に権限を確認する。",
+          "en": "A fix makes subagents prompt for permission before running shell commands."
+        },
+        "evidence_refs": [
+          "e30"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "**use_aws** が読み取り専用と判断する操作の範囲は、例の **describe-**\\* と **list-**\\* 以外はエントリに書かれていない。",
+          "en": "The entry does not say which operations **use_aws** treats as readonly beyond the examples **describe-**\\* and **list-**\\*."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "カスタム差分ツールやキーボードショートカットの対応環境や制限は、エントリに書かれていない。",
+          "en": "The entry does not state platform support or limits for custom diff tools and keyboard shortcuts."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報(製品、バージョン、日付、正規 URL)の見出し行で、挙動の変更ではない。",
+        "en": "Header lines with release metadata (product, version, date, canonical link), not a behavior change."
+      }
+    },
+    {
+      "unit_ids": [
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "後続の各節の内容を列挙した導入文で、各変更は節ごとに分析している。",
+        "en": "An overview line that lists the sections below; each change is analyzed under its own section."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

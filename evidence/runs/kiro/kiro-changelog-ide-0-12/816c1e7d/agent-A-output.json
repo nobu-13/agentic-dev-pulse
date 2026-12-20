@@ -1,0 +1,513 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-12",
+ "input_sha256": "bdcd75ad959e8679f9ea62063375636806018fe233931a7ea70e3f31ac42c9ff",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-56e4cdca50ed-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.12: Parallel task execution, Quick Plan without approval gates, requirements analysis and granular shell deny rules",
+  "ja": "Kiro IDE 0.12: タスクの並列実行、承認ゲートなしの Quick Plan、要件の分析、シェルコマンドの細かな拒否ルール"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.12 runs independent spec tasks concurrently (the entry says up to 4x faster for specs with 4+ independent tasks), adds Quick Plan, which generates requirements, design and tasks in one pass without approval gates between phases, and adds an Analyze Requirements pass. Patches add adaptive thinking controls, bulk MCP toggles, narrower trust suggestions for chained commands, pre-registered OAuth client settings for MCP servers, and Always deny rules with a trust pattern picker. Supervised mode approval and checkpoint restore fixes landed in patch 0.12.200.",
+  "ja": "Kiro IDE 0.12 では、独立した spec タスクが並列に実行される(エントリによれば、独立したタスクが 4 件以上の spec で最大 4 倍速くなる)。要件、設計、タスクをフェーズ間の承認ゲートなしで一括生成する Quick Plan と、要件を分析する Analyze Requirements も加わった。パッチでは、適応型の思考制御、MCP の一括切り替え、連結コマンドに対するより狭い信頼候補、MCP サーバー向けの事前登録 OAuth クライアント設定、信頼パターンピッカー付きの Always deny ルールが追加された。監督モードの承認とチェックポイント復元の修正はパッチ 0.12.200 に含まれる。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "groups independent tasks into parallel waves, each running in its own isolated context. For specs with 4+ independent tasks, this can cut execution time by up to 4x"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Kiro generates requirements, design, and tasks in a single pass without approval gates between phases"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "catches logical inconsistencies, ambiguities, conflicting constraints, and gaps in your requirements"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Renamed the `Update tasks` button in `tasks.md` to `Sync Files`"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Fixed missing per-turn approval snackbar in supervised mode"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Opening an untrusted workspace no longer disables MCP across all your other workspaces"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "A new effort dropdown next to the model selector lets you choose a level"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "`Enable All` re-enables disabled servers and activates all tools. `Disable All` deactivates everything."
+  },
+  {
+   "ref_id": "e41",
+   "quote": "suggests a trust pattern scoped to the specific command that triggered the ask, instead of the whole chain"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "sends `Ctrl+C` after 5 seconds to recover"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "Switching the model mid-conversation no longer changes your global default"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "You can now set a pre-registered `oauth.clientId` and `oauth.redirectUri` in your MCP server config"
+  },
+  {
+   "ref_id": "e60",
+   "quote": "opens the same trust pattern picker as `Always allow`, letting you choose Full, Partial, or Base scope"
+  },
+  {
+   "ref_id": "e68",
+   "quote": "Fixed supervised mode not prompting for approval before edits and renames applied changes"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "Fixed checkpoint restore not reverting edits and renames"
+  },
+  {
+   "ref_id": "e74",
+   "quote": "now show format validation errors and warnings directly in the editor"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Run all Tasks now runs independent tasks concurrently. Kiro analyzes the task list for dependencies and groups independent tasks into parallel waves, each in its own isolated context. For specs with 4+ independent tasks, the entry says this can cut execution time by up to 4x.",
+     "ja": "Run all Tasks は独立したタスクを並列に実行するようになった。Kiro はタスクリストの依存関係を分析し、独立したタスクを並列のウェーブにまとめ、それぞれを独立したコンテキストで実行する。独立したタスクが 4 件以上の spec では、エントリによれば実行時間を最大 4 倍短縮できる。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Quick Plan is a new Spec session mode in which Kiro generates requirements, design and tasks in a single pass without approval gates between phases. It asks clarifying questions up front and lands you on the task list.",
+     "ja": "Quick Plan は新しい Spec セッションモードで、Kiro が要件、設計、タスクをフェーズ間の承認ゲートなしで一括生成する。最初に確認の質問をし、完了するとタスクリストに移る。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Analyze Requirements is a deep analysis pass that catches logical inconsistencies, ambiguities, conflicting constraints and gaps in requirements before design. Results appear in chat as clarifying questions.",
+     "ja": "Analyze Requirements は、設計に進む前に、要件の論理的な矛盾、曖昧さ、制約の衝突、抜けを見つける詳細な分析である。結果は確認の質問としてチャットに表示される。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.12.292 adds an effort dropdown next to the model selector for adaptive thinking, new bulk Enable All and Disable All buttons in the MCP Servers panel, and automatic Ctrl+C after 5 seconds when the terminal is stuck at a shell quote continuation prompt.",
+     "ja": "パッチ 0.12.292 では、適応型の思考のための effort ドロップダウンがモデルセレクターの横に加わり、MCP Servers パネルに Enable All と Disable All の一括ボタンが追加され、端末がシェルの引用符の継続プロンプトで止まった場合に 5 秒後に自動で Ctrl+C が送られる。"
+    },
+    "evidence_refs": [
+     "e37",
+     "e39",
+     "e44"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.12.263 lets you set a pre-registered oauth.clientId and oauth.redirectUri in the MCP server config, for OAuth-protected servers that do not support Dynamic Client Registration.",
+     "ja": "パッチ 0.12.263 では、Dynamic Client Registration に対応しない OAuth 保護のサーバー向けに、事前登録した oauth.clientId と oauth.redirectUri を MCP サーバーの設定に指定できる。"
+    },
+    "evidence_refs": [
+     "e55"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Spec documents now show format validation errors and warnings in the editor, with a Fix with Kiro quick action (patch 0.12.184).",
+     "ja": "spec 文書の形式の検証エラーと警告がエディターに表示され、Fix with Kiro のクイックアクションで修復できる(パッチ 0.12.184)。"
+    },
+    "evidence_refs": [
+     "e74"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Patch 0.12.333: opening an untrusted workspace no longer disables MCP across all your other workspaces.",
+     "ja": "パッチ 0.12.333: 信頼されていないワークスペースを開いても、他のすべてのワークスペースで MCP が無効にならなくなった。"
+    },
+    "evidence_refs": [
+     "e28"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service. OAuth-protected servers it names (Slack, GitHub, Figma) are not AWS services, so no AWS link is supported.",
+     "ja": "エントリは AWS のサービスに触れていない。名前が挙がる OAuth 保護のサーバー(Slack、GitHub、Figma)も AWS のサービスではなく、AWS との関連は裏付けられない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Parallel task execution and Quick Plan suit specs whose tasks are independent or whose scope is already known. Whether the speed-up applies to a given spec depends on its dependencies, which the entry does not quantify beyond the 4+ task case.",
+     "ja": "並列タスク実行と Quick Plan は、タスクが互いに独立している spec や、範囲がすでに分かっている場合に向く。高速化が個々の spec に当てはまるかは依存関係に左右され、エントリは 4 件以上の独立したタスクの場合を超えて定量化していない。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ],
+    "basis": "Basis: the parallel execution and Quick Plan lines. Premises: the task list has independent tasks, or the scope is known. Reasoning: concurrency and fewer phases help only when work can be split or is understood. Scope: spec workflows. Unverified: real speed-up on a given project.",
+    "basis_i18n": {
+     "en": "Basis: the parallel execution and Quick Plan lines. Premises: the task list has independent tasks, or the scope is known. Reasoning: concurrency and fewer phases help only when work can be split or is understood. Scope: spec workflows. Unverified: real speed-up on a given project.",
+     "ja": "根拠: 並列実行と Quick Plan の行。前提: タスクリストに独立したタスクがある、または範囲が分かっている。推論: 並行化とフェーズの削減は、作業を分けられる、または理解されている場合にだけ効く。適用範囲: spec のワークフロー。未検証: 個々のプロジェクトでの実際の高速化。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Click Run all Tasks and Kiro handles the dependency grouping with no configuration. To set OAuth client details for an MCP server, put oauth.clientId and oauth.redirectUri in the server config. Always deny on a shell command opens the trust pattern picker where you choose Full, Partial or Base scope.",
+     "ja": "Run all Tasks をクリックすれば、設定なしで Kiro が依存関係のグループ化を行う。MCP サーバーの OAuth クライアントの詳細を設定するには、サーバーの設定に oauth.clientId と oauth.redirectUri を指定する。シェルコマンドで Always deny を選ぶと、信頼パターンピッカーが開き、Full、Partial、Base の範囲を選べる。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e55",
+     "e60"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Conditional action: if you use supervised mode on a 0.12 release earlier than 0.12.200, consider updating to 0.12.200 or later to receive the approval and checkpoint restore fixes. The entry does not say how to update, so the method is not confirmed.",
+     "ja": "条件付きの対応: 0.12.200 より前の 0.12 系で監督モードを使っている場合は、承認とチェックポイント復元の修正を受けるため 0.12.200 以降への更新を検討する。更新方法はエントリに記載がなく、方法は未確認である。"
+    },
+    "evidence_refs": [
+     "e68",
+     "e69"
+    ],
+    "basis": "Basis: the two 0.12.200 fix lines. Premises: the user runs supervised mode on an earlier release. Reasoning: a fix applies only to versions that contain it. Scope: supervised mode users before 0.12.200. Unverified: how often the missing prompts occurred and the update method.",
+    "basis_i18n": {
+     "en": "Basis: the two 0.12.200 fix lines. Premises: the user runs supervised mode on an earlier release. Reasoning: a fix applies only to versions that contain it. Scope: supervised mode users before 0.12.200. Unverified: how often the missing prompts occurred and the update method.",
+     "ja": "根拠: 0.12.200 の 2 つの修正の行。前提: 利用者が以前のリリースで監督モードを使っている。推論: 修正はそれを含むバージョンにのみ適用される。適用範囲: 0.12.200 より前で監督モードを使う利用者。未検証: 承認が出ない現象の発生頻度と更新方法。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Several items apply only from named patches: effort controls, bulk MCP toggles and terminal quote recovery from 0.12.292; oauth settings from 0.12.263; Always deny rules from 0.12.224; supervised approval and checkpoint fixes from 0.12.200; spec diagnostics from 0.12.184; the untrusted workspace MCP fix from 0.12.333.",
+     "ja": "いくつかの項目は特定のパッチ以降にのみ適用される。effort 制御、MCP の一括切り替え、端末の引用符からの回復は 0.12.292 から、oauth 設定は 0.12.263 から、Always deny ルールは 0.12.224 から、監督モードの承認とチェックポイントの修正は 0.12.200 から、spec の診断は 0.12.184 から、信頼されていないワークスペースでの MCP の修正は 0.12.333 からである。"
+    },
+    "evidence_refs": [
+     "e37",
+     "e39",
+     "e44",
+     "e55",
+     "e60",
+     "e68",
+     "e74",
+     "e28"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The up-to-4x figure is stated for specs with 4+ independent tasks and is worded as what the speed-up can reach. Quick Plan is meant for when you already know the scope.",
+     "ja": "最大 4 倍という数値は、独立したタスクが 4 件以上ある spec について、到達し得る上限として述べられている。Quick Plan は、すでに範囲が分かっている場合のためのモードである。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The terminal recovery sends Ctrl+C after 5 seconds, and the OAuth fields are for servers that do not support Dynamic Client Registration.",
+     "ja": "端末の回復は 5 秒後に Ctrl+C を送る。OAuth の項目は、Dynamic Client Registration に対応しないサーバー向けである。"
+    },
+    "evidence_refs": [
+     "e44",
+     "e55"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The `Update tasks` button in tasks.md was renamed to `Sync Files`, and switching the model mid-conversation no longer changes your global default; the new model stays with that session.",
+     "ja": "tasks.md の `Update tasks` ボタンの名前が `Sync Files` に変わった。会話の途中でモデルを切り替えても、グローバルの既定は変わらなくなり、新しいモデルはそのセッションに留まる。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e46"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Before patch 0.12.224, denying a single shell command would block all shell access. Always deny now opens the same trust pattern picker as Always allow.",
+     "ja": "パッチ 0.12.224 より前は、1 つのシェルコマンドを拒否するとすべてのシェルアクセスがブロックされていた。Always deny は、Always allow と同じ信頼パターンピッカーを開くようになった。"
+    },
+    "evidence_refs": [
+     "e60"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Quick Plan skips approval gates between spec phases by design. The entry presents this as a mode for when the scope is already known and does not describe it as a change to command or file approval.",
+     "ja": "Quick Plan は、設計上、spec のフェーズ間の承認ゲートを省く。エントリはこれを、範囲がすでに分かっている場合のモードとして示しており、コマンドやファイルの承認への変更とは述べていない。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Supervised mode fixes: the missing per-turn approval snackbar (0.12), supervised mode not prompting for approval before edits and renames applied changes (patch 0.12.200), and checkpoint restore not reverting edits and renames.",
+     "ja": "監督モードの修正: ターンごとの承認スナックバーが表示されない問題(0.12)、編集と名前変更が適用される前に監督モードが承認を求めない問題(パッチ 0.12.200)、チェックポイント復元が編集と名前変更を元に戻さない問題である。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e68",
+     "e69"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Trust handling became narrower: approving a chained command now suggests a trust pattern for the specific command that triggered the ask instead of the whole chain, and Always deny can be scoped.",
+     "ja": "信頼の扱いがより狭くなった。連結コマンドを承認すると、連鎖全体ではなく、確認の原因となった特定のコマンドに限定した信頼パターンが提案され、Always deny も範囲を選べる。"
+    },
+    "evidence_refs": [
+     "e41",
+     "e60"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how task independence is determined, whether parallel waves apply in supervised mode, how many earlier builds lacked the supervised-mode approval prompt, or how Quick Plan interacts with command approval.",
+     "ja": "タスクの独立性がどう判定されるか、並列ウェーブが監督モードでも適用されるか、監督モードの承認が出ない問題が以前のどのビルドにあったか、Quick Plan がコマンドの承認とどう関わるかは、エントリに記載がない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, date, canonical page); no user decision depends on them.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページ)であり、利用者の判断には影響しない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A general summary sentence of the release; its content is covered by the specific items.",
+    "ja": "リリース全体を要約する一文であり、内容は個別の項目で扱っている。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u15",
+    "u16",
+    "u18",
+    "u20",
+    "u21",
+    "u23",
+    "u28",
+    "u30",
+    "u31",
+    "u33",
+    "u40",
+    "u41",
+    "u45",
+    "u46",
+    "u47",
+    "u48",
+    "u49",
+    "u50",
+    "u51",
+    "u54",
+    "u56",
+    "u59",
+    "u61",
+    "u62",
+    "u63",
+    "u64",
+    "u68",
+    "u70",
+    "u73",
+    "u75",
+    "u76",
+    "u77"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual small improvements and bug fixes (command palette, theme, extension host crash recovery, source control and commit message fixes, session tabs and titles, model list and plan upgrade page, token storage, session export and other patch-level items) with no stated condition or migration effect.",
+    "ja": "個別の小さな改善と不具合修正(コマンドパレット、テーマ、拡張ホストのクラッシュからの回復、ソース管理とコミットメッセージの修正、セッションタブとタイトル、モデル一覧とプランのアップグレードページ、トークンの保存、セッションのエクスポートなどのパッチレベルの項目)であり、条件や移行への影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Both chunks were analyzed and the results merged into one analysis.",
+    "ja": "両方のチャンクを分析し、結果を 1 つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Run all Tasks runs independent tasks concurrently; the entry says up to 4x faster for specs with 4+ independent tasks.",
+    "ja": "Run all Tasks は独立したタスクを並列に実行する。エントリによれば、独立したタスクが 4 件以上の spec で最大 4 倍速い。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Quick Plan generates requirements, design and tasks in one pass without approval gates between phases.",
+    "ja": "Quick Plan は、要件、設計、タスクをフェーズ間の承認ゲートなしで一括生成する。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Analyze Requirements finds inconsistencies, ambiguities and gaps in requirements before design.",
+    "ja": "Analyze Requirements は、設計の前に要件の矛盾、曖昧さ、抜けを見つける。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Before patch 0.12.224, denying one shell command blocked all shell access; Always deny now offers a scope picker.",
+    "ja": "パッチ 0.12.224 より前は、1 つのシェルコマンドの拒否がすべてのシェルアクセスをブロックしていた。Always deny は範囲を選べるようになった。"
+   },
+   "claim_ids": [
+    "compatibility-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Supervised mode approval and checkpoint restore fixes landed in patch 0.12.200.",
+    "ja": "監督モードの承認とチェックポイント復元の修正は、パッチ 0.12.200 に含まれる。"
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ]
+}

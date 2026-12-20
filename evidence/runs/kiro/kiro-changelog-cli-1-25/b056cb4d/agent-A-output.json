@@ -1,0 +1,489 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-1-25",
+ "input_sha256": "0ea9226ebfe3fec3ffc9f698f9524373e2bea109b22dfe5d4a8c2d66bb3877f1",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f5414f0d1c27-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 1.25.0: ACP support via kiro-cli acp, Help Agent, web tool governance and structured exit codes",
+  "ja": "Kiro CLI 1.25.0: kiro-cli acp による ACP 対応、Help Agent、Web ツールのガバナンス、構造化された終了コード"
+ },
+ "summary": {
+  "en": "Kiro CLI 1.25.0 adds ACP support, a Help Agent, organization-wide control of web tools, subagent access settings, structured exit codes and `--require-mcp-startup`. A write allowedPaths fix applies to systems with symlinks.",
+  "ja": "Kiro CLI 1.25.0 は、ACP 対応、Help Agent、Web ツールの組織全体での制御、サブエージェントのアクセス設定、構造化された終了コード、`--require-mcp-startup` を追加する。write の allowedPaths の修正はシンボリックリンクのあるシステムが対象である。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`kiro-cli acp` runs Kiro as an ACP agent for editors such as JetBrains IDEs and Zed.",
+    "ja": "`kiro-cli acp` で Kiro を ACP エージェントとして実行でき、JetBrains IDE や Zed などのエディターから使える。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A built-in Help Agent is available through `/help`.",
+    "ja": "組み込みの Help Agent が `/help` で利用できる。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Administrators can disable web_search and web_fetch organization-wide, and subagent access can be controlled.",
+    "ja": "管理者は web_search と web_fetch を組織全体で無効化でき、サブエージェントのアクセスも制御できる。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Scripts that depend on exit codes may need review now that structured exit codes exist.",
+    "ja": "構造化された終了コードが導入されたため、終了コードに依存するスクリプトは見直しが必要かもしれない。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "The write allowedPaths symlink fix may mean earlier restrictions were incomplete on such systems.",
+    "ja": "write の allowedPaths のシンボリックリンクに関する修正は、そのような環境で以前の制限が不完全だった可能性を示す。"
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Run **kiro-cli acp** to start Kiro as an ACP-compliant agent that communicates over stdin/stdout using JSON-RPC"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Use **/help** to switch to the Help Agent"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Administrators can now disable **web_search** and **web_fetch** tools organization-wide"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "control over which agents can be spawned as subagents"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "**--require-mcp-startup** ensures MCP servers are up before your session starts"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Support tool aliases (`read`, `write`, `shell`, `aws`)"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Fixed alias recognition in tool matching"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Generate AGENTS.md, README.md, or CONTRIBUTING.md"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Control line wrapping (always/never/auto)"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Now powered by comprehensive documentation with semantic search"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Improved error messages showing required fields"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "Now works for both create and edit on systems with symlinks"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "Properly uses custom LSP servers for non-tree-sitter languages"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "S3 positional arguments now supported for cp, mv, sync commands"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro CLI can run as an Agent Client Protocol agent with `kiro-cli acp`, communicating over stdin and stdout with JSON-RPC, so ACP-compatible editors can use it.",
+     "ja": "`kiro-cli acp` で Kiro CLI を Agent Client Protocol のエージェントとして起動でき、stdin と stdout を通じて JSON-RPC で通信するため、ACP 対応のエディターから利用できる。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A built-in Help Agent answers questions about commands, tools, settings and configuration from documentation, and can create config files in `.kiro/`.",
+     "ja": "組み込みの Help Agent が、ドキュメントを基にコマンド、ツール、設定、構成の質問に答え、`.kiro/` に設定ファイルを作成することもできる。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Administrators can disable the web_search and web_fetch tools organization-wide, and users see a notice in `/tools` when their organization has disabled web access.",
+     "ja": "管理者は web_search ツールと web_fetch ツールを組織全体で無効化でき、無効化された場合、利用者は `/tools` に通知が表示される。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `availableAgents` and `trustedAgents` settings control which agents can be spawned as subagents, and both accept glob patterns such as `test-*`.",
+     "ja": "`availableAgents` と `trustedAgents` の設定で、サブエージェントとして起動できるエージェントを制御でき、どちらも `test-*` のような glob パターンに対応する。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Structured exit codes are added for scripting, and `--require-mcp-startup` makes the session wait for MCP servers to be up before it starts.",
+     "ja": "スクリプト向けに構造化された終了コードが追加され、`--require-mcp-startup` によりセッション開始前に MCP サーバーの起動が確認される。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Hook matchers support the tool aliases `read`, `write`, `shell` and `aws`, and a fix corrects alias recognition in tool matching.",
+     "ja": "フックのマッチャーがツールのエイリアス `read`、`write`、`shell`、`aws` に対応し、ツールマッチングでのエイリアス認識も修正された。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/code summary` generates AGENTS.md, README.md or CONTRIBUTING.md, and `--wrap` controls line wrapping with always, never or auto.",
+     "ja": "`/code summary` で AGENTS.md、README.md、CONTRIBUTING.md を生成でき、`--wrap` で行の折り返しを always、never、auto から選べる。"
+    },
+    "evidence_refs": [
+     "e25",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The introspect tool is now powered by documentation with semantic search, and tool validation errors show the required fields.",
+     "ja": "introspect ツールがドキュメントとセマンティック検索で動作するようになり、ツール検証のエラーに必須フィールドが表示される。"
+    },
+    "evidence_refs": [
+     "e27",
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `write` tool's allowedPaths now works for both create and edit on systems with symlinks, and custom LSP servers are used for languages without tree-sitter support.",
+     "ja": "`write` ツールの allowedPaths が、シンボリックリンクのあるシステムで作成と編集の両方に機能するようになり、tree-sitter 非対応の言語ではカスタム LSP サーバーが使われる。"
+    },
+    "evidence_refs": [
+     "e32",
+     "e36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The aws tool alias is accepted in hook matchers, and S3 positional arguments are now supported for the cp, mv and sync commands.",
+     "ja": "フックのマッチャーで aws ツールのエイリアスが使え、cp、mv、sync コマンドで S3 の位置引数がサポートされた。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "`--require-mcp-startup` and structured exit codes may help non-interactive pipelines fail early when an MCP server is missing.",
+     "ja": "`--require-mcp-startup` と構造化された終了コードは、MCP サーバーが欠けている場合に非対話のパイプラインが早期に失敗するのに役立つ可能性がある。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "basis": "Basis: e20. Premises: pipelines read exit codes and need MCP servers. Reasoning: the entry offers both for scripting and automation. Scope: scripted use. Unverified: which exit code reports a missing MCP server.",
+    "basis_i18n": {
+     "en": "Basis: e20. Premises: pipelines read exit codes and need MCP servers. Reasoning: the entry offers both for scripting and automation. Scope: scripted use. Unverified: which exit code reports a missing MCP server.",
+     "ja": "根拠: e20。前提: パイプラインが終了コードを参照し、MCP サーバーを必要とする。推論: エントリは両方をスクリプトと自動化向けとして挙げている。適用範囲: スクリプトでの利用。未検証: MCP サーバー欠落を示す終了コード。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Start Kiro as an ACP agent with `kiro-cli acp`.",
+     "ja": "Kiro を ACP エージェントとして起動するには `kiro-cli acp` を実行する。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Switch to the Help Agent with `/help`.",
+     "ja": "Help Agent に切り替えるには `/help` を使う。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Pass `--require-mcp-startup` to confirm MCP servers are up before the session starts.",
+     "ja": "セッション開始前に MCP サーバーの起動を確認するには `--require-mcp-startup` を指定する。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "Method unconfirmed: the entry gives no steps for disabling web tools as an administrator and no syntax for the subagent settings beyond glob patterns.",
+     "ja": "方法は未確認: エントリには、管理者が Web ツールを無効化する手順や、glob パターン以外のサブエージェント設定の構文が記載されていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "ACP support is aimed at ACP-compatible editors and clients such as JetBrains IDEs and Zed.",
+     "ja": "ACP のサポートは、JetBrains IDE や Zed のような ACP 対応のエディターとクライアントを対象としている。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The web tool restriction is an administrator control applied to the whole organization.",
+     "ja": "Web ツールの制限は、組織全体に適用される管理者向けの制御である。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not define the structured exit code values or what `--require-mcp-startup` does when an MCP server cannot start.",
+     "ja": "エントリは、構造化された終了コードの値や、MCP サーバーが起動できない場合の `--require-mcp-startup` の動作を定義していない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Scripts that interpret Kiro CLI exit codes may need review, because structured exit codes are now defined.",
+     "ja": "構造化された終了コードが定義されたため、Kiro CLI の終了コードを解釈するスクリプトは見直しが必要になる可能性がある。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "basis": "Basis: e20. Premises: scripts may already depend on earlier exit behavior. Reasoning: a newly structured set of exit codes can differ from earlier results. Scope: automation that reads exit codes. Unverified: the earlier behavior and the new code values.",
+    "basis_i18n": {
+     "en": "Basis: e20. Premises: scripts may already depend on earlier exit behavior. Reasoning: a newly structured set of exit codes can differ from earlier results. Scope: automation that reads exit codes. Unverified: the earlier behavior and the new code values.",
+     "ja": "根拠: e20。前提: スクリプトが以前の終了動作に依存している場合がある。推論: 新たに構造化された終了コードは、以前の結果と異なる可能性がある。適用範囲: 終了コードを参照する自動化。未検証: 以前の動作と新しいコードの値。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Organization administrators can switch off web_search and web_fetch, and availableAgents and trustedAgents give fine-grained control over spawnable and trusted subagents.",
+     "ja": "組織の管理者は web_search と web_fetch を無効化でき、availableAgents と trustedAgents でサブエージェントの起動可否と信頼を細かく制御できる。"
+    },
+    "evidence_refs": [
+     "e16",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "The write allowedPaths fix may mean that, on systems with symlinks, path restrictions did not apply to both create and edit before this version.",
+     "ja": "`write` の allowedPaths の修正は、シンボリックリンクのあるシステムで、このバージョンより前はパス制限が作成と編集の両方に適用されていなかった可能性を示す。"
+    },
+    "evidence_refs": [
+     "e32"
+    ],
+    "basis": "Basis: e32. Premises: a fix to make a restriction work on both operations implies a gap before. Reasoning: the entry says it now works for create and edit with symlinks. Scope: systems with symlinks and a write allowedPaths setting. Unverified: which operation was affected and whether any file was written outside the allowed paths.",
+    "basis_i18n": {
+     "en": "Basis: e32. Premises: a fix to make a restriction work on both operations implies a gap before. Reasoning: the entry says it now works for create and edit with symlinks. Scope: systems with symlinks and a write allowedPaths setting. Unverified: which operation was affected and whether any file was written outside the allowed paths.",
+     "ja": "根拠: e32。前提: 制限が両方の操作で機能するようにする修正は、以前に抜けがあったことを示す。推論: エントリは、シンボリックリンクのある環境で作成と編集の両方に機能するようになったと述べている。適用範囲: シンボリックリンクのある環境で write の allowedPaths を設定している場合。未検証: どちらの操作が影響を受けたか、許可パス外にファイルが書かれたか。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say what the Help Agent can write beyond config files in `.kiro/`, or how ACP session management extensions behave.",
+     "ja": "エントリは、Help Agent が `.kiro/` の設定ファイル以外に何を書けるか、ACP のセッション管理拡張がどう動作するかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, date, patch note, canonical page address); they describe the entry and are not behavior changes.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、パッチ情報、正規ページの所在)であり、動作の変更ではない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that the sections below restate in detail.",
+    "ja": "詳細を以下の各項目が述べている概要文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u8",
+    "u11"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video link lines with no text change.",
+    "ja": "変更内容を含まない動画リンク行。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u20",
+    "u21",
+    "u29",
+    "u31",
+    "u32",
+    "u33"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Small display or convenience corrections (whoami email, agent descriptions, welcome messages, knowledge indexing exit, skill size in /context, history search case) with no compatibility effect stated.",
+    "ja": "表示や利便性に関する小さな変更・修正(whoami のメール表示、エージェントの説明、ウェルカムメッセージ、ナレッジインデックスの終了、/context のスキルサイズ、履歴検索の大文字小文字)で、互換性への影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

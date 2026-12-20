@@ -1,0 +1,953 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/cli/1-20",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The entry presents Kiro CLI as a terminal tool that takes natural language to code to deployment and supports agent modes, MCP, Kiro steering files and custom agents.",
+        "ja": "エントリは Kiro CLI を、自然言語からコード、デプロイまでを扱うターミナル向けツールとして紹介し、エージェントモード、MCP、Kiro のステアリングファイル、カスタムエージェントに対応するとしている。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e11",
+        "e13"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Patch 1.20.2 improves the todo list: it adds task details and keeps the active todos sticky.",
+        "ja": "パッチ 1.20.2 で Todo リストが改善され、タスクの詳細が追加され、アクティブな Todo が固定表示される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Patch 1.20.2 adds a forget command for `/tangent` that removes recent messages from the conversation context history.",
+        "ja": "パッチ 1.20.2 で `/tangent` の forget コマンドが追加され、会話コンテキスト履歴から直近のメッセージを削除できる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e15"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Patch 1.20.2 extends the knowledge base with file metadata, limit controls, file type filters and sort options.",
+        "ja": "パッチ 1.20.2 でナレッジベースが拡張され、ファイルのメタデータ、上限の制御、ファイル種別フィルタ、並べ替えオプションが加わる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e16",
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Patch 1.20.2 makes Kiro CLI migrate some configurations from `.amazonq` to `.kiro` automatically, and the migration now keeps shell file formatting and prevents configuration corruption.",
+        "ja": "パッチ 1.20.2 で Kiro CLI は一部の設定を `.amazonq` から `.kiro` へ自動的に移行し、この移行ではシェルファイルの書式が保たれ、設定の破損が防止される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e18",
+        "e19"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Patch 1.20.1 fixes agent creation in legacy folders, failures when adding MCP servers with workspace scope, inline code block colors and the Kiro-default agent reporting no path found.",
+        "ja": "パッチ 1.20.1 で、レガシーフォルダーでのエージェント作成、ワークスペーススコープでの MCP 追加の失敗、インラインコードブロックの色、Kiro-default エージェントが no path found と表示される問題が修正される。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry names no AWS service or AWS-specific behavior, so no AWS developer impact can be stated from it.",
+        "ja": "エントリには AWS のサービスや AWS 固有の動作が挙げられておらず、AWS 開発者への影響はここからは述べられない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Basis: e14. Premises: the command removes the messages it names from the context history as written. Reasoning: dropping stale messages keeps the context focused. Scope: conversation context history only. Unverified: exact syntax, whether removal can be undone, and any effect on saved sessions.",
+      "basis_i18n": {
+        "en": "Basis: e14. Premises: the command removes the messages it names from the context history as written. Reasoning: dropping stale messages keeps the context focused. Scope: conversation context history only. Unverified: exact syntax, whether removal can be undone, and any effect on saved sessions.",
+        "ja": "根拠: e14。前提: コマンドは記載のとおり対象メッセージをコンテキスト履歴から削除する。推論: 不要なメッセージを外せばコンテキストを絞れる。適用範囲: 会話コンテキスト履歴のみ。未検証: 正確な構文、削除を取り消せるか、保存済みセッションへの影響。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "The `/tangent` forget command may help in a long session where recent messages no longer matter and should leave the context history.",
+        "ja": "`/tangent` の forget コマンドは、直近のメッセージがもはや不要で、コンテキスト履歴から外したい長いセッションで役立つ可能性がある。"
+      }
+    },
+    {
+      "basis": "Basis: e16 and e17 (automatic migration that preserves shell file formatting). Premises: the project has settings under `.amazonq` and the migration covers the ones it needs. Reasoning: an automatic migration with format preservation lowers the manual work of moving. Scope: only the configurations the migration covers (the entry says some). Unverified: which settings are migrated and how the result behaves.",
+      "basis_i18n": {
+        "en": "Basis: e16 and e17 (automatic migration that preserves shell file formatting). Premises: the project has settings under `.amazonq` and the migration covers the ones it needs. Reasoning: an automatic migration with format preservation lowers the manual work of moving. Scope: only the configurations the migration covers (the entry says some). Unverified: which settings are migrated and how the result behaves.",
+        "ja": "根拠: e16 と e17(自動移行と、シェルファイルの書式の保持)。前提: プロジェクトが `.amazonq` 配下に設定を持ち、必要な設定が移行の対象に含まれること。推論: 書式を保つ自動移行は、手作業での移行の手間を減らす。適用範囲: 移行の対象になる設定のみ(エントリは「一部」と述べている)。未検証: どの設定が移行されるか、結果がどう動作するか。"
+      },
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e16",
+        "e17"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "A project that already keeps settings under `.amazonq` may be able to move to Kiro CLI without recreating them from scratch.",
+        "ja": "`.amazonq` 配下に既存の設定があるプロジェクトでは、設定を最初から作り直さずに Kiro CLI へ移れる可能性がある。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Official action: read the migration details on the page the entry points to before relying on the automatic `.amazonq` to `.kiro` migration.",
+        "ja": "公式の案内: 自動の `.amazonq` から `.kiro` への移行に頼る前に、エントリが示す移行の詳細ページを読む。"
+      }
+    },
+    {
+      "basis": "Basis: e16 (only some configurations are migrated automatically). Premises: you depend on `.amazonq` settings. Reasoning: because the migration is partial, a settings gap is possible. Scope: users of `.amazonq` settings. Unverified: how to inspect the migration result.",
+      "basis_i18n": {
+        "en": "Basis: e16 (only some configurations are migrated automatically). Premises: you depend on `.amazonq` settings. Reasoning: because the migration is partial, a settings gap is possible. Scope: users of `.amazonq` settings. Unverified: how to inspect the migration result.",
+        "ja": "根拠: e16(自動で移行されるのは一部の設定のみ)。前提: `.amazonq` の設定に依存していること。推論: 移行が一部に限られるため、設定が欠ける可能性がある。適用範囲: `.amazonq` の設定を使っている利用者。未検証: 移行結果の確認方法。"
+      },
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "[Conditional] If you rely on settings under `.amazonq`, check after updating that the settings you need are present under `.kiro`. The source does not give a method for this check, so the method is unconfirmed.",
+        "ja": "[条件付き] `.amazonq` の設定に依存している場合は、更新後に必要な設定が `.kiro` 側に反映されているかを確認する。確認の具体的な方法はソースに記載がなく、未確認である。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Method unconfirmed: the entry gives no command, setting or option names for the todo changes, the `/tangent` forget command or the knowledge base limit, filter and sort options.",
+        "ja": "方法は未確認: エントリには、Todo の変更、`/tangent` の forget コマンド、ナレッジベースの上限・フィルタ・並べ替えオプションについて、コマンド名や設定名が記載されていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e11",
+        "e18"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The todo, `/tangent`, knowledge base and migration items are listed under patch 1.20.2 and the fixes under patch 1.20.1, so they apply from those patch versions and not necessarily to a plain 1.20.0 install.",
+        "ja": "Todo、`/tangent`、ナレッジベース、移行の項目はパッチ 1.20.2 の下に、修正はパッチ 1.20.1 の下に記載されているため、これらのパッチ以降に当てはまり、1.20.0 のままの環境に必ず当てはまるとは限らない。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The entry says only some configurations are migrated automatically, so a user cannot assume every `.amazonq` file moves to `.kiro`.",
+        "ja": "エントリは一部の設定のみが自動移行されると述べており、すべての `.amazonq` ファイルが `.kiro` に移るとは想定できない。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The migration is stated to preserve shell file formatting and to prevent configuration corruption.",
+        "ja": "移行はシェルファイルの書式を保ち、設定の破損を防ぐと記されている。"
+      }
+    },
+    {
+      "basis": "Basis: e17. Premises: the note describes a fix for behavior that existed before 1.20.2. Reasoning: a fix that 'prevents corruption' implies the earlier path could corrupt. Scope: only the migration from .amazonq to .kiro. Unverified: whether any user hit this, and which versions were affected.",
+      "basis_i18n": {
+        "en": "Basis: e17. Premises: the note describes a fix for behavior that existed before 1.20.2. Reasoning: a fix that 'prevents corruption' implies the earlier path could corrupt. Scope: only the migration from .amazonq to .kiro. Unverified: whether any user hit this, and which versions were affected.",
+        "ja": "根拠: e17。前提: この記述は 1.20.2 より前から存在した動作の修正を述べている。推論: 「破損を防ぐ」修正は、以前の経路で破損し得たことを示唆する。適用範囲: `.amazonq` から `.kiro` への移行のみ。未検証: 実際に影響を受けた利用者がいるか、どのバージョンが対象か。"
+      },
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because the 1.20.2 migration note adds shell file formatting preservation and corruption prevention, earlier migration runs may have altered formatting or damaged configuration.",
+        "ja": "1.20.2 の移行に関する記述でシェルファイルの書式保持と設定破損の防止が追加されたことから、それ以前の移行では書式が変わったり設定が壊れたりした可能性がある。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry states no security consideration for the changes in this version.",
+        "ja": "このバージョンの変更についてのセキュリティ上の考慮事項は、エントリに記載されていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say which configurations the `.amazonq` to `.kiro` migration covers or what the knowledge base limit controls do by default.",
+        "ja": "エントリは、`.amazonq` から `.kiro` への移行の対象となる設定や、ナレッジベースの上限制御の既定の動作を述べていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "9bcd94f26e21e48fdf742a195063a1f54fecf426d453c70d9afa148f5799f22c",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-cli-1-20",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Kiro CLI supports different agent modes, MCPs, Kiro steering files, and custom agents",
+      "file_line": 13,
+      "locator": "ENTRY.md:section-line-8",
+      "quote_sha256": "2442d683935bada9fd38b540bd71c94c19792a4977274e1a6bd892e3acd481ff",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9fa5479cddd8313c982e7a732aba1a17e6e25d01eaf4d5a6020ea523e48b0273",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "Patch 1.20.2 (2025-11-25, UTC)",
+      "file_line": 17,
+      "locator": "ENTRY.md:section-line-12",
+      "quote_sha256": "19c7cdf5456b558d434cada0db9e94b4e66b93239edc0cd2129087fceaf319bc",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d69007ee14c700e0b17608438ce4f486adf3085eba821b8f5c5c05e098bd72e7",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "Adds task details and sticky active todos",
+      "file_line": 21,
+      "locator": "ENTRY.md:section-line-16",
+      "quote_sha256": "19a606bf0fbf898217ec41b59933573afdee24e39a7e90f06dbbb9561c2fcbe3",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "709dd458892558f33b0e9f16271e48f147722f94e6f616d4cb9b3e18fcf4e684",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "Adds `/tangent` forget command to remove recent messages from conversation context history",
+      "file_line": 22,
+      "locator": "ENTRY.md:section-line-17",
+      "quote_sha256": "fae8bdfc15fb6b9a0763f3ea8acb4ed2f9567ece6e8cd744b3e529d7e1ebb46c",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "95d82a5e1ee364cc58d21ddd8b897bb0ca7439527dfc4e7cea1a738af3dec379",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "Adds knowledge base improvements with file metadata, limit controls, file type filters, and sort options",
+      "file_line": 23,
+      "locator": "ENTRY.md:section-line-18",
+      "quote_sha256": "599dc55f461591a7fbd807896ef2ae865e8743c616472690bec0ed82499f8dc8",
+      "ref_id": "e15",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e823e7558c4d9226e778e561b3bf5b596a1ee7c488b2cec497c23d2f9fdddd3c",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "automatically migrates some of your configurations from `.amazonq` to `.kiro`",
+      "file_line": 24,
+      "locator": "ENTRY.md:section-line-19",
+      "quote_sha256": "dd19cc767cc5206a6729f6c15794e143ad27d1d99414bd48a9137b9a2dab3029",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5f293381ce95aedf13aff0962eddec9c5db6cc4dc36cf3deb6c0e57bc01a1ff6",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "Migration now preserves shell file formatting and prevents configuration corruption",
+      "file_line": 25,
+      "locator": "ENTRY.md:section-line-20",
+      "quote_sha256": "e4fda0331589a31bfdf980fcf09a9eea5ddc525eb73d038d1011d5e8083e91c2",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "cb976d4cdd8242509d9d3720d437fbd8644713074efead21a9c3dee1c6d3dfa5",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "Patch 1.20.1 (2025-11-24, UTC)",
+      "file_line": 27,
+      "locator": "ENTRY.md:section-line-22",
+      "quote_sha256": "b6960ee5877c13cee281bc2b1065bfdddd6984cf60effba77cc1402e51d6f227",
+      "ref_id": "e18",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5f83826e60c00f5e72689c93d5732f986c0ab75ca98476b3d7705ed4011bac6e",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    },
+    {
+      "excerpt": "creation of agent in legacy folders, failures when adding MCPs with workspace scope",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "a14e2314ec72066b2913d0630e9b568cdc7607e8d0c4a31b2ade669f4880a0b0",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "source_content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3e18a3f1e1ac0a2fcddb5f549fe0ba08a6b6ab448ff978bfb872a51b5ff73ddd",
+      "update_id": "kiro-changelog-cli-1-20",
+      "url": "https://kiro.dev/changelog/cli/1-20"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2025-11-17"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T00:27:48Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "b6cd482e770dd5495e7b3ac66e2db53d204491b405ad14f9c245cd3651e5a22e",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "82f3f4c5519abf84913964c4b00a9d3d9b0173da32dffbe2110a744404c798ca",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro CLI is introduced in 1.20.0; the listed improvements arrive in patches 1.20.1 and 1.20.2.",
+            "ja": "Kiro CLI が 1.20.0 で登場し、記載された改善はパッチ 1.20.1 と 1.20.2 で提供される。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-5",
+            "constraints-1",
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Patch 1.20.2 migrates only some `.amazonq` configurations to `.kiro` automatically; read the migration details first.",
+            "ja": "パッチ 1.20.2 は `.amazonq` の設定の一部のみを `.kiro` へ自動移行する。事前に移行の詳細を確認する。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "If you rely on `.amazonq` settings, check after updating that the settings you need exist under `.kiro` (the check method is unconfirmed).",
+            "ja": "`.amazonq` の設定に依存している場合は、更新後に必要な設定が `.kiro` 側にあるか確認する(確認方法は未確認)。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2",
+            "specific-changes-3",
+            "specific-changes-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Todo list, `/tangent` forget command and knowledge base options are the feature changes in patch 1.20.2.",
+            "ja": "Todo リスト、`/tangent` の forget コマンド、ナレッジベースのオプションが、パッチ 1.20.2 の機能変更である。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6"
+        ],
+        "unknowns": [
+          "unknowns-1"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 7,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Release metadata lines (product, version, date, canonical page address); they describe the entry and are not behavior changes.",
+            "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)であり、動作の変更ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Lead-in sentence of the patch list; it carries no change itself.",
+            "ja": "パッチ一覧の導入文であり、それ自体は変更を含まない。"
+          },
+          "unit_ids": [
+            "u10"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 6,
+      "not_analyzed": 0,
+      "units_total": 13,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1406,
+        "first_line": 5,
+        "last_line": 29,
+        "lines": 17
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1406,
+        "first_line": 5,
+        "last_line": 30,
+        "nonblank_lines": 17
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "41a541f4aa33753679ad719650b81dea5bb766766b757c55fb7656dc1d9a3ea8",
+          "run_id": "dual-f5414f0d1c27-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "cec5111df9d94424253b5319e0eb9ca07a133c1275d36779c579603429f3f5ce",
+          "run_id": "dual-f5414f0d1c27-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "95c0bf6fd4e7daf8257055bde05a82db540e4b0cefc9c60b04d1489a8387818e",
+          "run_id": "dual-f5414f0d1c27-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 8,
+        "A_ONLY": 3,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 4,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-f5414f0d1c27",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "b6cd482e770dd5495e7b3ac66e2db53d204491b405ad14f9c245cd3651e5a22e",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 13,
+            "numerator": 7
+          },
+          "analyzed_cited": 7,
+          "disposition_coverage": {
+            "denominator": 13,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 13
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 2,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 6,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u10"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 623,
+          "quotes": 9,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 13,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`.amazonq`', '`.kiro`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-8"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`.amazonq`', '`.kiro`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-11"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-15"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 3,
+            "P2": 1,
+            "P3": 10,
+            "P4": 0,
+            "entries_before_grouping": 18,
+            "total": 14
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "classified AGREEMENT but code/number tokens ['`.amazonq`', '`.kiro`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-11",
+              "text": "classified AGREEMENT but code/number tokens ['`.amazonq`', '`.kiro`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-15",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-3",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "4 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The entry names no AWS service or AWS-specific behavior, so no AWS developer impact can be stated from it."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "The `/tangent` forget command may help in a long session where recent messages no longer matter and should leave the con"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "Because the 1.20.2 migration note adds shell file formatting preservation and corruption prevention, earlier migration r"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "The entry states no security consideration for the changes in this version."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not say which configurations the `.amazonq` to `.kiro` migration covers or what the knowledge base limit "
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "83d30169c67483c3ae74e78eab9cde20ebde43f22e14fa6c171518d801f0f5f6",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "quick_summary[2]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "4 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "9bcd94f26e21e48fdf742a195063a1f54fecf426d453c70d9afa148f5799f22c",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-cli-md",
+      "url": "https://kiro.dev/changelog/cli/1-20.md"
+    },
+    {
+      "content_sha256": "9bcd94f26e21e48fdf742a195063a1f54fecf426d453c70d9afa148f5799f22c",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/1-20.md"
+    },
+    {
+      "content_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/cli/1-20.md",
+      "raw_sha256": "dd833de3833a44b5083af03b35083ab4b8ae0381cc9990dfe9bd417355ecffe3",
+      "retrieved_at": "2026-12-19T23:48:44Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/1-20.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/cli/1-20.md",
+  "summary": {
+    "en": "Kiro CLI 1.20.0 introduces the CLI, which supports agent modes, MCPs, Kiro steering files and custom agents. Patch 1.20.2 adds todo, `/tangent` forget and knowledge base changes and migrates only some `.amazonq` configurations to `.kiro` automatically, keeping shell file formatting. Patch 1.20.1 contains bug fixes. The entry gives no command or option names for the new features and does not say which configurations are migrated.",
+    "ja": "Kiro CLI 1.20.0 で CLI が登場し、エージェントモード、MCP、Kiro のステアリングファイル、カスタムエージェントに対応する。パッチ 1.20.2 では Todo、`/tangent` の forget、ナレッジベースの変更が加わり、一部の `.amazonq` 設定のみが `.kiro` へ自動移行され、シェルファイルの書式は保たれる。パッチ 1.20.1 は不具合修正である。新機能のコマンド名やオプション名、移行される設定の範囲はエントリに記載がない。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI 1.20.0: Terminal agent launches; patch 1.20.2 adds automatic .amazonq to .kiro migration",
+    "ja": "Kiro CLI 1.20.0: ターミナル向けエージェントが登場、パッチ 1.20.2 で .amazonq から .kiro への設定自動移行が加わる"
+  },
+  "update_id": "kiro-changelog-cli-1-20",
+  "updated_date": null,
+  "version": "1.20.0"
+}

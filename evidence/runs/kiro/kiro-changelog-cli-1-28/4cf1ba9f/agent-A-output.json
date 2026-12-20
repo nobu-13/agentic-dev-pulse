@@ -1,0 +1,483 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-1-28",
+ "input_sha256": "dcd294c5b6f3e0539dc30db44b64ce061239b7e25b66a1b6bf020e6a6f180d0f",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f5414f0d1c27-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 1.28.0: Experimental terminal UI behind --tui, /chat new and --list-models with JSON output",
+  "ja": "Kiro CLI 1.28.0: --tui の実験的ターミナル UI、/chat new、JSON 出力に対応した --list-models"
+ },
+ "summary": {
+  "en": "Kiro CLI 1.28.0 adds an experimental terminal UI behind `--tui` (the classic interface stays the default), `/chat new` and `kiro-cli chat --list-models`. Patch 1.28.1 fixes shell command trust patterns to keep the original command path.",
+  "ja": "Kiro CLI 1.28.0 は、`--tui` で使える実験的なターミナル UI(従来のインターフェースが既定のまま)、`/chat new`、`kiro-cli chat --list-models` を追加する。パッチ 1.28.1 では、シェルコマンドの信頼パターンが元のコマンドパスを保持するよう修正される。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "An experimental terminal UI is opt-in with `--tui`; the classic interface stays the default.",
+    "ja": "実験的なターミナル UI は `--tui` でオプトインでき、従来のインターフェースが既定のままである。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/chat new` starts a conversation without restarting, and `--list-models` lists models with optional JSON output.",
+    "ja": "`/chat new` は再起動なしで会話を始め、`--list-models` はモデルを一覧し、JSON 出力も選べる。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 1.28.1 fixes shell command trust patterns to preserve the original command path.",
+    "ja": "パッチ 1.28.1 は、シェルコマンドの信頼パターンが元のコマンドパスを保持するよう修正する。"
+   },
+   "claim_ids": [
+    "specific-changes-8",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Saved shell trust patterns from before patch 1.28.1 may be worth reviewing.",
+    "ja": "パッチ 1.28.1 より前に保存したシェルの信頼パターンは、確認する価値があるかもしれない。"
+   },
+   "claim_ids": [
+    "compatibility-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "an experimental refreshed terminal UI behind the `--tui` flag"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "The classic interface remains the default, so you can switch back at any time"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Start a fresh conversation without restarting the CLI. Your current session is saved automatically"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Run `kiro-cli chat --list-models` to see them in plain text, or add `--format json` for machine-readable output"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "`--resume-picker` silently falling through to a new chat in directories with many saved sessions"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Fixed Ctrl+C not interrupting glob and grep tools during large directory traversals"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "thinking tool entering an infinite loop"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Patch 1.28.3"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "profileArn is required but no profiles are available"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Patch 1.28.2"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Terminal UI enhancements: `/code` command, `/agent create` and `/agent edit`, filesystem path tab completion"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Fixed knowledge base include/exclude patterns not being applied during agent resource sync"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Fixed /clear not persisting to session history in TUI and ACP"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Fixed disabledTools configuration for MCP servers not being respected in ACP and TUI"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Fixed saved model ID not restoring correctly on resume"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Fixed non-Latin character input, forward-delete key, column sizing with wide characters"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Patch 1.28.1"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "Fixed shell command trust patterns to preserve the original command path"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "prompt references not being resolved when passed to subagents"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "An experimental refreshed terminal UI is available behind the `--tui` flag; it has a live status bar, markdown rendering with syntax-highlighted code blocks, interactive panels for context and sessions, and overlays for tools and help.",
+     "ja": "実験的な新しいターミナル UI が `--tui` フラグで利用でき、ライブのステータスバー、シンタックスハイライト付きコードブロックを含む Markdown 表示、コンテキストとセッションの対話式パネル、ツールとヘルプのオーバーレイを備える。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/chat new` starts a fresh conversation without restarting the CLI, saves the current session automatically and accepts an optional initial prompt.",
+     "ja": "`/chat new` は CLI を再起動せずに新しい会話を始め、現在のセッションを自動保存し、任意で最初のプロンプトを渡せる。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`kiro-cli chat --list-models` lists available models in plain text without starting a chat, and `--format json` gives machine-readable output.",
+     "ja": "`kiro-cli chat --list-models` はチャットを始めずに利用可能なモデルをテキストで一覧表示し、`--format json` で機械可読な出力が得られる。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes in 1.28.0: `--resume-picker` no longer silently starts a new chat in directories with many saved sessions, Ctrl+C interrupts glob and grep during large traversals, and the thinking tool no longer loops infinitely.",
+     "ja": "1.28.0 の修正: 保存セッションが多いディレクトリで `--resume-picker` が黙って新しいチャットに移ることがなくなり、大きなディレクトリの走査中でも Ctrl+C で glob と grep を中断でき、thinking ツールが無限ループに入らなくなる。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.28.3 fixes the error \"profileArn is required but no profiles are available\" for some users.",
+     "ja": "パッチ 1.28.3 は、一部の利用者に出ていた「profileArn is required but no profiles are available」エラーを修正する。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.28.2 brings terminal UI enhancements including the `/code` command, `/agent create` and `/agent edit`, and filesystem path tab completion.",
+     "ja": "パッチ 1.28.2 では、`/code` コマンド、`/agent create` と `/agent edit`、ファイルシステムパスのタブ補完など、ターミナル UI の強化が加わる。"
+    },
+    "evidence_refs": [
+     "e23",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.28.2 also fixes knowledge base include and exclude patterns during agent resource sync, `/clear` persistence in TUI and ACP, disabledTools for MCP servers in ACP and TUI, the saved model ID on resume, and non-Latin and wide-character input in the TUI.",
+     "ja": "パッチ 1.28.2 ではさらに、エージェントリソース同期時のナレッジベースの include と exclude パターン、TUI と ACP での `/clear` の保存、ACP と TUI での MCP サーバーの disabledTools、再開時の保存済みモデル ID、TUI での非ラテン文字と全角幅文字の入力が修正される。"
+    },
+    "evidence_refs": [
+     "e25",
+     "e26",
+     "e27",
+     "e28",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.28.1 fixes shell command trust patterns so they preserve the original command path, and fixes prompt references not being resolved when passed to subagents.",
+     "ja": "パッチ 1.28.1 は、シェルコマンドの信頼パターンが元のコマンドパスを保持するよう修正し、サブエージェントに渡したプロンプト参照が解決されない問題も修正する。"
+    },
+    "evidence_refs": [
+     "e30",
+     "e31",
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service and does not explain the profileArn error, so no AWS developer impact can be stated from it.",
+     "ja": "エントリには AWS のサービスが挙げられておらず、profileArn エラーの原因も説明されていないため、AWS 開発者への影響はここからは述べられない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "`--list-models` with `--format json` may help scripts check which models are available before they start a session.",
+     "ja": "`--list-models` と `--format json` の組み合わせは、スクリプトがセッション開始前に利用可能なモデルを確認するのに役立つ可能性がある。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "Basis: e15. Premises: a script can parse JSON and runs outside a chat session. Reasoning: the entry offers a no-chat listing and a machine-readable format. Scope: scripted checks of model availability. Unverified: the JSON schema and whether the list depends on the account.",
+    "basis_i18n": {
+     "en": "Basis: e15. Premises: a script can parse JSON and runs outside a chat session. Reasoning: the entry offers a no-chat listing and a machine-readable format. Scope: scripted checks of model availability. Unverified: the JSON schema and whether the list depends on the account.",
+     "ja": "根拠: e15。前提: スクリプトが JSON を解析でき、チャットセッションの外で実行される。推論: エントリはチャットなしの一覧と機械可読な形式を提供している。適用範囲: モデルの利用可否をスクリプトで確認する場面。未検証: JSON のスキーマ、一覧がアカウントに依存するか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Try the new terminal UI once with `kiro-cli --tui`.",
+     "ja": "新しいターミナル UI を一度試すには `kiro-cli --tui` を使う。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Make the terminal UI permanent with `kiro-cli settings chat.ui \"tui\"`.",
+     "ja": "ターミナル UI を恒久的に使うには `kiro-cli settings chat.ui \"tui\"` を実行する。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Start a new conversation with `/chat new`, optionally followed by an initial prompt, and return to earlier sessions with `/chat resume`.",
+     "ja": "新しい会話は `/chat new` で始め(最初のプロンプトを続けて指定可)、以前のセッションには `/chat resume` で戻る。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "List models with `kiro-cli chat --list-models`, and add `--format json` for machine-readable output.",
+     "ja": "モデルの一覧は `kiro-cli chat --list-models` で表示し、機械可読な出力には `--format json` を追加する。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The new terminal UI is opt-in in 1.28.0: the classic interface remains the default, and the TUI is turned on with `kiro-cli --tui` or permanently with `kiro-cli settings chat.ui \"tui\"`.",
+     "ja": "新しいターミナル UI は 1.28.0 ではオプトインであり、従来のインターフェースが既定のまま、TUI は `kiro-cli --tui` で、恒久的には `kiro-cli settings chat.ui \"tui\"` で有効になる。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The patch items apply from patch 1.28.1, 1.28.2 or 1.28.3 respectively, not to a plain 1.28.0 install.",
+     "ja": "パッチの項目はそれぞれ 1.28.1、1.28.2、1.28.3 以降に当てはまり、1.28.0 のままの環境には当てはまらない。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e23",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The terminal UI is described as experimental in this version.",
+     "ja": "このバージョンでは、ターミナル UI は実験的と説明されている。"
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Because the classic interface remains the default, users who do not pass `--tui` or set `chat.ui` see no change in the interface.",
+     "ja": "従来のインターフェースが既定のままのため、`--tui` を指定せず `chat.ui` も設定しない利用者のインターフェースは変わらない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Shell command trust patterns saved before patch 1.28.1 may have used a different command path, so reviewing saved trust patterns after updating may be worthwhile.",
+     "ja": "パッチ 1.28.1 より前に保存されたシェルコマンドの信頼パターンは異なるコマンドパスを使っていた可能性があり、更新後に保存済みの信頼パターンを確認する価値があるかもしれない。"
+    },
+    "evidence_refs": [
+     "e31"
+    ],
+    "basis": "Basis: e31. Premises: a fix to preserve the original path implies earlier handling did not. Reasoning: a trust pattern that does not match its command path may trust or miss the wrong command. Scope: users who saved shell trust patterns. Unverified: what the earlier handling stored and which commands were affected.",
+    "basis_i18n": {
+     "en": "Basis: e31. Premises: a fix to preserve the original path implies earlier handling did not. Reasoning: a trust pattern that does not match its command path may trust or miss the wrong command. Scope: users who saved shell trust patterns. Unverified: what the earlier handling stored and which commands were affected.",
+     "ja": "根拠: e31。前提: 元のパスを保持する修正は、以前の処理が保持していなかったことを示す。推論: コマンドパスと一致しない信頼パターンは、意図しないコマンドを信頼したり見逃したりする可能性がある。適用範囲: シェルの信頼パターンを保存している利用者。未検証: 以前の処理が何を保存していたか、どのコマンドが影響を受けたか。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.28.1 changes shell command trust patterns to preserve the original command path.",
+     "ja": "パッチ 1.28.1 は、シェルコマンドの信頼パターンが元のコマンドパスを保持するように変更する。"
+    },
+    "evidence_refs": [
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry states no other security consideration for this version.",
+     "ja": "エントリには、このバージョンのその他のセキュリティ上の考慮事項は記載されていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which users saw the profileArn error or what causes it.",
+     "ja": "エントリは、どの利用者が profileArn エラーに遭遇したか、その原因が何かを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, date, patch note, canonical page address); they describe the entry and are not behavior changes.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、パッチ情報、正規ページの所在)であり、動作の変更ではない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that the sections below restate in detail.",
+    "ja": "詳細を以下の各項目が述べている概要文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video link lines with no text change.",
+    "ja": "変更内容を含まない動画リンク行。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}
