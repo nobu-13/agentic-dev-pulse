@@ -347,7 +347,7 @@
       "note": "The common steps and run-prompt.md are shared with the other package and are not changed. A Kiro run applies the parameter file by code: it runs the compose step below before step collect and passes the result to every Kiro command. Nothing is typed by hand and nothing is registered.",
       "compose_step": {
         "before_step": "collect",
-        "command": "PYTHONPATH=src python3 -m adp.cli scheduled-compose --package kiro --work <work> --state-root <work>/kiro-state --request-budget 10 --out <work>/composed",
+        "command": "PYTHONPATH=src python3 -m adp.cli scheduled-compose --package kiro --work <work> --state-root <work>/kiro-state --request-budget 40 --out <work>/composed",
         "writes": [
           "<work>/composed/composed.json",
           "<work>/composed/agent-prompt.md",
@@ -356,7 +356,7 @@
         "use": "<work>/composed/agent-prompt.md and integration-prompt.md are the prompts of Agent A, Agent B and the Integration Agent (steps 8, 9 and 11) instead of the generic blocks of run-prompt.md; failure: FAILED_PREFLIGHT."
       },
       "arguments_added_to_the_common_commands": {
-        "plan": "--state-root <work>/kiro-state --request-budget 10 --composed <work>/composed",
+        "plan": "--state-root <work>/kiro-state --request-budget 40 --composed <work>/composed",
         "analyze-prepare": "--state-root <work>/kiro-state --composed <work>/composed",
         "kiro-run": "--plan <work>/plan/plan.json --state-root <work>/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --composed <work>/composed --out <work>/kiro-out",
         "deliver": "the run state directory <work>/kiro-state/runs and --composed <work>/composed (the shared run state directory of the common definition is not used for package kiro)"

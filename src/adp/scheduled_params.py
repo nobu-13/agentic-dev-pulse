@@ -186,7 +186,8 @@ def enforce(package, command, state_root, request_budget, composed_dir, manual=F
 # ------------------------------------------------------------------------------------------------ unified daily task (WP12)
 DAILY_FILE = "daily.json"
 DAILY_SCHEMA = "adp-scheduled-task-definition/v3"
-PACKAGE_OUTCOMES = ("NO_UPDATES", "DELIVERED", "CARRIED_OVER", "ANALYZED", "FAILED")
+# Final per-package outcomes, the same names and order as `package_outcomes` in docs/ops/scheduled-tasks/daily.json.
+PACKAGE_OUTCOMES = ("NO_UPDATES", "SUCCESS_DRAFT_PR_READY", "CI_PENDING", "CI_FAILED", "CARRIED_OVER", "FAILED", "INCOMPLETE")
 
 
 def discover_packages(root=None):
@@ -243,7 +244,11 @@ def run_daily(entries, runner):
     for p in analyzed:
         try:
             r = runner(p, "deliver") or {}
-            out[p] = {"outcome": r.get("outcome", "DELIVERED") if r.get("outcome") in PACKAGE_OUTCOMES else "DELIVERED", "detail": r.get("detail", "")}
+            o = r.get("outcome")
+            if o in PACKAGE_OUTCOMES and o not in ("NO_UPDATES", "CI_FAILED", "FAILED"):
+                out[p] = {"outcome": o, "detail": r.get("detail", "")}
+            else:  # CI_FAILED, FAILED, unknown or missing: never reported as delivered
+                out[p] = {"outcome": "FAILED", "detail": r.get("detail") or (o if o in PACKAGE_OUTCOMES else "UNKNOWN_DELIVER_OUTCOME")}
         except Exception as ex:
             out[p] = {"outcome": "FAILED", "detail": type(ex).__name__}
     return out

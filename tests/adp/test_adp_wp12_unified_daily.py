@@ -107,7 +107,7 @@ class Fake:
             return {"updates": self.updates.get(package, 0)}
         if stage == "deliver":
             was, self.delivered = self.delivered, True
-            return {"outcome": "CARRIED_OVER" if was else "DELIVERED"}
+            return {"outcome": "CARRIED_OVER" if was else "SUCCESS_DRAFT_PR_READY"}
         return {}
 
 
@@ -126,14 +126,14 @@ def test_failure_of_one_package_does_not_stop_the_other():
     f = Fake({"aidlc": 1, "kiro": 2}, fail={("aidlc", "analyze")})
     out = SP.run_daily(_entries(), f)
     assert out["aidlc"]["outcome"] == "FAILED" and out["aidlc"]["detail"] == "RuntimeError"
-    assert out["kiro"]["outcome"] == "DELIVERED"
+    assert out["kiro"]["outcome"] == "SUCCESS_DRAFT_PR_READY"
     assert ("kiro", "analyze") in f.calls and ("kiro", "deliver") in f.calls and ("aidlc", "deliver") not in f.calls
 
 
 def test_detect_failure_isolated_and_only_updated_package_analyzed():
     f = Fake({"kiro": 1}, fail={("aidlc", "detect")})
     out = SP.run_daily(_entries(), f)
-    assert out["aidlc"]["outcome"] == "FAILED" and out["kiro"]["outcome"] == "DELIVERED"
+    assert out["aidlc"]["outcome"] == "FAILED" and out["kiro"]["outcome"] == "SUCCESS_DRAFT_PR_READY"
     assert ("aidlc", "analyze") not in f.calls
 
 
@@ -143,20 +143,20 @@ def test_delivery_is_serial_in_package_order_and_second_is_carried_over():
     deliveries = [c for c in f.calls if c[1] == "deliver"]
     assert deliveries == [("aidlc", "deliver"), ("kiro", "deliver")]
     assert f.calls.index(("kiro", "analyze")) < f.calls.index(("aidlc", "deliver"))  # analysis first, delivery after
-    assert out["aidlc"]["outcome"] == "DELIVERED" and out["kiro"]["outcome"] == "CARRIED_OVER"
+    assert out["aidlc"]["outcome"] == "SUCCESS_DRAFT_PR_READY" and out["kiro"]["outcome"] == "CARRIED_OVER"
 
 
 def test_delivery_failure_isolated():
     f = Fake({"aidlc": 1, "kiro": 1}, fail={("aidlc", "deliver")})
     out = SP.run_daily(_entries(), f)
-    assert out["aidlc"]["outcome"] == "FAILED" and out["kiro"]["outcome"] == "DELIVERED"
+    assert out["aidlc"]["outcome"] == "FAILED" and out["kiro"]["outcome"] == "SUCCESS_DRAFT_PR_READY"
 
 
 def test_missing_definition_is_that_packages_failure_only():
     es = _entries()
     es[0] = dict(es[0], problem="DEFINITION_MISSING")
     out = SP.run_daily(es, Fake({"kiro": 1}))
-    assert out["aidlc"] == {"outcome": "FAILED", "detail": "DEFINITION_MISSING"} and out["kiro"]["outcome"] == "DELIVERED"
+    assert out["aidlc"] == {"outcome": "FAILED", "detail": "DEFINITION_MISSING"} and out["kiro"]["outcome"] == "SUCCESS_DRAFT_PR_READY"
 
 
 def test_open_pr_constraint_is_global_in_code():
@@ -164,3 +164,29 @@ def test_open_pr_constraint_is_global_in_code():
     src = (ROOT / "src" / "adp" / "delivery_run.py").read_text(encoding="utf-8")
     assert DR.CARRY_OPEN_PR == "SHARED_INDEX_OPEN_PR" and "set(open_prs or ()) - {mine}" in src
     assert "package" not in src.split("others_open = ")[1].split("\n")[0]
+
+
+def test_package_outcomes_match_daily_definition():
+    assert list(SP.PACKAGE_OUTCOMES) == DAILY["execution"]["package_outcomes"]
+
+
+@pytest.mark.parametrize("returned", [{"outcome": "CI_FAILED"}, {"outcome": "WHATEVER"}, {}, {"outcome": "ANALYZED"}, {"outcome": "DELIVERED"}])
+def test_unknown_or_failed_deliver_outcome_is_not_delivered(returned):
+    def runner(package, stage):
+        if stage == "detect":
+            return {"updates": 1}
+        return returned if stage == "deliver" else {}
+    out = SP.run_daily([{"package": "kiro"}], runner)
+    assert out["kiro"]["outcome"] == "FAILED"
+
+
+@pytest.mark.parametrize("o", ["SUCCESS_DRAFT_PR_READY", "CI_PENDING", "CARRIED_OVER", "INCOMPLETE"])
+def test_known_deliver_outcomes_pass_through(o):
+    out = SP.run_daily([{"package": "kiro"}], lambda p, s: {"updates": 1} if s == "detect" else ({"outcome": o} if s == "deliver" else {}))
+    assert out["kiro"]["outcome"] == o
+
+
+def test_kiro_definition_and_readme_state_budget_40():
+    k = (SCHED / "kiro.json").read_text(encoding="utf-8")
+    assert "--request-budget 10" not in k and k.count("--request-budget 40") == 2
+    assert "`--request-budget`, 10)" not in (SCHED / "README.md").read_text(encoding="utf-8")
