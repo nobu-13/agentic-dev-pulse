@@ -178,7 +178,7 @@ def test_evidence_reviewable_division_with_failed_required_source_is_not_eligibl
 
 def test_kiro_dev_divisions_are_evidence_reviewable_and_not_verified_in_phase1():
     d = read_json("packages/kiro/package.json")["divisions"]
-    assert {k for k, v in d.items() if v.get("evidence_reviewable")} == {"ide", "cli", "web", "models"}
+    assert {k for k, v in d.items() if v.get("evidence_reviewable")} == {"ide", "cli", "web", "models", "blog"}
     assert [k for k, v in d.items() if v["verified_in_phase1"]] == ["crew"]
 
 
@@ -202,7 +202,7 @@ def test_package_without_divisions_is_unchanged():
 def test_kiro_package_divisions_config_is_valid_and_keeps_claims_closed():
     reg = Registry.load()
     cfg, _ = load_package("kiro", reg)
-    assert set(cfg["divisions"]) == {"ide", "cli", "web", "crew", "powers", "models"}
+    assert set(cfg["divisions"]) == {"ide", "cli", "web", "crew", "powers", "models", "blog"}
     assert [k for k, d in cfg["divisions"].items() if d["verified_in_phase1"]] == ["crew"]
     assert cfg["whole_product_coverage"] is False
     assert all("kiro.dev" not in "".join(reg.get(s)["endpoints"]) for s in cfg["divisions"]["crew"]["source_ids"])

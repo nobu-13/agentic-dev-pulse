@@ -1,0 +1,471 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-memory-evals",
+ "input_sha256": "a95dccfef4a88af12bfb0f5d54125c483a62ce08bce293485da8d938bd32f1e4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-7d33d07ddf09-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro メモリ評価: 6層の評価枠組みで、メモリのオン/オフを解決タスク数、ユーザー介入、クレジットで比較",
+  "en": "Kiro memory evals: six-layer framework tests memory on vs off for solved tasks, user effort, and credits"
+ },
+ "summary": {
+  "ja": "この記事は Kiro メモリの6種類の評価からなる枠組みを説明し、メモリのオンとオフを、解決タスク数、ユーザーの介入、クレジットで比較している。報告された結果には、46タスクの Svelte 系列での解決27件対24件とクレジット212対264、2つの反復タスク連鎖での合格率向上、プレリリース版を用いた社内テストでの CL-Bench スコア向上がある。実行のばらつき、単純なタスクでの効果の小ささ、各ベンチマークに限った結果であることが限界として示されている。",
+  "en": "The post describes a six-eval framework for Kiro memory and compares memory on and off on solved tasks, user effort, and credits. Reported results include 27 versus 24 solved tasks and 212 versus 264 credits on a 46-task Svelte sequence, higher pass rates on two repeated-task chains, and higher CL-Bench scores in internal tests with a pre-release build. Limits are stated: noisy runs, small benefit on simple tasks, and results that cover each benchmark only."
+ },
+ "evidence": [
+  {
+   "ref_id": "e6",
+   "quote": "Products: IDE, CLI"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "the evaluation framework we built for Kiro memory"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "we compare Kiro with memory on and off on three outcomes"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "we use six evals, each covering part of them"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "we run the same agent with memory on and off"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "used 212 credits versus 264, about 20% fewer"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "46 Svelte tasks, run in chronological order with Claude Sonnet 4.6"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "with one memory store shared across the chain"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "MigrationBench 84% without memory and 88% with memory, +4 percentage points; RepoTransBench 85% and 94%, +9"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "raised the score for all three Claude models tested, by 1.2× to 1.5×"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Memory-enabled runs made about 50% fewer exploratory queries per question"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "using a pre-release Kiro build"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "we credit a change to memory only after tracing which memory the task used"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Procedures, setup steps and environment quirks were the most useful memories."
+  },
+  {
+   "ref_id": "e39",
+   "quote": "Simple tasks had less to reuse, so the benefit there was smaller."
+  },
+  {
+   "ref_id": "e42",
+   "quote": "ten internal power users to review more than 200 stored memories"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "This feedback helped us tune the extraction prompt"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "a simulated user drives a multi-turn coding session"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "Each case checks one behavior users expect"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "We grade only where the product defines the expected behavior."
+  },
+  {
+   "ref_id": "e58",
+   "quote": "avoids storing passwords or other personal information"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "Kiro followed the repo-scoped one"
+  },
+  {
+   "ref_id": "e60",
+   "quote": "It also runs in a test harness, not in the CLI and IDE that people use"
+  },
+  {
+   "ref_id": "e62",
+   "quote": "a memory created on one client could be found and used on the other"
+  },
+  {
+   "ref_id": "e64",
+   "quote": "Ratings were strongly positive."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事は Kiro メモリの評価枠組みを説明する。メモリのオンとオフを比べ、より多くのタスクを解くか、ユーザーの介入が減るか、クレジットの消費が減るかの3つの成果を見る。1つの評価では3つを測れないため、各評価が一部を担う6種類の評価を使う。",
+     "en": "The post describes the evaluation framework built for Kiro memory. It compares Kiro with memory on and off on three outcomes: more tasks solved, less stepping in by the user, and fewer credits spent. Because no single eval measures all three, it uses six evals, each covering part of them."
+    },
+    "evidence_refs": [
+     "e9",
+     "e14",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "オフラインのベンチマークでは、同じエージェントをメモリのオンとオフで実行して比べる。Claude Sonnet 4.6 で46個の Svelte タスクを時系列に実行した系列では、クレジットが212対264で約20%少なかった。",
+     "en": "In offline benchmarks the same agent is run with memory on and off and compared. On a chronological sequence of 46 Svelte tasks with Claude Sonnet 4.6, memory used 212 credits versus 264, about 20% fewer."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "反復タスクの連鎖で、1つのメモリストアを連鎖全体で共有して比べた。合格率は MigrationBench で84%から88%、RepoTransBench で85%から94%になった。",
+     "en": "On repeated-task chains with one memory store shared across each chain, pass rate rose from 84% to 88% on MigrationBench and from 85% to 94% on RepoTransBench."
+    },
+    "evidence_refs": [
+     "e27",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "CL-Bench のデータベース探索課題では、試験した3つの Claude モデルすべてでスコアが1.2倍から1.5倍に上がり、メモリを使った実行では探索クエリが質問あたり約50%減った。社内テストで、プレリリース版の Kiro を使った。",
+     "en": "On the CL-Bench database-exploration tasks, memory raised the score for all three Claude models tested by 1.2× to 1.5×, and memory-enabled runs made about 50% fewer exploratory queries per question. This was internal testing using a pre-release Kiro build."
+    },
+    "evidence_refs": [
+     "e32",
+     "e34",
+     "e35"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ベンチマーク以外の評価として、社内の上級ユーザー10人による200件超の保存メモリの監査、メモリ用チェックリスト、バグバッシュ、ユーザー調査がある。監査の結果は抽出プロンプトの調整に使われ、社内ユーザー調査の評価は強く肯定的だった。",
+     "en": "Beyond benchmarks, the evals include an audit of more than 200 stored memories by ten internal power users, a memory checklist, bug bashes, and user surveys. The audit feedback was used to tune the extraction prompt, and internal survey ratings were strongly positive."
+    },
+    "evidence_refs": [
+     "e42",
+     "e43",
+     "e64"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリ用チェックリストは、模擬ユーザーが複数ターンのコーディングセッションを進める方式を拡張し、1ケースで1つの期待動作を確認する。製品が期待動作を定義している箇所のみ採点し、それ以外は観察として記録する。",
+     "en": "The memory checklist extends a setup where a simulated user drives a multi-turn coding session. Each case checks one behavior users expect, and only behavior the product defines is graded, with anything else recorded as an observation."
+    },
+    "evidence_refs": [
+     "e45",
+     "e46",
+     "e53"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チェックリストでは、リポジトリ単位のメモリとグローバルのメモリが食い違うとき Kiro がリポジトリ単位のものに従うことが確認された。バグバッシュでは、一方のクライアントで作ったメモリをもう一方で見つけて使えるかを確かめた。",
+     "en": "The checklist confirmed that when a repo-scoped memory and a global memory disagreed, Kiro followed the repo-scoped one. The bug bash mainly checked that a memory created on one client could be found and used on the other."
+    },
+    "evidence_refs": [
+     "e59",
+     "e62"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事は AWS のサービスや AWS 開発に固有の挙動を述べておらず、AWS 開発者への影響は判断できない。",
+     "en": "The post names no AWS service or AWS-specific behavior, so the impact on AWS developers cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "エージェントのメモリ機能を自社で評価するチームが、オン/オフの比較、保存内容の人手監査、模擬ユーザーによるシナリオ試験を組み合わせる際の参考にできる可能性がある。",
+     "en": "A team evaluating an agent memory feature may use the post as a reference for combining on/off comparison, human audit of stored memories, and simulated-user scenario tests."
+    },
+    "evidence_refs": [
+     "e14",
+     "e19",
+     "e45"
+    ],
+    "basis": "Follows from the described layered evals. Premise: a team can build comparable benchmarks and a simulated-user harness. Scope: teams evaluating memory-like features. Unverified: transfer to other agents and the effort needed.",
+    "basis_i18n": {
+     "ja": "記載された層別の評価から導いた。前提は、比較可能なベンチマークと模擬ユーザー用ハーネスを用意できること。範囲はメモリ的機能を評価するチーム。未検証は、他のエージェントへの適用性と必要な作業量。",
+     "en": "Follows from the described layered evals. Premise: a team can build comparable benchmarks and a simulated-user harness. Scope: teams evaluating memory-like features. Unverified: transfer to other agents and the effort needed."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この記事は評価手法の説明であり、利用者がメモリの効果を自分で測る手順や設定は示していない。",
+     "en": "The post describes evaluation methods and gives no steps or settings for users to measure memory's effect themselves."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対象製品は IDE と CLI である。報告された数値は、記事が示す特定のモデルとベンチマークで得た結果である。",
+     "en": "The listed products are the IDE and the CLI. The reported numbers come from the specific models and benchmarks the post names."
+    },
+    "evidence_refs": [
+     "e6",
+     "e32"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "実行結果にはばらつきがあり、メモリを使っていないタスクでも結果が変わることがある。このため筆者らは、どのメモリを使ったかを追跡してからメモリの効果とみなす。",
+     "en": "Agent runs are noisy, and some tasks whose outcome changed had used no memory. The authors therefore credit a change to memory only after tracing which memory the task used."
+    },
+    "evidence_refs": [
+     "e37"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "単純なタスクは再利用できる内容が少なく、効果が小さかった。最も有用だったメモリは、手順、セットアップ手順、環境の癖だった。",
+     "en": "Simple tasks had less to reuse, so the benefit there was smaller. The most useful memories were procedures, setup steps, and environment quirks."
+    },
+    "evidence_refs": [
+     "e38",
+     "e39"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チェックリストは、実際の CLI や IDE ではなくテスト用ハーネスで動く。選んだケースだけを試すため、実利用での発生頻度は分からない。",
+     "en": "The checklist runs in a test harness, not in the CLI and IDE that people use, and because the cases are chosen it cannot show how often each one happens in real use."
+    },
+    "evidence_refs": [
+     "e60"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "評価した構成以外のモデルやクライアントで同様の結果になるかは、この記事からは判断できない。",
+     "en": "Whether other models or clients give similar results cannot be determined from the post."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チェックリストの堅牢性ケースには、パスワードやその他の個人情報を保存しないことの確認が含まれる。",
+     "en": "The checklist's robustness cases include checking that Kiro avoids storing passwords or other personal information."
+    },
+    "evidence_refs": [
+     "e58"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "各ベンチマークの試行回数や統計的なばらつきの詳細は引用した範囲では分からず、ユーザー調査の評価値や稼働後の指標の数値も示されていない。",
+     "en": "The cited lines do not give run counts or statistical spread for each benchmark, and the post gives no numbers for the survey ratings or the online metrics."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "メモリの維持コストを含めた全体のクレジット増減が、一般の実利用でどうなるかは確認できない。",
+     "en": "How memory's upkeep cost nets out in general real-world use cannot be confirmed from the post."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、カテゴリ、正規 URL というメタデータで、技術的な挙動を述べていない。",
+    "en": "Article metadata (publication date, authors, category, canonical address). It states no technical behavior."
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u10",
+    "u11",
+    "u29",
+    "u65",
+    "u66"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "インタビューの動機説明と逸話、節の導入、運用開始後の今後の取り組みと見込みであり、検証済みの挙動を述べていない。",
+    "en": "Interview motivation and an anecdote, a section lead-in, and post-launch plans and expectations. They state no verified behavior."
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u14",
+    "u15",
+    "u22",
+    "u23",
+    "u26",
+    "u28",
+    "u31",
+    "u52",
+    "u53",
+    "u54",
+    "u55"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "図の見出し、キャプション、代替テキスト、および例示ケースの説明で、要点は本文の主張に反映している。",
+    "en": "Figure titles, captions, text alternatives, and an illustrative case. Their points are carried by the body-text claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u34",
+    "u38",
+    "u45",
+    "u46",
+    "u47",
+    "u48",
+    "u49",
+    "u50",
+    "u64"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "TRL 対応表の説明、節の導入、チェックリストのケース構成の列挙、結論であり、実質的な内容は引用に基づく主張に含めている。",
+    "en": "Explanation of the readiness-level mapping, lead-ins, the list of checklist case components, and the conclusion. The substance is carried by the claims based on the cited lines."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ],
+   "note": {
+    "ja": "チャンクを横断して統合した。",
+    "en": "Findings merged across chunks."
+   }
+  }
+ }
+}

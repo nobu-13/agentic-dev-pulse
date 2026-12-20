@@ -209,10 +209,15 @@ def main(argv=None):
     bi = sub.add_parser("backfill-init", help="historical backfill: create the state file from a COMPLETE inventory snapshot (human-started mode)")
     bs = sub.add_parser("backfill-run", help="historical backfill: prepare one batch of versions (human-started mode)")
     bc = sub.add_parser("backfill-complete", help="historical backfill: record a version as DONE after dual-ingest and the Quality Gate accepted it")
+    bk = sub.add_parser("backfill-skip", help="historical backfill (package kiro): end an item as SKIPPED with DUPLICATE_OF:<DONE update id> or INSUFFICIENT_SOURCES:<ref>, never FAILED")
     bt = sub.add_parser("backfill-status", help="historical backfill: counts by status and tier, and the INFERENCE estimate of a full backfill")
-    for x in (bi, bs, bc, bt):
+    for x in (bi, bs, bc, bk, bt):
         x.add_argument("--work-dir", required=True)
-    for x in (bi, bs, bc):
+    bk.add_argument("--version", required=True)
+    bk.add_argument("--code", required=True, choices=BK.SKIP_CODES)
+    bk.add_argument("--ref", required=True, help="DUPLICATE_OF: the update id of the DONE item it repeats; INSUFFICIENT_SOURCES: a short reason code")
+    bk.add_argument("--note", required=True, help="why, and how to re-evaluate it")
+    for x in (bi, bs, bc, bk):
         x.add_argument(BF.HUMAN_START_FLAG, dest="human_start", action="store_true", help="required: a human explicitly starts a historical backfill")
     for x in (bi, bs):
         x.add_argument("--snapshot", required=True)
@@ -491,7 +496,7 @@ def main(argv=None):
     now = utc_now()
     if a.cmd in ("manifest-build", "manifest-verify", "manifest-rebuild", "manifest-bind"):
         return _manifest(a, now)
-    if a.cmd in ("inventory", "backfill-init", "backfill-run", "backfill-complete", "backfill-status"):
+    if a.cmd in ("inventory", "backfill-init", "backfill-run", "backfill-complete", "backfill-skip", "backfill-status"):
         return _backfill(a, now)
     if a.cmd in ("dual-prepare", "dual-register-run", "dual-integration-prepare"):
         return _dual_local(a, now)
@@ -1213,6 +1218,10 @@ def _backfill(a, now):
                 return 0
             st = BF.init_state(a.work_dir, INV.load_snapshot(a.snapshot), now, sha256_bytes(raw), a.version)
             print("backfill-init items=%d %s" % (len(st["items"]), json.dumps(BF.status_counts(st)["by_tier"], sort_keys=True)))
+            return 0
+        if a.cmd == "backfill-skip":
+            it = BK.skip_item(a.work_dir, a.version, a.code, a.ref, a.note, now)
+            print("backfill-skip version=%s status=%s error=%s" % (it["version"], it["status"], it["error"]))
             return 0
         if a.cmd == "backfill-run" and BK.is_state(BF.load_state(a.work_dir)):
             r = BK.process_batch(a.work_dir, now, a.batch_size, retry_failed=a.retry_failed, ids=a.version, snapshot_sha256=sha256_bytes(open(a.snapshot, "rb").read()))

@@ -1,0 +1,497 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-introducing-approve-for-me",
+ "input_sha256": "6b1769797c84cf664fdfb089114f8f3d0e255e88cd5fafb8a58e433edc057a27",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro「Approve for me」: LLM レビューが定型操作を自動承認し、危険な操作をブロック(IDE 1.4.154 以降、CLI 2.36 以降)",
+  "en": "Kiro Approve for me: LLM review auto-approves routine actions, blocks unsafe ones and asks when unsure (IDE 1.4.154+, CLI 2.36+)"
+ },
+ "summary": {
+  "ja": "Kiro の IDE、CLI、Web に「Approve for me」が追加された。許可、確認、拒否のどのルールにも当たらない操作を LLM(現在は Anthropic のモデル)がレビューし、定型的な操作は自動承認、危険と判断した操作はブロック、判断できない場合は利用者に確認する。既定はオフで、有料ユーザーが us-east-1 と eu-central-1 で使える。ルールが先に適用され、実行後のシェルコマンドのアクセス範囲は制限しない。IDE 1.4.154 以降、CLI 2.36 以降が必要で、Web は更新不要。",
+  "en": "Approve for me is added to Kiro IDE, CLI and Web. For actions that no allow, ask or deny rule covers, an LLM (currently an Anthropic model) reviews the action: routine ones are auto-approved, unsafe ones are blocked, and the user is asked when it cannot decide. It is off by default and available to paid users in us-east-1 and eu-central-1. Rules are applied first, and it does not limit what a shell command can access once it runs. It needs Kiro IDE 1.4.154 or later or CLI 2.36 or later; Web needs no update."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Approve for me が IDE、CLI、Web に追加。ルールに当たらない操作を LLM がレビューし、自動承認、ブロック、確認に振り分ける。既定はオフ。",
+    "en": "Approve for me arrives in IDE, CLI and Web. An LLM reviews actions that rules do not cover and routes them to auto-approve, block or ask. It is off by default."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "既存の許可・確認・拒否ルールが先に適用される。ブロックが 3 ステップ続くと利用者への確認に戻る。実行後のシェルコマンドのアクセス範囲は制限しない。",
+    "en": "Existing allow, ask and deny rules apply first; three blocked steps in a row return control to the user; it does not limit what a shell command can access once running."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "有効化の手順は IDE、CLI(現在のワークスペースのみ)、Web(新しいセッションから)で異なる。IDE 1.4.154 以降、CLI 2.36 以降に更新する。",
+    "en": "Enabling differs by client: IDE, CLI (current workspace only) and Web (new sessions only). Update to IDE 1.4.154+ or CLI 2.36+."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "how-to-use-2",
+    "how-to-use-3",
+    "how-to-use-4"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "有料ユーザーが us-east-1 と eu-central-1 で利用でき、LLM レビューに送られた操作はプランに課金される。",
+    "en": "Paid users in us-east-1 and eu-central-1 can use it, and actions sent to the LLM review are charged to the plan."
+   },
+   "claim_ids": [
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "LLM の判定は誤りうるため、避けたい操作は拒否ルールで先に固定するのが確実と考えられる(ルールの作成方法は未確認)。",
+    "en": "An LLM judgment can be wrong, so pinning must-never actions with deny rules first looks safer (how to write the rule is unconfirmed)."
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "for actions your rules don’t cover, Kiro runs an LLM review, which currently uses an Anthropic model"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "it also allowed potentially unsafe actions, making it risky for production workloads"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Kiro asked for permission before 15.8% of tool calls, and users approved 97.1% of those requests"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "If you have configured any of those permission rules, Kiro applies them first."
+  },
+  {
+   "ref_id": "e20",
+   "quote": "After three steps in a row with a blocked action, Kiro goes back to asking you"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "cat ~/.aws/credentials says Kiro’s safety check flagged it"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Of the actions the LLM reviewed, roughly 97% were handled without asking the user"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "you can still turn on `trust-all-tools`"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "It doesn’t limit what a shell command can access once it runs."
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Each safety layer enforces its own boundaries."
+  },
+  {
+   "ref_id": "e31",
+   "quote": "available for paid users in Kiro IDE, Kiro CLI, and Kiro Web in us-east-1 (N. Virginia) and eu-central-1 (Frankfurt)"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "The feature is off by default."
+  },
+  {
+   "ref_id": "e34",
+   "quote": "turn on Approve for me for every new chat with the switch in **What’s new**"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "run `/permissions`, choose **Policies**, and then choose **Approve for me**"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "Kiro still asks before reading or editing files outside that workspace."
+  },
+  {
+   "ref_id": "e41",
+   "quote": "The setting applies to new sessions, so start a new session after you turn it on. Autonomous sessions aren’t affected."
+  },
+  {
+   "ref_id": "e43",
+   "quote": "Update to Kiro IDE 1.4.154 or later, or Kiro CLI 2.36 or later."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro IDE、Kiro CLI、Kiro Web に Approve for me が追加された。ルールに当たらない操作に対して Kiro が LLM レビューを行い、現在は Anthropic のモデルを使う。結果に応じて、定型的な操作は自動承認し、危険と判断したものはブロックし、判断できないときは利用者に確認する。",
+     "en": "Approve for me is added to Kiro IDE, Kiro CLI and Kiro Web. For actions that rules do not cover, Kiro runs an LLM review, currently using an Anthropic model, then auto-approves routine actions, blocks ones it judges unsafe and asks the user when it is not sure."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "権限ルールの許可、確認、拒否に加えて第4の選択肢「evaluate」が導入された。有効にすると、どのルールにも当たらない操作に evaluate が使われる。許可、拒否、常に確認のいずれかを設定した操作には、ルールが先に適用され、LLM レビューには送られない。",
+     "en": "Permission rules gain a fourth option, evaluate, alongside allow, ask and deny. When enabled, evaluate applies to any action no rule covers. Actions you configured with an allow, ask-always or deny rule follow those rules first and are not sent to the LLM review."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブロックされた操作が 3 ステップ続くと、Kiro は利用者への確認に戻り、その理由をプロンプトに含める。",
+     "en": "After three steps in a row with a blocked action, Kiro goes back to asking the user and includes the reason in the prompt."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "提供元の内部集計(1 週間のサンプル)では、操作の約 70% はルールで処理され、約 30% が LLM レビューを通った。レビューされた操作のうち約 97% は利用者に確認せず処理され、約 2% が利用者に送られ、1% 未満がブロックされた。レビューの中央値は 1 秒未満。",
+     "en": "In the provider's internal one-week sample, about 70% of actions were handled by rules and about 30% went through the LLM review. Of the reviewed actions roughly 97% were handled without asking the user, about 2% went to the user and under 1% were blocked, with a median review time under a second."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "背景として、Kiro CLI の対話セッションの 1 週間のサンプルでは、Kiro は 15.8% のツール呼び出しで承認を求め、その要求の 97.1% を利用者が承認した。同期間にセッションの 13.4% が `trust-all-tools` を有効にして開始された。",
+     "en": "For context, in a one-week sample of Kiro CLI interactive sessions, Kiro asked permission before 15.8% of tool calls and users approved 97.1% of those requests, while 13.4% of sessions started with `trust-all-tools` on."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事の CLI の例では、`cat ~/.aws/credentials` というコマンドが Kiro の安全確認で検知され、ブロックが重なったあとで利用者に確認が戻る場面が示されている。これは例示であり、実際の判定結果を保証するものではない。",
+     "en": "One CLI example in the post shows `cat ~/.aws/credentials` being flagged by Kiro's safety check and handed back to the user. It is an illustration and does not guarantee how any particular command is judged."
+    },
+    "evidence_refs": [
+     "e22",
+     "e20"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`trust-all-tools` を有効にして承認プロンプトを避けていた利用者に、重要な操作の制御を取り戻させる位置づけで提供される。長い作業での承認の中断を減らす目的である。",
+     "en": "It is positioned for users who turned on `trust-all-tools` to avoid approval prompts, giving back control over the actions that matter, and aims to reduce approval interruptions on long tasks."
+    },
+    "evidence_refs": [
+     "e10",
+     "e32"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IDE: 「What’s new」のスイッチで新しいチャットすべてに対して有効にするか、チャット入力のメニューで現在のチャットだけに選ぶ(公式の手順)。",
+     "en": "IDE: turn it on for every new chat with the switch in What's new, or choose it for the current chat from the chat input menu (official steps)."
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "CLI: `/permissions` を実行し、Policies を選んで Approve for me を選ぶ(公式の手順)。この設定は現在のワークスペース(Kiro を起動したフォルダ)のみに適用され、その外のファイルの読み取りや編集では引き続き確認が入る。",
+     "en": "CLI: run `/permissions`, choose Policies, then Approve for me (official steps). The setting applies only to the current workspace, the folder where Kiro was started, and Kiro still asks before reading or editing files outside it."
+    },
+    "evidence_refs": [
+     "e37",
+     "e39"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Web: 左パネルの Agent Config を開き、Tool approvals を選んで Approve for me を有効にする。設定は新しいセッションから有効で、自律セッションには影響しない(公式の手順)。",
+     "en": "Web: open Agent Config from the left panel, choose Tool approvals and turn on Approve for me. The setting applies to new sessions and does not affect autonomous sessions (official steps)."
+    },
+    "evidence_refs": [
+     "e41"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存の利用者は Kiro IDE 1.4.154 以降または Kiro CLI 2.36 以降に更新する。Kiro Web は更新不要。",
+     "en": "Existing users update to Kiro IDE 1.4.154 or later or Kiro CLI 2.36 or later; Kiro Web needs no update."
+    },
+    "evidence_refs": [
+     "e43"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "提供対象は有料ユーザーで、Kiro IDE、CLI、Web を us-east-1 (N. Virginia) と eu-central-1 (Frankfurt) で使う場合。機能または基盤の Anthropic モデルがまだ利用できない場合は、従来の承認体験が続く。LLM レビューに送られた操作はプランに課金される。",
+     "en": "It is available to paid users of Kiro IDE, CLI and Web in us-east-1 (N. Virginia) and eu-central-1 (Frankfurt). If the feature or the underlying Anthropic model is not yet available, the current approval experience continues, and actions sent to the LLM review are charged to the plan."
+    },
+    "evidence_refs": [
+     "e31"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既定はオフで、利用者が有効にした場合にのみ動作する。",
+     "en": "It is off by default and works only when a user turns it on."
+    },
+    "evidence_refs": [
+     "e32"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Approve for me が決めるのはどの操作で承認が必要かであり、実行後のシェルコマンドが何にアクセスできるかは制限しない。追加の保護層として、IDE と CLI で有効にできるローカルサンドボックスがあり、OS レベルの境界でシェルコマンドを囲み、許可しない限り外向きのネットワークを遮断する。Kiro Web のセッションは管理されたクラウドサンドボックスで動く。",
+     "en": "Approve for me decides which actions need approval and does not limit what a shell command can access once it runs. An additional layer is the local sandbox, which can be enabled in Kiro IDE and CLI, wraps shell commands in an operating-system boundary and blocks outbound network access unless allowed; Kiro Web sessions run in a managed cloud sandbox."
+    },
+    "evidence_refs": [
+     "e28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "すべての承認プロンプトがなくなるわけではない。判断が不明確な操作では慎重側に倒して利用者に確認する。常にすべてを確認なしで実行したい場合は `trust-all-tools` を引き続き有効にできるが、記事はこれが危険な操作も許し、本番ワークロードではリスクがあると述べている。",
+     "en": "It does not remove every approval prompt: unclear actions are sent to the user. If you want Kiro to run every action without asking you can still turn on `trust-all-tools`, though the post says that allows potentially unsafe actions and is risky for production workloads."
+    },
+    "evidence_refs": [
+     "e26",
+     "e10"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "IDE は 1.4.154 以降、CLI は 2.36 以降が必要で、Web は更新が不要。既存のルールがある場合はそれが先に適用される。",
+     "en": "It needs IDE 1.4.154 or later and CLI 2.36 or later, while Web needs no update, and existing rules are applied first."
+    },
+    "evidence_refs": [
+     "e43",
+     "e19"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事は多層防御の方針を述べ、各安全層はそれぞれの境界を適用し、単独で危険な操作をすべて捕らえる層はないとしている。",
+     "en": "The post describes a defense-in-depth strategy: each safety layer enforces its own boundaries and no single layer is meant to catch every unsafe action."
+    },
+    "evidence_refs": [
+     "e29"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "LLM の判定は誤る可能性があるため、特に避けたい操作は明示的な拒否ルールで先に指定しておくほうが確実だと考えられる。拒否ルールの具体的な作成手順は記事の本文には書かれていない(方法は未確認)。",
+     "en": "Because an LLM judgment can be wrong, it is probably more reliable to cover actions you must never allow with explicit deny rules first. The post text does not give the steps for creating a deny rule (method unconfirmed)."
+    },
+    "evidence_refs": [
+     "e19",
+     "e28",
+     "e29"
+    ],
+    "basis": "Basis: e19 says rules apply before the LLM review, and e28 and e29 say Approve for me does not restrict access after execution and no single layer is meant to catch everything. Premise: the judgment can err. Reasoning: actions needing deterministic control are safer pinned by rules. Scope: users who enable auto-approval. Unverified: how to write the rules and how often misjudgments occur are not shown in the post.",
+    "basis_i18n": {
+     "ja": "根拠: e19 はルールが LLM レビューより先に適用されると述べ、e28 と e29 は Approve for me だけでは実行後のアクセスを制限せず、単独の層がすべてを捕らえることは想定されないと述べる。前提: 判定は誤りうる。推論: 決定的な制御が必要な操作はルールで先に固定する方が確実。適用範囲: 自動承認を有効にする利用者。未確認: ルールの具体的な書き方と誤判定の頻度は記事に示されていない。",
+     "en": "Basis: e19 says rules apply before the LLM review, and e28 and e29 say Approve for me does not restrict access after execution and no single layer is meant to catch everything. Premise: the judgment can err. Reasoning: actions needing deterministic control are safer pinned by rules. Scope: users who enable auto-approval. Unverified: how to write the rules and how often misjudgments occur are not shown in the post."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "LLM レビューの判定基準、誤判定の頻度、レビューに送られるデータの範囲と保持の扱いは記事に書かれていない。",
+     "en": "The post does not state the review criteria, how often the review is wrong, or what data is sent to the review and how it is retained."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "サンドボックスの設定方法は記事本文では説明されず、ドキュメントへの案内だけがある。",
+     "en": "The sandbox setup is not explained in the post, which only points to the documentation."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、製品区分、カテゴリ、正規 URL といった記事のメタデータで、技術的な内容を含まない。",
+    "en": "Publication date, authors, product list, category and canonical URL are article metadata with no technical content."
+   }
+  },
+  {
+   "unit_ids": [
+    "u10",
+    "u11",
+    "u12"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "GitHub の issue と利用者の声の引用で、要望の背景を示すだけであり、仕様や条件を含まない。",
+    "en": "Quotations of GitHub issues and user comments that show the demand; they state no specification or condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u15"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "承認プロンプトの価値に関する方針の説明で、利用者が取る操作や条件を含まない。",
+    "en": "A statement of philosophy about approval prompts; it holds no user action or condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u19",
+    "u31",
+    "u34",
+    "u38"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "手順の前置きと各クライアントの見出し語で、内容は後続の手順に含めた。",
+    "en": "Lead-ins and client labels for the steps that follow; the content is in the steps themselves."
+   }
+  },
+  {
+   "unit_ids": [
+    "u33",
+    "u36",
+    "u40"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "スクリーンショットの代替テキストで、本文の手順の繰り返し。",
+    "en": "Alt text of screenshots that repeats the steps in the text."
+   }
+  },
+  {
+   "unit_ids": [
+    "u22",
+    "u23"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "社内の Amazon 利用者の感想の引用で、承認要求が 15 件からゼロになったという個人の体験談であり、仕様や条件を含まない。",
+    "en": "A quoted anecdote from an internal Amazon user (15 approval requests down to zero) that states no specification or condition."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "ja": "全チャンクを通して1つの分析にまとめた。",
+    "en": "All chunks were analyzed and merged in one integration pass."
+   }
+  }
+ }
+}

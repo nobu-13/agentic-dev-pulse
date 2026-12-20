@@ -1,0 +1,340 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-validation-agent",
+ "input_sha256": "2a81bc150830ee96907a0616830540235538fc803fe5e27b36e35bb724112098",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-7d33d07ddf09-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro 検証エージェント: 要件ごとの主張チェックで取りこぼしや未完了の作業を検出",
+  "en": "Kiro validation agent: Per-requirement claim checks catch dropped or half-done work"
+ },
+ "summary": {
+  "ja": "Kiro に検証エージェントが加わり、新しいコンテキストで元の依頼に照らしてコーディングエージェントの作業を確認する。依頼を複数の主張に分け、それぞれに固有のチェックで裏付けを取り、修正は1回だけ許可する。複数要件または複数ファイルにまたがる変更でのみ動作し、IDE と CLI へ段階的に展開中である。",
+  "en": "Kiro adds a validation agent that checks the coding agent's work against the original request in a fresh context. It splits the request into claims, backs each with its own check, and allows one fix round. It runs only for multi-requirement or multi-file changes and is being rolled out gradually to the IDE and CLI."
+ },
+ "evidence": [
+  {
+   "ref_id": "e6",
+   "quote": "Products: IDE, CLI"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Kiro now includes a validation agent that checks the coding agent’s work against everything you asked for."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "It gets your original request, a short note from the coding agent about what changed, and a list of tests already run. It treats that note as a hint and opens the changed files itself."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "If it does, the validation agent breaks the request into claims, checks each claim, and returns a pass or fail. Failed claims get one round of fixes before you see the result."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Each claim needs its own evidence, so a request that’s mostly done can’t pass as finished."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Often that’s a deterministic check, such as a shell command, a search across the codebase, or an assertion that returns a clear yes or no."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "It draws the expected value from your request rather than from what the code currently returns."
+  },
+  {
+   "ref_id": "e19",
+   "quote": "The validation agent runs only when a request has several distinct requirements or the change spans several files. It also runs only when the coding agent hasn’t already checked each requirement."
+  },
+  {
+   "ref_id": "e20",
+   "quote": "reuses the test results the coding agent already has and skips full builds"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "On a fail, the coding agent gets one attempt to fix those claims and then stops. Anything it can’t fix comes to you word for word."
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Kiro triggers the validation agent on its own for changes that cover several requirements or touch several files. Alternatively, to run it on a change, ask Kiro to “invoke validation agent.”"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "or update to the latest version"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro に検証エージェントが組み込まれ、コーディングエージェントの作業を、ユーザーが依頼した内容すべてに照らして確認する。依頼は要件ごとの複数の主張に分解され、各主張に固有の証拠が必要なため、大半だけ済んだ依頼が完了扱いにならない。",
+     "en": "Kiro now includes a validation agent that checks the coding agent's work against the whole request. It splits the request into claims, usually one per requirement, and each claim needs its own evidence, so a mostly finished request cannot pass as complete."
+    },
+    "evidence_refs": [
+     "e9",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "検証エージェントは新しいコンテキストで開始する。受け取るのは元の依頼、コーディングエージェントによる変更点の短いメモ、実行済みテストの一覧である。メモはヒントとして扱い、変更されたファイルは自分で開いて確認する。",
+     "en": "The validation agent starts in a fresh context. It receives the original request, a short note from the coding agent about what changed, and a list of tests already run. It treats the note as a hint and opens the changed files itself."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "各主張の裏付けには、最も適したチェックを選ぶ。シェルコマンド、コードベース検索、はい/いいえが明確な assertion といった決定的なチェックが多い。期待値は、現在のコードの出力ではなく依頼から取る。",
+     "en": "For each claim it picks the most fitting check. These are often deterministic checks such as a shell command, a codebase search, or an assertion with a clear yes or no. It takes the expected value from the request, not from what the code currently returns."
+    },
+    "evidence_refs": [
+     "e15",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "結果は合格または不合格で、不合格の主張には1行の理由が付く。不合格の場合、コーディングエージェントは修正を1回だけ試みて止まり、直せなかった分はそのままユーザーに示される。ユーザーが最終判断を持つ。",
+     "en": "The result is pass or fail, and each failed claim gets a one-line reason. On a fail, the coding agent gets a single fix attempt and then stops, and anything it cannot fix is passed to the user unchanged. The final call stays with the user."
+    },
+    "evidence_refs": [
+     "e13",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "実行時は、コーディングエージェントが既に持つテスト結果を再利用し、フルビルドは行わない。不安定なテストや既存の失敗は、フラグを立てずに記録するだけで、変更と無関係な問題に時間とトークンを使わないようにしている。",
+     "en": "While running, it reuses test results the coding agent already has and skips full builds. It notes flaky and pre-existing test failures without flagging them, so time and tokens are not spent on problems the change did not cause."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この記事は AWS のサービスや AWS 開発に固有の挙動に触れておらず、AWS 開発者への影響は判断できない。",
+     "en": "The post names no AWS service or AWS-specific behavior, so the impact on AWS developers cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "複数の要件を含む機能追加や、複数ファイルにわたる変更をコーディングエージェントに任せるとき、要件の一部が抜けたり中途半端になったりしていないかの確認に使える可能性がある。",
+     "en": "It may help when you hand the coding agent a feature with several requirements or a change across several files, to check that no requirement was dropped or left half done."
+    },
+    "evidence_refs": [
+     "e14",
+     "e19"
+    ],
+    "basis": "Follows from the per-claim checking and the trigger condition in the cited lines. Premise: the checks work as described. Scope: changes that meet the trigger condition. Unverified: how often it catches gaps in practice, since the post gives no measurement.",
+    "basis_i18n": {
+     "ja": "引用行の主張単位のチェックと起動条件から導いた。前提は、説明どおりにチェックが動くこと。範囲は起動条件を満たす変更。未検証は、実際にどの程度の頻度で抜けを検出するかで、記事に測定値はない。",
+     "en": "Follows from the per-claim checking and the trigger condition in the cited lines. Premise: the checks work as described. Scope: changes that meet the trigger condition. Unverified: how often it catches gaps in practice, since the post gives no measurement."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "通常は操作を変える必要はない。複数要件または複数ファイルに及ぶ変更では Kiro が自動で検証エージェントを起動する。特定の変更で実行したい場合は、Kiro に「invoke validation agent」と依頼する。",
+     "en": "No change in how you work is needed: for changes with several requirements or several files, Kiro triggers the validation agent on its own. To run it on a particular change, ask Kiro to “invoke validation agent.”"
+    },
+    "evidence_refs": [
+     "e24"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "利用を始めるには Kiro をインストールするか、最新版に更新する。詳細は記事が案内する組み込みエージェントのドキュメントを参照する。",
+     "en": "To start, install Kiro or update to the latest version. The post points to the built-in agents documentation for more detail."
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "検証エージェントが動くのは、依頼に複数の別個の要件がある場合、または変更が複数ファイルにまたがる場合に限られる。さらに、コーディングエージェントが各要件を既に確認していない場合にのみ動く。目的が1つの小さな変更ではこの手順を省く。",
+     "en": "It runs only when a request has several distinct requirements or the change spans several files, and only when the coding agent has not already checked each requirement. Small changes with a single goal skip the step."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対象製品は IDE と CLI である。IDE と CLI のユーザーへは段階的に展開中であり、利用開始は一斉ではない。",
+     "en": "The listed products are IDE and CLI, and the rollout to IDE and CLI users is gradual, so it does not reach everyone at once."
+    },
+    "evidence_refs": [
+     "e6",
+     "e24"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自動修正は1回に限られる。直せなかった主張は、再試行ループを待たせずにそのままユーザーへ渡される。",
+     "en": "Automatic fixing is limited to one round. Claims it cannot fix are handed to the user as they are, without a retry loop."
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "回帰テストスイートの合格は、各要件の確認とは見なされない。過去の挙動が保たれているかしか示さないためである。",
+     "en": "A passing regression suite does not count as checking a requirement, because it only shows that old behavior still works."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事によれば、利用者は作業の進め方を変える必要がなく、Kiro が条件に合う変更で検証エージェントを起動する。",
+     "en": "According to the post, users do not need to change how they work. Kiro triggers the validation agent for changes that qualify."
+    },
+    "evidence_refs": [
+     "e24"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "検証エージェントが独自に書くチェックやシェルコマンドが、どの権限や承認の下で実行されるかは、この記事からは判断できない。",
+     "en": "The post does not say under what permissions or approvals the validation agent runs shell commands or the small checks it writes itself."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "段階的展開の対象時期や順序、各ユーザーへいつ有効になるかは記事に書かれていない。",
+     "en": "The post does not say the timing or order of the gradual rollout, or when it becomes active for a given user."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "検証にかかる時間やトークンの具体的な増減、検出率を示す数値は記事にない。",
+     "en": "The post gives no numbers for added time or token cost, or for how many gaps the validation agent catches."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "記事の公開日、著者、カテゴリ、正規 URL というメタデータで、技術的な挙動を述べていない。",
+    "en": "Article metadata (publication date, authors, category, canonical address). It states no technical behavior."
+   }
+  },
+  {
+   "unit_ids": [
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "記事の構成を予告する導入文で、新しい技術的主張を含まない。",
+    "en": "An outline sentence announcing the post. It adds no technical claim."
+   }
+  },
+  {
+   "unit_ids": [
+    "u14"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "専用エージェントが必要な理由の議論である。結論は u15 の引用に基づく主張に反映している。",
+    "en": "Argument for why a dedicated agent is needed. Its conclusion is carried by the claims based on the quote from u15."
+   }
+  },
+  {
+   "unit_ids": [
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "記事の結論で、前の節の内容の再掲である。",
+    "en": "Conclusion that restates earlier sections."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

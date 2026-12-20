@@ -366,6 +366,29 @@ def complete_item(work_dir, update_id, runs_root, now, generation_hash=None):
     return it
 
 
+SKIP_CODES = ("DUPLICATE_OF", "INSUFFICIENT_SOURCES")
+
+
+def skip_item(work_dir, update_id, code, ref, note, now):
+    """backfill-skip (WP10): a PENDING, PREPARED or FAILED item is not published and ends as SKIPPED with `error` DUPLICATE_OF:<update id> (a blog post that substantially restates
+    a changelog entry whose article is DONE) or INSUFFICIENT_SOURCES:<ref> (the sources hold too little to analyse). `note` is kept in tier_reason, so a later review can undo it
+    (set the status back to PENDING with a new batch). Never DONE, never FAILED, no run state is written and no human approval is set."""
+    if code not in SKIP_CODES or not note or not note.strip():
+        raise BF.BackfillError("backfill-skip needs a code (%s) and a note" % ", ".join(SKIP_CODES))
+    st = BF.load_state(work_dir)
+    if st is None or not is_state(st):
+        raise BF.BackfillError("no Kiro backfill state in %s" % work_dir)
+    keys = [k for k, i in st["items"].items() if i["update_id"] == update_id and i["status"] in ("PENDING", "PREPARED", "FAILED")]
+    if len(keys) != 1:
+        raise BF.BackfillError("%s has no single PENDING, PREPARED or FAILED item" % update_id)
+    if code == "DUPLICATE_OF" and not any(i["update_id"] == ref and i["status"] == "DONE" for i in st["items"].values()):
+        raise BF.BackfillError("DUPLICATE_OF needs the update id of a DONE item, got %s" % ref)
+    it = st["items"][keys[0]]
+    it.update(status="SKIPPED", error="%s:%s" % (code, ref), tier_reason=note.strip()[:400], finished_at=iso(now))
+    BF.save_state(work_dir, st)
+    return it
+
+
 DONE_MEANS = ("DONE = analysed and ingested (run state verified, gate not BLOCK). It does NOT mean delivered: a Draft PR is created by "
               "deliver --execute, at most one per run (SHARED_INDEX_ONE_PER_RUN), and the backfill state does not record it")
 

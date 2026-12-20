@@ -74,7 +74,7 @@ def test_the_shipped_package_is_valid_named_kiro_and_keeps_every_division_requir
     cfg = read_json(PKG)
     assert w.cfg["divisions"] == load_package("kiro", w.reg)[0]["divisions"]  # the Crew world (World.loader) only makes its disabled kiro.dev sources AUXILIARY
     assert cfg["display_name"] == "Kiro" and cfg["whole_product_coverage"] is False
-    assert all(d["required_for_package"] for d in cfg["divisions"].values())  # nothing lifted
+    assert all(d["required_for_package"] for k, d in cfg["divisions"].items() if k != "blog")  # nothing lifted (WP10: blog holds the AUXILIARY blog feed)
     assert cfg["divisions"]["crew"]["source_ids"] == ["kiro-crew-git-tags", "kiro-crew-release-meta", "kiro-crew-git-files", "kiro-crew-release-notes"]
     # the alternate RSS and HTML paths of the official changelog are AUXILIARY for this package only; the registry entries are unchanged
     # Pilot 2 readiness: Releases (release-meta) are AUXILIARY and stay disabled; git-files (CHANGELOG.md, README.md) is a primary (REQUIRED) Crew source for this package
@@ -112,7 +112,7 @@ def test_the_committed_kiro_scope_declaration_is_the_owner_approved_crew_only_on
     decl = KS.committed_declaration("kiro")
     assert {a["division"] for a in decl["approved_scope"]} == {"crew", "ide", "cli", "web", "models"} and "kiro-crew-release-meta" not in {a["source_id"] for a in decl["approved_scope"]}
     # WP9: items with an official changelog source but no division of their own are NOT_YET_BUILT; powers and agents have no source
-    assert {u["item"] for u in decl["declared_unsupported"]} == {"extensions", "powers", "mobile", "agents"}
+    assert {u["item"] for u in decl["declared_unsupported"]} == {"extensions", "powers", "mobile", "agents", "blog"}
     assert {u["reason_code"] for u in decl["declared_unsupported"]} == {"NO_SOURCE", "NOT_YET_BUILT"} and read_json(PKG)["whole_product_coverage"] is False
 
 
@@ -125,7 +125,7 @@ def test_the_shipped_package_is_partial_but_the_crew_division_is_complete(tmp_pa
     assert plan["package_state"] == "COLLECTION_PARTIAL" and rep["base_package_state"] == "COMPLETE" and rep["package_complete"] is False
     assert rep["divisions"]["crew"]["collection_state"] == "COMPLETE"
     # WP9: ide, cli and web hold an enabled kiro.dev .md index that the Crew run does not read (AUXILIARY, NO_ADAPTER): not collected, never COMPLETE
-    assert {k: v["collection_state"] for k, v in rep["divisions"].items() if k != "crew"} == {"ide": "NOT_ENABLED", "cli": "NOT_ENABLED", "web": "NOT_ENABLED", "models": "NOT_ENABLED",
+    assert {k: v["collection_state"] for k, v in rep["divisions"].items() if k != "crew"} == {"ide": "NOT_ENABLED", "cli": "NOT_ENABLED", "web": "NOT_ENABLED", "models": "NOT_ENABLED", "blog": "NOT_ENABLED",
                                                                                               "powers": "NOT_COVERED"}
     assert sorted(rep["blocking_divisions"]) == ["cli", "ide", "models", "powers", "web"]
     # the disabled kiro-crew-release-notes is an AUXILIARY source of the division: it does not keep the division from COMPLETE

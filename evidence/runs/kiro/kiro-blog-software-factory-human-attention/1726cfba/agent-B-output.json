@@ -1,0 +1,491 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-software-factory-human-attention",
+ "input_sha256": "b3f42f87b950dddfa72af698e8c1c69ce75b4d5d30cf5c39209664ed668f8456",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-7d33d07ddf09-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro ソフトウェアファクトリー: オープンソースの Manual でライフサイクル全体のエージェントを定期実行し、戻しにくい判断のみ人へ回す",
+  "en": "Kiro software factory: Open-source Manual runs scheduled agent workers and escalates only hard-to-undo choices"
+ },
+ "summary": {
+  "ja": "Kiro チームは、ボード上の項目を discover、triage、design、implement、release、monitor、learn の各段階で定期実行のエージェントが進め、戻しにくい判断のみ人に確認するソフトウェアファクトリーを説明する。プロンプトとスキルを Manual として公開予定で、ハーネスには Kiro CLI を使う。主要ブランチでは人のレビューなしに出荷されず、定期実行のワーカーはクレジットを使うため、リポジトリに限定した専用アカウントで小さく始めるよう勧めている。",
+  "en": "The Kiro team describes a software factory: scheduled agent workers move board items through discover, triage, design, implement, release, monitor, and learn steps, and ask a person only for hard-to-undo choices. They are open-sourcing the prompts and skills as the Manual, with Kiro CLI as the harness. Nothing ships without a person's review on their main branch, and the post advises starting small with a dedicated, repo-limited account because scheduled workers use credits."
+ },
+ "evidence": [
+  {
+   "ref_id": "e6",
+   "quote": "Products: CLI"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "an agent that runs on a schedule, on a host the whole team shares"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "it reads them all and proposes changes to the existing skills"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "a set of prompts and skills, which we call the Manual, and we’re open-sourcing it"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "a reviewer first sees the change when it’s ready for a person"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Discover leads to Triage, Triage to Design, Design to Implement, Implement to Release, Release to Monitor, and Monitor back to Discover as new demand"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "Every change meets the same bar"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "It also shows what each check found and what wasn’t run."
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Nobody creates a session, picks a ticket and hands it over."
+  },
+  {
+   "ref_id": "e39",
+   "quote": "Workers remember nothing between runs, so everything they need lives there too."
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Implement takes one item each time it’s scheduled"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "as its harness, and our workers run headless on it"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Ours runs on a schedule in [Lambda MicroVMs]"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "About 85% of the open items on our board already have a pull request"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "nothing ships without a person’s review"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "14% of open items are waiting on a decision the factory flagged for a person"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "only escalates when a choice is hard to undo, like a change to persisted data, a public interface or security behavior"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "On a large existing repo, a new factory starts cold."
+  },
+  {
+   "ref_id": "e57",
+   "quote": "Larger features that need to be designed and broken down first don’t go through it yet"
+  },
+  {
+   "ref_id": "e61",
+   "quote": "We’re publishing the Manual as open source"
+  },
+  {
+   "ref_id": "e62",
+   "quote": "Workers run on a schedule and use credits whether or not anyone is watching, so start small, and give the factory an account of its own with access to that repo only."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro チームは、ファクトリーの運用方法をプロンプトとスキルの集合である Manual としてまとめ、オープンソース化する。チームは Manual の上に自分の設定とスキルを載せた「インスタンス」を書いてセットアップする。",
+     "en": "The team wrote down how it runs its factory as a set of prompts and skills called the Manual, and is open-sourcing it. A team sets it up by writing an instance with its own configuration and skills on top of the Manual."
+    },
+    "evidence_refs": [
+     "e16",
+     "e61"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ライフサイクルの各段階に専用のワーカーがあり、それぞれ定期実行され、チーム共有のホストで動く。段階は Discover、Triage、Design、Implement、Release、Monitor の順に進み、Monitor は新たな需要として Discover に戻る。",
+     "en": "Each lifecycle step has its own worker that runs on a schedule on a host the whole team shares. The steps run Discover, Triage, Design, Implement, Release, Monitor, and Monitor feeds new demand back into Discover."
+    },
+    "evidence_refs": [
+     "e14",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Learn 段階が実行されるたびに、ボード項目やプルリクエスト上のすべての修正を読み、既存のスキルへの変更を提案する。Implement はレビュアーに、人が確認できる状態になった変更を最初に見せ、各ステップは何を確認し何を実行しなかったかを示す成果物を残す。",
+     "en": "Each time the Learn step runs, it reads the corrections on board items and pull requests and proposes changes to the existing skills. Implement means a reviewer first sees a change when it is ready for a person, and each step leaves output that shows what each check found and what was not run."
+    },
+    "evidence_refs": [
+     "e15",
+     "e23",
+     "e35"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ファクトリーはセッションを作ったりチケットを選んで渡したりしない。ワーカーは実行間で何も記憶せず、必要な情報はボード項目やプルリクエストに置く。Implement は1回のスケジュール実行で1項目を処理する。",
+     "en": "Nobody creates a session or hands over a ticket. Workers remember nothing between runs, so what they need lives on the board item or pull request, and Implement takes one item each time it is scheduled."
+    },
+    "evidence_refs": [
+     "e38",
+     "e39",
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事の筆者の運用では、Implement の確認ループは、元に戻しにくい選択(永続データ、公開インターフェース、セキュリティ挙動の変更など)でのみ人にエスカレーションする。すべての変更が同じ基準を満たす。",
+     "en": "In the authors' operation the Implement review loop escalates to a person only when a choice is hard to undo, such as a change to persisted data, a public interface, or security behavior. Every change meets the same bar."
+    },
+    "evidence_refs": [
+     "e32",
+     "e53"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "筆者のボードでは、未完了項目の約85%に既にプルリクエストがあり、14%がファクトリーの指摘した人の判断を待っている。これは筆者のチーム自身の数値である。",
+     "en": "On the authors' own board, about 85% of open items already have a pull request and 14% are waiting on a decision the factory flagged for a person."
+    },
+    "evidence_refs": [
+     "e48",
+     "e52"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "定期実行のワーカーを、サーバーレスの実行環境で動かすことも選択肢になる可能性がある。筆者のチームは自分のインスタンスを Lambda MicroVMs 上で定期実行している。",
+     "en": "Running the scheduled workers in a serverless environment may be an option: the authors run their own instance on a schedule in Lambda MicroVMs."
+    },
+    "evidence_refs": [
+     "e44"
+    ],
+    "basis": "The cited line says the authors' instance runs on a schedule in Lambda MicroVMs and that the rest is up to each instance. Premise: another team could host its workers similarly. Scope: teams that choose that hosting. Unverified: any setup, cost, or limits of that hosting.",
+    "basis_i18n": {
+     "ja": "引用行は、筆者のインスタンスが Lambda MicroVMs 上で定期実行されていること、その他は各インスタンスに任されていることを述べる。前提は、他のチームも同様にワーカーを置けること。範囲はその実行環境を選ぶチーム。未検証は、その実行環境の設定、費用、制約。",
+     "en": "The cited line says the authors' instance runs on a schedule in Lambda MicroVMs and that the rest is up to each instance. Premise: another team could host its workers similarly. Scope: teams that choose that hosting. Unverified: any setup, cost, or limits of that hosting."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "OPS_AUTOMATION"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "Manual は実行場所を各チームのインスタンスに任せており、筆者は定期実行の環境として Lambda MicroVMs を使っている。そこから、同様の環境を選べる可能性がある。",
+      "en": "The Manual leaves the hosting to each team's instance, and the authors use Lambda MicroVMs for scheduled runs. From that, a similar environment may be a possible choice."
+     },
+     "assumed_aws_context": {
+      "ja": "AWS 上で定期実行の環境を使えるチームを想定する。",
+      "en": "A team that can use an AWS-based environment for scheduled runs."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "実行環境をインスタンス側で選べる場合に限る。",
+       "en": "Applies only where the instance can choose its hosting."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "記事は Lambda MicroVMs の設定手順、料金、制約を示していない。",
+       "en": "The post gives no setup steps, pricing, or limits for Lambda MicroVMs."
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "エージェントがコードを書く速さにレビューが追いつかないチームが、判断の場面をライフサイクル全体に分散させる設計の参考にできる可能性がある。",
+     "en": "A team whose reviews cannot keep up with how fast agents write code may use the design as a reference for spreading decisions across the lifecycle."
+    },
+    "evidence_refs": [
+     "e23",
+     "e53"
+    ],
+    "basis": "Follows from the described stages and escalation rule. Premise: the team can run scheduled workers and a task board. Scope: teams with a review bottleneck. Unverified: results outside the authors' own team.",
+    "basis_i18n": {
+     "ja": "記載された段階とエスカレーション規則から導いた。前提は、チームが定期実行のワーカーとタスクボードを用意できること。範囲はレビューが滞るチーム。未検証は、筆者のチーム以外での結果。",
+     "en": "Follows from the described stages and escalation rule. Premise: the team can run scheduled workers and a task board. Scope: teams with a review bottleneck. Unverified: results outside the authors' own team."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セットアップするには、Manual の上に設定とスキルを載せたインスタンスを書き、リポジトリ、ボード、ホスティングに接続する。Manual はオープンソースとして公開される。",
+     "en": "To set it up, write an instance with your own configuration and skills on top of the Manual, and connect it to your repo, board, and hosting. The Manual is published as open source."
+    },
+    "evidence_refs": [
+     "e16",
+     "e61"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "始めるときは小さく始め、ファクトリー専用のアカウントを作り、対象のリポジトリだけにアクセスを限定する。",
+     "en": "Start small, and give the factory an account of its own with access to that repository only."
+    },
+    "evidence_refs": [
+     "e62"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対象製品は CLI である。Manual は Kiro CLI をハーネスとして同梱し、ワーカーはその上でヘッドレスに動く。",
+     "en": "The listed product is the CLI. The Manual ships with Kiro CLI as its harness, and the workers run headless on it."
+    },
+    "evidence_refs": [
+     "e6",
+     "e43"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "現時点のファクトリーが扱うのは、バックログにある単発のタスクとバグである。事前に設計と分解が必要な大きな機能は、まだ対象外である。",
+     "en": "The factory currently handles one-off tasks and bugs from the backlog, and larger features that need to be designed and broken down first do not go through it yet."
+    },
+    "evidence_refs": [
+     "e57"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "定期実行のワーカーは、誰も見ていなくてもクレジットを使う。",
+     "en": "Workers run on a schedule and use credits whether or not anyone is watching."
+    },
+    "evidence_refs": [
+     "e62"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "バックグラウンドで動くため、スループットを優先する。1項目の処理は自分で行うより時間がかかることがあり、大きな既存リポジトリでは新しいファクトリーは文脈のない状態から始まる。",
+     "en": "Running in the background favors throughput over latency, so one item can take longer than doing it yourself. On a large existing repo a new factory starts cold."
+    },
+    "evidence_refs": [
+     "e40",
+     "e56"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Manual は Kiro を前提に作られ、Kiro CLI をハーネスとして同梱する。リポジトリ、ボード、ホスティングの接続先はインスタンスごとに決める。",
+     "en": "The Manual is built around Kiro and ships with Kiro CLI as its harness. The connection to the repo, board, and hosting is chosen per instance."
+    },
+    "evidence_refs": [
+     "e16",
+     "e43"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "筆者のチームでは、主要ブランチで人のレビューなしに出荷されることはなく、ファクトリーが戻しにくい選択に当たったときのみ人に確認する。",
+     "en": "On the authors' main branch nothing ships without a person's review, and the factory asks a person only when a choice is hard to undo."
+    },
+    "evidence_refs": [
+     "e51",
+     "e53"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クレジットが勝手に使われるのを抑えるため、記事は小さく始め、専用のアカウントを対象リポジトリのみに限定するよう求めている。",
+     "en": "The post asks readers to start small and limit a dedicated account to the target repository, since scheduled workers use credits whether or not anyone is watching."
+    },
+    "evidence_refs": [
+     "e62"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "他のチームで同様の割合になるかは、この記事からは判断できない。",
+     "en": "Whether other teams would see similar proportions cannot be determined from the post."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Manual のライセンス条件、README に書かれた詳細なセットアップとセキュリティ要件は、この記事の範囲からは確認できない。",
+     "en": "The license terms of the Manual and the detailed setup and security requirements in its README cannot be confirmed from the post."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、カテゴリ、正規 URL というメタデータで、技術的な挙動を述べていない。",
+    "en": "Article metadata (publication date, authors, category, canonical address). It states no technical behavior."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7",
+    "u8",
+    "u9",
+    "u10",
+    "u15",
+    "u17",
+    "u27",
+    "u29",
+    "u35",
+    "u40",
+    "u45"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "背景、動機、方針の説明、節の導入で、検証できる挙動を述べていない。要点は引用に基づく主張に含めている。",
+    "en": "Background, motivation, statements of approach, and section lead-ins. They state no checkable behavior, and the points are in the claims based on cited lines."
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u19",
+    "u20",
+    "u22",
+    "u23",
+    "u24"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "各段階(Discover、Triage、Design、Release、Monitor、Learn)の説明で、段階の順序は図の代替テキストの引用に含めている。",
+    "en": "Descriptions of individual stages (Discover, Triage, Design, Release, Monitor, Learn). The stage order is covered by the quote from the diagram's text alternative."
+   }
+  },
+  {
+   "unit_ids": [
+    "u26",
+    "u31",
+    "u32"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "図のキャプションと代替テキストで、要点は本文の主張に反映している。",
+    "en": "Figure captions and text alternatives. Their points are carried by the body-text claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u43",
+    "u47",
+    "u48",
+    "u53",
+    "u57"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "筆者チーム固有の運用上の工夫、所感、今後の方向性、節の見出しに続く文で、検証できる製品の挙動を述べていない。",
+    "en": "The authors' own operating practices, impressions, future direction, and lead-in sentences. They state no checkable product behavior."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "note": {
+    "ja": "チャンクを横断して統合した。",
+    "en": "Findings merged across chunks."
+   }
+  }
+ }
+}

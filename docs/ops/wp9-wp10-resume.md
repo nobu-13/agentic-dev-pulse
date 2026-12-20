@@ -223,7 +223,7 @@ General, Extensions and Mobile entries are no longer reported under Models. `pac
 
 Powers: kiro.dev has no `powers.md` or `general.md` index (HTTP 404), robots.txt allows `/changelog/` and blog paths (it disallows `/launch/powers/add` only), the `kirodotdev/powers` repository has 0 releases and 0 tags and its commits are per-power catalog changes, not a changelog. So Powers has no source of its own and stays NOT_COVERED as a division. In the 492 collected candidates one entry mentions Powers in its id (`kiro-changelog-web-iam-roles-and-authorize-powers-for-third-party-services`): it is a Web entry and stays Web, listed under `powers_mentions` (the inventory has ids only, not titles, so mentions are matched on the id slug).
 
-Counts of the 492 candidates (`backfill_kiro.division_counts`, also `counts.by_division` of new inventories): ide 55, cli 72, web 27, crew 233 (18 kiro.dev entries, 213 git tags, 2 supporting files), models 42, general 29, extensions 6, mobile 3, powers 0, blog 25 (no division), other 0 = 492.
+Counts of the 492 candidates (`backfill_kiro.division_counts`, also `counts.by_division` of new inventories): ide 55, cli 72, web 27, crew 233 (18 kiro.dev entries, 213 git tags, 2 supporting files), models 42, general 29, extensions 6, mobile 3, powers 0, blog 25, other 0 = 492.
 
 ### Results
 
@@ -272,22 +272,49 @@ Design (`adp.cli deliver --package kiro --batch [--update-id ID ...]`, Kiro only
 
 | Status | Count | Detail |
 |---|---|---|
-| DONE | 259 | cli 72, ide 55, web 27, models 42, general 29, extensions 6, mobile 3, crew entry 1, tags 24 |
-| SKIPPED | 205 | METADATA_ONLY: crew 17, files 2, tags 186 |
-| PENDING | 28 | blog 25, tags v0.1.3, v0.15.0, v0.7.2 |
+| DONE | 271 | cli 72, ide 55, web 27, models 42, general 29, extensions 6, mobile 3, crew entry 1, tags 24, blog 12 |
+| SKIPPED | 217 | METADATA_ONLY: crew 17, files 2, tags 188 (186 excluded, v0.1.3 and v0.7.2 INSUFFICIENT_SOURCES), blog 10 (DUPLICATE_OF a changelog article) |
+| PENDING | 4 | blog 3 (`kiro-blog-hidden-defect-benchmarks`, `kiro-blog-model-cascade`, `kiro-blog-small-decision-models`), tag v0.15.0 |
 | FAILED | 0 | |
 | PREPARED | 0 | |
 
 `docs/ops/wp10-results/backfill-status.json` holds this output.
 
-### The 28 PENDING items and why
+### Blog division, duplicates and the 4 PENDING items (WP10 final, FEAT-002)
 
-| Item | Reason | Options |
+Owner decision: a `blog` division (approach a). `packages/kiro/package.json` `divisions.blog` holds `kiro-blog-feed` (the source left `package_wide_source_ids`), `evidence_reviewable` true, `verified_in_phase1` false, `required_for_package` false. The source role stays AUXILIARY (blog is context, a blog outage never makes the package COLLECTION_PARTIAL, `sources.json` is unchanged, so no source or content hash changes). `adp.division.KNOWN_DIVISIONS` lists `blog`, and `_evidence_eligible` judges a division that has no REQUIRED source by the sources it holds (all must be OK; none means not eligible, so Powers stays closed). The Quality Gate then no longer BLOCKs a blog record with `completeness.failed`; each post is judged by its own page evidence. The site label table gets `blog` (Blog, ブログ).
+
+Publishability decision: a blog post is a product-news article, not a release fact. The article states what the post says. Every Quality Gate, Candidate Gate, Delivery Gate and Human gate is unchanged, nothing is a human approval, and this is not permission from AWS.
+
+Scope: `scope-policy.json` and `scope-declaration.json` (re-derived with `generate_declaration`, new digests) add `blog` to the package snapshot, as `declared_unsupported` NOT_YET_BUILT, not as an approved window. The feed returns only the latest posts (LIMITED scope), so the division can never be COMPLETE and `validate_declaration` would reject it as an approved scope (`IN_SCOPE_NOT_COMPLETE`). The declaration therefore stays valid and no waiver is added. In backfill runs that waiver was never applied (`REQUIRED_SOURCE_NOT_HEALTHY`).
+
+Re-ingest: the 24 archived analyses (`s22-blocked`, `s23-blocked`) were restored, Agent A, Agent B and Integration outputs were validated again with the existing validators (all pass, nothing re-run), the `divisions` report of `prepare-summary.json` was moved from "package wide" to the `blog` division (the same derivation `kiro-run` makes, no network), then `manifest-bind`, `dual-ingest`, `run-state-persist`, `deliver` DRY_RUN, `backfill-complete`. Gate verdict REVIEW for every item (`completeness.partial`, certainty parity, unknowns, `aws_impact_class_mismatch`, and for some `content.*_candidate` findings), no BLOCK.
+
+Duplicates: a blog post that restates a changelog entry whose article is DONE (same announcement within days, same availability, plans, numbers and actions) is not published twice. The new command `backfill-skip --code DUPLICATE_OF --ref <DONE update id> --note ...` ends such an item as SKIPPED with `error` DUPLICATE_OF:<id>, a note and no run state (the dual analysis stays in the private restore archive, so it can be re-evaluated: set the item PENDING and run a new batch). The existing identity code (`kiro_dedupe`) compares feed entries by URL, guid, version and slug, and a blog URL never equals a changelog URL, so it cannot see this relation. The decision was made by comparing the generated records (title, summary, claims) with the DONE changelog articles.
+
+| Blog post | DUPLICATE_OF |
+|---|---|
+| `kiro-blog-android` | `kiro-changelog-mobile-kiro-mobile-for-android` |
+| `kiro-blog-ergo` | `kiro-changelog-models-amazon-ergo-preview` |
+| `kiro-blog-fable-5-2` | `kiro-changelog-models-claude-fable-5-2-for-enterprise` |
+| `kiro-blog-grok-4-7` | `kiro-changelog-models-grok-4-7-now-available-in-kiro` |
+| `kiro-blog-kiro-for-vs-code` | `kiro-changelog-extensions-kiro-for-vs-code` |
+| `kiro-blog-kmux-and-themes` | `kiro-changelog-cli-3-12` |
+| `kiro-blog-memory` | `kiro-changelog-general-memory-across-devices` |
+| `kiro-blog-remote-workspaces` | `kiro-changelog-ide-1-5` |
+| `kiro-blog-enterprise-management` | `kiro-changelog-general-enterprise-management-generally-available` |
+| `kiro-blog-private-networks` | `kiro-changelog-general-connect-cloud-sessions-to-your-vpc` |
+
+Blog DONE (12): 1m-evals-lessons, agents-run-for-days, balancing-safety-autonomy, conductor-mode, crew-bots, crew-for-teams, introducing-approve-for-me, kirobench, memory-evals, software-factory-human-attention, unfamiliar-codebase, validation-agent.
+
+| Item | Status | Reason and next step |
 |---|---|---|
-| 25 blog items | Blog is an AUXILIARY source with no division, so there is no evidence-reviewable division. The Quality Gate BLOCKs their records with `completeness.failed` ("update is not publishable by its own evidence although package_state=COLLECTION_PARTIAL"). Analysis outputs of 24 of them are archived in the private repository under `kiro-backfill/wp10/s22-blocked` and `s23-blocked`. The 25th, `kiro-blog-small-decision-models`, has a 61,882 byte bundle and needs the larger input budget. | Owner decision: (1) add a `blog` division with `evidence_reviewable` true and a documented publishability decision, then re-run `dual-ingest` for the two archives; (2) leave blog out. |
-| `kiro-tag-v0.1.3` | No CHANGELOG section at the tag commit, nothing to analyse. | None needed. |
-| `kiro-tag-v0.15.0` | The section has 101,745 chars, above the 60000 ceiling of `--max-input-chars`. | Needs a splitting or excerpt design. |
-| `kiro-tag-v0.7.2` | INSUFFICIENT_SOURCES: the section is only the line "A small fix." Agent A, Agent B and Integration agree. The Gate BLOCKs it with `content.required_info_missing` and `content.title_version_only`. | None needed. |
+| `kiro-blog-hidden-defect-benchmarks` | PENDING | Ingest and DRY_RUN delivery work (gate REVIEW), but Agent B output has two strings that copy 276 and 279 chars of the source (`fields.specific_changes[6]` and `[7]`). The leak scan reports them, so the evidence is not committed. Needs one Agent B revision (paraphrase), then `integration-prepare` and a new Integration run. |
+| `kiro-blog-model-cascade` | PENDING | Same: Agent B `fields.specific_changes[0].text.en` copies 204 chars. Needs one Agent B revision and a new Integration run. |
+| `kiro-blog-small-decision-models` | PENDING | The bundle (61,882 bytes) needs the larger input budget. Later feature. |
+| `kiro-tag-v0.15.0` | PENDING | The section has 101,745 chars, above the 60000 ceiling of `--max-input-chars`. Needs a splitting or excerpt design. Later feature. |
+| `kiro-tag-v0.1.3` | SKIPPED, INSUFFICIENT_SOURCES | No CHANGELOG section at the tag commit. Re-evaluate if evidence appears (`backfill-skip` note). |
+| `kiro-tag-v0.7.2` | SKIPPED, INSUFFICIENT_SOURCES | The section is only the line "A small fix." Agent A, Agent B and Integration agree. Re-evaluate if a fuller section appears. |
 
 ### Agent output rules and copy findings
 

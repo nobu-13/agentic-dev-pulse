@@ -1,4 +1,4 @@
-"""Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers, models, general, extensions, mobile. Only crew is verified in Phase 1.
+"""Product divisions inside one package (WP4). Kiro: ide, cli, web, crew, powers, models, blog, general, extensions, mobile. Only crew is verified in Phase 1.
 
 Category divisions (WP10): general, extensions and mobile have no index of their own, so their entries are collected through a source another division
 owns (kiro-changelog-md). A source stays in exactly one division. package.json `category_divisions` names such a division and the update id prefix of its
@@ -28,7 +28,7 @@ from . import collection as C
 from .adapters import EXHAUSTIVE_SCOPES
 from .util import read_json
 
-KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers", "models", "general", "extensions", "mobile")
+KNOWN_DIVISIONS = ("ide", "cli", "web", "crew", "powers", "models", "general", "extensions", "mobile", "blog")
 REPORT_SCHEMA = "adp-division-report/v1"
 NOT_COVERED = "NOT_COVERED"
 ROUTE_FORMATS = ("RSS", "ATOM", "RSS_OR_ATOM", "HTML")
@@ -168,8 +168,9 @@ def _availability(outcomes):
 def _evidence_eligible(outs, groups):
     """EVIDENCE_BASED: a division can be reviewed when every REQUIRED source it holds was read OK and every required route group has a valid route. A LIMITED
     scope (for example one page of tags) alone does not make it ineligible: the collection_state stays the independent coverage indicator and the Quality Gate,
-    the pinned evidence of the update and the Human Gate judge each article. A failed, disabled or INCOMPLETE REQUIRED source still makes it ineligible."""
-    req = [o for o in outs if o.role == "REQUIRED"]
+    the pinned evidence of the update and the Human Gate judge each article. A failed, disabled or INCOMPLETE REQUIRED source still makes it ineligible.
+    A division without any REQUIRED source (blog: the AUXILIARY kiro-blog-feed, whose role is unchanged) is judged by the sources it holds; none means not eligible."""
+    req = [o for o in outs if o.role == "REQUIRED"] or list(outs)  # blog (WP10): only an AUXILIARY source, so every source it holds must be OK
     if not req or any(o.status != "OK" or (o.scope is not None and o.scope not in EXHAUSTIVE_SCOPES and o.scope != "LIMITED") for o in req):
         return False
     return all(g["state"] == GROUP_COMPLETE for g in groups.values())

@@ -69,7 +69,7 @@ describe("round 2: reader pages", () => {
     expect(en).not.toContain("Not available");
     expect(en).not.toContain("Source mapped");
     expect(en).not.toMatch(/\d of \d verified/);
-    expect(en).toContain("Collection tested: 1 of 6");
+    expect(en).toContain("Collection tested: 1 of 7");
     expect(en).toContain("Kiro Crew is the GitHub repository kirodotdev/KiroCrew");
     expect(en).not.toContain("H-1");
     const ja = text(page(cand, "ja/packages/kiro/index.html"));

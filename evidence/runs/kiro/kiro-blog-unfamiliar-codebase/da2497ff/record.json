@@ -1,0 +1,1918 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/blog/unfamiliar-codebase",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post is a technique guide, not a release. Before the agent writes any code, have it produce evidence that can be checked: trace the affected code path, capture current behavior in tests, and draft what the change must preserve. Review each step and hand over more of the change as the evidence holds up.",
+        "ja": "投稿は技術ガイドであり、リリースではない。エージェントにコードを書かせる前に、確認できる証拠を作らせる。影響する経路をたどり、現在の挙動をテストに記録し、変更が保つべき内容を下書きさせる。各ステップを確認し、証拠が裏付けるにつれて、より多くを任せる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e24",
+        "e41",
+        "e13"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Trace first: ask which packages own the relevant events, where each exposes entry points, and require a file citation for every claim without proposing changes. Then check the map against a case the reader already knows, and fix the map before trusting anything about code that cannot be checked. Behavior that contradicts the map sends the work back through the earlier stages.",
+        "ja": "まずたどる。関係するイベントをどのパッケージが担当し、それぞれがどこに入口を出しているかを尋ね、変更の提案はさせず、すべての主張にファイルの引用を求める。次に、読み手がすでに答えを知っている事例でその地図を確認し、確認できないコードについて何かを信じる前に地図を直す。地図と矛盾する挙動があれば、前の段階に戻る。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e44",
+        "e52",
+        "e53"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Turn the trace into characterization tests that capture what the system does today, including the parts that look wrong. Review differences first: each is either a mistake in the map or an undocumented rule in the implementation, and the agent should separate what it observed from what it inferred.",
+        "ja": "トレースを、現在システムが行うこと (おかしく見える部分を含む) を記録する特性化テストにする。まず差分を確認する。差分は、地図の誤りか実装にある文書化されていない規則のどちらかであり、エージェントには観測したことと推測したことを分けさせる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e54",
+        "e62"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "If a path cannot be tested at a stable interface, the post says to hand over less autonomy there, and to write a bug reproduction at a stable interface so the fix does not break it.",
+        "ja": "安定したインターフェースでテストできない経路では、任せる範囲を狭めるよう投稿は述べている。バグの再現は、修正が壊さないよう安定したインターフェースで書く。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e64",
+        "e78",
+        "e81",
+        "e82"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Write the change boundary down before asking for code, because characterization tests protect behavior and not scope. The example boundary has Goal, Change, Preserve and Validate sections and includes the rule not to modify an existing test, since an agent aiming for a green suite will rewrite an assertion that encoded intended behavior. For bugs, a Bugfix Spec generates this boundary.",
+        "ja": "コードを頼む前に変更の境界を書き出す。特性化テストは挙動を守るが範囲は守らないためである。例の境界は Goal、Change、Preserve、Validate の節を持ち、既存のテストを変更しない規則を含む。グリーンのテストを目指すエージェントは、意図した挙動を表すアサーションを書き換えるためである。バグの場合は、Bugfix Spec がこの境界を生成する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e84",
+        "e89",
+        "e90",
+        "e91",
+        "e92",
+        "e93"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Supervision depends on evidence and reach. By task type: a feature following an existing pattern is autonomous after boundary approval, a bug in unfamiliar code is supervised until the cause is confirmed, a behavior-preserving refactor is autonomous in small tested steps, a dependency upgrade is autonomous by package with changed defaults reviewed, and public API, migration, security or concurrency changes are supervised throughout.",
+        "ja": "監督の度合いは、証拠と影響範囲で決まる。タスクの種類ごとに、既存パターンに沿う機能は境界の承認後に自律、不慣れなコードのバグは原因が確認されるまで監督、挙動を保つリファクタリングは小さなテスト済みの手順で自律、依存関係の更新はパッケージごとに自律で変更された既定値は確認、公開 API、移行、セキュリティ、並行処理の変更は終始監督となる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e86"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Reach is how far a wrong change travels. A private template resolver does not go far, but a mistake in a shared event schema or a database migration spreads to callers that were not edited and to data that is already stored, and adding tests does not make that reach smaller.",
+        "ja": "影響範囲(reach)とは、誤った変更がどこまで及ぶかである。非公開のテンプレートリゾルバーなら遠くまで及ばないが、共有されるイベントスキーマやデータベースのマイグレーションでの誤りは、編集していない呼び出し元や、既に保存されたデータにまで広がり、テストを追加してもその影響範囲は小さくならない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e100",
+        "e101",
+        "e102"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Keep the characterization tests that protect intended behavior. Kiro hooks can run affected tests whenever the agent saves a matching file, and the prompts and boundary template can be packaged as a Kiro skill, which also works in Kiro Crew.",
+        "ja": "意図した挙動を守る特性化テストは残す。Kiro の hook は、エージェントが該当するファイルを保存するたびに影響するテストを実行でき、プロンプトと境界のテンプレートは Kiro の skill としてまとめられ、Kiro Crew でも使える。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "e105"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "For a ticket bigger than one session, run the skill steps as a Kiro workflow, which trades more tokens for a fresh session at each step. The bundled investigate recipe does a read-only pass in the background and returns a cited report.",
+        "ja": "1 セッションに収まらないチケットでは、skill の手順を Kiro のワークフローとして実行する。ワークフローは、トークンを多く使う代わりに、各ステップで新しいセッションを使う。付属の investigate レシピは、バックグラウンドで読み取り専用の調査を行い、引用付きのレポートを返す。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post names no AWS service and states no effect on AWS resources. It is language and cloud neutral, so no AWS impact can be determined from it.",
+        "ja": "投稿は AWS のサービスに触れておらず、AWS リソースへの影響も述べていない。言語やクラウドに依存しない内容のため、AWS への影響は判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e21",
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post targets the first ticket in a repository you do not know, where the agent starts with the same gap as the new developer. The example ticket is sending an email when an invoice payment fails in a repository with more than 200 files.",
+        "ja": "投稿が想定するのは、よく知らないリポジトリでの最初のチケットで、エージェントも新しい開発者と同じ知識の欠落から始まる。例は、200 超のファイルを持つリポジトリで、請求の支払いが失敗したときにメールを送るチケットである。"
+      }
+    },
+    {
+      "basis": "Follows from the described sequence of trace, characterization tests, and boundary. Premise: the repository has runnable tests or testable interfaces. Scope: unfamiliar code with a clear ticket. Unverified: how much time it saves, since the post gives no Kiro-specific measurement.",
+      "basis_i18n": {
+        "en": "Follows from the described sequence of trace, characterization tests, and boundary. Premise: the repository has runnable tests or testable interfaces. Scope: unfamiliar code with a clear ticket. Unverified: how much time it saves, since the post gives no Kiro-specific measurement.",
+        "ja": "記載されたトレース、特性テスト、境界の順序から導いた。前提は、リポジトリに実行できるテストやテスト可能なインターフェースがあること。範囲は、チケットが明確な不慣れなコード。未検証は、短縮できる時間で、記事に Kiro 固有の測定はない。"
+      },
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e11",
+        "e44"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "It may suit a developer new to a team who wants to trace the affected path and pin current behavior in tests before asking for a small change.",
+        "ja": "新しいチームに入った開発者が、実装前に影響する経路をたどり、現在の挙動をテストで固定してから、変更を小さく依頼する用途に向く可能性がある。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e24"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Send the trace prompt before asking for any code, with a file citation for every claim and no proposals.",
+        "ja": "コードを頼む前にトレースのプロンプトを送る。すべての主張にファイルの引用を求め、提案はさせない。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e41"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Check the result against one behavior you already understand, and fix the code-path map if it is wrong.",
+        "ja": "結果を、すでに理解している挙動の一つと照らし合わせ、誤っていればコードの経路の地図を直す。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e44",
+        "e52"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Ask for characterization tests that run against the unmodified code and report differences from the map. Review the differences first.",
+        "ja": "変更していないコードに対して実行する特性化テストを頼み、地図との差を報告させる。差分を最初に確認する。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "e62"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "For a bug, write a failing test at a stable interface and have the agent report which component should have prevented it, before any fix.",
+        "ja": "バグでは、修正の前に、安定したインターフェースで失敗するテストを書き、どのコンポーネントが防ぐべきだったかをエージェントに報告させる。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "e64",
+        "e78"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Write the change boundary (goal, change, preserve, validate) and include the rule not to modify an existing test to make the implementation pass.",
+        "ja": "変更の境界 (目的、変更、保持、検証) を書き、実装を通すために既存のテストを変更しないという規則を含める。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-6",
+      "evidence_refs": [
+        "e100"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Before opening the pull request, keep the characterization tests that protect intended behavior.",
+        "ja": "プルリクエストを開く前に、意図した挙動を守る特性化テストを残す。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-7",
+      "evidence_refs": [
+        "e104"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Pick a ticket in a module you do not know well, as long as it has tests you can run, and scope the agent to that module.",
+        "ja": "よく知らないモジュールのチケットを選ぶ。ただし、実行できるテストがあるものに限り、エージェントをそのモジュールに限定する。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e104"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The guide fits modules that have tests you can run. It says a ticket should be chosen under that condition, and that the agent should be scoped to the module.",
+        "ja": "このガイドは、実行できるテストがあるモジュールに向く。その条件でチケットを選び、エージェントをそのモジュールに限定するよう述べている。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "For a rewrite, the tests should exist before the agent starts. The tests at the system's boundaries are the contract any rewrite has to satisfy.",
+        "ja": "書き直しでは、エージェントが始める前にテストが存在しているべきである。システムの境界にあるテストは、あらゆる書き直しが満たすべき契約である。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e97",
+        "e98"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Changes to public APIs, migrations, security and concurrency stay supervised even with good evidence, and the owner of the system still makes the call.",
+        "ja": "公開 API、移行、セキュリティ、並行処理の変更は、十分な証拠があっても監督のままで、判断はシステムの担当者が行う。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e105"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Long test loops can run in a cloud session instead of on a laptop, unless they need local services or step-by-step approval.",
+        "ja": "時間のかかるテストの繰り返しは、ローカルのサービスやステップごとの承認が必要でない限り、ノート PC の代わりにクラウドセッションで実行できる。"
+      }
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "e96"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Some questions still need an owner. Why a few modules differ is a history question, and the post advises recording the owner answer in steering and adding integration tests where order and side effects matter.",
+        "ja": "一部の疑問には、担当者が必要である。いくつかのモジュールがなぜ異なるのかは経緯の問題で、投稿は、担当者の答えを steering に記録し、順序や副作用が重要な場合は結合テストを追加するよう勧めている。"
+      }
+    },
+    {
+      "claim_id": "constraints-4",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Evidence on productivity is mixed: a 2025 METR study found experienced developers in repositories they knew took 19 percent longer with the AI tools of the time while believing they were 20 percent faster. A 2026 follow-up estimated speedups of 18 percent for returning participants and 4 percent for new ones, though both intervals include no effect.",
+        "ja": "生産性に関する証拠は一様ではない。2025 年の METR の研究では、よく知るリポジトリで作業した経験豊富な開発者が、当時の AI ツールを使うと 19% 長くかかったが、本人は 20% 速くなったと考えていた。2026 年の追跡調査では、継続参加者で 18%、新規参加者で 4% の高速化と推定されたが、どちらの区間にも効果なしが含まれる。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e102"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Kiro skills follow the open Agent Skills standard, so the same package also works in Kiro Crew.",
+        "ja": "Kiro の skill はオープンな Agent Skills 標準に従うため、同じパッケージが Kiro Crew でも動く。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e78",
+        "e81"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post tells readers not to let an agent modify an existing test to make an implementation pass, because it may rewrite an assertion that encoded intended behavior.",
+        "ja": "投稿は、実装を通すためにエージェントに既存のテストを変更させないよう述べている。意図した挙動を表すアサーションを書き換える可能性があるためである。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e97"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Security and concurrency changes stay supervised even with good evidence, because they depend on input or timing that tests may not cover.",
+        "ja": "セキュリティと並行処理の変更は、テストが扱わない入力やタイミングに依存しうるため、十分な証拠があっても監督のままにする。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "security-considerations-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say how permissions or approvals work when running agent-written tests or hook commands.",
+        "ja": "エージェントが書いたテストやフックのコマンドを実行するときの権限や承認の扱いは、この記事の範囲では示されていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not give the contents or version of the bundled investigate recipe, its detailed settings and limits, those of Bugfix Specs, or how workflows are enabled beyond the behavior it describes.",
+        "ja": "投稿は、同梱の investigate レシピの内容やバージョン、その詳細な設定と制限、Bugfix Spec の詳細、ワークフローの有効化の方法を、説明された挙動を超えては示していない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post gives no measured result for the method itself. The cited studies concern developer productivity in general.",
+        "ja": "投稿には、この手法自体の測定結果はない。引用される研究は開発者の生産性全般に関するものである。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "da2497ffb1ccd6d0a0638e2825aad89c67d71fbe74992fb036cf1bdb4f98ac42",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-blog-unfamiliar-codebase",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "produce evidence we can check",
+      "file_line": 17,
+      "locator": "ENTRY.md:section-line-12",
+      "quote_sha256": "6718cbef31804981258d290b7d387bc10928b2a9f4e14922aff5a0511742e5f7",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c3aea5fb24e3fd591ec92015a9325b8fd4b17b99e4d9a9f2586d2a34b6f4ee17",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "sends the work back through the earlier stages",
+      "file_line": 21,
+      "locator": "ENTRY.md:section-line-16",
+      "quote_sha256": "82206d65695d85ebb8a1e5b4edff5ae5ff7f8d8ec6f6168e428db98c83ebd3e7",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "25b7ad7e63029e3ab86182af97bc0ba70c7b9e7d072e5f8ee98f100203fbc100",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "as long as the tests exist before the agent starts",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "c3b4e5c432cb30b1430b2e7580b4fd1af035ef1c36d871f13425766e2b492b98",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a948fa4517dfeadd1045d7f28cb774e276ab7e63081cf12d24cff6f353ddf096",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "though both intervals include no effect",
+      "file_line": 35,
+      "locator": "ENTRY.md:section-line-30",
+      "quote_sha256": "f75378d79f5e764a5a52bc9b82693d9f4ab39038e1e1dad5765e305332f184d2",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9fbcb6e1573cb2546a3fd9b9267f73089499a29c4e47dd2c7dc407c26e18a5ea",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "looks right and still breaks one of them",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "27c6fe3ebbab6f704c185c686746c53f7c744c2fa369662383cc6d2603cbef11",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ddae93a4ed76043e9e8f7fa0612dc523badbd0617565ec84c1f60450e80ef940",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Require a file citation for every claim",
+      "file_line": 43,
+      "locator": "ENTRY.md:section-line-38",
+      "quote_sha256": "6768ef0b5ebee24e6d9484b7d10e519e3ccf3dcd4ac7930a5c0c62c3c70c9807",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2de7f953da5a67f0653f359ea19c4dff0ffda59a175d5edf31f6ea33e8bcde6f",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Pick a case you already know the answer to.",
+      "file_line": 67,
+      "locator": "ENTRY.md:section-line-62",
+      "quote_sha256": "ff266e2f709845e8b15d7ba177fb0b76e2c11d801fd9ea0bac455164a15e81e0",
+      "ref_id": "e41",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "166c59fa67ee63469b556e5a8c094fada9af90db4bfdbfc36a3b159f66516c4a",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "what the system does today, including the parts that look wrong",
+      "file_line": 73,
+      "locator": "ENTRY.md:section-line-68",
+      "quote_sha256": "db163485488b70b6a3927b510ab301811d770afe8df25b375048c55bec7b6214",
+      "ref_id": "e44",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3718d2f0b3f288190e0c4d3bae103db04cf49495bdadfe92cd219912d28faa51",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "a mistake in the map or an undocumented rule",
+      "file_line": 85,
+      "locator": "ENTRY.md:section-line-80",
+      "quote_sha256": "d062d4e448bc8855aa792823833e960edbb5c8a2afa743bfc5bb74e86d97e4f1",
+      "ref_id": "e52",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9a89105a80b6e677257c6bb6813e3a1cfbc2b0944b50d2d7da03c150b8d5b169",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "separate what it observed from what it inferred",
+      "file_line": 87,
+      "locator": "ENTRY.md:section-line-82",
+      "quote_sha256": "16174faa91263ab85e753fbe895dfdcfbcab140f94a4fe722442c7d6ffeffef9",
+      "ref_id": "e53",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ca8f2e8be1d6fa17c76587afad525a73017e088ea6125349f5cd5503fab4a92d",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "hand over less autonomy there",
+      "file_line": 89,
+      "locator": "ENTRY.md:section-line-84",
+      "quote_sha256": "bcefc5d432c0200d63e067ee0230eb6e439b3ef12d510859d912f68351a228b4",
+      "ref_id": "e54",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3d5507413042ac445e1be5e8f88df2e6abb89c7b960d6b4bb6b67d7d5381d57c",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Write the reproduction at a stable interface",
+      "file_line": 101,
+      "locator": "ENTRY.md:section-line-96",
+      "quote_sha256": "18d1298e4ae9a2bb808e6623d1dfa81476c9c4c055c02892e26846c6b5842a23",
+      "ref_id": "e62",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9e6652b6986aa555b6d2dcaee241c3979d00ce5540d06c9f0b24e4d2a230d5f9",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Characterization tests protect behavior, not scope.",
+      "file_line": 105,
+      "locator": "ENTRY.md:section-line-100",
+      "quote_sha256": "3d9081c05ec609587cf846ea5a70f0c8bfed6fa713634e4cc08008d10146684b",
+      "ref_id": "e64",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2a3514d8256012c0fd4d9d865b9333f470932dc1cf27b4662c5a94aad49a51c9",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Do not modify an existing test",
+      "file_line": 127,
+      "locator": "ENTRY.md:section-line-122",
+      "quote_sha256": "4d675a1fc7053cc4a3db370a058cf216f36ef9c8cad3a1078ec1f495de583dc9",
+      "ref_id": "e78",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "35087de96e0724523d3e98275a71cd77b8ccba1f10b4a884dcaea11cda262e9b",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "will happily rewrite an assertion that encoded intended behavior",
+      "file_line": 131,
+      "locator": "ENTRY.md:section-line-126",
+      "quote_sha256": "c06e30a4e3ee373dc5c529eaf5d2afa3668ee520f31eaba84e1cfff527511019",
+      "ref_id": "e81",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "54a8b4acf0fa3fad79608c48f302332cb97a0825cab4e5e4ee48c01cde7e48ef",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "generates this boundary for you",
+      "file_line": 133,
+      "locator": "ENTRY.md:section-line-128",
+      "quote_sha256": "ec75292ba716c670ac372a93002e39153cc67ece51edbf2a51a22c18a8b9b6b8",
+      "ref_id": "e82",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e5622826662983c5b6833491ef22d457bd943b76d31af4761d5a4f7a540db1bb",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "evidence and reach",
+      "file_line": 137,
+      "locator": "ENTRY.md:section-line-132",
+      "quote_sha256": "9f405c48e8441e9ad00f656f16da2731784567b5314f410fff23b6fc7d6188fe",
+      "ref_id": "e84",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "4455e3bac636dbda4a413536c2148575d7ff512d87997be61f0ab8fd3eec9439",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Adding tests won’t make that reach any smaller.",
+      "file_line": 141,
+      "locator": "ENTRY.md:section-line-136",
+      "quote_sha256": "c092b2d396ff3ba2b7301cf32ab0ff0e38c2a6034a04f98e9b0c5d5348e063f9",
+      "ref_id": "e86",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d5bfd4afc98bc51caa3a53994177143a84ca80a0aaa05f59ba36831f11d8a38b",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Autonomous after boundary approval",
+      "file_line": 145,
+      "locator": "ENTRY.md:section-line-140",
+      "quote_sha256": "a14f64212359e3b2a277ab153fca65b4f0d8ca0f49cec263ee41638e9250834b",
+      "ref_id": "e89",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "fda716c50854cb38df077ec3d51c15b057e4859550c10ee35313b9d9a100ae0d",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Supervised until the cause is confirmed",
+      "file_line": 146,
+      "locator": "ENTRY.md:section-line-141",
+      "quote_sha256": "5c4f0d8ff52f1cc1862b9ad1f78530f78c9dea23bbe10772871f104bc026a475",
+      "ref_id": "e90",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "dc19de7dff280d1266332cbe055c1d9c5c7541eff466c4dbc09efb8e6d0ea8cc",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Autonomous in small tested steps",
+      "file_line": 147,
+      "locator": "ENTRY.md:section-line-142",
+      "quote_sha256": "6ca484c069720337356ebaa5a36099afaf865c11aeea9876ee9728d6245455f4",
+      "ref_id": "e91",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "6bda3040e5f50efaf90d7197af6e83b897132ca1714149b30bc790cbb4b26bfb",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Autonomous by package, with changed defaults reviewed",
+      "file_line": 148,
+      "locator": "ENTRY.md:section-line-143",
+      "quote_sha256": "dca9ff44458c7f1dfbaa58e32219140bdcdc57af09b4bd80caee7fc4de7e415a",
+      "ref_id": "e92",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a68b3c5132b5e46a90d7bbaa5da6b991800eacc934ada3c0e36a76249193f1e8",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Supervised throughout",
+      "file_line": 149,
+      "locator": "ENTRY.md:section-line-144",
+      "quote_sha256": "ff9d253b32f30fb00eecb07f79a9899c2320e3450a43b3ba40ad1f46acb02ebb",
+      "ref_id": "e93",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b7528c5229179e180a0390f7db12285810e395c3a838a293be89da0f26a42b40",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "Some questions still need an owner.",
+      "file_line": 155,
+      "locator": "ENTRY.md:section-line-150",
+      "quote_sha256": "1b48fd549dbc5fe9289173df23d30ce33c6dbfcb5e889ef2c47e0dff446dcc0c",
+      "ref_id": "e96",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5c4a848b6af3e2f9d0efd2da6ea461c4ee179804fb17a3e3613b41b19b512adf",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "stay supervised even with good evidence",
+      "file_line": 157,
+      "locator": "ENTRY.md:section-line-152",
+      "quote_sha256": "01bfc2b7cc3a3877b5b144aea677f2e98da875528206eea844f4344ebba8c4bd",
+      "ref_id": "e97",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "eae1fc7f7aecbaca5bb1f2cc5c335149cf19ba915826b2207ad16f076e2f336d",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "someone who owns the system still makes the call",
+      "file_line": 159,
+      "locator": "ENTRY.md:section-line-154",
+      "quote_sha256": "282575d5c98dde385bee7ba95e434c4af29248859b18320d0455bce9968ca824",
+      "ref_id": "e98",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3704195b3176aa4b78a899e839bfdf360cac4bd35b8d67c174f803b04b42ebe0",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "keep the characterization tests that protect intended behavior",
+      "file_line": 163,
+      "locator": "ENTRY.md:section-line-158",
+      "quote_sha256": "1dc115950145f0e5af06578f750cbfd611bcfc9310f384c1c6706077678bd0ef",
+      "ref_id": "e100",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "35dfb093cca11e1befe9173f4c5298ebf59c6af844920da70bed702a643affa1",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "can run affected tests whenever the agent saves a matching file",
+      "file_line": 165,
+      "locator": "ENTRY.md:section-line-160",
+      "quote_sha256": "e5b6099e89d4ec6f146fb6ed72ff671ec0c63e29a2d0cb11b31470b5987c5de7",
+      "ref_id": "e101",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "510d133bfc923a6f25bbfb0799c9b231e9541c5e476ca069eac0909c4c6a1ee1",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "the same package also works in Kiro Crew",
+      "file_line": 167,
+      "locator": "ENTRY.md:section-line-162",
+      "quote_sha256": "4fa18b99aecd85f6a34b7f0573ff5277e855e2fc33a0f1022b5604ed47162faa",
+      "ref_id": "e102",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "111ce2997a970e16f0afd0f95c759b7fa4fec71c6418782b8166f30ae1b1987f",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "as long as it has tests you can run",
+      "file_line": 171,
+      "locator": "ENTRY.md:section-line-166",
+      "quote_sha256": "5e0aff54613497a38df7ad9b12bbf440e95b54ba084b359bcdc45720cb905d5a",
+      "ref_id": "e104",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5690f0481b2b20c0f08f2db1a203e3d20830f38962ab697cc33b5f270218bc13",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    },
+    {
+      "excerpt": "unless they need local services or step-by-step approval",
+      "file_line": 173,
+      "locator": "ENTRY.md:section-line-168",
+      "quote_sha256": "ee44919c9c82c32b021fe985637d4d9f039185ddd53108b375b1742c9efad969",
+      "ref_id": "e105",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "177a2ffbfefe59ffa7704da675f1984db124b9697c70e9205ca04854a326c7ce",
+      "update_id": "kiro-blog-unfamiliar-codebase",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-11-25"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T09:48:31Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "28d4bb55d25161f8ccbd612a966e14b291e01e7e5660989ae8b8bfd36db35385",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "1171b3be45bb3976fe519ea504d92fae41df463dadd2ba626ffc961d3a408691",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2",
+            "specific-changes-3",
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Before the agent writes code in an unfamiliar repository, produce checkable evidence: a cited trace of the affected path, characterization tests of current behavior, and a written change boundary.",
+            "ja": "未知のリポジトリでエージェントにコードを書かせる前に、確認できる証拠を作る。影響する経路の引用付きのたどり方、現在の挙動を記録する特性化テスト、書かれた変更の境界である。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Check the trace against a behavior you already know, and fix the map before trusting what the agent says about code you cannot check.",
+            "ja": "たどった経路は自分が既に知っている挙動と照合し、自分で確認できないコードについてエージェントの説明を信じる前に、地図を直す。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "security-considerations-1",
+            "how-to-use-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Do not let the agent modify an existing test to make the implementation pass. Include that rule in the change boundary.",
+            "ja": "実装を通すためにエージェントに既存のテストを変更させない。この規則を変更の境界に含める。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-6",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Supervision follows evidence and reach. Public API, migration, security and concurrency changes stay supervised throughout even with good evidence.",
+            "ja": "監督の度合いは証拠と影響範囲で決まる。公開 API、マイグレーション、セキュリティ、並行処理の変更は、証拠が十分でも全体を通して監督のままである。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "applicability-1",
+            "specific-changes-8",
+            "compatibility-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Pick a ticket in a module that has tests you can run. Hooks, skills and workflows can reuse the method, and a skill also works in Kiro Crew.",
+            "ja": "実行できるテストを持つモジュールのチケットを選ぶ。フック、スキル、ワークフローでこの手法を再利用でき、スキルは Kiro Crew でも動く。"
+          }
+        },
+        {
+          "claim_ids": [
+            "unknowns-2"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "The post gives no measured result for the method itself.",
+            "ja": "手法そのものについての測定結果は示されていない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3",
+          "constraints-4"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5",
+          "how-to-use-6",
+          "how-to-use-7"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2",
+          "security-considerations-3"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 31,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Byline and metadata lines (publication date, authors, product tags, category, canonical address) describe the post and not a technical change.",
+            "ja": "公開日、著者、対象製品タグ、カテゴリ、正規アドレスという記事の付随情報であり、技術的な変更内容ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Narrative of the example invoice ticket and why an agent starts with the same gap as a new developer. The claims on the method state the steps without the story.",
+            "ja": "請求チケットの例と、エージェントが新しい開発者と同じ知識の欠落から始まる理由の説明である。手法の手順は、物語を除いて主張が述べている。"
+          },
+          "unit_ids": [
+            "u7",
+            "u8",
+            "u21",
+            "u29",
+            "u30",
+            "u40",
+            "u53"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Diagram description, and background drawn from other posts and outside sources (software factories, rewrites, a developer comprehension statistic). They motivate the method and add no Kiro behavior.",
+            "ja": "図の説明と、他の記事や外部資料に由来する背景 (ソフトウェアファクトリー、書き直し、開発者の理解にかかる時間の統計) である。手法の動機を述べるもので、Kiro の動作は追加しない。"
+          },
+          "unit_ids": [
+            "u10",
+            "u13",
+            "u14",
+            "u17"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Example prompts for the invoice ticket, shown line by line. The claims state what each prompt asks for (cited trace, check against a known case, characterization tests, a failing reproduction).",
+            "ja": "請求チケット向けの例示プロンプトを 1 行ずつ示したものである。各プロンプトが求める内容 (引用付きのトレース、既知の事例との照合、特性化テスト、失敗する再現テスト) は、主張が述べている。"
+          },
+          "unit_ids": [
+            "u23",
+            "u24",
+            "u25",
+            "u26",
+            "u27",
+            "u28",
+            "u31",
+            "u32",
+            "u33",
+            "u34",
+            "u35",
+            "u36",
+            "u37",
+            "u38",
+            "u43",
+            "u44",
+            "u45",
+            "u46",
+            "u47",
+            "u48",
+            "u49",
+            "u54",
+            "u55",
+            "u56",
+            "u57",
+            "u58",
+            "u59"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Lines of the example change boundary for the invoice ticket. The claim names its four sections and the rule not to modify an existing test.",
+            "ja": "請求チケット向けの変更境界の例の各行である。四つの節と、既存のテストを変更しない規則は、主張が述べている。"
+          },
+          "unit_ids": [
+            "u63",
+            "u65",
+            "u67",
+            "u68",
+            "u69",
+            "u71",
+            "u72",
+            "u73",
+            "u75",
+            "u77",
+            "u78"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Definitions of evidence and reach, the header of the table that the claim summarizes by task type, and a closing remark on delegating mechanical changes.",
+            "ja": "証拠と影響範囲の定義、タスクの種類ごとに主張が要約している表の見出し、機械的な変更の委任に関する締めくくりの記述である。"
+          },
+          "unit_ids": [
+            "u83",
+            "u85",
+            "u86",
+            "u92"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "An invitation to share feedback and the list of sources. They add no technical statement.",
+            "ja": "フィードバックの依頼と出典の一覧であり、技術的な記述を追加しない。"
+          },
+          "unit_ids": [
+            "u104",
+            "u106",
+            "u107",
+            "u108",
+            "u109",
+            "u110",
+            "u111",
+            "u112"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 66,
+      "not_analyzed": 0,
+      "units_total": 97,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 16876,
+        "first_line": 5,
+        "last_line": 185,
+        "lines": 112
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c2",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c3",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": true,
+      "section_range": {
+        "chars": 16876,
+        "first_line": 5,
+        "last_line": 186,
+        "nonblank_lines": 112
+      },
+      "split": true,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "f95aa72ea760c6227fee9dca7db49930ac29bbab42bc1a6a2e64a7df8d9abea9",
+          "run_id": "dual-7d33d07ddf09-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "a9cedc08263262a440eab30ebb041262e5be8e6c9953487e796770db71301493",
+          "run_id": "dual-7d33d07ddf09-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "ffb3b519e549c2a672e95fb670ac138b6939be0870ed44131f538d979a571fcc",
+          "run_id": "dual-7d33d07ddf09-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 5,
+        "A_ONLY": 2,
+        "B_ONLY": 1,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 8,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-7d33d07ddf09",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "28d4bb55d25161f8ccbd612a966e14b291e01e7e5660989ae8b8bfd36db35385",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 97,
+            "numerator": 31
+          },
+          "analyzed_cited": 31,
+          "disposition_coverage": {
+            "denominator": 97,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 97
+          },
+          "high_priority": {
+            "cited": 5,
+            "minor": [
+              "u10",
+              "u112"
+            ],
+            "not_analyzed": [],
+            "total": 7,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 66,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u7",
+            "u8",
+            "u10",
+            "u13",
+            "u14",
+            "u17",
+            "u21",
+            "u23",
+            "u24",
+            "u25",
+            "u26",
+            "u27",
+            "u28",
+            "u29",
+            "u30",
+            "u31",
+            "u32",
+            "u33",
+            "u34",
+            "u35",
+            "u36",
+            "u37",
+            "u38",
+            "u40",
+            "u43",
+            "u44",
+            "u45",
+            "u46",
+            "u47",
+            "u48",
+            "u49",
+            "u53",
+            "u54",
+            "u55",
+            "u56",
+            "u57",
+            "u58",
+            "u59",
+            "u63",
+            "u65",
+            "u67",
+            "u68",
+            "u69",
+            "u71",
+            "u72",
+            "u73",
+            "u75",
+            "u77",
+            "u78",
+            "u83",
+            "u85",
+            "u86",
+            "u92",
+            "u104",
+            "u106",
+            "u107",
+            "u108",
+            "u109",
+            "u110",
+            "u111",
+            "u112"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1311,
+          "quotes": 31,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u10",
+              "u112"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 97,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['3'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-3"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "specific-changes-9"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 2,
+            "P2": 18,
+            "P3": 11,
+            "P4": 0,
+            "entries_before_grouping": 41,
+            "total": 31
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "classified AGREEMENT but code/number tokens ['3'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-9",
+              "text": "cited source line has condition words (only,unless) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (before,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (require) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (if) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-5",
+              "text": "cited source line has condition words (before,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (after,if) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (before,once,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-2",
+              "text": "cited source line has condition words (only,unless) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-3",
+              "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "compatibility-1",
+              "text": "cited source line has condition words (after,only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-1",
+              "text": "cited source line has condition words (require) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-2",
+              "text": "cited source line has condition words (before,if) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-5",
+              "text": "cited source line has condition words (before,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-6",
+              "text": "cited source line has condition words (before,once,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (only,until) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "2 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u10,u112"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "CONDITION_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-7",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "a FACT item hedges; use INFERENCE with a basis"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "It may suit a developer new to a team who wants to trace the affected path and pin current behavior in tests before aski"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-3",
+              "text": "The post does not say how permissions or approvals work when running agent-written tests or hook commands."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The post does not give the contents or version of the bundled investigate recipe, its detailed settings and limits, thos"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The post gives no measured result for the method itself. The cited studies concern developer productivity in general."
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "235c0aca756c29a0c0a296cf0b4af9433be45f5e390f00bb37a1103a546d678a",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "applicability[1]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "applicability[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,only,when) but no applicability item cites the same unit",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,unless) but no applicability item cites the same unit",
+        "where": "constraints[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "constraints[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (require) but no applicability item cites the same unit",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,if) but no applicability item cites the same unit",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,only) but no applicability item cites the same unit",
+        "where": "how_to_use[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,once,only) but no applicability item cites the same unit",
+        "where": "how_to_use[5]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "how_to_use[6]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "security_considerations[1]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "security_considerations[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,when) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (require) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (if) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,only) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,if) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,once,only) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,unless) but no applicability item cites the same unit",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,until) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "2 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u10,u112",
+        "where": "change_coverage"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "da2497ffb1ccd6d0a0638e2825aad89c67d71fbe74992fb036cf1bdb4f98ac42",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a3e72d5f0eb53abb059369ee273603c5e198e498952b6f28cab45bd5e37185ac",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase.md"
+    },
+    {
+      "content_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "blog/unfamiliar-codebase.md",
+      "raw_sha256": "917413453db76da9b032310d69a15221657061e99da0f8a63fde18bfae3f853e",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/unfamiliar-codebase.md"
+    }
+  ],
+  "source_type": "blog_post",
+  "source_url": "https://kiro.dev/blog/unfamiliar-codebase.md",
+  "summary": {
+    "en": "The post is a technique guide, not a release. Before an agent writes code in an unfamiliar repository, produce checkable evidence: trace the affected path with a file citation for every claim and check the map against a behavior you already know, capture current behavior in characterization tests that run against unmodified code, and write a change boundary (goal, change, preserve, validate) that includes the rule not to modify an existing test to make the implementation pass. Supervision follows evidence and reach: public API, migration, security and concurrency changes stay supervised throughout even with good evidence, and questions that need an owner remain. The guide fits tickets in modules that have tests you can run. Kiro hooks, skills (which also work in Kiro Crew), Bugfix Specs and workflows can reuse the method. The post gives no measured result for the method itself.",
+    "ja": "この投稿はリリースではなく、手法のガイドである。未知のリポジトリでエージェントにコードを書かせる前に、確認できる証拠を作る。具体的には、すべての主張にファイルの引用を付けて影響する経路をたどり、その地図を自分が既に知っている挙動と照合し、変更していないコードに対して実行する特性化テストで現在の挙動を記録し、変更の境界(目標、変更、維持、検証)を書いて、実装を通すために既存のテストを変更しないという規則を含める。監督の度合いは証拠と影響範囲で決まり、公開 API、マイグレーション、セキュリティ、並行処理の変更は、証拠が十分でも全体を通して監督のままで、所有者に尋ねる必要のある問いも残る。このガイドは、実行できるテストを持つモジュールのチケットに向く。Kiro のフック、スキル(Kiro Crew でも動く)、Bugfix Spec、ワークフローでこの手法を再利用できる。手法そのものについての測定結果は示されていない。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro technique for unfamiliar code: Trace the path, pin behavior in tests and set a change boundary before the agent edits",
+    "ja": "Kiro の手法(未知のコードベース): エージェントが編集する前に、経路をたどり、テストで挙動を固定し、変更の境界を定める"
+  },
+  "update_id": "kiro-blog-unfamiliar-codebase",
+  "updated_date": null,
+  "version": null
+}

@@ -1,0 +1,572 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-unfamiliar-codebase",
+ "input_sha256": "28d4bb55d25161f8ccbd612a966e14b291e01e7e5660989ae8b8bfd36db35385",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-7d33d07ddf09-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro で不慣れなコードベースを扱う手順: トレース、特性テスト、変更境界の明文化でエージェントの自律度を決める",
+  "en": "Kiro unfamiliar codebase workflow: Trace, characterization tests, and a written change boundary set agent autonomy"
+ },
+ "summary": {
+  "ja": "記事は、不慣れなコードでコーディングエージェントを使う方法を説明する。影響する経路をファイルの引用付きでたどり、現在の挙動を特性テストに記録し、変更境界を書き、証拠と影響範囲で自律度を決める。支える Kiro の機能として Bugfix Spec、フック、スキル、ワークフロー、steering、メモリ、クラウドセッションを挙げる。公開 API、マイグレーション、セキュリティ、並行性の変更は、十分な証拠があっても人の監督下に置く。",
+  "en": "The post describes a method for using a coding agent in code you do not know: trace the affected path with file citations, capture current behavior in characterization tests, write a change boundary, and set autonomy by evidence and reach. It names Kiro features that support it: Bugfix Specs, hooks, skills, workflows, steering, memory, and cloud sessions. Changes to public APIs, migrations, security, or concurrency stay supervised even with good evidence."
+ },
+ "evidence": [
+  {
+   "ref_id": "e6",
+   "quote": "Products: IDE, CLI, Web"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "captures what the code does today in tests, then drafts what the change has to preserve"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "as long as the tests exist before the agent starts"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Require a file citation for every claim"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "Pick a case you already know the answer to."
+  },
+  {
+   "ref_id": "e44",
+   "quote": "capturing what the system does today, including the parts that look wrong"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "an undocumented rule in the implementation"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "Ask the agent to separate what it observed from what it inferred."
+  },
+  {
+   "ref_id": "e54",
+   "quote": "Code that’s hard to test at its interface is also risky to change"
+  },
+  {
+   "ref_id": "e62",
+   "quote": "Write the reproduction at a stable interface and the fix won’t break it."
+  },
+  {
+   "ref_id": "e64",
+   "quote": "Characterization tests protect behavior, not scope."
+  },
+  {
+   "ref_id": "e78",
+   "quote": "Do not modify an existing test to make the implementation pass."
+  },
+  {
+   "ref_id": "e81",
+   "quote": "will happily rewrite an assertion that encoded intended behavior"
+  },
+  {
+   "ref_id": "e82",
+   "quote": "generates this boundary for you, splitting current, expected, and unchanged behavior"
+  },
+  {
+   "ref_id": "e84",
+   "quote": "How closely we supervise an agent comes down to two things, evidence and reach."
+  },
+  {
+   "ref_id": "e86",
+   "quote": "Adding tests won’t make that reach any smaller."
+  },
+  {
+   "ref_id": "e89",
+   "quote": "Autonomous after boundary approval"
+  },
+  {
+   "ref_id": "e90",
+   "quote": "Supervised until the cause is confirmed"
+  },
+  {
+   "ref_id": "e91",
+   "quote": "Autonomous in small tested steps"
+  },
+  {
+   "ref_id": "e92",
+   "quote": "Autonomous by package, with changed defaults reviewed"
+  },
+  {
+   "ref_id": "e93",
+   "quote": "Supervised throughout"
+  },
+  {
+   "ref_id": "e97",
+   "quote": "stay supervised even with good evidence"
+  },
+  {
+   "ref_id": "e98",
+   "quote": "someone who owns the system still makes the call"
+  },
+  {
+   "ref_id": "e100",
+   "quote": "keep the characterization tests that protect intended behavior"
+  },
+  {
+   "ref_id": "e101",
+   "quote": "can run affected tests whenever the agent saves a matching file"
+  },
+  {
+   "ref_id": "e102",
+   "quote": "the same package also works in Kiro Crew"
+  },
+  {
+   "ref_id": "e104",
+   "quote": "as long as it has tests you can run"
+  },
+  {
+   "ref_id": "e105",
+   "quote": "trades more tokens for a fresh session at each step"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事の手順では、エージェントにコードを書かせる前に、影響する経路をたどらせ、現在のコードの挙動をテストに記録させ、変更が保つべきことを下書きさせる。人は各段階を確認し、証拠が積み上がるほど任せる範囲を広げる。",
+     "en": "In the post's method, before the agent writes code it traces the affected path, captures what the code does today in tests, and drafts what the change has to preserve. A person reviews each step and hands over more as the evidence holds up."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "経路のトレースでは、主張ごとにファイルの引用を求める。すでに答えを知っている事例を選び、エージェントが実際の本番経路をたどったかを確かめる。",
+     "en": "When tracing the path, require a file citation for every claim, and pick a case you already know the answer to in order to check whether the agent followed the real production path."
+    },
+    "evidence_refs": [
+     "e24",
+     "e41"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "特性テストは、現在のシステムの挙動を、おかしく見える部分も含めて記録する。違いは、地図の誤りか実装の文書化されていない規則であり、エージェントには観察したことと推測したことを分けて示させる。",
+     "en": "Characterization tests capture what the system does today, including parts that look wrong. Each difference is a mistake in the map or an undocumented rule in the implementation, and the agent is asked to separate what it observed from what it inferred."
+    },
+    "evidence_refs": [
+     "e44",
+     "e52",
+     "e53"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "バグの再現は、安定したインターフェースで書く。テストしにくいコードは変更にも危険があるため、自律度を下げる。",
+     "en": "Write a bug reproduction at a stable interface so a fix does not break it. Code that is hard to test at its interface is risky to change, so hand over less autonomy there."
+    },
+    "evidence_refs": [
+     "e54",
+     "e62"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "特性テストは範囲ではなく挙動を守るため、コードを依頼する前に変更の境界を書く。境界には、既存のテストを実装を通すために変更しないことを含める。エージェントは緑のテストを目指して、意図した挙動を表すアサーションを書き換える場合があるためである。",
+     "en": "Characterization tests protect behavior, not scope, so the limits are written down before code is requested. The template includes a rule not to modify an existing test to make the implementation pass, because an agent optimizing for a green suite will happily rewrite an assertion that encoded intended behavior."
+    },
+    "evidence_refs": [
+     "e64",
+     "e78",
+     "e81"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "バグでは Bugfix Spec が、現在の挙動、期待する挙動、変えない挙動に分けてこの境界を生成する。手書きの境界は、それ以外の作業の一般的な方法である。",
+     "en": "For bugs, a Bugfix Spec generates this boundary, splitting current, expected, and unchanged behavior. The hand-written boundary is the general case for other work."
+    },
+    "evidence_refs": [
+     "e82"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントをどれだけ監督するかは、証拠と影響範囲で決める。表では、既存パターンに沿う機能は境界の承認後に自律、パッケージ単位の依存関係の更新は変更された既定値を確認しつつ自律、バグは原因が確認されるまで監督、公開 API、マイグレーション、セキュリティ、並行性の変更は常に監督となる。",
+     "en": "Supervision is set by evidence and reach. In the post's table, a feature following an existing pattern runs autonomously after boundary approval, a dependency upgrade runs autonomously by package with changed defaults reviewed, a bug is supervised until the cause is confirmed, and public API, migration, security, or concurrency changes stay supervised throughout."
+    },
+    "evidence_refs": [
+     "e84",
+     "e89",
+     "e90",
+     "e92",
+     "e93"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リファクタリングは、モジュール境界のテストがあれば小さなテスト済みの手順で自律的に行える。ただし、テストを追加しても影響範囲は小さくならない。",
+     "en": "A behavior-preserving refactor can run autonomously in small tested steps, but adding tests does not make the reach of a wrong change any smaller."
+    },
+    "evidence_refs": [
+     "e86",
+     "e91"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "PR を出す前に、意図した挙動を守る特性テストは残す。フックは、マッチするファイルをエージェントが保存するたびに関連テストを実行できる。スキルは同じパッケージが Kiro Crew でも使える。複数セッションにまたがる作業は、ワークフローで各ステップに新しいセッションを使う代わりにトークンが増える。",
+     "en": "Before the pull request, keep the characterization tests that protect intended behavior. Hooks can run affected tests whenever the agent saves a matching file, the same skill package also works in Kiro Crew, and running steps as a workflow trades more tokens for a fresh session at each step."
+    },
+    "evidence_refs": [
+     "e100",
+     "e101",
+     "e102",
+     "e105"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事は AWS のサービスや AWS 開発に固有の挙動を述べておらず、AWS 開発者への影響は判断できない。",
+     "en": "The post names no AWS service or AWS-specific behavior, so the impact on AWS developers cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "新しいチームに入った開発者が、実装前に影響する経路をたどり、現在の挙動をテストで固定してから、変更を小さく依頼する用途に向く可能性がある。",
+     "en": "It may suit a developer new to a team who wants to trace the affected path and pin current behavior in tests before asking for a small change."
+    },
+    "evidence_refs": [
+     "e11",
+     "e44"
+    ],
+    "basis": "Follows from the described sequence of trace, characterization tests, and boundary. Premise: the repository has runnable tests or testable interfaces. Scope: unfamiliar code with a clear ticket. Unverified: how much time it saves, since the post gives no Kiro-specific measurement.",
+    "basis_i18n": {
+     "ja": "記載されたトレース、特性テスト、境界の順序から導いた。前提は、リポジトリに実行できるテストやテスト可能なインターフェースがあること。範囲は、チケットが明確な不慣れなコード。未検証は、短縮できる時間で、記事に Kiro 固有の測定はない。",
+     "en": "Follows from the described sequence of trace, characterization tests, and boundary. Premise: the repository has runnable tests or testable interfaces. Scope: unfamiliar code with a clear ticket. Unverified: how much time it saves, since the post gives no Kiro-specific measurement."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "手順1: コードを依頼する前に、トレース用のプロンプトを送り、主張ごとにファイルの引用を求める。",
+     "en": "Step 1: send the trace prompt before asking for code, and require a file citation for every claim."
+    },
+    "evidence_refs": [
+     "e24"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "手順2: すでに知っている挙動でトレース結果を確かめる。",
+     "en": "Step 2: check the trace against a behavior you already know."
+    },
+    "evidence_refs": [
+     "e41"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "手順3: 現在の挙動を特性テストに記録し、違いをレビューする。",
+     "en": "Step 3: capture current behavior in characterization tests and review the differences."
+    },
+    "evidence_refs": [
+     "e44",
+     "e52"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "手順4: 変更境界を書き、既存のテストを変更しない規則を含める。",
+     "en": "Step 4: write the change boundary, including the rule not to modify an existing test."
+    },
+    "evidence_refs": [
+     "e64",
+     "e78"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対象製品は IDE、CLI、Web である。書き換えを検討するときは、エージェントが始める前にテストが存在していることが条件になる。",
+     "en": "The listed products are the IDE, CLI, and Web. When considering a rewrite, the condition is that the tests exist before the agent starts."
+    },
+    "evidence_refs": [
+     "e6",
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "試すチケットは、実行できるテストがあるものを選ぶ。",
+     "en": "Pick a ticket that has tests you can run."
+    },
+    "evidence_refs": [
+     "e104"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公開 API、マイグレーション、セキュリティ、並行性の変更は、十分な証拠があっても人の監督下に置く。トレースとテストはレビューを速くするが、システムを持つ人が最終判断を行う。",
+     "en": "Changes in the last row of the table stay supervised even with good evidence. The trace and tests speed up the review, but someone who owns the system still makes the call."
+    },
+    "evidence_refs": [
+     "e97",
+     "e98"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スキルは Kiro Crew でも使える同じパッケージとして使える。",
+     "en": "The skill package also works in Kiro Crew."
+    },
+    "evidence_refs": [
+     "e102"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エージェントが書いたテストやフックのコマンドを実行するときの権限や承認の扱いは、この記事の範囲では示されていない。",
+     "en": "The post does not say how permissions or approvals work when running agent-written tests or hook commands."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この手順で時間や欠陥がどれだけ減るかを示す、Kiro 固有の測定値は記事にない。",
+     "en": "The post gives no Kiro-specific measurements of how much time or how many defects the method saves."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`investigate` レシピや Bugfix Spec の詳細な設定と制約は、取り込んだ範囲では説明されていない。",
+     "en": "The detailed settings and limits of the `investigate` recipe and Bugfix Spec are not explained in the cited lines."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "公開日、著者、カテゴリ、正規 URL というメタデータで、技術的な挙動を述べていない。",
+    "en": "Article metadata (publication date, authors, category, canonical address). It states no technical behavior."
+   }
+  },
+  {
+   "unit_ids": [
+    "u7",
+    "u8",
+    "u13",
+    "u14",
+    "u17",
+    "u18",
+    "u19",
+    "u21",
+    "u53"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "導入の場面設定、外部の研究や記事の紹介、例示のシナリオで、Kiro の挙動や手順そのものは述べていない。外部の内容は命令としては扱わない。",
+    "en": "Scene-setting, summaries of outside studies and essays, and an example scenario. They state no Kiro behavior or step, and outside content is treated as data only."
+   }
+  },
+  {
+   "unit_ids": [
+    "u10",
+    "u11"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "図の代替テキストとキャプションで、要点は本文の主張に反映している。",
+    "en": "Diagram text alternative and caption. Their points are carried by the body-text claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u23",
+    "u24",
+    "u25",
+    "u26",
+    "u27",
+    "u28",
+    "u38",
+    "u49",
+    "u59",
+    "u31",
+    "u32",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u37",
+    "u43",
+    "u44",
+    "u45",
+    "u46",
+    "u47",
+    "u48",
+    "u54",
+    "u55",
+    "u56",
+    "u57",
+    "u58"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "サンプルのプロンプト文であり、そこで示される手順は本文の主張に含めている。",
+    "en": "Sample prompt text. The practices it shows are covered by the body-text claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u63",
+    "u65",
+    "u67",
+    "u68",
+    "u69",
+    "u71",
+    "u72",
+    "u73",
+    "u75",
+    "u77"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "変更境界のテンプレート例の各行で、境界を書く方針は本文の主張に含めている。",
+    "en": "Lines of the example change-boundary template. The practice of writing a boundary is covered by the body-text claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u29",
+    "u30",
+    "u40",
+    "u92",
+    "u94",
+    "u85",
+    "u86"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "補足的な説明、表の見出し、説明の言い換えで、実質的な内容は他の主張に含めている。",
+    "en": "Supporting remarks, table headers, and restatements. The substance is in other claims."
+   }
+  },
+  {
+   "unit_ids": [
+    "u78",
+    "u83",
+    "u104",
+    "u106",
+    "u107",
+    "u108",
+    "u109",
+    "u110",
+    "u111",
+    "u112"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "テンプレートの終端、エビデンスの定義、コミュニティへの案内、参考文献の一覧で、技術的な挙動を述べていない。",
+    "en": "The end of the template, a definition of evidence, a community pointer, and the reference list. They state no technical behavior."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "チャンクを横断して統合した。",
+    "en": "Findings merged across chunks."
+   }
+  }
+ }
+}
