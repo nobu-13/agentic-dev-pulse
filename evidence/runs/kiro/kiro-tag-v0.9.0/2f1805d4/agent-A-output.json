@@ -1,0 +1,710 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-tag-v0.9.0",
+  "input_sha256": "862705fc1f8aad43835bd989b3022502807adf5f8cc81f1a9513726e1e7c19cf",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-db104e2c47f3-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Crew v0.9.0: Glanceable crewmates, context-limit warnings, remote crew windows and Kiro token estimates",
+    "ja": "Kiro Crew v0.9.0: 一目で分かる crewmate、コンテキスト上限の警告、リモート crew の窓、Kiro のトークン推定"
+  },
+  "summary": {
+    "ja": "この版は crewmate の要約とプロファイル、プロンプトがモデルの上限に近づいたときの警告（超過分は 2 回目の送信まで保留）、プレビューのリモート crew セッション、Kiro のトークン推定と残りクレジット日数を加えた。Dynamic Dashboard と Remote crew sessions は Feature Previews でオンにした場合のみ。設定の場所と既定値が変わり、組み込みアプリの書き込みなどの保護が強化された。Amazon Transcribe 向けのカスタム語彙リストが音声設定に加わった。",
+    "en": "This version adds crewmate summaries and profiles, a warning when a prompt nears the model limit (an over-limit send is held until a second send), preview remote crew sessions, and estimated Kiro tokens with the day credits run out. Dynamic Dashboard and Remote crew sessions apply only when switched on in Feature Previews. Settings locations and defaults changed, and protections such as owner-only writes for built-in apps were strengthened. A custom vocabulary list for Amazon Transcribe was added to the voice settings."
+  },
+  "evidence": [
+    {
+      "ref_id": "e26",
+      "quote": "Dynamic Dashboard on, a crewmate's side panel opens a Dashboard tab that"
+    },
+    {
+      "ref_id": "e72",
+      "quote": "Previews → Remote crew sessions on, a peer crew's session opens as a window"
+    },
+    {
+      "ref_id": "e37",
+      "quote": "a send over the limit is held until you send"
+    },
+    {
+      "ref_id": "e41",
+      "quote": "it is off by default because it switches to a rich-text input"
+    },
+    {
+      "ref_id": "e92",
+      "quote": "because Kiro CLI reports credits"
+    },
+    {
+      "ref_id": "e107",
+      "quote": "`kirocrew cron add --managed-by` lets a tool own"
+    },
+    {
+      "ref_id": "e108",
+      "quote": "`kirocrew cloud launch` takes `--ami` and `--extra-packages`,"
+    },
+    {
+      "ref_id": "e120",
+      "quote": "Amazon Transcribe."
+    },
+    {
+      "ref_id": "e145",
+      "quote": "Every built-in app's write routes accept only the"
+    },
+    {
+      "ref_id": "e149",
+      "quote": "hooks are disabled for host-side git"
+    },
+    {
+      "ref_id": "e152",
+      "quote": "fail with \"could not fetch latest-cli.json\" when they download a new version"
+    },
+    {
+      "ref_id": "e154",
+      "quote": "now runs on KAS instead of being refused"
+    },
+    {
+      "ref_id": "e143",
+      "quote": "a Windows installer exit 17 names its cause"
+    },
+    {
+      "ref_id": "e129",
+      "quote": "a new install starts Settings → Chat → Transcript →"
+    },
+    {
+      "ref_id": "e130",
+      "quote": "Response Verbosity at Answer only, the Ultra level is retired"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Crewmates ページで crewmate を開くと、目標、完了済み・実行中・ユーザー待ちの項目、次の 1 手を示すカードが、チャットのターンを消費せずに表示される。6 時間アイドルだった場合は、残した目標と最近のセッションが表示される。スレッド上部のピルから Profile カード（メモリ、ワークスペース、ノート、個別の Permission、Model、Reasoning effort、Schedules、Sessions）を開ける。",
+          "en": "Opening a crewmate on the Crewmates page shows a card with its goal, what is finished, running or waiting on you, and one next step, without spending a chat turn; after six idle hours it shows the goals left open and recent sessions. The pill at the top of the thread opens a Profile card with memory, workspace, notes, its own Permission, Model and Reasoning effort, plus Schedules and Sessions tabs."
+        },
+        "evidence_refs": [
+          "r2"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "プレビュー機能として、Settings → Developer → Feature Previews で Dynamic Dashboard をオンにすると、crewmate のサイドパネルに Dashboard タブが開き、既定ではプロジェクトレポートを表示する。ほかの 12 ページ（スタンドアップ、ロードマップ、カンバンなど）はチャットで依頼する。数値はすべて crew ログから読まれ、測定されていないコストは 0 ではなくダッシュ、crewmate 自身が書いた値は「crewmate wrote this」で示される。",
+          "en": "As a preview, with Dynamic Dashboard turned on under Settings, Developer, Feature Previews, a crewmate's side panel opens a Dashboard tab showing a project report by default, and other shipped pages (twelve to choose from, such as a standup, roadmap or kanban) are requested in chat. Every figure is read from the crewmate's crew log, an unmeasured cost shows a dash rather than 0, and a value the crewmate wrote itself is tagged crewmate wrote this."
+        },
+        "evidence_refs": [
+          "e26",
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コンポーザーは、プロンプトがモデルのコンテキストウィンドウに近づく、または超えると警告し、上限を超える送信は 2 回目の送信まで保留される。Style Markdown While Typing（Settings → Chat → Composer）は太字、斜体、取り消し線、インラインコードを入力中に描画するが、まだベータのリッチテキスト入力に切り替わるため既定ではオフ。ファイルのドラッグによる言及、Cmd+Up または Ctrl+Up で直前のメッセージの編集、! に続けたコマンドの確認と実行が加わった。",
+          "en": "The composer warns when a prompt nears or passes the model's context window, and a send over the limit is held until you send it a second time. Style Markdown While Typing (Settings, Chat, Composer) draws bold, italic, strikethrough and inline code as you type but is off by default because it switches to a rich-text input that is still in beta. Added: dragging files to mention them, Cmd+Up or Ctrl+Up to edit the last message, and typing ! followed by a command to review and run it."
+        },
+        "evidence_refs": [
+          "e37",
+          "e41",
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "メッセージを引用カードとして次の送信に含められ、返信内の表には Widen トグルと列幅のドラッグが付く。完了した Side Chat の回答は Add to main chat でメインのコンポーザーに入れられ（送信は利用者が行う）、固まったサイドのターンは停止できる。",
+          "en": "A message can be quoted into the next send as a quote card, and a table in a reply gets a Widen toggle and draggable column widths. A settled Side Chat answer offers Add to main chat, which puts it in the main composer for the user to send, and a hung side turn can now be stopped."
+        },
+        "evidence_refs": [
+          "r5"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サイドバーでは、Unread、In progress、Pinned のセッションをステータスで隠せ、Pause all filters で全フィルターを一時解除でき、ピン留めされたセッションはタグやステータスの絞り込み中も表示される。空のフォルダーの整理、タイトルの再生成、エージェントが完了または待機したときだけ未読にする通知設定が加わった。",
+          "en": "In the sidebar, Unread, In progress or Pinned sessions can be hidden by status, Pause all filters lifts every status chip, and a pinned session stays visible while a tag or status filter narrows the rest. Clean up of empty folders, Regenerate title, and an option to mark a background session unread only when its agent finishes or waits on you were added."
+        },
+        "evidence_refs": [
+          "r6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "プレビュー機能として、Settings → Developer → Feature Previews で Remote crew sessions をオンにすると、ピア crew のセッションがそのマシンのトランスクリプト、実行状態、承認を映す窓として開き、New chat on crew はピア上にセッションを作るため、このマシンには何も保存されない。Sessions 一覧はマシンごとにグループ化され、古いリレー経由のチャットは読み取り専用で開く。",
+          "en": "As a preview, with Remote crew sessions turned on under Settings, Developer, Feature Previews, a peer crew's session opens as a window onto that crew's own transcript, running state and approvals, and New chat on crew creates the session on the peer so nothing is stored on this machine. The Sessions list is grouped per machine, and chats run through the retired turn relay open read-only."
+        },
+        "evidence_refs": [
+          "e72",
+          "r7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャネルでは、Settings → Channels → Slack の Connect new sessions to Slack automatically により、新しいダッシュボードセッションごとに最初のメッセージでボットとのダイレクトメッセージ内にスレッドが作られる。Telegram はフォーラムトピックごとにセッションを持ち、TELEGRAM_API_BASE_URL で公開ホストがブロックされた環境でもリバースプロキシ経由で Bot API に接続できる。実行中のセッションに届いた Telegram や Teams のメッセージは、ターンに割り込むかキューに入り、会話に表示される。",
+          "en": "For channels, Settings, Channels, Slack, Connect new sessions to Slack automatically gives every new dashboard session a thread in the direct message with the bot on its first message. Telegram serves each forum topic in a private chat as its own session, and TELEGRAM_API_BASE_URL routes the Bot API through a reverse proxy where the public host is blocked. A Telegram or Teams message that reaches a session mid-turn is steered into the turn or queued, and the conversation says which."
+        },
+        "evidence_refs": [
+          "r8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Usage タブには Estimated Tokens カードと Daily History の Est. tokens 列が加わった。Kiro CLI はクレジットを報告するがトークン数を報告しないためである。Kiro Account のモーダルは、クレジットがリセットまで持つか、今のペースで尽きる日を表示する。サブエージェントの実行と cron の結果にもクレジット使用量が付く。",
+          "en": "The Usage tab gains an Estimated Tokens card and an Est. tokens column in Daily History because Kiro CLI reports credits but no token counts. The Kiro Account modal says whether credits last until the reset or the day they run out at the current pace. Subagent runs and cron results also report credits."
+        },
+        "evidence_refs": [
+          "e92",
+          "r9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "スケジュールでは、失敗またはタイムアウトした実行にそのトレースを渡してチャットを開くボタンが付く。メモリレコードのエディターは以前のバージョンを Now と After restoring のプレビュー付きで復元でき、kirocrew memory create-store は宣言済みのストアを作成する。kirocrew cron add --managed-by でツールが cron をキーで所有でき、kirocrew cloud launch は --ami と --extra-packages を取り、Import / Export は永続チャット履歴を含められる。",
+          "en": "In schedules, a failed or timed-out run carries a button that opens a chat with its trace. The memory records editor can restore an earlier version with a Now and After restoring preview, and kirocrew memory create-store creates a declared store. kirocrew cron add --managed-by lets a tool own a cron by key, kirocrew cloud launch takes --ami and --extra-packages, and Import / Export can include persistent chat history."
+        },
+        "evidence_refs": [
+          "e107",
+          "e108",
+          "r10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "デスクトップでは、ターミナル設定（カーソルスタイル、現在のターミナルの再利用）とキー操作、画像のクリップボードコピー、LibreOffice がゲートウェイホストにある場合にスライドとして描画される PowerPoint のプレビュー、音声設定（キーで音声入力を開始するスイッチ、マイクレベルのテスト、カスタム語彙リスト）が加わった。",
+          "en": "On the desktop, terminal settings (cursor style, reuse of the current terminal) and keys, copying an image to the clipboard, PowerPoint decks rendered as slides when LibreOffice is on the gateway host, and voice settings (a key to start dictation, a microphone level test and a custom vocabulary list) were added."
+        },
+        "evidence_refs": [
+          "r11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "見た目と既定値では、半透明パネルはオプトインになり、既定は不透明のカードである。新規インストールの Response Verbosity は Answer only で始まり、Ultra レベルは廃止された。Agent Capabilities は Customize に、Subagent Settings と Warm Pool は Settings → Agent Harness に移った。Compaction Time Limit は秒単位で編集でき、Zoom は正確なパーセントを受け付ける。",
+          "en": "For look and defaults, translucent panels are opt-in with solid cards as the default. A new install starts Response Verbosity at Answer only and the Ultra level is retired. Agent Capabilities is now Customize, and Subagent Settings and Warm Pool move to Settings, Agent Harness. Compaction Time Limit is editable in seconds and Zoom takes an exact percent."
+        },
+        "evidence_refs": [
+          "e129",
+          "e130",
+          "r12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正では、バックエンドがセッションを失ったチャネル、cron、サブエージェントのターンは失敗せず再読み込みする。実行中のセッションをサイドバーから閉じる前に確認が出る。Windows ではコマンドラインが UTF-8 で読まれ、BOM 付きの .env が正しく読め、インストーラーの終了コード 17 は原因を示す。更新は再構築した環境を検証してからバックアップを捨てる。ダッシュボードの Update と kirocrew update は、新しいバージョンのダウンロード時に latest-cli.json を取得できないと失敗する問題が直った。",
+          "en": "Fixes: a channel, cron or subagent turn whose backend lost its session reloads it instead of failing, and closing a busy session from the sidebar asks first. On Windows the command line is read as UTF-8, a .env saved with a byte order mark reads correctly, and installer exit 17 names its cause. An update verifies a rebuilt environment before it drops the backup. The dashboard Update and kirocrew update no longer fail with a latest-cli.json fetch error when downloading a new version."
+        },
+        "evidence_refs": [
+          "e143",
+          "e152",
+          "r13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "テンプレートが KAS エンジンの予約名（default など）を使う crewmate は、拒否されずに KAS 上で動く。待機するツールが同じセッションの他のツールを止めなくなった。",
+          "en": "A crewmate whose template uses a name the KAS engine reserves, such as default, now runs on KAS instead of being refused, and a tool that waits no longer holds up the other tools of its session."
+        },
+        "evidence_refs": [
+          "e154",
+          "r13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "導入文は、crewmate を一目で確認できるようにする変更（開いたときの要約、プロファイル、プレビューの個別ダッシュボード）、プロンプトがモデルの上限を超える前の警告、サイドバーの整理、リモート crew のライブウィンドウ、Kiro のトークン推定と残りクレジット日数を主な変更として挙げる。",
+          "en": "The introduction names glanceable crewmates (a greeting on open, a profile card, and per-crewmate dashboards in preview), a warning before a prompt outgrows the model, a tidier sidebar, remote crews as live windows, and estimated Kiro tokens with the day credits run out as the main changes."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings → Voice に、Amazon Transcribe 向けのカスタム語彙リストが加わった。リストは音声入力（dictation）の設定の一部である。AWS アカウントの設定、権限、課金は書かれていない。",
+          "en": "Settings, Voice gains a custom vocabulary list for Amazon Transcribe, as part of the dictation settings. The entry does not describe AWS account setup, permissions or billing."
+        },
+        "evidence_refs": [
+          "e120",
+          "r14"
+        ],
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "kirocrew cloud launch が --ami と --extra-packages を取るようになった。AMI がマシンイメージを指す場合、クラウドで crew を起動する AWS 利用者は、起動するイメージと追加パッケージを指定できる可能性がある。このエントリは AMI の意味も対象のクラウドも明示していない。",
+          "en": "kirocrew cloud launch now takes --ami and --extra-packages. If AMI means a machine image, someone launching a crew in the cloud on AWS may be able to choose the image and add packages. The entry does not say what AMI means or which cloud is targeted."
+        },
+        "evidence_refs": [
+          "e108",
+          "r10"
+        ],
+        "basis": "Basis: the cited line adds the two options to kirocrew cloud launch. Premise: AMI refers to an Amazon Machine Image and the cloud target is AWS. Reasoning: those options fit launching an instance from a chosen image with extra packages. Scope: only if the premise holds. Unverified: the meaning of the flag, the cloud provider and the behavior of the options.",
+        "basis_i18n": {
+          "ja": "根拠：引用行は kirocrew cloud launch に 2 つのオプションが加わったことを述べる。前提：AMI は Amazon Machine Image を指し、対象のクラウドは AWS である。推論：これらのオプションは、選んだイメージから追加パッケージ付きでインスタンスを起動する用途に合う。適用範囲：前提が成り立つ場合のみ。未確認：フラグの意味、クラウドの種類、オプションの挙動。",
+          "en": "Basis: the cited line adds the two options to kirocrew cloud launch. Premise: AMI refers to an Amazon Machine Image and the cloud target is AWS. Reasoning: those options fit launching an instance from a chosen image with extra packages. Scope: only if the premise holds. Unverified: the meaning of the flag, the cloud provider and the behavior of the options."
+        },
+        "classification": "CONTEXTUAL_IMPACT",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "perspectives": [
+          "IAC",
+          "OPS_AUTOMATION"
+        ],
+        "contextual": {
+          "reasoning": {
+            "ja": "AMI という名前から、起動するマシンイメージを指定するオプションである可能性がある。",
+            "en": "The name AMI suggests an option for choosing the machine image to launch."
+          },
+          "assumed_aws_context": {
+            "ja": "kirocrew cloud launch が AWS 上にインスタンスを起動する構成を想定する。",
+            "en": "A setup in which kirocrew cloud launch starts an instance on AWS."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "--ami が Amazon Machine Image を意味し、起動先が AWS である場合に限る。",
+              "en": "Only if --ami means an Amazon Machine Image and the target is AWS."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "フラグの意味、起動先、オプションの挙動。",
+              "en": "The meaning of the flag, the launch target and the behavior of the options."
+            },
+            {
+              "ja": "AWS 環境での動作確認は行っていない。",
+              "en": "Nothing was run or checked in an AWS environment."
+            }
+          ]
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "複数の crewmate を並行して運用する人は、開いたときの要約とプロファイルカードで状況を素早く把握できる。複数のマシンで crew を動かす人は、プレビューのリモートセッションで 1 つの画面から扱える可能性がある。",
+          "en": "People who run several crewmates can use the greeting card and profile to grasp status quickly, and people who run crews on several machines may be able to handle them from one screen through the preview remote sessions."
+        },
+        "evidence_refs": [
+          "r2",
+          "e72"
+        ],
+        "basis": "Basis: the cited lines describe the greeting card, the profile card and the remote session window. Premise: the user runs several crewmates or several machines. Reasoning: the features aim at at-a-glance status and a single view. Scope: remote sessions apply only with the preview switched on. Unverified: usability in practice.",
+        "basis_i18n": {
+          "ja": "根拠：引用箇所は、開いたときのカード、プロファイルカード、リモートセッションの窓を述べる。前提：利用者が複数の crewmate または複数のマシンを運用している。推論：これらは一目で分かる状況表示と 1 つの画面での操作を狙う機能である。適用範囲：リモートセッションはプレビューをオンにした場合のみ。未確認：実際の使い勝手。",
+          "en": "Basis: the cited lines describe the greeting card, the profile card and the remote session window. Premise: the user runs several crewmates or several machines. Reasoning: the features aim at at-a-glance status and a single view. Scope: remote sessions apply only with the preview switched on. Unverified: usability in practice."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】Dynamic Dashboard を使うには Settings → Developer → Feature Previews で有効にする。",
+          "en": "[Official] To use Dynamic Dashboard, turn it on under Settings, Developer, Feature Previews."
+        },
+        "evidence_refs": [
+          "e26"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】リモート crew のセッションを窓として開くには Settings → Developer → Feature Previews で Remote crew sessions をオンにする。",
+          "en": "[Official] To open a peer crew's session as a window, turn on Remote crew sessions under Settings, Developer, Feature Previews."
+        },
+        "evidence_refs": [
+          "e72"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】コンテキスト上限を超える送信は保留される。送るには 2 回目の送信を行う。",
+          "en": "[Official] A send over the context limit is held; send it a second time to send it."
+        },
+        "evidence_refs": [
+          "e37"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】Telegram の公開ホストがブロックされている環境では、TELEGRAM_API_BASE_URL でリバースプロキシ経由に切り替える。",
+          "en": "[Official] Where the public Telegram host is blocked, use TELEGRAM_API_BASE_URL to route the Bot API through a reverse proxy."
+        },
+        "evidence_refs": [
+          "r8"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "【方法は未確認】更新で「latest-cli.json を取得できない」旨のエラーが出ていた環境では、この版に更新した後でダッシュボードの Update または kirocrew update をやり直す。更新の手順自体はこのエントリには書かれていない。",
+          "en": "[Method unconfirmed] If an update failed with the latest-cli.json fetch error, retry the dashboard Update or kirocrew update after moving to this version. The entry does not describe the update procedure itself."
+        },
+        "evidence_refs": [
+          "e152"
+        ],
+        "basis": "Basis: the quoted line says the two update paths no longer fail with that error when downloading a new version. Premise: the earlier failure was this error. Reasoning: the stated fix removes the cause for the new download. Scope: that error only. Unverified: how a host already stuck on an older version gets to this one.",
+        "basis_i18n": {
+          "ja": "根拠：引用行は、新しいバージョンのダウンロード時に 2 つの更新経路がこのエラーで失敗しなくなったと述べる。前提：以前の失敗がこのエラーだった。推論：記載の修正により新しいダウンロードでの原因が取り除かれる。適用範囲：このエラーのみ。未確認：古い版で止まっているホストがこの版に到達する方法。",
+          "en": "Basis: the quoted line says the two update paths no longer fail with that error when downloading a new version. Premise: the earlier failure was this error. Reasoning: the stated fix removes the cause for the new download. Scope: that error only. Unverified: how a host already stuck on an older version gets to this one."
+        }
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Dynamic Dashboard と Remote crew sessions はプレビュー機能で、それぞれ Feature Previews でオンにした場合のみ有効。Style Markdown While Typing は既定でオフ。PowerPoint のスライド表示は LibreOffice がゲートウェイホストにある場合のみ。",
+          "en": "Dynamic Dashboard and Remote crew sessions are previews that apply only when switched on in Feature Previews. Style Markdown While Typing is off by default, and PowerPoint slide rendering applies only when LibreOffice is on the gateway host."
+        },
+        "evidence_refs": [
+          "e26",
+          "e72",
+          "e41",
+          "r11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "新規インストールだけが Response Verbosity の Answer only で始まる。既存のインストールについては、このエントリは述べていない。",
+          "en": "Only a new install starts Response Verbosity at Answer only; the entry does not say what happens to existing installs."
+        },
+        "evidence_refs": [
+          "e129",
+          "e130"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Remote crew sessions では、ピア上にセッションが作られるため、このマシンには何も保存されない。以前のターンリレーで動かしたチャットは読み取り専用で開く。",
+          "en": "With Remote crew sessions the session is created on the peer, so nothing is stored on this machine, and chats run through the retired turn relay open read-only."
+        },
+        "evidence_refs": [
+          "e72",
+          "r7"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro CLI はクレジットを報告するがトークン数は報告しないため、Usage のトークンは推定値である。",
+          "en": "Because Kiro CLI reports credits but no token counts, the token figures in Usage are estimates."
+        },
+        "evidence_refs": [
+          "e92",
+          "r9"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "設定の場所と既定値が変わった。Agent Capabilities は Customize に、Subagent Settings と Warm Pool は Agent Harness に移り、Ultra の Response Verbosity は廃止された。以前のターンリレーは廃止され、その古いチャットは読み取り専用になる。",
+          "en": "Settings locations and defaults changed: Agent Capabilities is now Customize, Subagent Settings and Warm Pool move to Agent Harness, the Ultra Response Verbosity level is retired, and the turn relay is retired so old relay chats open read-only."
+        },
+        "evidence_refs": [
+          "e130",
+          "r12",
+          "r7"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組み込みアプリの書き込みルートはダッシュボードの所有者のみを受け付け、データホームのファイルは利用者だけが読める形で作られ、投影された秘密を含むエージェント仕様は所有者のみで書かれる。信頼されないチェックアウトのエージェント仕様のフックはターンループに届かず、設定で定義された git フックはホスト側の git で無効になり、ダッシュボードはフォントをローカルから配信する。",
+          "en": "Every built-in app's write routes accept only the dashboard owner, data-home files are created readable by you alone, and agent specs that carry projected secrets are written owner-only. An untrusted checkout's agent spec hooks no longer reach the turn loop, config-defined git hooks are disabled for host-side git, and the dashboard serves its fonts locally."
+        },
+        "evidence_refs": [
+          "e145",
+          "e149",
+          "r13"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "リモート crew セッションのピア側での認証や承認の扱いは、承認が窓に表示されると述べる以外、このエントリからは判断できない。",
+          "en": "How authentication and approvals are handled on the peer side of remote crew sessions cannot be determined from this entry beyond approvals being shown in the window."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "--ami の意味、cloud launch の起動先、--managed-by の動作の詳細は、このエントリには書かれていない。",
+          "en": "The meaning of --ami, the target of cloud launch and the details of --managed-by are not stated in this entry."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "既存のインストールで Response Verbosity や半透明パネルなどの既定値がどう扱われるかは、このエントリからは判断できない。",
+          "en": "How existing installs are treated for defaults such as Response Verbosity or translucent panels cannot be determined from this entry."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-crew-git-files",
+    "kiro-crew-git-tags"
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2"
+      ],
+      "note": {
+        "ja": "各チャンクを順に分析し、最後に変更点と条件を統合した。",
+        "en": "Each chunk was analyzed in turn and the changes and conditions were merged in a final pass."
+      }
+    }
+  },
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 5,
+      "last_line": 13,
+      "range_sha256": "a4c52bc0198d5125a66349371b68639103909b7db0240c395eee3a5173ca7dc9"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 15,
+      "last_line": 28,
+      "range_sha256": "e6fd5552a03f3bba7eeac8351fed1b2dcd42943e0fa35b5d87ba33ffdffe374c"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 30,
+      "last_line": 41,
+      "range_sha256": "a4af3d26098e3895809f745212af675c8761ba2fc60f16868c4a5a1ecd4d2685"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 43,
+      "last_line": 55,
+      "range_sha256": "b8cbbebec63f1290dda4d7aba335dbd44e044ef3a7eaf34deeba6539c942f0ed"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 57,
+      "last_line": 67,
+      "range_sha256": "756070b1bcff13c17ee5fb803a58f6039f153d76f36e9b1b4e3254d25e2568fa"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 69,
+      "last_line": 82,
+      "range_sha256": "0c4aeb7f0937b67695b0a609807fd188373d7c705a565e094726258c12fe5c19"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 84,
+      "last_line": 94,
+      "range_sha256": "6b53b1f3f160ae46f644110c978a94f25e5313bbb2e81176d06522c397d6d2d2"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 96,
+      "last_line": 106,
+      "range_sha256": "4e0478cdc7d9233c919cef85c0baa8037598d34de253d9feff36b5d2b61c2af8"
+    },
+    {
+      "ref_id": "r9",
+      "source": "changelog",
+      "first_line": 108,
+      "last_line": 118,
+      "range_sha256": "5df209a5d94e6b9dee80f0aa644bec1c1b48bf4a60c361d43b2af88f0ef76adf"
+    },
+    {
+      "ref_id": "r10",
+      "source": "changelog",
+      "first_line": 120,
+      "last_line": 131,
+      "range_sha256": "e403d545215242b91f03925599dbca2a2229717c2f98653b856ada9f35680313"
+    },
+    {
+      "ref_id": "r11",
+      "source": "changelog",
+      "first_line": 133,
+      "last_line": 143,
+      "range_sha256": "fa86cb0b47eca306f7f7a1a3f100114345e60e56e4ba589265b6628398754893"
+    },
+    {
+      "ref_id": "r12",
+      "source": "changelog",
+      "first_line": 145,
+      "last_line": 157,
+      "range_sha256": "b142fbd8514ad0c346adf6942acd10b2458dbc2337a441a078ad26838c5b6fad"
+    },
+    {
+      "ref_id": "r13",
+      "source": "changelog",
+      "first_line": 159,
+      "last_line": 185,
+      "range_sha256": "cd526fbd3706dfb3295195a0a9db94c9b5ab90fa8f5629f1c1428ac849d2eff8"
+    },
+    {
+      "ref_id": "r14",
+      "source": "changelog",
+      "first_line": 141,
+      "last_line": 143,
+      "range_sha256": "a33439b9cd7ff327cad2cad7e718e34a426178ea8d1adced097e56f9d3da4447"
+    }
+  ],
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Dynamic Dashboard と Remote crew sessions はプレビューで、Feature Previews でオンにした場合のみ有効になる。",
+        "en": "Dynamic Dashboard and Remote crew sessions are previews that apply only when switched on in Feature Previews."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "specific-changes-6",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "コンテキスト上限を超える送信は保留され、2 回目の送信で送られる。",
+        "en": "A send over the context limit is held and goes out on a second send."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "how-to-use-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "設定の場所と既定値が変わった（Customize、Agent Harness、Response Verbosity の既定、Ultra の廃止、半透明パネルはオプトイン）。",
+        "en": "Settings locations and defaults changed (Customize, Agent Harness, the Response Verbosity default, Ultra retired, translucent panels opt-in)."
+      },
+      "claim_ids": [
+        "specific-changes-11",
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "組み込みアプリの書き込みルートはダッシュボードの所有者のみ、データホームのファイルは本人のみ読める、信頼されない checkout のフックは届かない、など保護が強化された。",
+        "en": "Protections were strengthened: built-in app write routes accept only the dashboard owner, data-home files are readable only by you, and untrusted-checkout hooks do not reach the turn loop."
+      },
+      "claim_ids": [
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Amazon Transcribe 向けのカスタム語彙リストが音声設定に加わった。",
+        "en": "A custom vocabulary list for Amazon Transcribe was added to the voice settings."
+      },
+      "claim_ids": [
+        "aws-developer-impact-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro のトークンは推定値で、残りのクレジットがいつ尽きるかも表示される。",
+        "en": "Kiro token figures are estimates, and the day credits run out is shown."
+      },
+      "claim_ids": [
+        "specific-changes-8",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

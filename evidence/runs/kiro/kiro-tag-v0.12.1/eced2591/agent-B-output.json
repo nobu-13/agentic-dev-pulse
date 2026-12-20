@@ -1,0 +1,869 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.12.1",
+ "input_sha256": "7539b0168abf03b8bd241e124caf5abd881ecef8aee746d32b6f955e7cf154d1",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f14732fb611e-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew 0.12.1: Hot patch aligns KAS and Claude with kiro-cli specs and hardens dashboard token, approvals and Windows handling",
+  "ja": "Kiro Crew 0.12.1: KAS と Claude を kiro-cli の仕様に近づけ、ダッシュボードトークン・承認・Windows の扱いを強化するホットパッチ"
+ },
+ "summary": {
+  "ja": "0.12.1 は 0.12.0 に対するホットパッチで、タグのみで GitHub Release はありません。KAS エンジンと Claude バックエンドが kiro-cli のエージェント仕様、フック、MCP 設定をより近く解釈し、計画的な再起動後のチャット再開、キュー済みメッセージの順序、スケジュールのワークスペースが修正されました。ダッシュボードトークンがログとプロキシ要求に残らず、読めない認証記録はフェイルクローズします。ジョブのトランスクリプトは最新 20 件に制限され、スケジュールの `kirocrew snapshot --keep` は古いスナップショットを削除します。更新手順の記載はありません。",
+  "en": "0.12.1 is a hot patch for 0.12.0, tag only with no GitHub Release. The KAS engine and Claude backend read kiro-cli agent specs, hooks and MCP settings closer to kiro-cli, and fixes cover chat resume after a planned restart, queued message order and the schedule workspace. The dashboard token stays out of logs and proxied requests, and an unreadable credential record fails closed. Job transcripts are limited to the newest 20, and a scheduled `kirocrew snapshot --keep` prunes older snapshots. No update procedure is given."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "KAS エンジンと Claude バックエンドが kiro-cli のエージェント仕様、`allowedTools`、フック、`mcp.json` をより近く扱います。",
+    "en": "The KAS engine and Claude backend handle kiro-cli agent specs, `allowedTools`, hooks and `mcp.json` closer to kiro-cli."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ターミナル外で起動したゲートウェイはダッシュボードのサインインリンクをログに書きません。必要なときは `kirocrew token` を実行します。デスクトップのログとプロキシ要求もトークンを運びません。",
+    "en": "A gateway started off a terminal no longer writes its dashboard sign-in link to the log (run `kirocrew token`), and the desktop log and proxied requests do not carry the token."
+   },
+   "claim_ids": [
+    "security-considerations-1",
+    "applicability-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "KAS は PowerShell のプロセス制御を自動承認から外し、読めないサインアウト記録はフェイルクローズします。",
+    "en": "KAS keeps PowerShell process control out of auto-approve, and an unreadable sign-out record fails closed."
+   },
+   "claim_ids": [
+    "security-considerations-2",
+    "security-considerations-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "各ジョブは最新 20 件の実行トランスクリプトのみ保持し、スケジュールの `kirocrew snapshot --keep` は古いスナップショットを削除します。",
+    "en": "Each job keeps only its 20 newest run transcripts, and a scheduled `kirocrew snapshot --keep` prunes older snapshots."
+   },
+   "claim_ids": [
+    "compatibility-2",
+    "constraints-1",
+    "applicability-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`max_memory_mb` はスケジュール実行の Node と GraalVM ツールの起動を止めません。新しいオプトインの `max_address_space_mb` がその制限を設定します。",
+    "en": "`max_memory_mb` no longer stops Node and GraalVM tools from starting in scheduled runs, and the new opt-in `max_address_space_mb` sets that limit."
+   },
+   "claim_ids": [
+    "security-considerations-5",
+    "applicability-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`kirocrew doctor` は選択したバックエンドの kiro-cli や Claude コンポーネントがない場合に失敗し、`kirocrew restart` は停止したサービスに対して拒否します。",
+    "en": "`kirocrew doctor` fails when the selected backend lacks kiro-cli or a Claude component, and `kirocrew restart` refuses a stopped service."
+   },
+   "claim_ids": [
+    "compatibility-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro バックエンドの利用者は、アクセス拒否時に `aws sso login` の実行を案内されません。",
+    "en": "Kiro backend users are no longer told to run `aws sso login` when access is refused."
+   },
+   "claim_ids": [
+    "specific-changes-9",
+    "applicability-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e65",
+   "quote": "(run `kirocrew token` for one)"
+  },
+  {
+   "ref_id": "e67",
+   "quote": "KAS keeps PowerShell process control out of auto-approve"
+  },
+  {
+   "ref_id": "e68",
+   "quote": "`deniedPaths` entry ending in `*` also covers the folders below it"
+  },
+  {
+   "ref_id": "e70",
+   "quote": "An unreadable sign-out or token refresh record now fails closed"
+  },
+  {
+   "ref_id": "e76",
+   "quote": "stops Node and GraalVM tools from starting in scheduled runs"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "keeps only its 20 newest run transcripts"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "`kirocrew snapshot --keep` run from a schedule now prunes older"
+  },
+  {
+   "ref_id": "e89",
+   "quote": "Kiro backend users are no longer told to run `aws sso login`"
+  },
+  {
+   "ref_id": "e80",
+   "quote": "a busy port names its holder and suggests `--port`"
+  },
+  {
+   "ref_id": "e86",
+   "quote": "`kirocrew doctor` fails when the selected backend is missing kiro-cli or a"
+  },
+  {
+   "ref_id": "e132",
+   "quote": "update to an older version is refused"
+  },
+  {
+   "ref_id": "e73",
+   "quote": "Reads mode no longer asks to approve kiro-cli's own file reads"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "MCP servers take their settings from your kiro-cli `mcp.json` and"
+  }
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 15,
+   "last_line": 23,
+   "range_sha256": "99feea034cc5c37ad655d99c346b2a3892f9aa60f99047c354299aba3a7ad9ea"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 25,
+   "last_line": 34,
+   "range_sha256": "3b591a4b8d0048f1fe40ecd213259476dfd57599bf49be4dbac031fbf5a9b813"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 36,
+   "last_line": 43,
+   "range_sha256": "b03776cf0178170e709a0c1c425e824bf791158dbae8f03c6b7159c786f3491a"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 45,
+   "last_line": 52,
+   "range_sha256": "4e09056c2aacd7d52b2bcaf43b232662c1269bc57faff24932f3b7d579941ea5"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 54,
+   "last_line": 62,
+   "range_sha256": "b3782e6cf526921b46b452499334262d1f9f69e9736020996c6e7249886b5c23"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 64,
+   "last_line": 70,
+   "range_sha256": "a3e8458f844601e54bb87f93fe95579a55ae77f04c06dbe2405c38730983bd40"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 72,
+   "last_line": 82,
+   "range_sha256": "b2e3ef4fbf04f41e7545147917ecf81bc65c150be6470795d8b3b3177bd62dc7"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 84,
+   "last_line": 90,
+   "range_sha256": "93bf1ac9d14d01508ad3245c70988b221c3c5343a1afc500aa5639c4a034d597"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 92,
+   "last_line": 103,
+   "range_sha256": "fd1cfc4dc7f6a7c594d62d3e159af33e5005d249d0d5ffc99840a5530d33ef81"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 105,
+   "last_line": 112,
+   "range_sha256": "9910ce2458d10e9b28a708fc686fc493ea53602ec1975017faf5f672a259ec1d"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 114,
+   "last_line": 122,
+   "range_sha256": "61ba85b750eb9cd30800d63fe1f02b4253ed656a907990b834df90a0ab1b7374"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 124,
+   "last_line": 128,
+   "range_sha256": "61c7d6ce9ede494a61088ff062a6957f146e49452c359a811997891c3cd93eef"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 130,
+   "last_line": 136,
+   "range_sha256": "28f24c03eeb143e26e9c0574ea75afd9b14b69d749926e0a30a1bd027e5961df"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 138,
+   "last_line": 146,
+   "range_sha256": "c48616de4cf20e4e90bd5a618425fe06e9a48ed9d08c06e3b2caa0787b1ccf7b"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 148,
+   "last_line": 152,
+   "range_sha256": "a2c92bcc2804a78f57ce889675e49ae97c8953934cfd1d9dc45721f5aa138e6c"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 11,
+   "range_sha256": "cca4f8fbc4f4ca5e235676185407f84678b9bb66a24548a6646fc4b71d759b94"
+  },
+  {
+   "ref_id": "r17",
+   "source": "changelog",
+   "first_line": 74,
+   "last_line": 77,
+   "range_sha256": "5506e61dfdf40d6cc9c9f057c1de90c50978d7899cde7245e8a0848adfdfe56c"
+  },
+  {
+   "ref_id": "r18",
+   "source": "changelog",
+   "first_line": 87,
+   "last_line": 90,
+   "range_sha256": "a46403b679c4119fe3e37cf150b72dd8a1c981f3342d08f350dd16a5351e2024"
+  },
+  {
+   "ref_id": "r19",
+   "source": "changelog",
+   "first_line": 102,
+   "last_line": 103,
+   "range_sha256": "641e5b6ff0f96f8721df8d3a957e7832fe773024f25b40832fbd9ab335a84764"
+  },
+  {
+   "ref_id": "r20",
+   "source": "changelog",
+   "first_line": 92,
+   "last_line": 93,
+   "range_sha256": "84fb0206ae64db81eca3ba96223867c4b09616de5ab9cf4cb8d31b54cd35750b"
+  },
+  {
+   "ref_id": "r21",
+   "source": "changelog",
+   "first_line": 74,
+   "last_line": 78,
+   "range_sha256": "f8accd427f438e1a0df123fdccf603ff0030e16969270b4980a4c6e7896a72a8"
+  },
+  {
+   "ref_id": "r22",
+   "source": "changelog",
+   "first_line": 78,
+   "last_line": 81,
+   "range_sha256": "d07fb5199e884a9dedab9d5c3dcd1fc65a22d209400e19d77a789ef5f7d389ce"
+  },
+  {
+   "ref_id": "r23",
+   "source": "changelog",
+   "first_line": 81,
+   "last_line": 82,
+   "range_sha256": "7a6a7a50176b0b6938ca97c65426cc867126493fc556539304bf8b9b543ec537"
+  },
+  {
+   "ref_id": "r24",
+   "source": "changelog",
+   "first_line": 57,
+   "last_line": 59,
+   "range_sha256": "d17a9dce0f9dbdf1d02c2a1e4a16af6fdff86f52e9e211c1b07a21b404b36966"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットとセッション: 計画的な再起動で中断されたチャットは再開します。キューされたメッセージは、カードのエディタが開いている間は待機し、実行直前に再確認されます。セッション自身のメッセージがサブエージェントの後ろで保留されることはありません。モデル容量で拒否されたターンは Resume を提示せず通知で終わり、未送信のテキストは分割ビューや Bot チャットでページを再読み込みしても残ります。ダッシュボードのモジュールの読み込みに失敗するとページは空白のままにならず再読み込みし、読み取れないほど大きな返信を受けたプロンプトはターンを終了します。",
+     "en": "Chat and sessions: chats cut off by a planned restart resume. A queued message waits while its card's editor is open and is checked again just before it runs, and a session's own messages are not held behind its sub-agents. A turn the backend refused for model capacity ends with a notice and does not offer Resume, and unsent text in a split view or Bot chat survives a page reload. When a dashboard module fails to load, the page reloads instead of staying blank, and a prompt whose reply was too large to read ends its turn."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS エンジン: KAS は kiro-cli と同じ方法でエージェント仕様を読みます。ツールのエイリアス、`allowedTools` の glob、許可されたシェルコマンドとパス、そして `deniedCommands` や `deniedPaths` と並ぶ許可が意味を保ちます。spec フックは kiro-cli のフィールド名を受け取り、指定した全ての呼び出しを対象とし、スケジュールされたターンでも動きます。MCP サーバーは kiro-cli の `mcp.json` から設定を取り、ゲートウェイの Kerberos チケットキャッシュと ssh エージェントを参照し、無人実行は遅いサーバーの起動を待ちます。KAS は `/context`、`/knowledge`、`/code`、`/hooks` に応答します。エンジンのインストールはシステムの証明書ストアを信頼し、glibc が古すぎるホストは開始前に拒否します。",
+     "en": "KAS engine: KAS reads a kiro-cli agent spec the way kiro-cli does, so tool aliases, `allowedTools` globs, allowed shell commands and paths, and a grant beside `deniedCommands` or `deniedPaths` keep their meaning. Spec hooks receive kiro-cli's field names, cover every call they name and also run on scheduled turns. MCP servers take their settings from your kiro-cli `mcp.json` and see the gateway's Kerberos ticket cache and ssh agent, and an unattended run waits for a slow server to start. KAS answers `/context`, `/knowledge`, `/code` and `/hooks`. The engine install trusts the system certificate store and refuses a host whose glibc is too old before it begins."
+    },
+    "evidence_refs": [
+     "e23",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Claude などのハーネス: Claude バックエンドのセッションはワークスペースのステアリングとプロジェクトの `AGENTS.md` を読み込み、コンパクション後に取り戻します。仕様の `toolsSettings` の許可リストは強制され、Bot ワーカーは許可された MCP サーバーのみで起動し、過負荷エラーは再試行されます。`/clear` はローカルで応答され、シークレットモードや一時チャットでは自動メモリがオフのままです。`kirocrew doctor` は古い `claude-agent-acp` を警告します。pi セッションはエージェント仕様が宣言する MCP サーバーを持ちます。",
+     "en": "Claude and other harnesses: a Claude backend session loads workspace steering and the project's `AGENTS.md` and gets them back after a compaction. A spec's `toolsSettings` allowlists are enforced, a Bot worker starts with only the MCP servers it was granted, and an overloaded error is retried. `/clear` is answered locally and auto memory stays off in incognito and temporary chats. `kirocrew doctor` warns about an outdated `claude-agent-acp`, and a pi session carries the MCP servers its agent spec declares."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーと接続: MCP タブはエージェントの再構築で落とされたサーバーを表示し、Add Custom で追加したサーバーは再び削除でき、サーバー設定の `${HOME}` と `${USER}` は Windows でも解決されます。拒否された接続のサインインは 10 分後ではなくただちに報告され、Connections バッジは KAS が保持するサインインを認識し、直前にチェックに失敗した grant は接続済みと表示されません。読み取れないグローバルの `mcp.json` は破損ではなく読み取り不可と報告され、プロバイダーの追加パラメーターを含むサインインコールバックも受け付けられます。",
+     "en": "MCP servers and connections: the MCP tab lists servers an agent rebuild dropped, a server added through Add Custom can be removed again, and `${HOME}` and `${USER}` in a server's settings resolve on Windows. A refused connection sign-in is reported at once instead of after 10 minutes, the Connections badge sees sign-ins KAS holds, and a grant that just failed its check does not show as connected. An unreadable global `mcp.json` is reported as unreadable rather than corrupt, and sign-in callbacks carrying extra provider parameters are accepted."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bot・Crew・サブエージェント: Bot はワーカーセッションの実行中は作業中と表示され、conductor を閉じると管理下のワーカーも閉じ、conductor はワーカーの状態が変わったときにのみ起こされます。Bot ワーカーは自身の MCP サーバーと `agent.env` が解決するものを保持します。ネストしたサブエージェントの実行はルートチャットのパネルに表示されてその信頼を継承し、信頼が取り消されると実行中のサブエージェントは自動承認を止めます。タスクランナーは正常な再起動をまたいで実行中のランを再開可能に保ちます。",
+     "en": "Bots, crews and sub-agents: a Bot shows as working while its worker sessions run, closing a conductor closes the workers it manages, and a conductor wakes only when a worker's status changes. A Bot worker keeps its own MCP servers and the ones its `agent.env` resolves. Nested sub-agent runs show in the root chat's sub-agents panel and inherit its trust, and a running sub-agent stops auto-approving once that trust is revoked. The task runner keeps an active run resumable across a graceful restart."
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スケジュール: スケジュール実行のタブはエージェントのワークスペースで開き、セッションは拒否されません。ジョブは夏時間の切り替えをまたいでも壁時計の時刻を保ち、プレビューはスキップされる日付を除きます。各ジョブは最新 20 件の実行トランスクリプトのみを保持し、スケジュールされたコマンドはエージェントセッションと同じ `PATH` を得ます。エージェントの名前が変わった、またはアンインストールされた実行は失敗としてマークされます。スケジュールから実行される `kirocrew snapshot --keep` は古いスナップショットを削除します。",
+     "en": "Schedules: a scheduled run's tab opens in its agent's workspace, so its sessions are no longer refused. A job keeps its wall-clock time across a daylight saving change and previews leave out the dates a job skips. Each job keeps only its 20 newest run transcripts, scheduled commands get the same `PATH` as agent sessions, and a run whose agent was renamed or uninstalled is marked failed. `kirocrew snapshot --keep` run from a schedule now prunes older snapshots."
+    },
+    "evidence_refs": [
+     "e57",
+     "e59",
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セキュリティ(概要): ダッシュボードのサインイン、セッションの所有者、チャネルの送信者、破壊的コマンドと自己管理コマンド、サンドボックスのファイルガード、Windows のファイルアクセスについて、複数のアクセスチェックが厳しくなりました。詳細は security_considerations に記載します。",
+     "en": "Security (overview): several access checks are tightened, covering dashboard sign-in, session ownership, channel senders, destructive and self-management commands, sandbox file guards and Windows file access. Details are under security considerations."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "承認とサンドボックス: 各承認モードは、確認なしで実行する内容を示します。Reads モードは kiro-cli 自身のファイル読み取りの承認を求めなくなり、フックがブロックしたツールは完了ではなくブロックと表示されます。`config.json` の不正なメッセージルールで全チャットのターンが壊れることはありません。`max_memory_mb` はスケジュール実行の Node と GraalVM ツールの起動を止めなくなり、新しいオプトインの `max_address_space_mb` がその制限を設定します。サンドボックスは死んだランチャーの後始末をし、ランタイムフォルダーの inode が尽きることはありません。",
+     "en": "Approvals and the sandbox: each approval mode says what it runs without asking, Reads mode no longer asks to approve kiro-cli's own file reads, and a tool a hook blocked shows as blocked rather than done. A malformed message rule in `config.json` no longer breaks every chat turn. `max_memory_mb` no longer stops Node and GraalVM tools from starting in scheduled runs, and the new opt-in `max_address_space_mb` sets that limit. The sandbox cleans up after a dead launcher so the runtime folder no longer runs out of inodes."
+    },
+    "evidence_refs": [
+     "e73",
+     "e76",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ゲートウェイ・インストール・doctor: `kirocrew restart` は停止したインストール済みサービスに対しては実行を拒否し、使用中のポートはその保持者を示して `--port` を提案します。正常終了せずに死んだゲートウェイのクラッシュダンプは保持され、サービスの `PATH` は nvm の Node を `/usr/bin` より前に置きます。KAS エンジンのダウンロードが中断されるとインストーラーは停止し、書き込めないデータホームは 1 行で拒否され、別のアカウントが所有するものは説明されます。`kirocrew doctor` は選択したバックエンドに kiro-cli または Claude コンポーネントがない場合に失敗し、最初のチャットがダウンロードする KAS エンジンについては失敗ではなく警告し、任意の音声エクストラや ffmpeg の欠如では失敗しません。Kiro バックエンドの利用者は、アクセスが拒否されても `aws sso login` の実行を案内されません。",
+     "en": "Gateway, install and doctor: `kirocrew restart` refuses to run against a stopped installed service, and a busy port names its holder and proposes `--port`. The crash dump of a gateway that died without a clean exit is kept, and the service `PATH` puts nvm's Node ahead of `/usr/bin`. The installer stops when the KAS engine download is interrupted, a data home that cannot be written is refused with one line, and one another account owns is explained. `kirocrew doctor` fails when the selected backend is missing kiro-cli or a Claude component, warns instead of failing on a KAS engine the first chat will download, and does not fail on a missing optional voice extra or ffmpeg. Kiro backend users are no longer told to run `aws sso login` when access is refused."
+    },
+    "evidence_refs": [
+     "e80",
+     "e86",
+     "e89",
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリ・ナレッジ・アーティファクト: lessons ファイルの読めない 1 行が全 lesson を壊すことはなく、メモリエントリの削除は先に確認を求め、検索インデックスが自己修復した後にメモリソースが再びインデックスされます。ナレッジフォルダーは 1 ファイルが失敗してもスキャンが終わるまで同期を続け、サイズ上限を超えるアップロードは送信前に拒否され、ソースは pending で待つ理由を示し、確認・名前変更・Sync の失敗はエラーを表示します。SVG アーティファクトはダッシュボードのスタイルを変えず、失敗したアーティファクトの移動は新しいフォルダーを残しません。",
+     "en": "Memory, knowledge and artifacts: one unreadable line in the lessons file no longer breaks every lesson, deleting a memory entry asks first, and memory sources are indexed again after the search index repairs itself. A knowledge folder keeps syncing until its scan ends even when one file fails, an upload over the size limit is refused before it is sent, a source says why it waits in pending, and a failed confirm, rename or Sync shows an error. An SVG artifact keeps its own styles without restyling the dashboard, and a failed artifact move leaves no new folders behind."
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャネル: Slack は文の最後の単語をツールカードの前に送り、リンクされたストリームが回転しても回答行を 1 つに保ち、起動時にオフにされた場合は接続されない理由を示します。Teams は承認カードの下に回答を投稿し、再生されたメッセージをテキストのままにします。Telegram は各送信者のメッセージを自分のターンに保ち、WhatsApp はボイスノート・スタンプ・ビデオノートへの引用を数え、画像を送れなかった理由を示します。他で実行中のターンが終わるとチャネルのキュー済みメッセージに応答し、チャネルトークンはチャネルのプロキシ経由で検証され、kiro-cli の steer 確認は返信やタイトルに入りません。",
+     "en": "Channels: Slack sends a sentence's last word before the tool card, keeps one answer row when a linked stream rotates, and says why it is not connected when startup turned it off. Teams posts the answer below an approval card and keeps a replayed message as text, Telegram keeps each sender's message in their own turn, and WhatsApp counts a quote on a voice note, sticker or video note and says why an image was not sent. Messages queued on a channel are answered once a turn elsewhere ends, channel tokens are verified through the channel's proxy, and kiro-cli's steer acknowledgement stays out of replies and titles."
+    },
+    "evidence_refs": [
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リモート Crew とポッド: リモート Crew は全ペインのポートを転送する 1 行の ssh を提示し、切れたトンネルを最長 1 時間再試行し、再起動の前に実行中の作業を待ちます。kiro-cli がエンジンをデータフォルダーに置いていてもポッドは起動し、`kirocrew pod down` は完全な停止を待ち、Windows のポッドタスクは通常の優先度で動きます。",
+     "en": "Remote crews and pods: a remote crew offers one ssh line that forwards every pane port, keeps retrying a dropped tunnel for up to an hour, and waits for its running work before it restarts. A pod boots when kiro-cli keeps its engine in its data folder, `kirocrew pod down` waits for the whole stop, and Windows pod tasks run at normal priority."
+    },
+    "evidence_refs": [
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows とデスクトップアプリ: Windows ではゲートウェイと spec フックがコンソールウィンドウなしで起動し、タイムアウトしたプロセスはツリー全体が終了し、エージェントのプロセスはランタイムとともに終了し、クラッシュダンプは Crashpad のレポートフォルダーで見つかります。保留中のデスクトップ更新はリリースノートを表示します。Linux パッケージは `libasound2` を `libasound2t64` に改名したディストリビューションにインストールできます。トップバーのドラッグと動画のフルスクリーン解除の修正もあります。",
+     "en": "Windows and the desktop app: on Windows the gateway and spec hooks start with no console window, a timed-out process ends with its whole tree, an agent's processes end with its runtime, and crash dumps are found in Crashpad's reports folder. A pending desktop update shows its release notes. The Linux package installs on distributions that renamed `libasound2` to `libasound2t64`. Top bar dragging and Escape ending a video's fullscreen are also fixed."
+    },
+    "evidence_refs": [
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ダッシュボード・キーボード・言語: ダッシュボード全体のボタンはリクエスト中もキーボードフォーカスを保ち、トグルと開閉行はスクリーンリーダーにオンか開いているかを伝え、ホバーでのみ現れる行のコントロールはキーボードが到達すると現れます。翻訳が拡充され、`@` ピッカーはプロジェクトの specs と steering フォルダーのファイルを見つけます。チャットのコンポーザーは iPad のキーボードの上に留まり、プロキシの 502 や 503 のページは一時的な停止として表示されます。",
+     "en": "Dashboard, keyboard and languages: buttons across the dashboard keep keyboard focus while their request runs, toggles and disclosure rows tell a screen reader whether they are on or open, and hover-only row controls show up when the keyboard reaches them. More of the dashboard is translated, and the `@` picker finds files in your project's specs and steering folders. The chat composer stays above the iPad keyboard, and a proxy's 502 or 503 page shows as a temporary outage."
+    },
+    "evidence_refs": [
+     "r14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組み込みアプリ: アプリページはダッシュボード経由で読み込まれ、サインインを求めるリバースプロキシの背後でも動作します。アプリの更新は、エージェントへの編集を保ち、そのスケジュールを実行中のスケジューラーに取り込みます。古いバージョンへのレジストリ更新は拒否され、ロックファイルが書き換えられた pptx-maker エンジンは自己修復します。",
+     "en": "Built-in apps: app pages load through the dashboard, so they work behind a reverse proxy that asks you to sign in. An app update keeps your edits to its agents and brings its schedules into the running scheduler, a registry update to an older version is refused, and a pptx-maker engine whose lock file was rewritten repairs itself."
+    },
+    "evidence_refs": [
+     "e132",
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro バックエンドの利用者は、アクセスが拒否されても `aws sso login` の実行を案内されません。",
+     "en": "Kiro backend users are no longer told to run `aws sso login` when access is refused."
+    },
+    "evidence_refs": [
+     "e89"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE",
+     "SECURITY"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "CHANGELOG の節は、AWS サービスや AWS リソースを対象とするその他の変更を挙げていません。KAS、MCP、スケジュール、サンドボックスの変更と AWS 開発との結び付きは確認できません。",
+     "en": "The CHANGELOG section names no other change aimed at AWS services or AWS resources, so a link between the KAS, MCP, schedule and sandbox changes and AWS development cannot be confirmed."
+    },
+    "classification": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "kiro-cli のエージェント仕様、フック、`mcp.json` を使うチームは、KAS エンジンや Claude バックエンドでも同じ仕様がより近い意味で解釈される可能性があります。",
+     "en": "Teams that already use kiro-cli agent specs, hooks and `mcp.json` may find that the KAS engine and Claude backend interpret the same files closer to kiro-cli."
+    },
+    "evidence_refs": [
+     "r2",
+     "r3"
+    ],
+    "basis": "Follows from the lines saying KAS follows a kiro-cli agent spec and the Claude backend enforces spec settings. Premises: the team has existing kiro-cli specs. Scope: the listed spec features only. Unverified: behavior for features not listed and differences that remain.",
+    "basis_i18n": {
+     "en": "Follows from the lines saying KAS follows a kiro-cli agent spec and the Claude backend enforces spec settings. Premises: the team has existing kiro-cli specs. Scope: the listed spec features only. Unverified: behavior for features not listed and differences that remain.",
+     "ja": "KAS が kiro-cli のエージェント仕様に従い Claude バックエンドが仕様の設定を強制するという記述に基づく。前提: チームが既存の kiro-cli 仕様を持つこと。適用範囲: 記載された仕様機能のみ。未検証: 記載のない機能の動作と残る差異。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] ゲートウェイがターミナル外で起動されたときにダッシュボードのサインインリンクが必要な場合は、`kirocrew token` を実行します。",
+     "en": "[Official] If you need a dashboard sign-in link and the gateway was started off a terminal, run `kirocrew token`."
+    },
+    "evidence_refs": [
+     "e65"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] 使用中のポートでゲートウェイが起動しない場合は、メッセージが示すポートの保持者を確認し、`--port` の提案を検討します。",
+     "en": "[Official] If the gateway cannot start on a busy port, check the holder the message names and consider the suggested `--port`."
+    },
+    "evidence_refs": [
+     "e80"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] スケジュールから `kirocrew snapshot --keep` を実行している場合は、古いスナップショットが削除されるため、保持が必要なスナップショットが残るかを更新前に確認します。",
+     "en": "[Conditional] If you run `kirocrew snapshot --keep` from a schedule, older snapshots are now pruned, so check before updating that any snapshot you need to keep will remain."
+    },
+    "evidence_refs": [
+     "e59"
+    ],
+    "basis": "Follows from the line saying the scheduled command now prunes older snapshots. Premises: some snapshots are needed later. Scope: schedule-run commands. Unverified: how many snapshots are kept and whether pruned ones can be recovered.",
+    "basis_i18n": {
+     "en": "Follows from the line saying the scheduled command now prunes older snapshots. Premises: some snapshots are needed later. Scope: schedule-run commands. Unverified: how many snapshots are kept and whether pruned ones can be recovered.",
+     "ja": "スケジュール実行のコマンドが古いスナップショットを削除するという記述に基づく。前提: 後で必要なスナップショットがあること。適用範囲: スケジュールから実行されるコマンド。未検証: 保持される数と、削除されたものを復元できるか。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] スケジュール実行の Node や GraalVM ツールでメモリ上限に依存していた場合は、`max_address_space_mb` のオプトインが必要か検討します。設定する値は CHANGELOG の節に記載がなく、方法は未確認です。",
+     "en": "[Conditional] If scheduled Node or GraalVM tools relied on a memory limit, consider whether opting in to `max_address_space_mb` is needed. The section gives no value to set, so the method is unknown (not confirmed)."
+    },
+    "evidence_refs": [
+     "e76",
+     "r18"
+    ],
+    "basis": "Follows from the lines on `max_memory_mb` and the opt-in `max_address_space_mb`. Premises: a limit is wanted for such tools. Scope: scheduled runs. Unverified: the right value and the default behavior without opt-in.",
+    "basis_i18n": {
+     "en": "Follows from the lines on `max_memory_mb` and the opt-in `max_address_space_mb`. Premises: a limit is wanted for such tools. Scope: scheduled runs. Unverified: the right value and the default behavior without opt-in.",
+     "ja": "`max_memory_mb` とオプトインの `max_address_space_mb` に関する記述に基づく。前提: そのツールに上限が必要であること。適用範囲: スケジュール実行。未検証: 適切な値と、オプトインしない場合の既定の挙動。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS エンジンの変更は KAS エンジンを使うチャットが、Claude バックエンドの変更は Claude バックエンドのセッションが、pi の変更は pi セッションが対象です。",
+     "en": "The KAS engine changes apply to chats on the KAS engine, the Claude changes to Claude backend sessions, and the pi change to pi sessions."
+    },
+    "evidence_refs": [
+     "r2",
+     "r3"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ゲートウェイがサービスマネージャーなどターミナル外で起動された場合のみ、ダッシュボードのサインインリンクがログに書かれなくなります。",
+     "en": "The dashboard sign-in link is left out of the log only when the gateway is started off a terminal, for example by a service manager."
+    },
+    "evidence_refs": [
+     "r17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kirocrew snapshot --keep` が古いスナップショットを削除するのは、スケジュールから実行された場合です。",
+     "en": "`kirocrew snapshot --keep` prunes older snapshots when it is run from a schedule."
+    },
+    "evidence_refs": [
+     "e59",
+     "r6"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`max_memory_mb` の変更はスケジュール実行の Node と GraalVM ツールが対象で、`max_address_space_mb` を使うにはオプトインが必要です。",
+     "en": "The `max_memory_mb` change concerns Node and GraalVM tools in scheduled runs, and using `max_address_space_mb` requires opting in."
+    },
+    "evidence_refs": [
+     "e76",
+     "r18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`aws sso login` を案内しなくなる変更は、Kiro バックエンドの利用者でアクセスが拒否された場合が対象です。",
+     "en": "The change that stops suggesting `aws sso login` applies to Kiro backend users when access is refused."
+    },
+    "evidence_refs": [
+     "e89",
+     "r19"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "各ジョブは最新 20 件の実行トランスクリプトのみを保持します。",
+     "en": "Each job keeps only its 20 newest run transcripts."
+    },
+    "evidence_refs": [
+     "e57"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kirocrew restart` は、停止したインストール済みサービスに対しては実行を拒否します。",
+     "en": "`kirocrew restart` refuses to run against a stopped installed service."
+    },
+    "evidence_refs": [
+     "r20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "レジストリの更新で古いバージョンへ戻すことは拒否されます。",
+     "en": "A registry update to an older version is refused."
+    },
+    "evidence_refs": [
+     "e132"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このバージョンは 0.12.0 に対するホットパッチです。CHANGELOG の節は破壊的変更の一覧を持ちません。",
+     "en": "This version is a hot patch for 0.12.0, and the CHANGELOG section has no list of breaking changes."
+    },
+    "evidence_refs": [
+     "r16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ジョブの実行トランスクリプトは最新 20 件のみ保持され、スケジュールから実行される `kirocrew snapshot --keep` は古いスナップショットを削除します。保持や削除に頼る運用では挙動が変わります。",
+     "en": "Job run transcripts are kept only to the newest 20, and `kirocrew snapshot --keep` run from a schedule now prunes older snapshots, so workflows that rely on keeping them behave differently."
+    },
+    "evidence_refs": [
+     "e57",
+     "e59"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kirocrew doctor` は、選択したバックエンドに kiro-cli や Claude コンポーネントがない場合に失敗するようになり、`kirocrew restart` は停止したサービスに対して拒否します。これらの終了結果に依存する自動化では結果が変わる場合があります。",
+     "en": "`kirocrew doctor` now fails when the selected backend lacks kiro-cli or a Claude component, and `kirocrew restart` refuses a stopped service, so an automation that reads their results sees a different outcome in those cases."
+    },
+    "evidence_refs": [
+     "e86",
+     "r20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このタグには GitHub Release がなく、分類は TAG_ONLY です。CHANGELOG 見出しの日付 2026-11-09 は Release 日や公開日ではありません。",
+     "en": "This tag has no GitHub Release and its classification is TAG_ONLY. The CHANGELOG heading date 2026-11-09 is not a Release or publication date."
+    },
+    "evidence_refs": [
+     "r16"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ターミナル外(たとえばサービスマネージャー)で起動されたゲートウェイは、ダッシュボードのサインインリンクをログに書きません。サインインリンクが必要なときは `kirocrew token` を実行します。デスクトップアプリのライブログはダッシュボードトークンを記録せず、プロキシされたアプリのリクエストもそれを運びません。",
+     "en": "A gateway started off a terminal, for example by a service manager, no longer writes its dashboard sign-in link to the log; run `kirocrew token` for one. The desktop app's live log does not record the dashboard token, and proxied app requests do not carry it."
+    },
+    "evidence_refs": [
+     "e65",
+     "r21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS は PowerShell のプロセス制御を自動承認の対象から外します。`deniedPaths` の末尾が `*` のエントリは、その下のフォルダーにも及びます。MCP サーバーの名前にドットが含まれる Claude セッションでオフにされたツールは拒否されます。",
+     "en": "KAS keeps PowerShell process control out of auto-approve, a `deniedPaths` entry ending in `*` also covers the folders below it, and a Claude session's switched-off tool on an MCP server whose name contains a dot is denied."
+    },
+    "evidence_refs": [
+     "e67",
+     "e68",
+     "r22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "読み取れないサインアウトまたはトークン更新の記録は、上書き保存されず、フェイルクローズします。",
+     "en": "An unreadable sign-out or token refresh record now fails closed instead of being saved over."
+    },
+    "evidence_refs": [
+     "e70",
+     "r23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼が取り消されると、実行中のサブエージェントは自動承認を止めます。ネストしたサブエージェントの実行はルートチャットの信頼を継承します。",
+     "en": "A running sub-agent stops auto-approving once the root chat's trust is revoked, and nested sub-agent runs inherit that trust."
+    },
+    "evidence_refs": [
+     "r24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`max_memory_mb` はスケジュール実行の Node と GraalVM ツールの起動を止めなくなり、新しいオプトインの `max_address_space_mb` がその制限を設定します。オプトインしない場合に適用される制限は、CHANGELOG の節からは分かりません。",
+     "en": "`max_memory_mb` no longer stops Node and GraalVM tools from starting in scheduled runs, and the new opt-in `max_address_space_mb` sets that limit. Which limit applies without the opt-in is not shown in the CHANGELOG section."
+    },
+    "evidence_refs": [
+     "e76",
+     "r18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "0.12.0 からの更新手順と、トランスクリプトやスナップショットの削除対象に既存の履歴が含まれるかは、CHANGELOG の節に記載がありません。",
+     "en": "The update steps from 0.12.0 and whether existing transcripts and snapshots fall under the new pruning are not described in the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "セキュリティ強化の個々のアクセスチェックの具体的な拒否範囲(セッション所有者、チャネル送信者、破壊的コマンドなど)は、CHANGELOG の節からは判断できません。",
+     "en": "The exact refusal scope of the individual tightened access checks (session ownership, channel senders, destructive commands and others) cannot be determined from the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "チャンク c1 から c3 を順に分析し、1 回の統合で合わせました。各ユニットは主張の参照範囲に含まれます。",
+    "en": "Chunks c1 to c3 were analyzed in order and merged in one pass. Every unit sits inside a range that a claim cites."
+   }
+  }
+ }
+}

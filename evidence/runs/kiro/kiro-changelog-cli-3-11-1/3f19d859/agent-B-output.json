@@ -1,0 +1,400 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-11-1",
+ "input_sha256": "e5a12d8921b650dfde7bf503f5062643318c1719b05be3b64faf4836e57fa5e0",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.11.1: MCP App views in your browser, credentials redacted from diagnostics and detached servers kept alive",
+  "ja": "Kiro CLI 3.11.1: ブラウザーで開く MCP App ビュー、診断情報からの認証情報の除去、切り離したサーバーの継続実行"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.11.1 adds MCP App views: in an interactive V3 session, an MCP tool that ships its own view gets a view row, and `Alt+O` opens the newest view in your browser. The view content comes from the MCP server, so open views only from servers you trust. `kiro-cli diagnostic` and `kiro-cli issue` now show `<redacted>` instead of your API key and other credential values. In a V3 session on macOS and Linux, a server a shell command starts detached keeps running after the session ends.",
+  "ja": "Kiro CLI 3.11.1 では MCP App ビューが追加されました。インタラクティブな V3 セッションで、独自のビューを持つ MCP ツールにはビュー行が表示され、`Alt+O` で最新のビューをブラウザーで開けます。ビューの内容は MCP サーバーから提供されるため、信頼するサーバーのビューだけを開いてください。`kiro-cli diagnostic` と `kiro-cli issue` は、API キーやその他の認証情報の値の代わりに `<redacted>` を表示します。macOS と Linux の V3 セッションでは、シェルコマンドが切り離して起動したサーバーは、セッション終了後も動き続けます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP App views open in your browser with `Alt+O` in an interactive V3 session; the view content comes from the MCP server, so open views only from servers you trust.",
+    "ja": "MCP App ビューは、インタラクティブな V3 セッションで `Alt+O` によりブラウザーで開きます。ビューの内容は MCP サーバーから提供されるため、信頼するサーバーのビューだけを開いてください。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`kiro-cli diagnostic` and `kiro-cli issue` show `<redacted>` in place of your API key and other credential values.",
+    "ja": "`kiro-cli diagnostic` と `kiro-cli issue` は、API キーやその他の認証情報の値の代わりに `<redacted>` を表示します。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Detached servers started by shell commands now keep running after a V3 session ends on macOS and Linux, so stop them yourself where you relied on the old behavior.",
+    "ja": "macOS と Linux の V3 セッションでは、シェルコマンドが切り離して起動したサーバーがセッション終了後も動き続けるため、従来の動作に頼っていた場合は自分で停止してください。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In an interactive V3 session, a `systemMessage` from a Post Tool Use hook now shows in chat.",
+    "ja": "インタラクティブな V3 セッションでは、Post Tool Use フックの `systemMessage` がチャットに表示されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Many parallel sessions no longer fail with `database is locked`, and idle Linux sessions no longer raise CPU load.",
+    "ja": "多数のセッションを並行しても `database is locked` で失敗しなくなり、Linux のアイドル状態のセッションが CPU 負荷を上げなくなりました。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "The view's content comes from the MCP server, so open views only from servers you trust."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "a `systemMessage` from a Post Tool Use hook now shows in chat"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "show `<redacted>` in place of your API key and other credential values"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "no longer fails with `database is locked`"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "no longer drives up CPU load on the host"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "keeps running after the session ends"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "a throttled model request is retried instead of ending the turn"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In an interactive V3 session, an MCP tool that ships its own view gets a view row on its tool card, and `Alt+O` opens the newest view in your browser.",
+     "ja": "インタラクティブな V3 セッションでは、独自のビューを持つ MCP ツールのツールカードにビュー行が表示され、`Alt+O` で最新のビューをブラウザーで開けます。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In an interactive V3 session, a `systemMessage` from a Post Tool Use hook now shows in chat.",
+     "ja": "インタラクティブな V3 セッションでは、Post Tool Use フックの `systemMessage` がチャットに表示されるようになりました。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`kiro-cli diagnostic` and `kiro-cli issue` show `<redacted>` in place of your API key and other credential values.",
+     "ja": "`kiro-cli diagnostic` と `kiro-cli issue` は、API キーやその他の認証情報の値の代わりに `<redacted>` を表示します。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Running many Kiro CLI sessions on one machine no longer fails with `database is locked`, and on Linux an idle or resumed session no longer drives up CPU load on the host.",
+     "ja": "1台のマシンで多数の Kiro CLI セッションを実行しても `database is locked` で失敗しなくなり、Linux ではアイドル状態や再開したセッションがホストの CPU 負荷を上げなくなりました。"
+    },
+    "evidence_refs": [
+     "e15",
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In a V3 session on macOS and Linux, a server that a shell command starts detached, for example with `nohup`, keeps running after the session ends.",
+     "ja": "macOS と Linux の V3 セッションでは、シェルコマンドが切り離して起動したサーバー（例: `nohup` を使った場合）は、セッションの終了後も動き続けます。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In the V2 agent harness, a throttled model request is retried instead of ending the turn.",
+     "ja": "V2 エージェントハーネスでは、スロットリングされたモデルリクエストは再試行され、ターンは終了しません。"
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS development workflow for this change, so no AWS impact is claimed.",
+     "ja": "このエントリは、この変更に関する AWS サービスや AWS 開発ワークフローを挙げていないため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry says a view lets you use the tool own interface in the browser instead of reading its output as text.",
+     "ja": "エントリによれば、ビューを使うと、ツールの出力をテキストで読む代わりに、ブラウザーでそのツール自身のインターフェースを使えます。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To open an MCP App view, press `Alt+O` in an interactive V3 session to open the newest view in your browser.",
+     "ja": "（公式）MCP App ビューを開くには、インタラクティブな V3 セッションで `Alt+O` を押し、最新のビューをブラウザーで開きます。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) Open views only from MCP servers you trust, because the view content comes from the MCP server.",
+     "ja": "（公式）ビューの内容は MCP サーバーから提供されるため、信頼する MCP サーバーのビューだけを開きます。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "(Conditional, INFERENCE) If you shared `kiro-cli diagnostic` or `kiro-cli issue` output from an earlier version, check that output for credential values. The entry does not say whether earlier versions included them.",
+     "ja": "（条件付き・推論）以前のバージョンの `kiro-cli diagnostic` や `kiro-cli issue` の出力を共有したことがある場合は、その出力に認証情報の値が含まれていないか確認してください。以前のバージョンが含めていたかどうかは、エントリに記載がありません。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "e13 states the current redaction; whether earlier output contained credentials is not stated, so the check is a precaution inferred from the change.",
+    "basis_i18n": {
+     "en": "e13 states the current redaction; whether earlier output contained credentials is not stated, so the check is a precaution inferred from the change.",
+     "ja": "e13 は現在のマスキングを述べています。以前の出力に認証情報が含まれていたかは記載がなく、この確認は変更からの推論による予防策です。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how an MCP tool declares its own view, so the method for building one is unconfirmed.",
+     "ja": "MCP ツールが独自のビューをどう宣言するかはエントリに記載がなく、ビューの作り方は未確認です。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP App views and Post Tool Use hook messages in chat apply in an interactive V3 session, and only to an MCP tool that ships its own view.",
+     "ja": "MCP App ビューと、チャットでの Post Tool Use フックのメッセージ表示は、インタラクティブな V3 セッションが対象です。ビューは、独自のビューを持つ MCP ツールのみが対象です。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The detached-server change applies in a V3 session on macOS and Linux. The throttled-request retry applies in the V2 agent harness, and the CPU load fix applies on Linux.",
+     "ja": "切り離したサーバーに関する変更は、macOS と Linux の V3 セッションが対象です。スロットリング時の再試行は V2 エージェントハーネス、CPU 負荷の修正は Linux が対象です。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e16"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state further exceptions beyond those given with each change.",
+     "ja": "このエントリは、各変更に付随する以外の例外を示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Scripts or workflows that relied on a detached server stopping when the session ends may now leave that server running on macOS and Linux. Stop such servers yourself.",
+     "ja": "セッションの終了とともに切り離したサーバーが止まることを前提にしていたスクリプトやワークフローでは、macOS と Linux でそのサーバーが動き続ける可能性があります。そのようなサーバーは自分で停止してください。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "e17 says a detached server keeps running after the session ends; that an earlier setup assumed it would stop is an inference, and the entry does not say how to stop such servers.",
+    "basis_i18n": {
+     "en": "e17 says a detached server keeps running after the session ends; that an earlier setup assumed it would stop is an inference, and the entry does not say how to stop such servers.",
+     "ja": "e17 は切り離したサーバーがセッション終了後も動き続けると述べています。以前の構成が停止を前提にしていたという点は推論で、停止方法はエントリに記載がありません。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The view content comes from the MCP server, so open views only from servers you trust.",
+     "ja": "ビューの内容は MCP サーバーから提供されるため、信頼するサーバーのビューだけを開いてください。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`kiro-cli diagnostic` and `kiro-cli issue` now keep credential values out of their output by showing `<redacted>`.",
+     "ja": "`kiro-cli diagnostic` と `kiro-cli issue` は、`<redacted>` を表示することで、出力に認証情報の値を含めなくなりました。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which credential values besides the API key are redacted, or whether earlier versions printed them.",
+     "ja": "API キー以外のどの認証情報の値が除去されるか、以前のバージョンがそれらを出力していたかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how the browser view is isolated from the local machine, or what permissions the view has.",
+     "ja": "ブラウザーのビューがローカルマシンからどう隔離されるか、ビューがどの権限を持つかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-feed",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+    "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The release introduction paragraph restates the items listed below and adds no separate change.",
+    "ja": "リリース冒頭の紹介文は、以下に列挙された項目を要約したもので、独立した変更を加えるものではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u17"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "A scrolling speed fix for a fast mouse wheel spin in iTerm2 fullscreen chat. It needs no configuration or user action.",
+    "ja": "iTerm2 のフルスクリーンチャットで、マウスホイールを速く回した際のスクロール速度に関する修正です。設定変更や利用者の操作は必要ありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

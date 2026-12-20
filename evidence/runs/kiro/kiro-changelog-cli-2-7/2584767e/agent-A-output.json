@@ -1,0 +1,333 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-7",
+ "input_sha256": "bf7bd69e7cefb62f72e461fa95a5cbd4aebdcf63fa32995e811d1aa1fc9ea554",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.7.0: /goal loops that verify completion and queue steering at tool boundaries",
+  "ja": "Kiro CLI 2.7.0: 完了を検証する /goal ループと、ツール境界でのキューステアリング"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.7.0 adds `/goal` for loops that verify completion, queue steering at tool boundaries and a richer `/rewind` picker. Custom agents now inherit default resources. Patch 2.7.1 adds several fixes. No migration step is stated.",
+  "ja": "Kiro CLI 2.7.0 は、完了を検証する `/goal` ループ、ツール境界でのキューステアリング、情報量を増した `/rewind` 選択画面を追加しました。カスタムエージェントは既定のリソースを引き継ぎます。パッチ 2.7.1 で複数の修正が入っています。移行手順は記載されていません。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/goal` runs an iterative loop that must verify completion (default 5 iterations, `--max` to change), and queue steering lets you redirect the agent at tool boundaries.",
+    "ja": "`/goal` は完了を検証する反復ループを実行し(既定 5 回、変更は `--max`)、キューステアリングではツール境界でエージェントの方向を修正できます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Custom agents now inherit the default resources, and `/rewind` shows a summary of each turn.",
+    "ja": "カスタムエージェントが既定のリソースを引き継ぐようになり、`/rewind` は各ターンの概要を表示します。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "(default: 5 iterations, configurable with `--max`) until the acceptance criteria are met"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Press `Ctrl+S` to toggle between steer mode (inject mid-turn) and queue mode (buffer until turn ends)"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "now shows a high-level summary of each turn"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "`kiro-cli settings chat.terminalTitle true`"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Custom agents now inherit default resources (steering files, skills, AGENTS.md)"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "now include the `.exe` extension"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Kiro now shows a warning when your administrator has disabled web tools"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Glob patterns in agent resource paths resolve correctly on Windows mapped drives"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Resumed `--classic` sessions restore the model from the previous conversation"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Feedback on tool rejection now reaches the model in the same turn"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/goal` は、エージェントが反復して作業し、完了を検証してから停止する目標駆動のループを開始します。既定は 5 回の反復で、`--max` で変更できます。",
+     "en": "`/goal` starts a goal-driven loop in which the agent iterates and must verify that the task is complete before it stops. The default is 5 iterations, configurable with `--max`."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "キューステアリングにより、エージェントの作業中にメッセージを送れます。エージェントは次のツール境界で受け取り、`Ctrl+S` でステアモード(ターン途中に挿入)とキューモード(ターン終了まで保留)を切り替えます。",
+     "en": "Queue steering lets you send messages while the agent works. The agent picks them up at the next tool boundary, and `Ctrl+S` toggles between steer mode (inject mid-turn) and queue mode (buffer until the turn ends)."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/rewind` のターン選択画面に、各ターンの概要が表示されるようになりました。",
+     "en": "The `/rewind` turn picker now shows a high-level summary of each turn."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`chat.terminalTitle` 設定でターミナルタブのタイトルを指定できます。`/settings display` または `kiro-cli settings chat.terminalTitle true` で有効にし、文言は `/title` で設定します。",
+     "en": "The `chat.terminalTitle` setting sets a custom terminal tab title; it can be enabled through `/settings display` or `kiro-cli settings chat.terminalTitle true`, and the text is set with `/title`."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "カスタムエージェントは組み込みエージェントと同様に既定のリソース(ステアリングファイル、スキル、AGENTS.md)を引き継ぎ、Windows では `bun` と `node` の実行ファイルパスに `.exe` が付き、ツール呼び出しの失敗が修正されました。",
+     "en": "Custom agents now inherit default resources (steering files, skills, AGENTS.md) like built-in agents, and on Windows the `bun` and `node` executable paths now include `.exe`, fixing tool invocation failures."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.7.1 は、管理者が Web ツールを無効にしている場合に警告を表示し、Windows のマップドライブでのエージェントリソースパスの glob を修正し、再開した `--classic` セッションのモデルを復元し、ツール拒否時のフィードバックを同じターンでモデルに届けます。",
+     "en": "Patch 2.7.1 warns when an administrator has disabled web tools, fixes glob patterns in agent resource paths on Windows mapped drives, restores the model of resumed `--classic` sessions, and delivers tool-rejection feedback to the model in the same turn."
+    },
+    "evidence_refs": [
+     "e25",
+     "e26",
+     "e27",
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴エントリには、このリリースに関する AWS サービスや AWS 固有の挙動の記載がなく、AWS 開発者への影響は変更履歴だけからは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior for this release, so an AWS developer impact cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/goal` は、組み込みの品質ゲートを伴う自律実行が必要な複数ステップのタスクに有用だと説明されています。",
+     "en": "`/goal` is described as useful for multi-step tasks that need autonomous execution with a built-in quality gate."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "反復ループは `/goal` で開始し、反復回数は `--max` で増減します。",
+     "en": "Start an iterative loop with `/goal`; raise or lower the iteration count with `--max`."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントの作業中に `Ctrl+S` を押すと、ステアモードとキューモードを切り替えられます。",
+     "en": "Press `Ctrl+S` to switch between steer mode and queue mode while the agent works."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理者による Web ツール無効化の警告、Windows のマップドライブでの glob 修正、`--classic` のモデル復元はパッチ 2.7.1 の変更です。`.exe` の修正は Windows のみが対象です。",
+     "en": "The administrator warning, the Windows mapped-drive glob fix and the `--classic` model restore are patch 2.7.1 changes; the `.exe` fix applies on Windows only."
+    },
+    "evidence_refs": [
+     "e25",
+     "e26",
+     "e27",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`/goal` のループが受け入れ基準を満たさないまま反復上限に達した場合の動作は、変更履歴に記載がありません。",
+     "en": "The changelog does not state what happens when a `/goal` loop reaches its iteration limit without meeting the acceptance criteria."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "カスタムエージェントは空のコンテキストではなく既定のリソースを持って開始するようになり、起動時にエージェントが参照する内容が変わります。",
+     "en": "Custom agents now start with the default resources instead of empty context, which changes what such agents see at start."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "キューステアリングや `/goal` の安全面への影響(たとえば自律ループとツール承認の関係)は、変更履歴に記載がありません。",
+     "en": "The changelog states no security effect for queue steering or `/goal`, for example how tool approvals interact with an autonomous loop."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`/goal` の実行が通常のプロンプトと同じツールごとの承認の対象になるかは、このエントリに記載がありません。",
+     "en": "Whether `/goal` runs are subject to the same per-tool approvals as a normal prompt is not stated in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "後続の各節を要約した導入文で、独立した変更はありません。",
+    "en": "Introductory paragraph that summarizes the sections below; it adds no separate change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u17"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "`/settings` オーバーレイと `/settings theme` ウィザードの UI 改善です。操作や設定は不要です。",
+    "en": "User interface polish for the `/settings` overlay and the `/settings theme` wizard. No action or configuration is needed."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, dates, canonical page address). They restate what the title and the release record already carry and describe no change.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)です。タイトルとリリース記録が既に示している内容の繰り返しで、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

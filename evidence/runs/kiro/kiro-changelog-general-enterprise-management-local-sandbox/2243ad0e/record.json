@@ -1,0 +1,788 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/general/enterprise-management-local-sandbox",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Enterprise administrators can set local sandbox controls for Kiro IDE and Kiro CLI. In Controls they can require sandboxing for commands and local stdio MCP servers, and choose file and network defaults.",
+        "ja": "Enterprise 管理者は Kiro IDE と Kiro CLI のローカルサンドボックス制御を設定できます。Controls でコマンドとローカルの stdio MCP サーバーにサンドボックスを必須とし、ファイルとネットワークの既定を選べます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Required sandboxes cannot be disabled by developers through client settings, and developers cannot change the modes the organization sets. Developer allow rules do not override organization deny rules, and tool permissions continue to decide which commands may run.",
+        "ja": "開発者はクライアント設定で必須のサンドボックスを無効にすることも、組織が設定したモードを変更することもできません。開発者の allow ルールは組織の deny ルールを上書きできず、実行できるコマンドは引き続きツール権限で決まります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry describes sandbox policy for local commands and MCP servers and names no AWS service, so no AWS development impact can be stated.",
+        "ja": "このエントリはローカルコマンドと MCP サーバーのサンドボックス方針に関するもので AWS サービスを挙げていないため、AWS 開発への影響は述べられません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "The entry says sandboxing can be required and cannot be turned off by developers. Premise: the organization wants uniform restrictions. Scope: Kiro IDE and Kiro CLI local execution. Unverified: how restrictive the defaults are.",
+      "basis_i18n": {
+        "en": "The entry says sandboxing can be required and cannot be turned off by developers. Premise: the organization wants uniform restrictions. Scope: Kiro IDE and Kiro CLI local execution. Unverified: how restrictive the defaults are.",
+        "ja": "エントリはサンドボックスを必須にでき、開発者は無効にできないと述べています。前提: 組織が一律の制限を望むこと。適用範囲: Kiro IDE と Kiro CLI のローカル実行。未確認: 既定の制限の厳しさ。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Organizations that want commands and local MCP servers to run with restricted file and network access may enforce that centrally instead of relying on each developer's setup.",
+        "ja": "コマンドとローカル MCP サーバーを制限付きのファイル・ネットワークアクセスで動かしたい組織は、各開発者の設定に頼らず中央で強制できる可能性があります。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Official: in Controls, require sandboxing for commands and local stdio MCP servers and choose file and network defaults. The entry gives no field names or syntax, so the exact method is not confirmed here.",
+        "ja": "公式の内容: Controls で、コマンドとローカルの stdio MCP サーバーにサンドボックスを必須とし、ファイルとネットワークの既定を選ぶ。項目名や記述形式はエントリに記載がなく、具体的な方法はここでは未確認である。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Enterprise Management is in preview in US East (N. Virginia) (`us-east-1`) for profiles using IAM Identity Center or an external identity provider.",
+        "ja": "Enterprise Management は、IAM Identity Center または外部 ID プロバイダーを使うプロファイル向けに、米国東部（バージニア北部）（`us-east-1`）でプレビュー中です。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Developers need Kiro CLI 3.7.0 or later or Kiro IDE 1.6.2 or later.",
+        "ja": "開発者には Kiro CLI 3.7.0 以降または Kiro IDE 1.6.2 以降が必要です。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Credential stores stay closed by default, but a file allow rule that covers them can open them.",
+        "ja": "認証情報ストアは既定で閉じていますが、それを含むファイルの allow ルールがあると開く場合があります。"
+      }
+    },
+    {
+      "basis": "Basis: the stated minimum versions. Premise: some developers run older clients. Reasoning: a capability that needs a minimum version cannot be assumed on older clients. Scope: local sandbox controls. Unverified: behavior of older clients.",
+      "basis_i18n": {
+        "en": "Basis: the stated minimum versions. Premise: some developers run older clients. Reasoning: a capability that needs a minimum version cannot be assumed on older clients. Scope: local sandbox controls. Unverified: behavior of older clients.",
+        "ja": "根拠: 記載された最低バージョン。前提: 一部の開発者が古いクライアントを使っている。推論: 最低バージョンを要する機能は古いクライアントでは前提にできない。範囲: ローカルサンドボックスの制御。未確認: 古いクライアントの動作。"
+      },
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e8"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Developers on Kiro CLI or Kiro IDE older than 3.7.0 or 1.6.2 may not honor a required sandbox, so a requirement may need a client version check first.",
+        "ja": "Kiro CLI が 3.7.0 より、Kiro IDE が 1.6.2 より古い開発者は、必須のサンドボックスを適用できない可能性があるため、要件の適用前にクライアントのバージョン確認が必要になる場合がある。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Required sandboxes cannot be disabled through client settings, and developer allow rules cannot override organization deny rules.",
+        "ja": "必須のサンドボックスはクライアント設定で無効にできず、開発者の allow ルールは組織の deny ルールを上書きできません。"
+      }
+    },
+    {
+      "basis": "The source states a file allow rule that covers credential stores can open them. Premise: the organization uses file allow rules. Scope: sandbox file defaults. Unverified: how to list such rules.",
+      "basis_i18n": {
+        "en": "The source states a file allow rule that covers credential stores can open them. Premise: the organization uses file allow rules. Scope: sandbox file defaults. Unverified: how to list such rules.",
+        "ja": "出典は、認証情報ストアを含むファイルの allow ルールがそれらを開き得ると述べています。前提: 組織がファイルの allow ルールを使っていること。適用範囲: サンドボックスのファイル既定。未確認: そのようなルールの一覧方法。"
+      },
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "An organization that wants credential stores to stay closed may need to check that no file allow rule covers them, because such a rule can open them.",
+        "ja": "認証情報ストアを閉じたままにしたい組織は、それを含むファイルの allow ルールがないかを確認する必要がある可能性があります。そのようなルールがあると開くためです。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say how an older client behaves when sandboxing is required, which operating systems or platforms support the sandbox, or what the available file and network default modes are and how they are named.",
+        "ja": "サンドボックスが必須のときに古いクライアントがどう動作するか、どの OS やプラットフォームがサンドボックスに対応するか、選べるファイルとネットワークの既定モードの内容や名称は、エントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "2243ad0e0e899c9afff83a781f24ec3b8ea88418c5907a824ac55254524fb844",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-general-enterprise-management-local-sandbox",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "tool permissions still decide which commands may run. Credential stores stay closed by default, but a file allow rule that covers them can open them.",
+      "file_line": 11,
+      "locator": "ENTRY.md:section-line-6",
+      "quote_sha256": "0ab40b8d7a9684da415ab30023ef2a95b8e6242d1fe3fae755651e67e9a531c2",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "357696b12f38deb066042763fb1503939cee8f66c273b09ec05986f9be36857f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "beed68768dc201d0a4b537db7e16afba8eacfa1fda4f745113a1928f290c2919",
+      "update_id": "kiro-changelog-general-enterprise-management-local-sandbox",
+      "url": "https://kiro.dev/changelog/general/enterprise-management-local-sandbox"
+    },
+    {
+      "excerpt": "in preview in US East (N. Virginia) (`us-east-1`) for profiles using IAM Identity Center or an external identity provider. Developers need Kiro CLI 3.7.0 or later or Kiro IDE 1.6.2 or later.",
+      "file_line": 13,
+      "locator": "ENTRY.md:section-line-8",
+      "quote_sha256": "e88336d1aed0fc90379de37134183f71b6e008b13203e3a3b6eab0b528529dac",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "357696b12f38deb066042763fb1503939cee8f66c273b09ec05986f9be36857f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "bd169de1c1415d3a0a4c34df1384cf7aa0d58e2ba09bd41dec28b46cedfb894e",
+      "update_id": "kiro-changelog-general-enterprise-management-local-sandbox",
+      "url": "https://kiro.dev/changelog/general/enterprise-management-local-sandbox"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-11-17"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T04:04:53Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "9d9b98034be704290ff048a8d626f1f6a26e0c50d25d5e3af37ac2a46a36110b",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "c279bd866f2b81311cec782d0462b523b12b873de83bcd5e12391459d95aa12e",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Administrators can require sandboxing for commands and local stdio MCP servers in Kiro IDE and Kiro CLI and choose file and network defaults.",
+            "ja": "管理者は Kiro IDE と Kiro CLI でコマンドとローカル stdio MCP サーバーにサンドボックスを必須とし、ファイルとネットワークの既定を選べます。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2",
+            "security-considerations-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Developers cannot turn off a required sandbox, and their allow rules cannot override organization deny rules.",
+            "ja": "開発者は必須のサンドボックスを無効にできず、開発者の allow ルールは組織の deny ルールを上書きできません。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "constraints-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Credential stores stay closed by default, but a file allow rule that covers them can open them.",
+            "ja": "認証情報ストアは既定で閉じていますが、それを含むファイルの allow ルールがあると開く場合があります。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "constraints-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Needs Kiro CLI 3.7.0 or later or Kiro IDE 1.6.2 or later; preview in `us-east-1` for IAM Identity Center or external identity provider profiles.",
+            "ja": "Kiro CLI 3.7.0 以降または Kiro IDE 1.6.2 以降が必要で、IAM Identity Center または外部 ID プロバイダーを使うプロファイル向けに `us-east-1` でプレビュー中です。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2"
+        ],
+        "unknowns": [
+          "unknowns-1"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 2,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Header line of the entry (product, release date or canonical address). It identifies the entry and describes no change.",
+            "ja": "エントリのヘッダ行（製品名、公開日、正規アドレス）です。エントリを識別するもので、変更内容は含みません。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Pointer line to the vendor documentation. It adds no change of its own.",
+            "ja": "ベンダー文書への案内行です。固有の変更内容は含みません。"
+          },
+          "unit_ids": [
+            "u7"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 4,
+      "not_analyzed": 0,
+      "units_total": 6,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1011,
+        "first_line": 5,
+        "last_line": 15,
+        "lines": 7
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1011,
+        "first_line": 5,
+        "last_line": 16,
+        "nonblank_lines": 7
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "5dcadee2c93dd77c34bf2d826d87c3e6ddc8fb1029ad656095c037cd2427a0fd",
+          "run_id": "dual-bd9e3d456b5d-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b56a4b08a099d1f4cc9babc0f64fee921935e57b546a260a99bd7fe2d787608f",
+          "run_id": "dual-bd9e3d456b5d-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "1c87d2197dc28c5cd44ec0768a3089862e8037f20f90864dcca4c8b843b13dd4",
+          "run_id": "dual-bd9e3d456b5d-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 8,
+        "A_ONLY": 0,
+        "B_ONLY": 0,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 4,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-bd9e3d456b5d",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "9d9b98034be704290ff048a8d626f1f6a26e0c50d25d5e3af37ac2a46a36110b",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 6,
+            "numerator": 2
+          },
+          "analyzed_cited": 2,
+          "disposition_coverage": {
+            "denominator": 6,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 6
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 2,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 4,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u7"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 339,
+          "quotes": 2,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 6,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-4"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-10"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 2,
+            "P2": 5,
+            "P3": 8,
+            "P4": 0,
+            "entries_before_grouping": 23,
+            "total": 15
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-10",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (require,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "CONDITION_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (require,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CERTAINTY_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-1",
+              "text": "cited source line has condition words (require,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-2",
+              "text": "cited source line has condition words (require,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-1",
+              "text": "cited source line has condition words (require,required) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-1",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-2",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "4 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The entry describes sandbox policy for local commands and MCP servers and names no AWS service, so no AWS development im"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "Organizations that want commands and local MCP servers to run with restricted file and network access may enforce that c"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "Developers on Kiro CLI or Kiro IDE older than 3.7.0 or 1.6.2 may not honor a required sandbox, so a requirement may need"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "An organization that wants credential stores to stay closed may need to check that no file allow rule covers them, becau"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "c2630c509f22c90304347e23f86cc9f95cb8c60bbbe3ef02e37622e359d5666b",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (require,required) but no applicability item cites the same unit",
+        "where": "constraints[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (require,required) but no applicability item cites the same unit",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (require,required) but no applicability item cites the same unit",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (require,required) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (require,required) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "quick_summary[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "quick_summary[1]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "4 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "2243ad0e0e899c9afff83a781f24ec3b8ea88418c5907a824ac55254524fb844",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/general/enterprise-management-local-sandbox.md"
+    },
+    {
+      "content_sha256": "357696b12f38deb066042763fb1503939cee8f66c273b09ec05986f9be36857f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/general/enterprise-management-local-sandbox.md",
+      "raw_sha256": "357696b12f38deb066042763fb1503939cee8f66c273b09ec05986f9be36857f",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/general/enterprise-management-local-sandbox.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/general/enterprise-management-local-sandbox.md",
+  "summary": {
+    "en": "Enterprise administrators can set local sandbox controls for Kiro IDE and Kiro CLI in Controls. They can require sandboxing for commands and local stdio MCP servers and choose file and network defaults. Developers cannot turn off a required sandbox through client settings or change organization-set modes, and their allow rules cannot override organization deny rules. Credential stores stay closed by default, but a file allow rule that covers them can open them. The preview is in `us-east-1` for profiles using IAM Identity Center or an external identity provider, and needs Kiro CLI 3.7.0 or later or Kiro IDE 1.6.2 or later.",
+    "ja": "Enterprise 管理者は Controls で Kiro IDE と Kiro CLI のローカルサンドボックス制御を設定できます。コマンドとローカルの stdio MCP サーバーにサンドボックスを必須とし、ファイルとネットワークの既定を選べます。開発者は必須のサンドボックスをクライアント設定で無効にしたり組織が設定したモードを変更したりできず、開発者の allow ルールは組織の deny ルールを上書きできません。認証情報ストアは既定で閉じていますが、それを含むファイルの allow ルールがあると開く場合があります。プレビューは IAM Identity Center または外部 ID プロバイダーを使うプロファイル向けに `us-east-1` で提供され、Kiro CLI 3.7.0 以降または Kiro IDE 1.6.2 以降が必要です。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro Enterprise Management: administrators can require a local sandbox for commands and MCP servers",
+    "ja": "Kiro Enterprise Management: 管理者がコマンドと MCP サーバーにローカルサンドボックスを必須にできる"
+  },
+  "update_id": "kiro-changelog-general-enterprise-management-local-sandbox",
+  "updated_date": null,
+  "version": null
+}

@@ -1,0 +1,568 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-10",
+ "input_sha256": "dcc65627d9db0b83fb8d6de3c27fdbd0600285fe42b4a24ef553101143b805b2",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.10.0: Live terminal cards for `!` commands, mouse capture control and stricter shell permission checks",
+  "ja": "Kiro CLI 3.10.0: `!` コマンドのライブ端末カード、マウス制御の選択、より厳格なシェル権限チェック"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.10.0 runs `!` commands in a live terminal card in fullscreen on macOS and Linux and adds `chat.mouseCapture`. Shell lines that run `export` or set a variable now ask for approval unless a rule allows them. After updating, an OAuth MCP server declared in a workspace, a workspace agent or a power asks you to sign in once more. An agent upgraded from V2 keeps V2 file path matching; the entry gives steps if it loses its read or write tool. In the V2 harness, `use_aws` refuses `--endpoint-url`, `--ca-bundle` and `--no-verify-ssl`.",
+  "ja": "Kiro CLI 3.10.0 では、macOS と Linux のフルスクリーンで `!` コマンドがライブ端末カードで実行され、`chat.mouseCapture` が追加されました。`export` を実行する、または変数を設定するシェル行は、ルールで許可されていない限り承認を求めます。更新後、ワークスペース、ワークスペースエージェント、パワーで宣言された OAuth の MCP サーバーは、もう一度サインインを求めます。V2 からアップグレードしたエージェントは V2 と同じファイルパスの照合を保ち、読み取りまたは書き込みツールを失った場合の手順がエントリに示されています。V2 ハーネスでは `use_aws` が `--endpoint-url`、`--ca-bundle`、`--no-verify-ssl` を拒否します。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Shell lines that run `export` or set a variable now ask for approval unless a rule allows it.",
+    "ja": "`export` を実行する、または変数を設定するシェル行は、ルールで許可されていない限り承認を求めます。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "After updating, OAuth MCP servers declared in a workspace, a workspace agent or a power ask you to sign in once more.",
+    "ja": "更新後、ワークスペース、ワークスペースエージェント、パワーで宣言された OAuth の MCP サーバーは、もう一度サインインを求めます。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "how-to-use-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "If an agent upgraded with `/upgrade-agent` loses its read or write tool, run `/upgrade-agent diagnostics`, replace the variable or parent path in its deny rule with an absolute path, then run `/upgrade-agent`.",
+    "ja": "`/upgrade-agent` でアップグレードしたエージェントが読み取りまたは書き込みツールを失った場合は、`/upgrade-agent diagnostics` を実行し、拒否ルールの変数や親パスを絶対パスに置き換えてから `/upgrade-agent` を実行します。"
+   },
+   "claim_ids": [
+    "how-to-use-3",
+    "how-to-use-4",
+    "how-to-use-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In the V2 agent harness, `use_aws` refuses `--endpoint-url`, `--ca-bundle` and `--no-verify-ssl`.",
+    "ja": "V2 エージェントハーネスでは、`use_aws` が `--endpoint-url`、`--ca-bundle`、`--no-verify-ssl` を拒否します。"
+   },
+   "claim_ids": [
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In fullscreen on macOS and Linux, `!` commands run in a live terminal card, and `chat.mouseCapture` set to `off` hands the mouse to your terminal.",
+    "ja": "macOS と Linux のフルスクリーンでは `!` コマンドがライブ端末カードで実行され、`chat.mouseCapture` を `off` にするとマウスが端末に渡されます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "On macOS and Linux with `fsMode` set to `block`, a sandboxed MCP server cannot read files that a wildcard read deny covers.",
+    "ja": "`fsMode` が `block` の macOS と Linux では、サンドボックス内の MCP サーバーは、ワイルドカードの読み取り拒否が対象とするファイルを読めません。"
+   },
+   "claim_ids": [
+    "specific-changes-8"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "In fullscreen on macOS and Linux, a `!` command now runs in a live terminal card"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Set `chat.mouseCapture` to `off`, and in new sessions your terminal or tmux keeps the mouse on every Kiro screen"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "A shell line that runs `export` or sets a variable, such as `export A=1; ls`, now asks for approval unless a rule allows it."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "an OAuth MCP server declared in a workspace, a workspace agent, or a power asks you to sign in once more"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "run `/upgrade-agent diagnostics`, replace the variable or parent path in its deny rule, such as `$TMPDIR/**`, with an absolute path, then run `/upgrade-agent`"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Kiro refuses a command that escapes a quote the bash way"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Kiro does not run the file-watch program or the commit-signature check that a repository's git config names"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "pasting an image always uses the system PowerShell"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "a sandboxed MCP server cannot read a file a wildcard read deny covers"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "AWS calls:** In the V2 agent harness, the `use_aws` tool refuses `--endpoint-url`, `--ca-bundle`, and `--no-verify-ssl`"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "keeps your AWS Builder ID or IAM Identity Center login without asking you to sign in"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "waits up to 30 seconds for MCP servers to connect"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "no longer reaches the model when a `UserPromptSubmit` hook refuses it"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "now shows as failed instead of completed"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "no longer sends images to models that accept only text"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "no longer overwrite each other's runtime files"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In fullscreen on macOS and Linux, a `!` command now runs in a live terminal card. `Ctrl+\\` switches typing between the program and the chat.",
+     "ja": "macOS と Linux のフルスクリーンでは、`!` コマンドがライブ端末カードで実行されます。`Ctrl+\\` で、入力先をプログラムとチャットの間で切り替えます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`chat.mouseCapture` set to `off` lets your terminal or tmux keep the mouse on every Kiro screen in new sessions, so its own text selection works as usual.",
+     "ja": "`chat.mouseCapture` を `off` にすると、新しいセッションでは端末や tmux がすべての Kiro 画面でマウスを保持し、端末自身のテキスト選択が通常どおり使えます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A shell line that runs `export` or sets a variable, such as `export A=1; ls`, now asks for approval unless a rule allows it.",
+     "ja": "`export` を実行する、または変数を設定するシェル行（例: `export A=1; ls`）は、ルールで許可されていない限り承認を求めるようになりました。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Each MCP server you declare keeps its own OAuth sign-in, even when another server uses the same URL. After you update, an OAuth MCP server declared in a workspace, a workspace agent or a power asks you to sign in once more.",
+     "ja": "宣言した各 MCP サーバーは、別のサーバーが同じ URL を使っていても、それぞれ独自の OAuth サインインを保持します。更新後は、ワークスペース、ワークスペースエージェント、パワーで宣言された OAuth の MCP サーバーが、もう一度サインインを求めます。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "An agent upgraded from V2 with `/upgrade-agent` now matches file paths the way it did in V2.",
+     "ja": "`/upgrade-agent` で V2 からアップグレードしたエージェントは、V2 と同じ方法でファイルパスを照合するようになりました。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On Windows, Kiro refuses a PowerShell command that escapes a quote the bash way, even when an allow rule matches it, and asks the agent to rewrite it. Image paste on Windows always uses the system PowerShell.",
+     "ja": "Windows の PowerShell では、bash 流に引用符をエスケープしたコマンドを、許可ルールに一致する場合でも Kiro が拒否し、エージェントに書き直しを求めます。Windows での画像貼り付けは常にシステムの PowerShell を使います。"
+    },
+    "evidence_refs": [
+     "e18",
+     "e20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "During `/review`, Kiro does not run the file-watch program or the commit-signature check that a repository git config names.",
+     "ja": "`/review` の間、Kiro はリポジトリの git 設定が指定するファイル監視プログラムやコミット署名チェックを実行しません。"
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On macOS and Linux with `fsMode` set to `block`, a sandboxed MCP server cannot read a file that a wildcard read deny covers, even when part of the path is a symlink. An MCP server whose code is in a folder that such a rule hides no longer starts.",
+     "ja": "macOS と Linux で `fsMode` が `block` の場合、サンドボックス内の MCP サーバーは、パスの一部がシンボリックリンクであっても、ワイルドカードの読み取り拒否が対象とするファイルを読めません。そのようなルールで隠されたフォルダーにコードがある MCP サーバーは起動しなくなります。"
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In an interactive V3 session, a first message passed on the command line waits up to 30 seconds for MCP servers to connect. A message you type while a turn runs no longer reaches the model when a `UserPromptSubmit` hook refuses it, and a shell command killed by a signal now shows as failed instead of completed.",
+     "ja": "インタラクティブな V3 セッションでは、コマンドラインで渡した最初のメッセージが、MCP サーバーの接続を最大 30 秒待ちます。ターンの実行中に入力したメッセージは、`UserPromptSubmit` フックが拒否した場合にモデルへ届かなくなり、シグナルで終了したシェルコマンドは完了ではなく失敗として表示されます。"
+    },
+    "evidence_refs": [
+     "e26",
+     "e29",
+     "e30"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro no longer sends images to models that accept only text, and two installed Kiro CLI versions no longer overwrite each other's runtime files.",
+     "ja": "Kiro はテキストのみを受け付けるモデルへ画像を送らなくなり、インストールされた2つの Kiro CLI バージョンが互いのランタイムファイルを上書きしなくなりました。"
+    },
+    "evidence_refs": [
+     "e32",
+     "e33"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In the V2 agent harness, the `use_aws` tool refuses `--endpoint-url`, `--ca-bundle` and `--no-verify-ssl`, including shortened forms.",
+     "ja": "V2 エージェントハーネスでは、`use_aws` ツールが `--endpoint-url`、`--ca-bundle`、`--no-verify-ssl` を短縮形も含めて拒否します。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "perspectives": [
+     "SECURITY"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When the sign-in service is down, chat says so and keeps your AWS Builder ID or IAM Identity Center login without asking you to sign in.",
+     "ja": "サインインサービスが停止している場合、チャットがその旨を表示し、AWS Builder ID または IAM Identity Center のログインを、再サインインを求めずに維持します。"
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Interactive programs that need the whole screen, such as the pager behind `git log` or `man`, open over the whole screen from a `!` command and return to the card when you quit.",
+     "ja": "`git log` や `man` の背後にあるページャのように画面全体を使う対話型プログラムは、`!` コマンドから画面全体に開き、終了するとカードに戻ります。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To let your terminal or tmux keep the mouse, set `chat.mouseCapture` to `off`; `PageUp` and `PageDown` still scroll the conversation.",
+     "ja": "（公式）端末や tmux にマウスを保持させるには、`chat.mouseCapture` を `off` に設定します。`PageUp` と `PageDown` は引き続き会話をスクロールします。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) After updating, sign in once more to an OAuth MCP server declared in a workspace, a workspace agent or a power when asked.",
+     "ja": "（公式）更新後、ワークスペース、ワークスペースエージェント、パワーで宣言された OAuth の MCP サーバーは、求められたらもう一度サインインします。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) If an agent upgraded with `/upgrade-agent` loses its read or write tool, first run `/upgrade-agent diagnostics`.",
+     "ja": "（公式）`/upgrade-agent` でアップグレードしたエージェントが読み取りまたは書き込みツールを失った場合は、まず `/upgrade-agent diagnostics` を実行します。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) Next, replace the variable or parent path in the agent deny rule, such as `$TMPDIR/**`, with an absolute path.",
+     "ja": "（公式）次に、エージェントの拒否ルールにある変数や親パス（例: `$TMPDIR/**`）を絶対パスに置き換えます。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) Then run `/upgrade-agent` again.",
+     "ja": "（公式）その後、`/upgrade-agent` を再度実行します。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not give the rule syntax for allowing a shell line that runs `export`, so the method for allowing it is unconfirmed. Do not work around the new approval prompt.",
+     "ja": "`export` を実行するシェル行を許可するルールの書き方はエントリに記載がなく、許可の方法は未確認です。新しい承認プロンプトを回避する対応は行わないでください。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The live terminal card applies in fullscreen on macOS and Linux. The sandbox wildcard read deny change applies on macOS and Linux with `fsMode` set to `block`.",
+     "ja": "ライブ端末カードは macOS と Linux のフルスクリーンが対象です。サンドボックスのワイルドカード読み取り拒否の変更は、macOS と Linux で `fsMode` が `block` の場合が対象です。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The second sign-in applies to OAuth MCP servers declared in a workspace, a workspace agent or a power. The file path rule change applies to agents upgraded from V2 with `/upgrade-agent`.",
+     "ja": "再度のサインインは、ワークスペース、ワークスペースエージェント、パワーで宣言された OAuth の MCP サーバーが対象です。ファイルパス規則の変更は、`/upgrade-agent` で V2 からアップグレードしたエージェントが対象です。"
+    },
+    "evidence_refs": [
+     "e16",
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The first-message wait applies to an interactive V3 session when the first message is passed on the command line.",
+     "ja": "最初のメッセージの待機は、インタラクティブな V3 セッションで最初のメッセージをコマンドラインで渡した場合が対象です。"
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`chat.mouseCapture` set to `off` takes effect in new sessions. In tmux, the fullscreen notices tell you how to select text with your terminal instead.",
+     "ja": "`chat.mouseCapture` を `off` にした設定は新しいセッションで有効になります。tmux では、代わりに端末でテキストを選択する方法がフルスクリーンの通知に表示されます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Unattended runs that use an OAuth MCP server declared in a workspace, a workspace agent or a power may stop at the one-time sign-in request after the update, because the entry says the sign-in is asked again.",
+     "ja": "ワークスペース、ワークスペースエージェント、パワーで宣言された OAuth の MCP サーバーを使う無人の実行は、更新後に一度だけ求められるサインインで止まる可能性があります。エントリは再度のサインインが求められると述べています。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "e16 states the one-time sign-in request; that an unattended run cannot answer it is an inference about runs without a user.",
+    "basis_i18n": {
+     "en": "e16 states the one-time sign-in request; that an unattended run cannot answer it is an inference about runs without a user.",
+     "ja": "e16 は一度だけのサインイン要求を述べています。無人の実行がそれに応答できないという点は、利用者のいない実行についての推論です。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Scripts or agent flows that set variables with `export` in a shell line may now stop at an approval prompt.",
+     "ja": "シェル行で `export` により変数を設定するスクリプトやエージェントのフローは、承認プロンプトで止まる可能性があります。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "e15 states that such lines now ask for approval; which flows contain them is not stated, so the effect on a given flow is inferred.",
+    "basis_i18n": {
+     "en": "e15 states that such lines now ask for approval; which flows contain them is not stated, so the effect on a given flow is inferred.",
+     "ja": "e15 はそのような行が承認を求めるようになったと述べています。どのフローに含まれるかは記載がなく、個々のフローへの影響は推論です。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "During `/review`, Kiro does not run the file-watch program or the commit-signature check that a repository git config names.",
+     "ja": "`/review` の間、Kiro はリポジトリの git 設定が指定するファイル監視プログラムやコミット署名チェックを実行しません。"
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "The `use_aws` refusal of `--endpoint-url`, `--ca-bundle` and `--no-verify-ssl` may reduce the chance that an agent redirects calls to another endpoint or turns off certificate checking. The entry gives no rationale.",
+     "ja": "`use_aws` が `--endpoint-url`、`--ca-bundle`、`--no-verify-ssl` を拒否することで、エージェントが呼び出し先を別のエンドポイントに向けたり、証明書の検証を無効にしたりする可能性が下がるかもしれません。エントリは理由を記載していません。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "basis": "e22 states the refusal; the protective purpose is inferred from what these options control and is not stated by the entry.",
+    "basis_i18n": {
+     "en": "e22 states the refusal; the protective purpose is inferred from what these options control and is not stated by the entry.",
+     "ja": "e22 は拒否を述べています。保護の目的は、これらのオプションが制御する対象からの推論で、エントリには記載がありません。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how `fsMode` is set, or the syntax of the permission rules, the wildcard read deny and the allow rules it mentions.",
+     "ja": "`fsMode` の設定方法や、記載されている権限ルール、ワイルドカードの読み取り拒否、許可ルールの書き方は、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry lists patches 3.10.1 to 3.10.3 only by heading phrase, so their contents are not determinable from this entry.",
+     "ja": "エントリはパッチ 3.10.1 から 3.10.3 を見出しの語句でのみ挙げており、その内容はこのエントリからは確認できません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-feed",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+    "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The release introduction paragraph restates the items listed below and adds no separate change.",
+    "ja": "リリース冒頭の紹介文は、以下に列挙された項目を要約したもので、独立した変更を加えるものではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u22",
+    "u25",
+    "u26",
+    "u29"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Display, scrolling and rewind fixes (table repetition while streaming, queued tray height, fast-scroll overshoot, `/rewind` to a compacted turn). The entry states no condition or user action for them.",
+    "ja": "表示、スクロール、巻き戻しの修正です（ストリーミング中の表の行の重複、キュートレイの高さ、高速スクロールの行き過ぎ、圧縮済みターンへの `/rewind`）。エントリはこれらについて条件や利用者の操作を示していません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u34",
+    "u36",
+    "u38"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "en": "Patches 3.10.3, 3.10.2 and 3.10.1 appear here only as heading phrases with no change text; the changes are not described in this entry.",
+    "ja": "パッチ 3.10.3、3.10.2、3.10.1 は、ここでは変更内容のない見出しの語句としてのみ登場し、変更はこのエントリで説明されていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

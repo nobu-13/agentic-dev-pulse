@@ -1,0 +1,1670 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/cli/3-1",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In CLI V3 sessions, `PreCompact` hooks run before manual or automatic compaction and can refuse it, and `PostCompact` hooks run afterward and receive the summary.",
+        "ja": "CLI V3 セッションでは、`PreCompact` フックが手動または自動の圧縮の前に実行されて圧縮を拒否でき、`PostCompact` フックが圧縮後に実行されて要約を受け取ります。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "`/usage` now shows the credits the session has used so far. An optional Session credits segment under `/settings display` keeps the total in the status line, and workflow monitor step rows show the credits each step used.",
+        "ja": "`/usage` に、セッションがこれまでに使ったクレジットが表示されます。`/settings display` の任意の Session credits セグメントでステータス行に合計を表示でき、ワークフローモニターの各ステップ行にはそのステップが使ったクレジットが表示されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "On macOS and Linux, `KIRO_DEFAULT_SETTINGS` points to a root-owned settings file whose values apply as the lowest layer; your own `cli.json` overrides them.",
+        "ja": "macOS と Linux では、`KIRO_DEFAULT_SETTINGS` で root 所有の設定ファイルを指定でき、その値は最下層として適用され、利用者自身の `cli.json` が上書きします。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e15"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Session recap is opt-in. When on, a short recap appears above the prompt after a few idle seconds, and each recap is an extra model call that uses credits.",
+        "ja": "セッション要約は任意機能です。有効にすると、数秒のアイドル後にプロンプトの上に短い要約が表示され、要約のたびに追加のモデル呼び出しが行われてクレジットを消費します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A sub-agent can read the memories of the agent that dispatched it. It cannot add, change or delete them.",
+        "ja": "サブエージェントは、自分を起動したエージェントのメモリを読めます。追加、変更、削除はできません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "When Kiro cannot get a sign-in token, it refuses the prompt with a sign-in message and does not save the prompt to the session.",
+        "ja": "Kiro がサインイン用トークンを取得できない場合、サインインを促すメッセージとともにプロンプトを拒否し、プロンプトをセッションに保存しません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Agent file-scheme resources are capped at 32 files and 100,000 characters, and large files are cut or skipped.",
+        "ja": "エージェントの file スキームのリソースは 32 ファイル・100,000 文字が上限で、大きなファイルは切り詰められるかスキップされます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e19",
+        "e21"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Notifications queue into a single row, most urgent first, and warnings and errors stay on screen until dismissed with a keypress. `web_fetch` now asks sites for Markdown so documentation pages keep their code blocks and links.",
+        "ja": "通知は1行にまとめて緊急度の高い順に並び、警告とエラーはキー操作で閉じるまで画面に残ります。`web_fetch` はサイトに Markdown を要求し、ドキュメントページのコードブロックとリンクが保たれます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "e25",
+        "e30",
+        "e32"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "MCP tool results with structured content now include it as an extra JSON block unless the text already mirrors it. A prompt whose connection goes unanswered retries for 90 seconds, and a token-endpoint outage fails the MCP tool call but keeps the MCP server signed in.",
+        "ja": "構造化コンテンツを返す MCP ツールの結果には、テキストがすでに同じ内容を含む場合を除き、追加の JSON ブロックとして含まれます。接続が応答しないプロンプトは 90 秒間再試行され、トークンエンドポイントの障害は MCP ツール呼び出しを失敗させますが、MCP サーバーのサインインは維持されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-10",
+      "evidence_refs": [
+        "e35",
+        "e36",
+        "e37",
+        "e38"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Sessions larger than 512 MiB now open. Shell commands run in `bash` when it is available and `SHELL` is unset. Starting a session no longer deletes the logs of another running session, and `str_replace` writes `$$` and `$&` literally.",
+        "ja": "512 MiB を超えるセッションも開けるようになりました。`bash` が使え、`SHELL` が未設定の場合、シェルコマンドは `bash` で実行されます。セッションの開始が、実行中の別セッションのログを削除しなくなり、`str_replace` は `$$` と `$&` をそのまま書き込みます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-11",
+      "evidence_refs": [
+        "e41",
+        "e42",
+        "e43"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Spec task runs record property-based testing results without asking for approval, workflow runs land on the branch you have checked out, and `kiro-cli agent upgrade` and `/upgrade-agent` warn when an agent uses a tool V3 does not provide, such as `todo_list`.",
+        "ja": "スペックのタスク実行は、承認を求めずにプロパティベーステストの結果を記録します。ワークフローの実行はチェックアウト中のブランチに反映され、`kiro-cli agent upgrade` と `/upgrade-agent` は、V3 が提供しないツール（例: `todo_list`）をエージェントが使う場合に警告します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-12",
+      "evidence_refs": [
+        "e46",
+        "e59"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "MCP and web tools stay on for users in your organization when a later profile check fails. `--no-interactive` runs and `kiro-cli acp` no longer print `[INFO]` startup lines on stderr.",
+        "ja": "後続のプロファイル確認が失敗しても、組織内のユーザーの MCP ツールと Web ツールは有効のままです。`--no-interactive` の実行と `kiro-cli acp` は、stderr に `[INFO]` の起動行を出力しなくなりました。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-13",
+      "evidence_refs": [
+        "e50"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`kiro-cli agent validate` exits non-zero when an agent configuration is invalid or missing.",
+        "ja": "`kiro-cli agent validate` は、エージェント設定が無効または存在しない場合に 0 以外で終了します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-14",
+      "evidence_refs": [
+        "e63"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "`web_fetch` reports pages over its 10 MB limit as too large.",
+        "ja": "`web_fetch` は、10 MB の上限を超えるページを大きすぎるものとして報告します。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "e52"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "OPS_AUTOMATION"
+      ],
+      "text": {
+        "en": "Agent requests now reach the correct service hosts in isolated AWS Regions.",
+        "ja": "隔離された AWS リージョンで、エージェントのリクエストが正しいサービスのホストに届くようになりました。"
+      }
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "(Official) Use `PreCompact` and `PostCompact` hooks to save a copy of the conversation before older history is summarized, or to archive and review the summary afterward.",
+        "ja": "（公式）古い履歴が要約される前に会話のコピーを保存したり、圧縮後に要約を保管して確認したりするには、`PreCompact` と `PostCompact` フックを使います。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "(Official) To ship environment defaults on macOS or Linux, set `KIRO_DEFAULT_SETTINGS` to the absolute path of a root-owned settings file.",
+        "ja": "（公式）macOS または Linux で環境の既定値を配布するには、`KIRO_DEFAULT_SETTINGS` に root 所有の設定ファイルの絶対パスを設定します。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e15"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "(Official) To get the session recap, turn on Session recap under `/settings` > Features or set `chat.enableSessionRecap`.",
+        "ja": "（公式）セッション要約を使うには、`/settings` > Features で Session recap を有効にするか、`chat.enableSessionRecap` を設定します。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e43"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "(Official) Run `kiro-cli agent upgrade` or `/upgrade-agent` to get a warning when an agent uses a tool that V3 does not provide.",
+        "ja": "（公式）エージェントが V3 の提供しないツールを使う場合の警告は、`kiro-cli agent upgrade` または `/upgrade-agent` で確認できます。"
+      }
+    },
+    {
+      "basis": "e50 states the non-zero exit; that a CI job would fail on it follows from how CI treats exit codes and is not stated in the entry.",
+      "basis_i18n": {
+        "en": "e50 states the non-zero exit; that a CI job would fail on it follows from how CI treats exit codes and is not stated in the entry.",
+        "ja": "e50 は非ゼロ終了を述べています。CI ジョブが失敗するという点は、CI が終了コードをどう扱うかからの推論で、エントリには記載がありません。"
+      },
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "e50"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "(Conditional, INFERENCE) If a CI job or script runs `kiro-cli agent validate`, expect it to fail now for an invalid or missing agent configuration, and fix the configuration rather than the check.",
+        "ja": "（条件付き・推論）CI ジョブやスクリプトで `kiro-cli agent validate` を実行している場合、無効または存在しないエージェント設定で失敗するようになります。チェックではなく設定のほうを直してください。"
+      }
+    },
+    {
+      "basis": "e53 states that exit 2 blocks the call even without a reason; the advice to review unintended exits is a reasoned precaution.",
+      "basis_i18n": {
+        "en": "e53 states that exit 2 blocks the call even without a reason; the advice to review unintended exits is a reasoned precaution.",
+        "ja": "e53 は、理由がなくても終了コード 2 でツール呼び出しがブロックされると述べています。意図しない終了の見直しという助言は、推論による予防策です。"
+      },
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "e53"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "(Conditional, INFERENCE) If a `PreToolUse` hook exits 2 on purpose to stop a tool call, no reason text is needed for the block to take effect. If it exits 2 by accident, review the hook.",
+        "ja": "（条件付き・推論）`PreToolUse` フックが意図してツール呼び出しを止めるために 2 で終了する場合、ブロックの有効化に理由の文字列は不要です。意図せず 2 で終了している場合は、フックを見直してください。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-6",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not state the contents or schema of the settings file that `KIRO_DEFAULT_SETTINGS` points to, so how to write it is unconfirmed.",
+        "ja": "`KIRO_DEFAULT_SETTINGS` が指す設定ファイルの内容やスキーマは記載がなく、書き方は未確認です。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "how-to-use-7",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To see session credits in the status line, turn on the Session credits segment under `/settings display`.",
+        "ja": "ステータスラインにセッションのクレジットを表示するには、`/settings display` で Session credits セグメントを有効にします。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e10",
+        "e14",
+        "e22"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The compaction hooks apply to CLI V3 sessions. `KIRO_DEFAULT_SETTINGS` and the owner-only MCP files apply on macOS and Linux.",
+        "ja": "圧縮フックは CLI V3 セッションが対象です。`KIRO_DEFAULT_SETTINGS` と所有者のみの MCP ファイルは macOS と Linux が対象です。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e23"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The approval prompt for `git` commands prefixed with `GIT_DIR` or `GIT_WORK_TREE` applies in the V2 agent harness.",
+        "ja": "`GIT_DIR` または `GIT_WORK_TREE` を前置した `git` コマンドの承認は、V2 エージェントハーネスが対象です。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e16",
+        "e18"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A sub-agent cannot add, change or delete the parent memories it reads. The file-scheme resource cap means large files are cut or skipped.",
+        "ja": "サブエージェントは、読み取れる親のメモリを追加、変更、削除できません。file スキームのリソースの上限により、大きなファイルは切り詰められるかスキップされます。"
+      }
+    },
+    {
+      "basis": "e18 states the cap and that large files are cut or skipped; which existing agents exceed it is not stated, so the effect is inferred.",
+      "basis_i18n": {
+        "en": "e18 states the cap and that large files are cut or skipped; which existing agents exceed it is not stated, so the effect is inferred.",
+        "ja": "e18 は上限と、大きなファイルが切り詰められるかスキップされることを述べています。どの既存エージェントが超えるかは記載がなく、影響は推論です。"
+      },
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Agents whose file-scheme resources exceed 32 files or 100,000 characters may see some content cut or skipped, so a prompt that relied on that content may behave differently.",
+        "ja": "file スキームのリソースが 32 ファイルまたは 100,000 文字を超えるエージェントでは、一部の内容が切り詰められたりスキップされたりする可能性があり、その内容に依存するプロンプトの挙動が変わるおそれがあります。"
+      }
+    },
+    {
+      "basis": "e59 states the lines are no longer printed; that some script parses them is a possibility, not stated.",
+      "basis_i18n": {
+        "en": "e59 states the lines are no longer printed; that some script parses them is a possibility, not stated.",
+        "ja": "e59 は行が出力されなくなったと述べています。それを解析するスクリプトが存在するかは可能性であり、記載はありません。"
+      },
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e59"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Scripts that parse `kiro-cli acp` or `--no-interactive` stderr for `[INFO]` startup lines may stop seeing them.",
+        "ja": "`kiro-cli acp` や `--no-interactive` の stderr から `[INFO]` の起動行を解析しているスクリプトは、それらの行を受け取らなくなる可能性があります。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e22"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "On macOS and Linux, the files that hold remote MCP registrations and credentials can be read and written only by the current user, and new credential folders are created with permissions limited to the owner.",
+        "ja": "macOS と Linux では、リモート MCP の登録情報と認証情報を保持するファイルは利用者本人のみが読み書きでき、新しい認証情報フォルダーは所有者のみの権限で作成されます。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e23"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In the V2 agent harness, `git` commands prefixed with `GIT_DIR` or `GIT_WORK_TREE` ask for approval before they run.",
+        "ja": "V2 エージェントハーネスでは、`GIT_DIR` または `GIT_WORK_TREE` を前置した `git` コマンドは、実行前に承認を求めます。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-3",
+      "evidence_refs": [
+        "e53"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A `PreToolUse` hook that exits 2 now blocks the tool call even when it gives no reason.",
+        "ja": "終了コード 2 で終了する `PreToolUse` フックは、理由を出力しなくてもツール呼び出しをブロックするようになりました。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say how a `PreCompact` hook signals a refusal, or what input a `PostCompact` hook receives beyond the summary.",
+        "ja": "`PreCompact` フックが拒否をどう伝えるか、`PostCompact` フックが要約以外に何を受け取るかは、エントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say whether the 32 file and 100,000 character caps replace an earlier limit, which files are cut or skipped when `file`-scheme resources exceed them, or how credits are counted in the recap and session totals.",
+        "ja": "32 ファイルと 100,000 文字の上限が以前の制限に代わるものか、`file` スキームのリソースが上限を超えたときにどのファイルが切り詰められるかスキップされるか、要約とセッション合計でクレジットがどう計算されるかは、エントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "a9df2867688ff28536526790938892063290f569fc5fc419606e8e9634ac8e99",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-cli-3-1",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "`PreCompact` Hooks run before manual or automatic compaction and can refuse it",
+      "file_line": 16,
+      "locator": "ENTRY.md:section-line-11",
+      "quote_sha256": "15beb64a6967ef3ef730c7280febf7d6dfae8bf09e254659f592294347bffedc",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "396077134643cbdde7955c0cc0f2f6988e16e3c7d9939e60fbeffe610b1944a7",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "`/usage` now shows the credits your session has used so far",
+      "file_line": 20,
+      "locator": "ENTRY.md:section-line-15",
+      "quote_sha256": "08672f0af2e3c39650c238e952a8779a90a2398af478482895ea697899ee35d7",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7e2495dece4e35279ba0a3885c69e2baa308e312c833bda73a63a8c6654f2e15",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "set `KIRO_DEFAULT_SETTINGS` to the absolute path of a root-owned settings file",
+      "file_line": 24,
+      "locator": "ENTRY.md:section-line-19",
+      "quote_sha256": "301f6dddba2ed4bf026b2ebc7f5fa548398602acaa43605694cb483bba3cdf77",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9830abd88c78f8ca5436442b88100c8a052c3efff7336703502cffcdd0e24719",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "Each recap is an extra model call that uses credits",
+      "file_line": 25,
+      "locator": "ENTRY.md:section-line-20",
+      "quote_sha256": "fb77ee3a09b3f4b349d0414503d84be8fb9e551cf53f65e2ab50729fa2ceb366",
+      "ref_id": "e15",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5afcefd1b2607926391994d4023f5a265d5f1d698327fedf6d12ce23b97df33a",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "It cannot add, change, or delete them",
+      "file_line": 26,
+      "locator": "ENTRY.md:section-line-21",
+      "quote_sha256": "8bc54c25962d01403fc1aa53f418272d2407f2fb5b71aaaf13350152b904ad2f",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "6837ef125878de2ec78599088efbd529ee780c2b46ff4d0351dac803aab3d770",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "does not save the prompt to the session",
+      "file_line": 27,
+      "locator": "ENTRY.md:section-line-22",
+      "quote_sha256": "1565e7a983008375e33e9e211dac789a73f191e54ce0347548889f7876f8b329",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b657171d5dbeca9c0dfe0eb09323a26bac699c0e498d5244ed6c2a635846bee1",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "capped at 32 files and 100,000 characters",
+      "file_line": 28,
+      "locator": "ENTRY.md:section-line-23",
+      "quote_sha256": "aadb22decce5c8ff0a9afe1b1640fe83e8b5d862422f767cac5067719be37f53",
+      "ref_id": "e18",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1c1af84b46d722eb66435a78e6b75defe71792690c167ba545c5b2415b94fe60",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "stay on screen until you dismiss them with a keypress",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "ae575415b924cc2576d055095271380320310832faf768a4678075712025c37c",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f14f32ce9a8f023dcdc5099a744cc68bcf96c5efab1f149a321cf31809594a27",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "`web_fetch` asks sites for Markdown",
+      "file_line": 31,
+      "locator": "ENTRY.md:section-line-26",
+      "quote_sha256": "adbff08ec5229dded7717fd070c6dc7ae27e2b2590472cbd55a409b4f3c31572",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c2e1c101465ced5c000e483a4e6f5ba1775401d2485f0a4a32515a08abe738bb",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "include it as an extra JSON block unless the text already mirrors it",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "ec2eb416b5811f84e9ec62976d9259d835cf22d611bd5d703c74a23e3d19da24",
+      "ref_id": "e25",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d8e588a73e0795e4ffe8b71b81f87912e6851fbac07ee8f2ee74a0d48d0d4a71",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "retries for 90 seconds",
+      "file_line": 42,
+      "locator": "ENTRY.md:section-line-37",
+      "quote_sha256": "e22ab625d7a9d0c18505d4c777e08e01737bfb4d8e80550c8cf691214f6600f8",
+      "ref_id": "e30",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "67a2c6aeb2257f1395f7458d28394bed40f053def1a95469ac4ed731ed9ec0ea",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "fails the MCP tool call but keeps the MCP server signed in",
+      "file_line": 44,
+      "locator": "ENTRY.md:section-line-39",
+      "quote_sha256": "1f03649018f350fbde71bf1903a9b713f3d8d03f50eb71533d2ad90713a1977a",
+      "ref_id": "e32",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "56781403c5e46744cea4cff2ff84db73ef4ba7e07d162aa9fbf5178edde9742f",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "Sessions larger than 512 MiB now open",
+      "file_line": 47,
+      "locator": "ENTRY.md:section-line-42",
+      "quote_sha256": "eefe5f6607551dd78e648de3710fd327440359e9c9a4444e932c1dbb059c6d1c",
+      "ref_id": "e35",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ea7c3a5514006a36b2bb4fcacc7d7469109e9fd3226eff55f0f37207f7c8f236",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "Shell commands run in `bash` when it is available and `SHELL` is unset",
+      "file_line": 48,
+      "locator": "ENTRY.md:section-line-43",
+      "quote_sha256": "2675a4b1cba8d40accdd0c80756d06d489b595fb3e32a6384ebfa77ad679d2c1",
+      "ref_id": "e36",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7330786548e3e2abbf419d440bf86318fc3170eb3cc47922821154c87cd02d14",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "no longer deletes the logs of another running session",
+      "file_line": 49,
+      "locator": "ENTRY.md:section-line-44",
+      "quote_sha256": "e816b905b622b1797843a66fbc3b905b332cdfc8082c4a5eed39484360974a0f",
+      "ref_id": "e37",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "82a365311ed92f9be1b89c5b4ac7a2f06bf9b0f177421c075e53147755b629fd",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "writes `$$` and `$&` literally",
+      "file_line": 50,
+      "locator": "ENTRY.md:section-line-45",
+      "quote_sha256": "70c74918dbdc260c58e532131e5729f8469a9b34b6316a88a8feabf303985af8",
+      "ref_id": "e38",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8ef3f8a9eeeb67fcad7e25ecb899d6342356525686265da496cac88a536426fd",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "record property-based testing results without asking for approval",
+      "file_line": 53,
+      "locator": "ENTRY.md:section-line-48",
+      "quote_sha256": "64e62c966db70f1e5d653cd163e37dbca1b4c9adc5118e23490b5c0cb5bb0f61",
+      "ref_id": "e41",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c0744c76510fb03114891e71c398c39a4b172815f4dc7027af1227d66b8fe153",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "land on the branch you have checked out",
+      "file_line": 54,
+      "locator": "ENTRY.md:section-line-49",
+      "quote_sha256": "e8e381b2a45086f72a48e03a32236f6a320afc353b654ae04557b6f8e3227fda",
+      "ref_id": "e42",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "91b92fd1b2d62b7625349d95d966dc3987ac91f700facd9e5bd68c9594ba8047",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "warn when an agent uses a tool V3 does not provide",
+      "file_line": 55,
+      "locator": "ENTRY.md:section-line-50",
+      "quote_sha256": "f15ba217f1df6b44bbe01f66484aac524a5864ccf16b967d63f6bd41c6e3e847",
+      "ref_id": "e43",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3432fa951989e30907e6435e693cdc2286ded8ecffc909fddd88040a5dfda7ad",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "stay on for users in your organization when a later profile check fails",
+      "file_line": 58,
+      "locator": "ENTRY.md:section-line-53",
+      "quote_sha256": "e7f19303aea395b0020e94ebf1877d77776c3a482f0e7505a9dff96ca5ee8cfa",
+      "ref_id": "e46",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a71c4434c3671bf5ba0b78fa915e9d62e61164cdd033f3a11b73a8b92626feb0",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "no longer print `[INFO]` startup lines on stderr",
+      "file_line": 71,
+      "locator": "ENTRY.md:section-line-66",
+      "quote_sha256": "7e454149ea1c38581ccc3b839c64a33526c9b38b4851bc91e470f031cfd1db73",
+      "ref_id": "e59",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c7c0e2b9ca6805bdc4374ba875c5ba2d46ea05b52f9ee9a99960e6ea175039ae",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "exits non-zero when an agent configuration is invalid or missing",
+      "file_line": 62,
+      "locator": "ENTRY.md:section-line-57",
+      "quote_sha256": "b7010bb87f1482b4258f110be7652a5324a438193ee3ed8109576d08fed879de",
+      "ref_id": "e50",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "416de39b53830e16758a98e2f6ef8a41225c7f3f70687af40ba04dac86e759ed",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "reports pages over its 10 MB limit as too large",
+      "file_line": 75,
+      "locator": "ENTRY.md:section-line-70",
+      "quote_sha256": "0e023bf69d268aebd17e8ca4bf98c0709970bae8dd3132c5b898d07bd4f310ed",
+      "ref_id": "e63",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "851b77c96284749095162de26bc596f1e7e862d041b25e313f24a750c7338c85",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "readable and writable only by your user",
+      "file_line": 32,
+      "locator": "ENTRY.md:section-line-27",
+      "quote_sha256": "dd5078ea9546fa64e366d9f342effeb8d94dbe538dec5703fccd426490862ad2",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "db82e01e37fb0734b159537fdf7e5bfbf94cf4b55bdc4fadbaaac87b3c8dacea",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "`git` commands prefixed with `GIT_DIR` or `GIT_WORK_TREE` ask for approval before they run",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "fafedcf2a73c3dea5f2e43e4519d2f9291c020d9fae727bdc4534b0ca4677b26",
+      "ref_id": "e23",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "6d02e2eb7683d7d94da0916571c6eb7c21825202c97228c2b23ad0e37960915f",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "blocks the tool call even when it gives no reason",
+      "file_line": 65,
+      "locator": "ENTRY.md:section-line-60",
+      "quote_sha256": "dd9e7c60911cea9c003ac3feb9f4ca4967d9220144f0cfedf7af6661b9067061",
+      "ref_id": "e53",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8f464b8f202b101181a88d948e1491de53e9b217e54c229717ed43bf5702e1e2",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    },
+    {
+      "excerpt": "in isolated AWS Regions",
+      "file_line": 64,
+      "locator": "ENTRY.md:section-line-59",
+      "quote_sha256": "f484d0ce22f74c03cb47f00b61b840ae678f954cead326bc4cf0a22a1395acda",
+      "ref_id": "e52",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1a24c4dbb5593b5edc543ff0bdf3b4d23323ad00d4ebd356b80d9f1c0e3e5b59",
+      "update_id": "kiro-changelog-cli-3-1",
+      "url": "https://kiro.dev/changelog/cli/3-1"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-11-05"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T05:47:18Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "5758480a5b044d2c0cac9288c4131272a537429e5458fdb145a57d68d69697ff",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "6ba539784801a91807e17fa6df343c4e1acf9234900b7380051d284b022a0eb9",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`PreCompact` hooks run before manual or automatic compaction and can refuse it; `PostCompact` hooks run afterward and receive the summary (CLI V3).",
+            "ja": "`PreCompact` フックは手動または自動の圧縮の前に実行され圧縮を拒否でき、`PostCompact` フックは圧縮後に要約を受け取ります（CLI V3）。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2",
+            "specific-changes-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`/usage`, an optional status line segment and workflow step rows now show session credits; the optional session recap is an extra model call that uses credits.",
+            "ja": "`/usage`、任意のステータス行セグメント、ワークフローのステップ行にセッションのクレジットが表示されます。任意のセッション要約は、クレジットを消費する追加のモデル呼び出しです。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "On macOS and Linux, `KIRO_DEFAULT_SETTINGS` supplies environment defaults as the lowest settings layer; `cli.json` overrides them.",
+            "ja": "macOS と Linux では、`KIRO_DEFAULT_SETTINGS` が環境の既定値を最下層の設定として提供し、`cli.json` がそれを上書きします。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-7"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Agent file-scheme resources are capped at 32 files and 100,000 characters; large files are cut or skipped.",
+            "ja": "エージェントの file スキームのリソースは 32 ファイル・100,000 文字が上限で、大きなファイルは切り詰められるかスキップされます。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-13",
+            "security-considerations-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`kiro-cli agent validate` exits non-zero for an invalid or missing agent configuration, and a `PreToolUse` Hook that exits 2 blocks the tool call even without a reason.",
+            "ja": "`kiro-cli agent validate` は、無効または存在しないエージェント設定で 0 以外で終了し、終了コード 2 の `PreToolUse` フックは理由がなくてもツール呼び出しをブロックします。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-4",
+            "compatibility-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "CI jobs that run `kiro-cli agent validate` can now fail on an invalid or missing agent configuration, and stderr parsers may lose `[INFO]` lines.",
+            "ja": "`kiro-cli agent validate` を実行する CI ジョブは、無効または存在しないエージェント設定で失敗する可能性があり、stderr を解析するものは `[INFO]` 行を受け取らなくなる可能性があります。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "security-considerations-1",
+            "security-considerations-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "On macOS and Linux, remote MCP credential files are owner-only, and in the V2 harness `git` commands prefixed with `GIT_DIR` or `GIT_WORK_TREE` ask for approval.",
+            "ja": "macOS と Linux ではリモート MCP の認証情報ファイルが所有者のみになり、V2 ハーネスでは `GIT_DIR` または `GIT_WORK_TREE` を前置した `git` コマンドが承認を求めます。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "aws-developer-impact-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Agent requests now reach the correct service hosts in isolated AWS Regions.",
+            "ja": "隔離された AWS リージョンで、エージェントのリクエストが正しいサービスのホストに届くようになりました。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5",
+          "how-to-use-6",
+          "how-to-use-7"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2",
+          "security-considerations-3"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10",
+          "specific-changes-11",
+          "specific-changes-12",
+          "specific-changes-13",
+          "specific-changes-14"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 27,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+            "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "The release introduction paragraph restates the items listed below and adds no separate change.",
+            "ja": "リリース冒頭の紹介文は、以下に列挙された項目を要約したもので、独立した変更を加えるものではありません。"
+          },
+          "unit_ids": [
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Display, rendering and terminal behavior fixes (startup tool cards, repeated reply lines, queued tray, `/context show` listing, stale hint, Mermaid labels, resize and scroll handling, session credit total in the footer, new-line placement, fullscreen tool output position). They need no configuration or migration step.",
+            "ja": "表示、描画、端末の挙動に関する修正です（起動時のツールカード、返信行の欠落や重複、キュー表示、`/context show` の一覧、古いヒント、Mermaid のラベル、リサイズとスクロールの処理、フッターのセッションクレジット合計、改行位置、フルスクリーンでのツール出力の位置）。設定変更や移行手順は必要ありません。"
+          },
+          "unit_ids": [
+            "u18",
+            "u26",
+            "u27",
+            "u32",
+            "u42",
+            "u47",
+            "u54",
+            "u55",
+            "u56",
+            "u58",
+            "u63"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Small correctness fixes for sessions, agents, workflows, tools and Windows behavior (global Skills at ACP start, agent swap, sub-agent turn limits and resources, dropped prompts, empty replies, required spec tasks, input waits, knowledge base listing, process stop, sub-agent knowledge base refresh, unsupported Region notice, crash recovery, web_fetch size notice, web_search messages). The entry states no condition or user action for them.",
+            "ja": "セッション、エージェント、ワークフロー、ツール、Windows の挙動に関する小さな正確性の修正です（ACP 開始時のグローバル Skills、エージェントの切り替え、サブエージェントのターン上限とリソース、破棄されるプロンプト、空の返信、必須スペックタスク、入力待ち、ナレッジベース一覧、プロセス停止、サブエージェントのナレッジベース更新、未対応リージョンの表示、クラッシュ後の復旧、web_fetch のサイズ通知、web_search のメッセージ）。エントリはこれらについて条件や利用者の操作を示していません。"
+          },
+          "unit_ids": [
+            "u24",
+            "u25",
+            "u29",
+            "u31",
+            "u37",
+            "u38",
+            "u43",
+            "u45",
+            "u46",
+            "u49",
+            "u52",
+            "u53",
+            "u59",
+            "u60",
+            "u62"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 31,
+      "not_analyzed": 0,
+      "units_total": 58,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 6645,
+        "first_line": 5,
+        "last_line": 77,
+        "lines": 63
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c2",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": true,
+      "section_range": {
+        "chars": 6645,
+        "first_line": 5,
+        "last_line": 78,
+        "nonblank_lines": 63
+      },
+      "split": true,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b50e8b79886c20ca6ebef35c9f79f4f320d6061839e590d9090a3e2af45d9f25",
+          "run_id": "dual-e29698f9a2a2-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "5f036d3f5e53d6fb9df2c499a82dfbcd909165ee9241c5d16eb3ace5bf07749e",
+          "run_id": "dual-e29698f9a2a2-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "be1e12bf60a21aa44b30e5d5d39701f322e565245a5e2b4831964615aff8a190",
+          "run_id": "dual-e29698f9a2a2-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.018,
+      "comparison_counts": {
+        "AGREEMENT": 11,
+        "A_ONLY": 1,
+        "B_ONLY": 5,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 7,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-e29698f9a2a2",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "5758480a5b044d2c0cac9288c4131272a537429e5458fdb145a57d68d69697ff",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 58,
+            "numerator": 27
+          },
+          "analyzed_cited": 27,
+          "disposition_coverage": {
+            "denominator": 58,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 58
+          },
+          "high_priority": {
+            "cited": 9,
+            "minor": [
+              "u18",
+              "u26",
+              "u31",
+              "u38",
+              "u42",
+              "u49",
+              "u54",
+              "u56"
+            ],
+            "not_analyzed": [],
+            "total": 17,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 31,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u18",
+            "u24",
+            "u25",
+            "u26",
+            "u27",
+            "u29",
+            "u31",
+            "u32",
+            "u37",
+            "u38",
+            "u42",
+            "u43",
+            "u45",
+            "u46",
+            "u47",
+            "u49",
+            "u52",
+            "u53",
+            "u54",
+            "u55",
+            "u56",
+            "u58",
+            "u59",
+            "u60",
+            "u62",
+            "u63"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1394,
+          "quotes": 27,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u18",
+              "u26",
+              "u31",
+              "u38",
+              "u42",
+              "u49",
+              "u54",
+              "u56"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 58,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`/settings`', '`chat.enableSessionRecap`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-4"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`file`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-7"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['0']",
+            "where": "specific-changes-13"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 2,
+            "P2": 12,
+            "P3": 7,
+            "P4": 0,
+            "entries_before_grouping": 28,
+            "total": 21
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "classified AGREEMENT but code/number tokens ['`/settings`', '`chat.enableSessionRecap`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-7",
+              "text": "classified AGREEMENT but code/number tokens ['`file`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-13",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (until) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-9",
+              "text": "cited source line has condition words (unless) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-10",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-11",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-12",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-2",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "8 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u18,u26,u31,u38,u42,u49,u54,u56"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-6",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "(Conditional, INFERENCE) If a CI job or script runs `kiro-cli agent validate`, expect it to fail now for an invalid or m"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "(Conditional, INFERENCE) If a `PreToolUse` hook exits 2 on purpose to stop a tool call, no reason text is needed for the"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "Agents whose file-scheme resources exceed 32 files or 100,000 characters may see some content cut or skipped, so a promp"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not say how a `PreCompact` hook signals a refusal, or what input a `PostCompact` hook receives beyond the"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The entry does not say whether the 32 file and 100,000 character caps replace an earlier limit, which files are cut or s"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "527dbbf6b0d715e4965f6b365cec672c8c74767925d2d09747ab1f450bdd98ca",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "compatibility[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[5]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "security_considerations[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "security_considerations[2]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (until) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (unless) but no applicability item cites the same unit",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[9]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[10]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[11]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[11]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[12]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "8 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u18,u26,u31,u38,u42,u49,u54,u56",
+        "where": "change_coverage"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "a9df2867688ff28536526790938892063290f569fc5fc419606e8e9634ac8e99",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-cli-md",
+      "url": "https://kiro.dev/changelog/cli/3-1.md"
+    },
+    {
+      "content_sha256": "a9df2867688ff28536526790938892063290f569fc5fc419606e8e9634ac8e99",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/3-1.md"
+    },
+    {
+      "content_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/cli/3-1.md",
+      "raw_sha256": "2f128ca92777d6057c7e4eff125829a7b989e883c677ed351654acf8133f9e6f",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/3-1.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/cli/3-1.md",
+  "summary": {
+    "en": "Kiro CLI 3.1.0 adds `PreCompact` Hooks, which run before manual or automatic compaction and can refuse it, and `PostCompact` Hooks, which receive the summary; both apply to CLI V3 sessions. `/usage` shows session credits, `KIRO_DEFAULT_SETTINGS` ships default settings on macOS and Linux, and an opt-in session recap costs credits for every recap. Agent resources of the `file` scheme are capped at 32 files and 100,000 characters, `kiro-cli agent validate` exits non-zero for an invalid or missing agent configuration, and a `PreToolUse` Hook that exits 2 blocks the tool call even without a reason. Agent requests now reach the correct hosts in isolated AWS Regions.",
+    "ja": "Kiro CLI 3.1.0 では、手動または自動の圧縮の前に実行されて圧縮を拒否できる `PreCompact` フックと、要約を受け取る `PostCompact` フックが追加されました。どちらも CLI V3 のセッションが対象です。`/usage` にセッションのクレジットが表示され、macOS と Linux では `KIRO_DEFAULT_SETTINGS` で既定設定を配布でき、任意のセッション要約は要約のたびにクレジットを消費します。エージェントの `file` スキームのリソースは 32 ファイル・100,000 文字が上限です。`kiro-cli agent validate` は、エージェント設定が無効または存在しない場合に 0 以外で終了し、終了コード 2 の `PreToolUse` フックは理由がなくてもツール呼び出しをブロックします。隔離された AWS リージョンでも、エージェントのリクエストが正しいホストに届くようになりました。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI 3.1.0: PreCompact and PostCompact hooks, session credits in `/usage`, and environment default settings",
+    "ja": "Kiro CLI 3.1.0: PreCompact と PostCompact フック、`/usage` のセッションクレジット表示、環境向け既定設定"
+  },
+  "update_id": "kiro-changelog-cli-3-1",
+  "updated_date": null,
+  "version": "3.1.0"
+}

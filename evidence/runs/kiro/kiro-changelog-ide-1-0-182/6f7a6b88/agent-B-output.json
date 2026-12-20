@@ -1,0 +1,446 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-182",
+ "input_sha256": "2d01ff133fe3ce2e91c02cecf98540eb602db01e6ddb4a4ad80eb3edd3a78b14",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.182: Global hooks, proxy settings for all backend connections and automatic retry of cut responses",
+  "ja": "Kiro IDE 1.0.182: グローバルフック、すべてのバックエンド接続でのプロキシ設定、途切れた応答の自動再試行"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.182 adds global hooks in the ~/.kiro/hooks/ folder that apply to every workspace, makes all backend connections honor HTTP_PROXY and HTTPS_PROXY, retries cut-short responses automatically, picks up runtime MCP tool changes and lets Stop hooks ask for confirmation. Check existing files in the global hooks folder.",
+  "ja": "Kiro IDE 1.0.182 では、すべてのワークスペースに適用される ~/.kiro/hooks/ フォルダーのグローバルフック、すべてのバックエンド接続での HTTP_PROXY と HTTPS_PROXY の尊重、途切れた応答の自動再試行、実行中の MCP のツールの変更の反映、Stop フックの確認機能が追加された。グローバルフックのフォルダーにある既存のファイルを確認すること。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Hook files placed in `~/.kiro/hooks/` now apply across all workspaces"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "The session list now has a search bar that filters by title or date"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "When an MCP server adds or removes tools at runtime, the IDE picks them up automatically without reconnecting"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Oversized tool responses (shell, MCP, web) are now saved to a file with a head/tail preview"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Editing files in `.kiro/agents/` now immediately updates the agent picker in running sessions"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "All backend connections (model streaming, MCP, feature config, usage limits) now honor `HTTP_PROXY` /  `HTTPS_PROXY` environment variables"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "If a response is cut short, the agent retries automatically instead of stopping mid-task"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Stop command hooks can now include a `confirm` block that prompts the user before running the hook's command"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Fixed an issue where spec clarifying questions could hang permanently, requiring a session restart"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Fixed the `always accept` permission not applying correctly to shell commands containing backslashes"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Fixed intermittent sign-outs that could occur when multiple IDE windows were open simultaneously"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Fixed a file-loading issue on Windows where a system-level directory was checked before the local package"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "User-level global hooks were added: hook files placed in the ~/.kiro/hooks/ folder apply across all workspaces.",
+     "ja": "ユーザーレベルのグローバルフックが追加された。~/.kiro/hooks/ フォルダーに置いたフックファイルは、すべてのワークスペースに適用される。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "All backend connections (model streaming, MCP, feature config, usage limits) now honor the HTTP_PROXY and HTTPS_PROXY environment variables. Before this version only some paths respected proxy settings.",
+     "ja": "すべてのバックエンド接続(モデルのストリーミング、MCP、機能設定、使用量の上限)が、環境変数 HTTP_PROXY と HTTPS_PROXY を尊重するようになった。このバージョンより前は、一部の経路だけがプロキシ設定を尊重していた。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When an MCP server adds or removes tools at runtime, the IDE picks up the change automatically without reconnecting.",
+     "ja": "MCP サーバーが実行中にツールを追加または削除すると、IDE は再接続なしで自動的に反映する。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The agent now retries automatically when a response is cut short by a transient backend interruption, instead of stopping mid-task.",
+     "ja": "バックエンドの一時的な中断で応答が途中で切れた場合、エージェントは作業の途中で止まらず自動的に再試行する。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Stop command hooks can include a confirm block that asks the user before the hook's command runs.",
+     "ja": "Stop コマンドフックに confirm ブロックを含めると、フックのコマンドを実行する前に利用者に確認を求められる。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Oversized tool responses (shell, MCP, web) are saved to a file with a head and tail preview in the conversation.",
+     "ja": "大きすぎるツールの応答(シェル、MCP、Web)はファイルに保存され、会話には先頭と末尾のプレビューが表示される。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Editing files in .kiro/agents/ updates the agent picker in running sessions immediately, and the session list has a search bar that filters by title or date.",
+     "ja": ".kiro/agents/ のファイルを編集すると、実行中のセッションのエージェントピッカーに即座に反映され、セッション一覧にタイトルまたは日付で絞り込む検索バーが追加された。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes touching trust and loading: the always accept permission now applies to shell commands containing backslashes, and on Windows a system-level directory is no longer checked before the local package.",
+     "ja": "信頼と読み込みに関する修正: バックスラッシュを含むシェルコマンドに「always accept」の権限が正しく適用されるようになり、Windows ではローカルのパッケージより先にシステムレベルのディレクトリが確認される問題が修正された。"
+    },
+    "evidence_refs": [
+     "e22",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Reliability fixes: spec clarifying questions that could hang permanently, and intermittent sign-outs when several IDE windows were open.",
+     "ja": "信頼性の修正: 永続的にハングし得た spec の確認質問と、複数の IDE ウィンドウを開いているときに断続的に起きたサインアウト。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS-specific setting. The proxy environment variables are described generally for backend connections, so no effect on AWS development can be derived.",
+     "ja": "このエントリは AWS のサービスや AWS 固有の設定に言及していない。プロキシの環境変数は、バックエンド接続全般について説明されているだけで、AWS 開発への影響は導けない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A developer behind a corporate proxy may find that model streaming, MCP and usage-limit calls now work through the proxy that earlier versions only partly used.",
+     "ja": "社内プロキシの内側にいる開発者は、これまで一部の経路でしかプロキシを使わなかったモデルのストリーミング、MCP、使用量の上限の呼び出しが、プロキシ経由で動作するようになる可能性がある。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Basis: e16. Premise: the proxy is set through the named environment variables. Reasoning: all listed backend paths now honor them. Scope: the connections the entry lists. Unverified: proxies that need authentication or custom certificates.",
+    "basis_i18n": {
+     "en": "Basis: e16. Premise: the proxy is set through the named environment variables. Reasoning: all listed backend paths now honor them. Scope: the connections the entry lists. Unverified: proxies that need authentication or custom certificates.",
+     "ja": "根拠: e16。前提: プロキシが名前の挙がった環境変数で設定されている。推論: 挙げられたバックエンドの経路すべてがそれらを尊重する。適用範囲: エントリが挙げた接続。未確認: 認証やカスタム証明書が必要なプロキシ。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To apply a hook across projects, place the hook file in the ~/.kiro/hooks/ folder.",
+     "ja": "プロジェクトをまたいでフックを適用するには、フックファイルを ~/.kiro/hooks/ フォルダーに置く。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To require approval before a Stop hook runs its command, add a confirm block to the hook.",
+     "ja": "Stop フックがコマンドを実行する前に承認を必須にするには、フックに confirm ブロックを追加する。"
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The proxy change applies to environments that set HTTP_PROXY and HTTPS_PROXY.",
+     "ja": "プロキシの変更は、HTTP_PROXY と HTTPS_PROXY を設定している環境に適用される。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The file-loading fix applies on Windows.",
+     "ja": "ファイル読み込みの修正は Windows に適用される。"
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The confirm block applies to Stop command hooks.",
+     "ja": "confirm ブロックは Stop コマンドフックに適用される。"
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say what the confirm block's configuration looks like beyond its name, or how global hooks combine with workspace hooks of the same event.",
+     "ja": "エントリは、confirm ブロックの設定が名前以外にどのような形か、グローバルフックが同じイベントのワークスペースのフックとどう組み合わさるかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Hook files in the global folder now run in every workspace. A user who already keeps files there should check that their commands are safe to run across all projects. The entry does not say how earlier versions treated that folder.",
+     "ja": "グローバルフォルダー内のフックファイルが、すべてのワークスペースで実行される。すでにそこにファイルを置いている利用者は、コマンドがすべてのプロジェクトで実行されても問題がないかを確認するとよい。以前のバージョンがそのフォルダーをどう扱っていたかは、エントリに書かれていない。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: e10. Premise: the user already has files in the global hooks folder. Reasoning: a hook that now applies to every workspace has wider reach. Scope: the global hooks folder. Unverified: earlier handling of the folder.",
+    "basis_i18n": {
+     "en": "Basis: e10. Premise: the user already has files in the global hooks folder. Reasoning: a hook that now applies to every workspace has wider reach. Scope: the global hooks folder. Unverified: earlier handling of the folder.",
+     "ja": "根拠: e10。前提: 利用者がすでにグローバルフックのフォルダーにファイルを置いている。推論: すべてのワークスペースに適用されるフックは、影響範囲が広がる。適用範囲: グローバルフックのフォルダー。未確認: 以前のフォルダーの扱い。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The always accept permission now applies to shell commands that contain backslashes, such as regex escapes in grep; before the fix it did not apply correctly to them.",
+     "ja": "「always accept」の権限が、grep の正規表現のエスケープなど、バックスラッシュを含むシェルコマンドに正しく適用されるようになった。修正前は正しく適用されていなかった。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On Windows, a file-loading issue where a system-level directory was checked before the local package was fixed. The entry does not describe a security impact.",
+     "ja": "Windows で、ローカルのパッケージより先にシステムレベルのディレクトリが確認されるファイル読み込みの問題が修正された。エントリはセキュリティへの影響を説明していない。"
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A confirm block lets a Stop command hook ask the user before it runs the command, which suits workflows that need explicit user approval.",
+     "ja": "confirm ブロックにより、Stop コマンドフックはコマンドを実行する前に利用者に確認でき、明示的な承認が必要なワークフローに向く。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether the Windows file-loading fix closes a security risk, or how the proxy settings behave when a proxy needs authentication.",
+     "ja": "エントリは、Windows のファイル読み込みの修正がセキュリティ上のリスクを解消するのかも、認証が必要なプロキシでプロキシ設定がどう動作するかも述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates the improvements analyzed individually below.",
+    "ja": "以下で個別に分析している改善を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u19",
+    "u21",
+    "u23",
+    "u25",
+    "u26",
+    "u27",
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Display and input fixes (task progress card, readable tool errors, arrow keys in multi-line input, markdown in spec questions, session title after checkpoint revert, governance settings display in Agent Focus Mode, LaTeX rendering, clickable file paths); each repairs an expected behavior without a documented compatibility or security effect.",
+    "ja": "表示と入力の修正(タスク進捗カード、読みやすいツールエラー、複数行入力での矢印キー、spec の質問での Markdown、チェックポイント復元後のセッションタイトル、Agent Focus Mode でのガバナンス設定の表示、LaTeX の描画、クリックできるファイルパス)。いずれも本来の動作を直すもので、互換性やセキュリティへの影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Global hooks in the ~/.kiro/hooks/ folder now apply to all workspaces; check that existing files there are safe to run everywhere.",
+    "ja": "~/.kiro/hooks/ フォルダーのグローバルフックがすべてのワークスペースに適用されるようになった。そこにある既存のファイルが、どこで実行されても問題ないか確認すること。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "All backend connections now honor HTTP_PROXY and HTTPS_PROXY; before only some paths did.",
+    "ja": "すべてのバックエンド接続が HTTP_PROXY と HTTPS_PROXY を尊重するようになった。以前は一部の経路だけだった。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The agent retries interrupted responses and MCP tool changes at runtime are picked up automatically.",
+    "ja": "エージェントは中断された応答を自動で再試行し、実行中の MCP のツールの変更は自動で反映される。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Stop command hooks can include a confirm block; the always accept permission now covers commands with backslashes.",
+    "ja": "Stop コマンドフックに confirm ブロックを含められるようになり、「always accept」の権限がバックスラッシュを含むコマンドにも適用されるようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

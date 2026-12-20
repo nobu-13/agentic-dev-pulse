@@ -1,0 +1,522 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-4",
+ "input_sha256": "e4a8d06055b2b8ba288e86d7dc9b4b3c01f1092c4609726d70856d4bb79b8fbf",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 3.4.0: V3 セッションでフックがツール入力を書き換え、許可プロンプトに応答",
+  "en": "Kiro CLI 3.4.0: Hooks rewrite tool inputs and answer permission prompts in V3 sessions"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.4.0 は、V3 のフックで `updatedInput` によるツール入力の書き換えと、`allow` または `deny` による許可プロンプトへの応答を追加します。プロンプトがモデルのコンテキストウィンドウに収まらない新しい `--no-interactive` セッションは、終了コード 1 で終了するようになります。`/memories` の 4 つの選択肢、Frankfurt のクラウドセッションとヘッドレスの `--cloud --resume`、検索ツールの保護も加わります。",
+  "en": "Kiro CLI 3.4.0 adds V3 hooks that rewrite a tool call's inputs with `updatedInput` and answer permission prompts with `allow` or `deny`. A new `--no-interactive` session now exits with code 1 when the prompt does not fit the model's context window. It also adds four `/memories` choices, Frankfurt cloud sessions with headless `--cloud --resume`, and search tool guards."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "hooks that rewrite a tool call's inputs"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "a hook's permission answer applies to that one tool call only"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "can create and attach to cloud sessions"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "in place of the earlier `read & write`, `read only`, and `off` levels"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "exits with code 1 when you have none"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "a cloud session uses its cloud configuration instead"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "inside the cloud sandbox"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "now says why it will not run"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "a third press within two seconds keeps the agent running and exits"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "no longer shows a deprecation notice when invoked"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "fails with exit code 1 when the prompt does not fit the model's context window"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "no longer replaces a `cli.json` that another tool created"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "no longer end early when you merge their errors into stdout with `2>&1`"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "recovers when a request exceeds the model's context window"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "stops after 30 seconds and returns partial results"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "keep them and can sign in"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Search tools honor nested `.gitignore` rules"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "refuse to scan your home folder, any folder that contains it, or `/`"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "`/goal` works without turning on Workflows"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "lists your cloud sessions in their own group"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "now says so in the terminal UI"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "attaches the `./` and `../` files a prompt names"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "an unknown `--resume-id` stops with an error"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "honor nested OAuth scopes in `oauth.oauthScopes` or `oauth.scopes`"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "honor the `timeoutMs` connection timeout"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "can use POSIX semaphores"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "shows the memory default a `KIRO_DEFAULT_SETTINGS` file sets"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "are dropped when a folder is swapped for a symlink during the search"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "no longer retries without approval as a path in your home folder"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`PreToolUse` フックが `allow`、`ask`、`deny` の判断に加えて `updatedInput` を返し、ツールの実行前にツール呼び出しの入力を置き換えられるようになりました。新しい `PermissionRequest` フックは、ツール呼び出しが許可を求めるときに実行され、`allow` または `deny` で答えられます。いずれかのフックの `deny` は `allow` より優先され、フックの許可の答えはその 1 回のツール呼び出しにのみ適用されます。",
+     "en": "In V3 sessions, a `PreToolUse` hook can return `updatedInput` to replace a tool call's inputs before the tool runs, in addition to its `allow`, `ask` or `deny` decision. A new `PermissionRequest` hook runs when a tool call would ask for permission and can answer `allow` or `deny`. A `deny` from any hook wins over an `allow`, and a hook's permission answer applies to that one tool call only."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションに関する変更です。Europe (Frankfurt) の Kiro プロファイルでクラウドセッションを作成して接続できます。`--cloud --resume` は `--no-interactive` 実行でも最新のクラウドセッションを再開し、なければ終了コード 1 で終了します。`--list-sessions` は、現在のディレクトリのセッションの後に、クラウドセッションを専用のグループで一覧表示します。リポジトリのないクラウドセッションは、プロンプトが指定した `./` と `../` のファイルを現在のディレクトリから読み取って添付します。",
+     "en": "Cloud sessions: Kiro profiles in Europe (Frankfurt) can create and attach to cloud sessions. `--cloud --resume` continues the newest cloud session in `--no-interactive` runs and exits with code 1 when there is none. `--list-sessions` lists cloud sessions in their own group after the sessions of the current directory. A cloud session with no repository attaches the `./` and `../` files a prompt names, read from the current directory."
+    },
+    "evidence_refs": [
+     "e12",
+     "e14",
+     "e35",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "CLI でのクラウドセッションの動作です。`--no-interactive --cloud` 実行は、クラウドセッションがクラウド側の構成を使うため、ローカルの `mcp.json` で有効なサーバーのうち使われない数を知らせます。クラウドの `/knowledge add` と `/knowledge update` は、インデックス対象のパスがクラウドサンドボックス内であることを示します。`/permissions` や `/chat save` などクラウドセッションで実行できない機能は、`/` メニュー、Tab 補完、`/help` から除外され、それでも入力するとなぜ実行されないかが表示されます。`Ctrl+C` を 2 回押すとエージェントを動かし続けるか確認され、2 秒以内に 3 回目を押すとエージェントを動かしたまま終了します。",
+     "en": "Cloud session behavior in the CLI: a `--no-interactive --cloud` run reports how many enabled servers in the local `mcp.json` are not used, because a cloud session uses its cloud configuration. Cloud `/knowledge add` and `/knowledge update` say the indexed path is inside the cloud sandbox. Features a cloud session cannot run, such as `/permissions` or `/chat save`, are left out of the `/` menu, Tab completion and `/help`, and typing one anyway now says why it will not run. Pressing `Ctrl+C` twice asks whether the agent keeps working, and a third press within two seconds keeps the agent running and exits."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16",
+     "e17",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションの `/memories` 設定は、自動で使用して作成する、尋ねられたときに使用して作成する、使用のみで作成しない、オフの 4 つの選択肢になりました。従来の `read & write`、`read only`、`off` の各レベルと、別個の自動更新チェックボックスに置き換わります。`/memories` 設定は、組み込みの既定値ではなく、`KIRO_DEFAULT_SETTINGS` ファイルが設定したメモリの既定値を表示します。",
+     "en": "In a V3 session, `/memories` config now offers four choices: Use and create automatically, Use and create when asked, Use but don’t create, and Off. They replace the earlier `read & write`, `read only` and `off` levels and the separate automatic updates checkbox. `/memories` config now shows the memory default that a `KIRO_DEFAULT_SETTINGS` file sets instead of the built-in one."
+    },
+    "evidence_refs": [
+     "e13",
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ヘッドレスとコンテキストウィンドウの扱いです。新しい `--no-interactive` セッションは、プロンプトがモデルのコンテキストウィンドウに収まらないとき、要約や切り詰めたコピーで回答せず、終了コード 1 で失敗します。リクエストがモデルのコンテキストウィンドウを超えても、エージェントはターンを失敗させずに回復します。V3 のヘッドレス実行は、エラーを `2>&1` で標準出力に統合しても途中で終了しなくなりました。",
+     "en": "Headless and context window handling: a new `--no-interactive` session fails with exit code 1 when the prompt does not fit the model's context window, instead of answering from a summarized or truncated copy. The agent recovers when a request exceeds the model's context window instead of failing the turn. V3 headless runs no longer end early when their errors are merged into stdout with `2>&1`."
+    },
+    "evidence_refs": [
+     "e21",
+     "e26",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "検索ツールの変更です。`file_search` は 30 秒で停止し、大きなツリーで固まる代わりに部分的な結果を返します。検索ツールはネストされた `.gitignore` のルールに従い、ホームフォルダ、それを含むフォルダ、`/` のスキャンを拒否します。検索中にフォルダがシンボリックリンクに差し替えられると `@` のファイル候補は破棄され、失敗したファイル読み取りがホームフォルダ内のパスとして承認なしに再試行されることはなくなりました。",
+     "en": "Search tool changes: `file_search` stops after 30 seconds and returns partial results instead of hanging on large trees. Search tools honor nested `.gitignore` rules, and they refuse to scan your home folder, any folder that contains it, or `/`. `@` file suggestions are dropped when a folder is swapped for a symlink during the search, and a failed file read no longer retries without approval as a path in your home folder."
+    },
+    "evidence_refs": [
+     "e28",
+     "e30",
+     "e31",
+     "e45",
+     "e46"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP の修正です。エージェント構成の `oauth` 設定を持つサーバーはその設定を保持し、サインインできます。V3 のサーバーは、トップレベルの `oauthScopes` が構成されていない場合に `oauth.oauthScopes` または `oauth.scopes` のネストされた OAuth スコープを尊重し、`timeoutMs` の接続タイムアウトも尊重します。macOS のサンドボックス内のコマンドと MCP サーバーは POSIX セマフォを使えます。",
+     "en": "MCP fixes: servers with `oauth` settings in an agent configuration keep them and can sign in. V3 servers honor nested OAuth scopes in `oauth.oauthScopes` or `oauth.scopes` when top-level `oauthScopes` is not configured, and honor the `timeoutMs` connection timeout. Sandboxed commands and MCP servers on macOS can use POSIX semaphores."
+    },
+    "evidence_refs": [
+     "e29",
+     "e39",
+     "e40",
+     "e41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "その他の変更です。`/effort` は呼び出し時に非推奨の通知を表示しなくなり、起動時に Kiro CLI の起動中に別のツールが作成した `cli.json` を置き換えなくなり、`/goal` は Workflows を有効にしなくても動作し、再開するセッションがない `--resume` はターミナル UI でもそれを伝え、V3 セッションで未知の `--resume-id` を指定すると、その id の空のローカルセッションを開かずにエラーで停止します。",
+     "en": "Other changes: `/effort` no longer shows a deprecation notice when invoked, startup no longer replaces a `cli.json` that another tool created while Kiro CLI was starting, `/goal` works without turning on Workflows, `--resume` with no session to resume now says so in the terminal UI, and in a V3 session an unknown `--resume-id` stops with an error instead of opening an empty local session under that id."
+    },
+    "evidence_refs": [
+     "e19",
+     "e22",
+     "e34",
+     "e36",
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS のサービス名を挙げていません。Europe (Frankfurt) の Kiro プロファイルのクラウドセッションに触れていますが、背後のクラウド事業者や AWS サービスは述べていないため、AWS への影響は示されていません。",
+     "en": "The entry names no AWS service. It mentions cloud sessions for Kiro profiles in Europe (Frankfurt), but it does not say which cloud provider or AWS service is behind them, so no AWS impact is stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "フックにより、スクリプトが V3 セッションのすべてのツール呼び出しにチームのルールを適用し、例えば入力の書き換えや許可プロンプトへの応答を、呼び出しごとに人を待たずに行えます。この目的はエントリの概要に述べられています。",
+     "en": "Hooks can let a script apply a team's rules to every tool call in V3 sessions, for example rewriting inputs or answering permission prompts, without waiting on a person for each call. The entry states this purpose in its summary."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "basis": "Follows from the release summary line and the hook description; premise: the team keeps its rules in a script; unverified: how rules are written, how hooks are configured, and what happens when several hooks answer differently beyond the deny precedence.",
+    "basis_i18n": {
+     "ja": "リリース概要の行とフックの説明からの推論です。前提はチームがルールをスクリプトに持つことで、ルールの書き方、フックの設定方法、複数のフックの答えが deny の優先以外で食い違う場合の挙動は未確認です。",
+     "en": "Follows from the release summary line and the hook description; premise: the team keeps its rules in a script; unverified: how rules are written, how hooks are configured, and what happens when several hooks answer differently beyond the deny precedence."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`PreToolUse` フックは `updatedInput` を返してツール呼び出しの入力を実行前に書き換え、`PermissionRequest` フックはツール呼び出しが許可を求めるときに `allow` または `deny` で答えます。エントリはフックの設定手順を示していないため、その方法はここでは確認できていません（方法未確認）。",
+     "en": "A `PreToolUse` hook returns `updatedInput` to rewrite a tool call's inputs before it runs, and a `PermissionRequest` hook answers `allow` or `deny` when a tool call would ask for permission. The entry does not give the hook configuration steps, so the method is not confirmed here (method unconfirmed)."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`--no-interactive` で実行するスクリプトは、プロンプトがモデルのコンテキストウィンドウに収まらない場合と、再開するクラウドセッションがない `--cloud --resume` の 2 つのケースで終了コード 1 を扱うべきです。呼び出し側のスクリプトで終了コードを確認することは、条件付きの推奨です。",
+     "en": "Scripts that run `--no-interactive` should handle exit code 1 in two cases: a prompt that does not fit the model's context window, and `--cloud --resume` with no cloud session to resume. Checking the exit code in the calling script is a conditional recommendation."
+    },
+    "evidence_refs": [
+     "e14",
+     "e21"
+    ],
+    "basis": "Follows from the two lines that name exit code 1; premise: the script cannot otherwise tell these failures from success; unverified: how existing scripts currently react.",
+    "basis_i18n": {
+     "ja": "終了コード 1 を挙げる 2 行からの推論です。前提は、スクリプトがこれらの失敗を他の方法では判別できないことで、既存のスクリプトが現在どう反応するかは未確認です。",
+     "en": "Follows from the two lines that name exit code 1; premise: the script cannot otherwise tell these failures from success; unverified: how existing scripts currently react."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フックの変更は V3 セッションに適用されます。クラウド関連の項目はクラウドセッションが対象で、`--cloud --resume` は `--no-interactive` 実行で適用されます。コンテキストウィンドウの失敗は、プロンプトが収まらない新しい `--no-interactive` セッションに適用されます。",
+     "en": "The hook changes apply in V3 sessions. The cloud items apply to cloud sessions, and `--cloud --resume` applies in `--no-interactive` runs. The context window failure applies to a new `--no-interactive` session whose prompt does not fit."
+    },
+    "evidence_refs": [
+     "e8",
+     "e14",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フックの許可の答えはその 1 回のツール呼び出しにのみ適用され、いずれかのフックの `deny` は `allow` より優先されます。`/permissions` や `/chat save` などクラウドセッションで実行できない機能はそこでは提示されず、ローカルの `mcp.json` のサーバーはクラウドセッションでは使われません。",
+     "en": "A hook's permission answer applies to that one tool call only, and a `deny` from any hook wins over an `allow`. Features a cloud session cannot run, such as `/permissions` or `/chat save`, are not offered there, and local `mcp.json` servers are not used in a cloud session."
+    },
+    "evidence_refs": [
+     "e10",
+     "e15",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/memories` 設定の `read & write`、`read only`、`off` の各レベルと別個の自動更新チェックボックスは、4 つの選択肢に置き換わります。プロンプトがコンテキストウィンドウに収まらない新しい `--no-interactive` セッションは、以前は要約や切り詰めたコピーで回答していましたが、終了コード 1 で失敗するようになります。",
+     "en": "The `/memories` config levels `read & write`, `read only` and `off` and the separate automatic updates checkbox are replaced by four choices. A new `--no-interactive` session now fails with exit code 1 when the prompt does not fit the context window, where it previously answered from a summarized or truncated copy."
+    },
+    "evidence_refs": [
+     "e13",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`PermissionRequest` フックのスクリプトは、本来は人の承認を待つツール呼び出しを許可できるため、スクリプトのロジックが承認経路の一部になります。そのようなスクリプトをポリシーコードのようにレビューすることは、条件付きの推奨です。エントリは、いずれかのフックの `deny` が優先され、答えは 1 回のツール呼び出しにのみ及ぶと述べています。",
+     "en": "A `PermissionRequest` hook script can grant a tool call that would otherwise wait for a person, so the script's logic becomes part of the approval path. Reviewing such scripts like policy code is a conditional recommendation. The entry says a `deny` from any hook wins and an answer covers one tool call only."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Follows from the line that a hook can answer a permission prompt with allow; premise: the script is trusted to decide; unverified: how hook scripts are protected from change and whether deny from a policy can be bypassed.",
+    "basis_i18n": {
+     "ja": "フックが許可プロンプトに allow で答えられるという行からの推論です。前提はスクリプトが判断を任されていることで、フックスクリプトの改ざん防止や、ポリシーの deny を回避できるかは未確認です。",
+     "en": "Follows from the line that a hook can answer a permission prompt with allow; premise: the script is trusted to decide; unverified: how hook scripts are protected from change and whether deny from a policy can be bypassed."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "検索ツールは、ホームフォルダ、それを含むフォルダ、`/` のスキャンを拒否するようになり、失敗したファイル読み取りがホームフォルダ内のパスとして承認なしに再試行されることもなくなりました。",
+     "en": "Search tools now refuse to scan your home folder, any folder that contains it, or `/`, and a failed file read no longer retries without approval as a path in your home folder."
+    },
+    "evidence_refs": [
+     "e31",
+     "e46"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、フックの設定方法、新しい `PermissionRequest` フックの入出力形式の詳細、`deny` が優先される以外に複数のフックがどう組み合わされるかを説明していません。",
+     "en": "The entry does not describe how to configure a hook, the exact input and output format of the new `PermissionRequest` hook, or how several hooks are combined beyond `deny` winning."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`PreToolUse` フックは `updatedInput` でツールの入力を書き換えられ、新しい `PermissionRequest` フックは `allow` か `deny` で答えられます。いずれかのフックの `deny` が優先され、答えは 1 回の呼び出しにのみ及びます。",
+    "en": "`PreToolUse` hooks can rewrite tool inputs with `updatedInput`, and a new `PermissionRequest` hook can answer `allow` or `deny`; a `deny` from any hook wins and an answer covers one call only."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "新しい `--no-interactive` セッションは、プロンプトがモデルのコンテキストウィンドウに収まらないとき、切り詰めたコピーで回答せず、終了コード 1 で失敗します。",
+    "en": "A new `--no-interactive` session now fails with exit code 1 when the prompt does not fit the model's context window instead of answering from a truncated copy."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "クラウドセッションは、Frankfurt のプロファイル対応、なければ終了コード 1 になるヘッドレスの `--cloud --resume`、実行できないコマンドのより明確な扱いが加わりました。",
+    "en": "Cloud sessions gain Frankfurt profile support, headless `--cloud --resume` with exit code 1 when none exists, and clearer behavior for unavailable commands."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/memories` 設定は、従来のレベルと別個の自動更新チェックボックスに代わる 4 つの選択肢になりました。",
+    "en": "`/memories` config now has four choices that replace the earlier levels and the separate automatic updates checkbox."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "検索ツールは 30 秒で停止して部分的な結果を返し、ホームフォルダ、それを含むフォルダ、`/` のスキャンを拒否します。",
+    "en": "Search tools stop after 30 seconds with partial results and refuse to scan your home folder, containing folders, or `/`."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "`PermissionRequest` フックのスクリプトは承認経路の一部になるため、ポリシーコードのようにレビューすることは条件付きの推奨です。",
+    "en": "A `PermissionRequest` hook script becomes part of the approval path, so reviewing it like policy code is a conditional recommendation."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, canonical address) carry no behavior change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u21",
+    "u23",
+    "u25",
+    "u30",
+    "u31",
+    "u41",
+    "u42"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ヘルプの候補表示、画面に残るメッセージ、コンテキスト表示の更新、tangent と rewind の再描画、モニターとスクロール表示は、見た目に関する軽微な修正です。",
+    "en": "A help suggestion, a stale on-screen message, a context indicator refresh, tangent and rewind repainting, monitor and scroll indicators are cosmetic display fixes."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

@@ -1,0 +1,426 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-introducing-kiro-reviewer-preview-cli",
+ "input_sha256": "2726a5f525ea3a9cb11174e2ae259dff1d3a182f429fd214e7dc92a2ba9591ba",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI: Kiro reviewer (Preview) reviews your branch before a pull request, with stated limits and plan availability",
+  "ja": "Kiro CLI: Kiro reviewer（プレビュー）がプルリクエスト前にブランチをレビュー、制限と対象プランを明記"
+ },
+ "summary": {
+  "ja": "Kiro reviewer（プレビュー）が Kiro CLI で利用できる。`/settings features` で有効にして再起動し、git リポジトリで `/review` を実行すると、送信する内容（追跡されていないファイルは送信されず、シークレットの値は伏せられる）を表示し、ブランチをレビューし、選んだ指摘を修正のために Kiro に送る。プレビュー中の制限は、50ファイル、8,000行の変更、200 KB の差分、1 MB のコンテキスト、1日（UTC）10件の新規レビュー、1レビューあたり20回の反復である。有料プランのみが対象で、ローカルセッションの既定のエージェントでのみ動作し、プレビュー中は管理者が組織向けにオフにできない。",
+  "en": "Kiro reviewer (Preview) is available in Kiro CLI. Turn it on under `/settings features`, restart, and run `/review` in a git repository: it shows what it will send (untracked files are not sent, secret values are redacted), reviews your branch, and sends the findings you select back to Kiro to fix. Preview limits are 50 files, 8,000 changed lines, 200 KB of diff, 1 MB of context, 10 new reviews per day (UTC) and 20 iterations per review. It is for paid plans only, works only with the default agent in local sessions, and administrators cannot turn it off for an organization during the preview."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/settings features` で有効にして再起動し、git リポジトリで `/review` を実行すると、Kiro reviewer（プレビュー）が Kiro CLI でブランチをレビューする。",
+    "en": "Kiro reviewer (Preview) reviews your branch in Kiro CLI after you turn it on under `/settings features`, restart and run `/review` in a git repository."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/review` は **S** を押す前に送信内容を表示し、追跡されていないファイルは送信されず、シークレットの値は伏せられる。",
+    "en": "`/review` shows what will be sent before you press **S**; untracked files are not sent and secret values are redacted."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "プレビュー中の制限は、1回のレビューあたり50ファイル、8,000行の変更、200 KB の差分、1 MB のコンテキスト、1日（UTC）10件の新規レビュー、1レビューあたり20回の反復である。",
+    "en": "Preview limits: 50 files, 8,000 changed lines, 200 KB of diff, 1 MB of context per review, 10 new reviews per day (UTC) and 20 iterations per review."
+   },
+   "claim_ids": [
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro reviewer は有料プランのみが対象で、ローカルセッションの既定のエージェントで動作し、クラウドセッション、プランモード、カスタムエージェントでは動作しない。",
+    "en": "Kiro reviewer is for paid plans only and works with the default agent in local sessions, not in cloud sessions, plan mode or custom agents."
+   },
+   "claim_ids": [
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "プレビュー中は、管理者が組織向けに Kiro reviewer をオフにすることはできない。",
+    "en": "During the preview, administrators cannot turn Kiro reviewer off for their organization."
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "伏せ字がすべてのシークレットを捕捉するとは限らないため、先に送信画面のファイル一覧を確認するとよい。",
+    "en": "Check the file list on the send screen first, because redaction may not catch every secret."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "choose which findings Kiro should fix"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "`/review new [base branch]` starts a new one"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Untracked files aren't sent, and secret values are redacted"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "**S** sends the selected findings to Kiro to fix"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "While in preview"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "up to 50 files, 8,000 changed lines, 200 KB of diff, and 1 MB of context"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "up to 10 new reviews per day (UTC)"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "up to 20 iterations"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "skips lockfiles, generated or minified code"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "changes to these files apply after they merge"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Kiro reviews only when you run `/review`"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "The Action skips pull requests from forks"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "may have bugs or change"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Free tier users can't use it"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Reviews use Kiro credits as usual"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Some users may not have access"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "reviews use Claude Sonnet 5.5 only"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "isn't available in the China region"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "administrators can't turn Kiro reviewer off for their organization"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "not in cloud sessions, plan mode, or custom agents"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer（プレビュー）が Kiro CLI で利用できるようになった。プルリクエストを開く前に、ブランチの変更のレビューを Kiro に依頼し、Kiro に修正させる指摘を選ぶ。",
+     "en": "Kiro reviewer (Preview) is now available in Kiro CLI. You ask Kiro to review the changes on your branch before you open a pull request, then choose which findings Kiro should fix."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "開始するには、`/settings features` で **Kiro reviewer (Preview)** を有効にして Kiro CLI を再起動する。git リポジトリで `/review` を実行すると変更をレビューし、もう一度実行すると直前のレビューが開き、`/review new [base branch]` で新しいレビューを始める。",
+     "en": "To start, turn on **Kiro reviewer (Preview)** under `/settings features` and restart Kiro CLI. In a git repository, `/review` reviews your changes, running `/review` again reopens your last review, and `/review new [base branch]` starts a new one."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/review` は、まず Kiro が送信する内容を表示する。リポジトリ、ベースブランチと比較したブランチ、含まれるファイルである。追跡されていないファイルは送信されず、シークレットの値は伏せられる。**S** を押すとレビューに送信し、**B** を押すと別のベースと比較する。",
+     "en": "`/review` first shows what Kiro will send: the repository, your branch compared with its base branch, and the files included. Untracked files are not sent and secret values are redacted. Press **S** to send it for review, or **B** to compare against another base."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "各指摘には重大度と対象の行が表示される。**a** は修正対象として選択し、**m** は Kiro へのメモ付きで選択し、**x** は任意の理由を付けて却下する。**A** はすべての未対応の指摘、**B** はブロックする指摘を選択し、**S** は選択した指摘を修正のために Kiro に送り、**R** は次の変更後の再レビューをプレビューする。",
+     "en": "Each finding shows its severity and the lines it applies to. **a** selects a finding for fixing, **m** selects it with a note for Kiro, and **x** dismisses it with an optional reason. **A** selects every open finding, **B** selects the blocking ones, **S** sends the selected findings to Kiro to fix, and **R** previews a re-review after your next changes."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リポジトリのルートに、自分の言葉で書いた指針を記す `REVIEW.md` と、特定のチェックを定める `REVIEW_RULES.yaml` を追加できる。Kiro は、ブランチがベースから分かれた時点のこれらのファイルを読むため、これらのファイルの変更はマージ後に適用される。",
+     "en": "You can put a `REVIEW.md` file with free-text guidance and a `REVIEW_RULES.yaml` file with specific checks at the repository root. Kiro reads both as they were where your branch diverged from its base, so edits to them take effect only after they are merged."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro がレビューするのは `/review` を実行したときだけで、Kiro reviewer を無効にするには `/settings features` で **Kiro reviewer (Preview)** をオフにする。Kiro reviewer は kiro-reviewer-action という GitHub Action にも対応しており、この Action はフォークからのプルリクエストをスキップし、既定ではドラフトのプルリクエストをレビューしない。",
+     "en": "Kiro reviews only when you run `/review`, and to turn Kiro reviewer off you turn off **Kiro reviewer (Preview)** under `/settings features`. Kiro reviewer also supports a GitHub Action named kiro-reviewer-action, which skips pull requests from forks and does not review draft pull requests by default."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "変更履歴は AWS のサービスに触れていない。Kiro クレジット、Claude モデル、GitHub Action に言及するのみであり、AWS への影響は主張しない。",
+     "en": "The entry names no AWS service. It mentions Kiro credits, a Claude model and a GitHub Action, so no AWS impact is claimed."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "開発者は、プルリクエストを開く前にブランチのレビューを受けて Kiro に修正させる指摘を選べ、チームは `REVIEW.md` と `REVIEW_RULES.yaml` を追加してレビューの方向づけができる。",
+     "en": "A developer can get a review of a branch before opening a pull request and pick which findings Kiro fixes, and a team can add `REVIEW.md` and `REVIEW_RULES.yaml` to steer reviews."
+    },
+    "evidence_refs": [
+     "e7",
+     "e21"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブランチをレビューするには、`/settings features` で **Kiro reviewer (Preview)** を有効にして Kiro CLI を再起動し、git リポジトリで `/review` を実行し、Kiro が送信する内容を確認して **S** で送信し、修正する指摘を選び、もう一度 **S** で選択した指摘を Kiro に送る。変更が制限を超える場合は、小さなブランチに分割する。",
+     "en": "To review your branch: turn on **Kiro reviewer (Preview)** under `/settings features`, restart Kiro CLI, run `/review` in a git repository, check what Kiro will send, press **S** to send, select findings to fix, and press **S** again to send the selected findings to Kiro. If a change exceeds the limits, split it into smaller branches."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11",
+     "e13",
+     "e16"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer は有料の Kiro プランのみが対象で、無料プランのユーザーは使えず、まだアクセスできないユーザーもいる。ローカルセッションの既定のエージェントで動作し、クラウドセッション、プランモード、カスタムエージェントでは動作しない。プレビュー中は中国リージョンでは利用できず、レビューには Claude Sonnet 5.5 のみが使われる。",
+     "en": "Kiro reviewer is for paid Kiro plans only, so free tier users cannot use it, and some users may not have access yet. It works with the default agent in local sessions, not in cloud sessions, plan mode or custom agents. During the preview it is not available in the China region and uses Claude Sonnet 5.5 only."
+    },
+    "evidence_refs": [
+     "e26",
+     "e28",
+     "e32",
+     "e30",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プレビュー中の制限。1回のレビューの対象は、最大50ファイル、8,000行の変更、200 KB の差分、1 MB のコンテキスト（変更を理解するために Kiro が読むほかのファイル）で、これより大きな変更は Kiro がレビューしないため、小さなブランチに分割する。各ユーザーは1日（UTC）あたり最大10件の新しいレビューを開始でき、コードを変更しながら1回のレビューで最大20回の反復を実行でき、これらの再レビューは1日の上限に数えられない。Kiro はロックファイル、生成コードまたは minify されたコード、スナップショット、テストフィクスチャ、ベンダーコードもスキップする。",
+     "en": "Limits while in preview: each review covers up to 50 files, 8,000 changed lines, 200 KB of diff and 1 MB of context (the other files Kiro reads to understand your change), and Kiro does not review larger changes, so split them into smaller branches. Each user can start up to 10 new reviews per day (UTC), and each review can run up to 20 iterations as you change your code, which do not count toward the daily limit. Kiro also skips lockfiles, generated or minified code, snapshots, test fixtures and vendored code."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16",
+     "e17",
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer はパブリックプレビューであり、不具合があったり変更されたりする場合がある。レビューは通常どおり Kiro クレジットを消費する。プレビュー中は、管理者が組織向けに Kiro reviewer をオフにすることはできない。のちには、アクセスは標準の Kiro モデルアクセスポリシーに従う。",
+     "en": "Kiro reviewer is in public preview, so it may have bugs or change. Reviews use Kiro credits as usual. During the preview, administrators cannot turn Kiro reviewer off for their organization. Later, access will follow the standard Kiro model access policies."
+    },
+    "evidence_refs": [
+     "e25",
+     "e27",
+     "e31",
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`REVIEW.md` と `REVIEW_RULES.yaml` は、ブランチがベースから分かれた時点のものが読まれるため、ブランチ内でこれらのファイルを変更しても、そのブランチのレビューには影響せず、マージ後にのみ適用される。",
+     "en": "`REVIEW.md` and `REVIEW_RULES.yaml` are read from the point where your branch split off from its base, so a change to these files in your branch does not affect that branch's review and applies only after it merges."
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`/review` はブランチの内容をレビューのために Kiro に送るため、**S** を押す前に送信画面のファイル一覧を確認するとよい。シークレットの値は伏せられ、追跡されていないファイルは送信されないが、伏せ字がすべてのシークレットを捕捉するとは限らず、何がシークレットにあたるかは変更履歴に定義されていない。",
+     "en": "Check the list of files on the send screen before you press **S**, because `/review` sends branch content to Kiro for review. Secret values are redacted and untracked files are not sent, but redaction may not catch every secret and the entry does not define what counts as one."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Follows from the statement that `/review` shows the repository, branch comparison and file list before sending, that untracked files are not sent and that secret values are redacted. Premise: sending code for review shares repository content with the service. Reasoning: the preview screen is the point where you can check what leaves your machine, and redaction reduces but may not remove every secret. Scope: `/review` in Kiro CLI. Unverified: what counts as a secret value, how redaction works, and how long sent content is retained.",
+    "basis_i18n": {
+     "en": "Follows from the statement that `/review` shows the repository, branch comparison and file list before sending, that untracked files are not sent and that secret values are redacted. Premise: sending code for review shares repository content with the service. Reasoning: the preview screen is the point where you can check what leaves your machine, and redaction reduces but may not remove every secret. Scope: `/review` in Kiro CLI. Unverified: what counts as a secret value, how redaction works, and how long sent content is retained.",
+     "ja": "`/review` が送信前にリポジトリ、ブランチの比較、ファイル一覧を表示すること、追跡されていないファイルが送信されないこと、シークレットの値が伏せられることに基づく。前提は、コードをレビューのために送信すると、リポジトリの内容がサービスと共有されること。推論は、プレビュー画面が、自分のマシンから出る内容を確認できる時点であり、伏せ字により減らせるがすべてのシークレットがなくなるとは限らないこと。適用範囲は Kiro CLI の `/review`。未確認事項は、シークレットの値の範囲、伏せ字の仕組み、送信した内容の保持期間。"
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プレビュー中は、管理者が組織向けに Kiro reviewer をオフにすることはできず、Kiro がレビューするのは `/review` を実行したときだけである。",
+     "en": "During the preview, administrators cannot turn Kiro reviewer off for their organization, and Kiro reviews only when you run `/review`."
+    },
+    "evidence_refs": [
+     "e31",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "プレビューがいつ終わるか、指摘をどう順位づけるか、`REVIEW_RULES.yaml` の形式は、変更履歴に記載されていない。",
+     "en": "The entry does not say when the preview ends, how findings are ranked, or what the `REVIEW_RULES.yaml` file format is."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、公開日、正規URLのメタデータ行で、ユーザーの挙動に関わる変更を含まないため。",
+    "en": "These lines are product, release date and canonical address metadata and carry no behavior change for users."
+   }
+  },
+  {
+   "unit_ids": [
+    "u31"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "`/feedback` でフィードバックを送るよう促す一文で、機能の挙動、条件、制限を含まないため。",
+    "en": "A single sentence inviting feedback through `/feedback`; it states no behavior, condition or limit of the feature."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

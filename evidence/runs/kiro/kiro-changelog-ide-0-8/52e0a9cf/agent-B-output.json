@@ -1,0 +1,620 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-0-8",
+ "input_sha256": "78a32280ecf7361028317272df09d7370986deaaf7256f0aa9f82a169e0d98c4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 0.8: Web tools, subagents, contextual hooks and per-file review in supervised mode",
+  "ja": "Kiro IDE 0.8: Web ツール、サブエージェント、コンテキストフック、supervised モードのファイル単位レビュー"
+ },
+ "summary": {
+  "en": "Kiro IDE 0.8 adds web search and fetch in chat, parallel subagents, hooks with Prompt Submit and Agent Stop triggers, per-file review in supervised mode and .kiroignore. The asterisk trust for MCP servers widens automatic approval, so use it deliberately. Patch 0.8.135 fixed AWS CLI commands hanging in the terminal.",
+  "ja": "Kiro IDE 0.8 では、チャット内の Web 検索と取得、並列のサブエージェント、Prompt Submit と Agent Stop をトリガーとするフック、supervised モードのファイル単位レビュー、.kiroignore が追加された。MCP サーバーのアスタリスクによる信頼は自動承認を広げるため、慎重に使うこと。パッチ 0.8.135 では、ターミナルで AWS CLI コマンドがハングする問題が修正された。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e14",
+   "quote": "Kiro can now search the web and fetch content from URLs directly in chat."
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Introducing contextual hooks with two new triggers: Prompt Submit and Agent Stop."
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Two built-in subagents are available: a context gatherer for exploring projects and a general-purpose agent for parallelizing tasks."
+  },
+  {
+   "ref_id": "e29",
+   "quote": "you can review each file individually and selectively accept or reject changes"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "Improved git pager handling to prevent terminal hangs"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "Smoother sign-in with cached enterprise auth startURL"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "Create `.kiroignore` in your project root with patterns for files to skip, then add it to the `agentIgnoreFiles` setting"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "Fixed issue where hook commands couldn't be cancelled"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Fixed profile switching for subscribed profiles"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "Improved subagent support in supervised mode"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "Editor security improvements"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "Execute every task in your spec with a single click from the spec navbar"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "Run subagents within spec workflows"
+  },
+  {
+   "ref_id": "e58",
+   "quote": "Hooks now fire when spec workflows complete"
+  },
+  {
+   "ref_id": "e62",
+   "quote": "save your full chat history, including steering documents and timestamps"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "Use \"\\*\" in the autoApprove array to trust all tools from an MCP server at once"
+  },
+  {
+   "ref_id": "e71",
+   "quote": "Invalid MCP tools are automatically disabled and flagged with error messages in the MCP panel"
+  },
+  {
+   "ref_id": "e76",
+   "quote": "Folders with many files (50+) are now summarized to reduce context size"
+  },
+  {
+   "ref_id": "e96",
+   "quote": "Fixed AWS CLI commands hanging due to pager configuration issues"
+  },
+  {
+   "ref_id": "e98",
+   "quote": "Resolved file corruption caused by write race conditions"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Web tools were added: Kiro can search the web and fetch content from URLs directly in chat.",
+     "ja": "Web ツールが追加され、Kiro がチャット内で Web 検索と URL からのコンテンツ取得を直接行えるようになった。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Subagents were added for parallel task execution. Two built-in subagents exist, a context gatherer and a general-purpose agent, and each subagent has its own context window.",
+     "ja": "並列にタスクを実行するサブエージェントが追加された。組み込みのサブエージェントはコンテキスト収集用と汎用の2種類で、各サブエージェントは独自のコンテキストウィンドウを持つ。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Contextual hooks add two triggers, Prompt Submit and Agent Stop. A hook can run an agent prompt or a shell command, and shell command actions run locally without consuming credits.",
+     "ja": "コンテキストフックにトリガーが2つ(Prompt Submit と Agent Stop)追加された。フックはエージェントへのプロンプトまたはシェルコマンドを実行でき、シェルコマンドはローカルで実行されクレジットを消費しない。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Supervised mode gained per-file review: when Kiro changes several files, each file can be reviewed and its changes accepted or rejected individually.",
+     "ja": "supervised モードにファイル単位のレビューが加わり、Kiro が複数のファイルを変更した場合に、各ファイルを個別に確認して変更を承認または却下できる。"
+    },
+    "evidence_refs": [
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A .kiroignore file in the project root, using gitignore syntax, excludes files from agent access once it is added to the agentIgnoreFiles setting.",
+     "ja": "プロジェクトのルートに gitignore 構文で書いた .kiroignore を置き、agentIgnoreFiles 設定に追加すると、そのファイルへのエージェントのアクセスが除外される。"
+    },
+    "evidence_refs": [
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Spec workflows gained a run-all-tasks action in the spec navbar, subagents inside specs, and hooks that fire when a spec workflow completes.",
+     "ja": "spec のワークフローに、spec ナビバーからの全タスク実行、spec 内でのサブエージェントの利用、spec ワークフロー完了時に発火するフックが加わった。"
+    },
+    "evidence_refs": [
+     "e57",
+     "e58",
+     "e54"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP tooling: an asterisk in the autoApprove array trusts all tools from one MCP server, and MCP tools with an invalid schema are disabled automatically and flagged in the MCP panel.",
+     "ja": "MCP 関連: autoApprove 配列にアスタリスクを指定すると、その MCP サーバーのすべてのツールを信頼する。スキーマが不正な MCP ツールは自動的に無効化され、MCP パネルでエラー表示される。"
+    },
+    "evidence_refs": [
+     "e69",
+     "e71"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Conversations can be exported as Markdown including steering documents and timestamps, and folders with 50 or more files are now summarized to reduce context size.",
+     "ja": "会話を、ステアリング文書とタイムスタンプを含めて Markdown としてエクスポートでき、50 件以上のファイルを含むフォルダーはコンテキストを減らすため要約されるようになった。"
+    },
+    "evidence_refs": [
+     "e62",
+     "e76"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Reliability fixes: git pager handling no longer hangs the terminal, AWS CLI commands no longer hang because of pager configuration, and file corruption from write race conditions was resolved.",
+     "ja": "信頼性の修正: git のページャーによるターミナルのハング、ページャー設定が原因の AWS CLI コマンドのハングが解消され、書き込みの競合によるファイル破損も解決された。"
+    },
+    "evidence_refs": [
+     "e31",
+     "e96",
+     "e98"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Enterprise and hook fixes: sign-in uses a cached enterprise auth startURL, profile switching for subscribed profiles was fixed, and hook commands can now be cancelled.",
+     "ja": "エンタープライズとフックの修正: キャッシュされたエンタープライズ認証の startURL でサインインが円滑になり、サブスクライブ済みプロファイルの切り替えが修正され、フックコマンドをキャンセルできるようになった。"
+    },
+    "evidence_refs": [
+     "e32",
+     "e44",
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 0.8.206 improved subagent support in supervised mode, and patch 0.8.140 lists editor security improvements without describing them.",
+     "ja": "パッチ 0.8.206 は supervised モードでのサブエージェント対応を改善し、パッチ 0.8.140 はエディターのセキュリティ改善を挙げているが、内容は説明していない。"
+    },
+    "evidence_refs": [
+     "e47",
+     "e49"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 0.8.135 fixed AWS CLI commands hanging in the Kiro terminal because of pager configuration issues. The entry states this only for AWS CLI commands run in that terminal and gives no detail on the pager configuration.",
+     "ja": "パッチ 0.8.135 は、ページャーの設定が原因で Kiro のターミナルで AWS CLI コマンドがハングする問題を修正した。エントリはこの修正を、そのターミナルで実行する AWS CLI コマンドについてだけ述べており、ページャー設定の詳細は示していない。"
+    },
+    "evidence_refs": [
+     "e96"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Web tools and subagents may reduce context switching for a developer who researches several sources, for example documentation lookups run in parallel by subagents.",
+     "ja": "Web ツールとサブエージェントは、複数の情報源を調べる開発者のコンテキスト切り替えを減らす可能性がある。たとえばドキュメントの調査をサブエージェントで並列に行える。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e24"
+    ],
+    "basis": "Basis: e14 (web search and fetch in chat) and e24 (subagents with their own context windows). Premise: the developer researches several sources in one task. Reasoning: parallel delegation keeps the main context smaller. Scope: chat and spec work. Unverified: result quality and cost.",
+    "basis_i18n": {
+     "en": "Basis: e14 (web search and fetch in chat) and e24 (subagents with their own context windows). Premise: the developer researches several sources in one task. Reasoning: parallel delegation keeps the main context smaller. Scope: chat and spec work. Unverified: result quality and cost.",
+     "ja": "根拠: e14(チャット内の Web 検索と取得)と e24(独自のコンテキストウィンドウを持つサブエージェント)。前提: 開発者が1つのタスクで複数の情報源を調べる。推論: 並列に委任すると主コンテキストが小さく保たれる。適用範囲: チャットと spec の作業。未確認: 結果の品質とコスト。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To exclude files from agent access, create .kiroignore in the project root with gitignore-style patterns and add it to the agentIgnoreFiles setting.",
+     "ja": "ファイルをエージェントのアクセスから除外するには、プロジェクトのルートに gitignore 形式のパターンで .kiroignore を作成し、agentIgnoreFiles 設定に追加する。"
+    },
+    "evidence_refs": [
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To review per file, use supervised mode: when several files change, accept or reject each file individually.",
+     "ja": "ファイル単位でレビューするには supervised モードを使い、複数のファイルが変更された場合に各ファイルの変更を個別に承認または却下する。"
+    },
+    "evidence_refs": [
+     "e29"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Per-file review works in both vibe chat and spec chat sessions and applies when Kiro changes several files.",
+     "ja": "ファイル単位のレビューは、vibe チャットと spec チャットの両方で使え、Kiro が複数のファイルを変更する場合に適用される。"
+    },
+    "evidence_refs": [
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A .kiroignore file takes effect only after it is listed in the agentIgnoreFiles setting.",
+     "ja": "agentIgnoreFiles 設定に追加して初めて、.kiroignore ファイルが有効になる。"
+    },
+    "evidence_refs": [
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The asterisk trust applies per MCP server, through that server's autoApprove array.",
+     "ja": "アスタリスクによる信頼は MCP サーバーごとに、そのサーバーの autoApprove 配列で適用される。"
+    },
+    "evidence_refs": [
+     "e69"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Each subagent has its own context window, so it does not share the main agent's context; the two built-in subagents are a context gatherer and a general-purpose agent.",
+     "ja": "各サブエージェントは独自のコンテキストウィンドウを持つため、主エージェントのコンテキストを共有しない。組み込みはコンテキスト収集用と汎用の2種類である。"
+    },
+    "evidence_refs": [
+     "e24"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry states no breaking change, deprecation or migration step for this version.",
+     "ja": "このバージョンについて、エントリには互換性を損なう変更、非推奨、移行手順の記載がない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Trusting all tools of an MCP server with the asterisk widens automatic approval to every tool that server exposes, including tools added later. The entry gives no guidance on this risk, so a user should decide deliberately per server; the entry does not say it is recommended.",
+     "ja": "アスタリスクで MCP サーバーのすべてのツールを信頼すると、そのサーバーが公開するすべてのツール(後から追加されるものを含む)が自動承認の対象になる。エントリはこのリスクに触れておらず、利用者はサーバーごとに慎重に判断する必要がある。エントリはこの設定を推奨していない。"
+    },
+    "evidence_refs": [
+     "e69"
+    ],
+    "basis": "Basis: e69 and e71. Premise: the server's tool list can change. Reasoning: a blanket trust covers tools not seen at configuration time. Scope: MCP autoApprove only. Unverified: whether newly added tools are covered and how the product treats them.",
+    "basis_i18n": {
+     "en": "Basis: e69 and e71. Premise: the server's tool list can change. Reasoning: a blanket trust covers tools not seen at configuration time. Scope: MCP autoApprove only. Unverified: whether newly added tools are covered and how the product treats them.",
+     "ja": "根拠: e69 と e71。前提: サーバーのツール一覧は変わり得る。推論: 一括の信頼は、設定時に見ていないツールにも及ぶ。適用範囲: MCP の autoApprove のみ。未確認: 新しく追加されたツールが対象になるか、製品がどう扱うか。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Content fetched from the internet enters the agent's context, so it may carry instructions the user did not write. The entry says nothing about how fetched content is handled.",
+     "ja": "インターネットから取得したコンテンツはエージェントのコンテキストに入るため、利用者が書いていない指示を含む可能性がある。取得したコンテンツの扱いについて、エントリは何も述べていない。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Basis: e14 (fetch from URLs into chat). Premise: the agent reads fetched pages. Reasoning: external text is untrusted input. Scope: web fetch use. Unverified: any filtering or confirmation in the product.",
+    "basis_i18n": {
+     "en": "Basis: e14 (fetch from URLs into chat). Premise: the agent reads fetched pages. Reasoning: external text is untrusted input. Scope: web fetch use. Unverified: any filtering or confirmation in the product.",
+     "ja": "根拠: e14(URL からチャットへの取得)。前提: エージェントが取得したページを読む。推論: 外部のテキストは信頼できない入力である。適用範囲: Web 取得の利用。未確認: 製品側のフィルタリングや確認の有無。"
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 0.8.140 lists editor security improvements without naming the issue or the scope.",
+     "ja": "パッチ 0.8.140 はエディターのセキュリティ改善を挙げているが、問題や範囲は示していない。"
+    },
+    "evidence_refs": [
+     "e49"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether .kiroignore is a security boundary, and it does not describe what the editor security improvements in patch 0.8.140 changed.",
+     "ja": "エントリは、.kiroignore がセキュリティ上の境界として機能するかどうかも、パッチ 0.8.140 のエディターのセキュリティ改善の内容も説明していない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, latest patch, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、最新パッチ、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7",
+    "u49"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentences that restate the features and fixes analyzed individually from the sections below.",
+    "ja": "以降のセクションで個別に分析している機能と修正を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u10",
+    "u11",
+    "u14",
+    "u15",
+    "u16",
+    "u19",
+    "u20",
+    "u21",
+    "u24",
+    "u25",
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video links and descriptions of what a demo video shows; they illustrate features already analyzed from their text and add no behavior.",
+    "ja": "動画へのリンクと、デモ動画に映る内容の説明。テキストからすでに分析した機能の例示で、新たな動作は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u32",
+    "u33",
+    "u34",
+    "u35",
+    "u37",
+    "u38",
+    "u39",
+    "u41"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Small interface conveniences and display fixes (context usage percentage, copy button, Escape key, spec rename, table, font and dropdown rendering, Powers panel); none changes behavior, security or compatibility.",
+    "ja": "小さな操作性の改善と表示の修正(コンテキスト使用率、コピーボタン、Escape キー、spec の名前変更、表やフォントやドロップダウンの描画、Powers パネル)。動作、セキュリティ、互換性は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u51",
+    "u59",
+    "u66",
+    "u70",
+    "u73",
+    "u76",
+    "u81",
+    "u88",
+    "u92"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Category labels inside the patch 0.8.135 list; they carry no change of their own.",
+    "ja": "パッチ 0.8.135 の一覧内の分類ラベル。単独の変更は含まない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u53",
+    "u54",
+    "u57",
+    "u58",
+    "u61",
+    "u62",
+    "u63",
+    "u64",
+    "u65",
+    "u68",
+    "u71",
+    "u72"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Navigation and display conveniences in patch 0.8.135 (spec explorer hierarchy, requirement hover, navbar layout, history and tab handling, clickable paths, model information in the prompt, MCP panel shortcut, hook creation feedback and tab titles); no change to safety or compatibility.",
+    "ja": "パッチ 0.8.135 の操作性と表示の改善(spec エクスプローラーの階層表示、要件のホバー表示、ナビバーのレイアウト、履歴とタブの扱い、クリック可能なパス、プロンプト内のモデル情報、MCP パネルへのショートカット、フック作成後の表示とタブ名)。安全性や互換性は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u77",
+    "u78",
+    "u79",
+    "u80",
+    "u82",
+    "u83",
+    "u84",
+    "u85",
+    "u86",
+    "u87",
+    "u89",
+    "u90",
+    "u91"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Bug fixes in patch 0.8.135 for chat, editor, UI and hook editing (image paste, folder context, slash command, task queue, status bar, hover contrast, URL opening, hook schema and UI state); each repairs an expected behavior without a documented compatibility or security effect.",
+    "ja": "パッチ 0.8.135 のチャット、エディター、UI、フック編集の不具合修正(画像の貼り付け、フォルダーコンテキスト、スラッシュコマンド、タスクキュー、ステータスバー、ホバーの対比、URL の起動、フックのスキーマと UI 状態)。いずれも本来の動作を直すもので、互換性やセキュリティへの影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Analyzed each chunk, then merged the findings into one analysis.",
+    "ja": "各チャンクを分析したうえで、結果を1つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Web tools, subagents, contextual hooks (Prompt Submit, Agent Stop) and per-file review in supervised mode were added.",
+    "ja": "Web ツール、サブエージェント、コンテキストフック(Prompt Submit、Agent Stop)、supervised モードのファイル単位レビューが追加された。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": ".kiroignore plus the agentIgnoreFiles setting excludes files from agent access; it works only after it is listed in the setting.",
+    "ja": ".kiroignore と agentIgnoreFiles 設定でファイルをエージェントのアクセスから除外できる。設定に追加して初めて有効になる。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "applicability-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Trusting every tool of an MCP server with the asterisk widens automatic approval; decide per server.",
+    "ja": "アスタリスクで MCP サーバーのすべてのツールを信頼すると自動承認の範囲が広がる。サーバーごとに判断すること。"
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "AWS CLI commands no longer hang in the Kiro terminal because of pager configuration (patch 0.8.135).",
+    "ja": "ページャー設定が原因で Kiro のターミナルで AWS CLI コマンドがハングする問題が修正された(パッチ 0.8.135)。"
+   },
+   "claim_ids": [
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "The entry does not describe what the editor security improvements in patch 0.8.140 changed.",
+    "ja": "パッチ 0.8.140 のエディターのセキュリティ改善の内容は、エントリに書かれていない。"
+   },
+   "claim_ids": [
+    "unknowns-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

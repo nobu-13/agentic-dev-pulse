@@ -1,0 +1,281 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-10",
+ "input_sha256": "eca8cd87ea31a851e1d9dd44f2054d3add2f3641384f2273be159e5ed15c5502",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.10.0: MCP and agent configs hot-reload without restarting the session",
+  "ja": "Kiro CLI 2.10.0: MCP とエージェントの設定をセッション再起動なしでホットリロード"
+ },
+ "summary": {
+  "ja": "バージョン 2.10.0 では、エージェント設定と MCP 設定が保存時にセッションを再起動せずにライブで再読み込みされ、再起動されるのは影響を受けるサーバーのみで、会話コンテキストは保持されます。新しい `chat.disableInheritingDefaultResources` 設定により、カスタムエージェントは既定リソースの継承を無効にできます(継承は v2.7.0 以降の既定の動作です)。crew パイプラインのハングやサブエージェントの空応答が修正され、Windows のシステムツール解決も強化されました(CWE-426)。",
+  "en": "Version 2.10.0 reloads agent and MCP configs live on save without restarting the session, restarts only the affected servers and keeps the conversation context. The new `chat.disableInheritingDefaultResources` setting lets custom agents opt out of inheriting default resources (inheritance has been the default since v2.7.0). Fixes cover crew pipeline hangs and empty subagent responses, and Windows system-tool resolution was hardened (CWE-426)."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "エージェント設定と MCP 設定は保存時にセッション再起動なしでライブ再読み込みされ、再起動されるのは影響を受けるサーバーのみで、会話コンテキストは保持されます。",
+    "en": "Agent and MCP configs reload live on save without a session restart; only affected servers restart and the conversation context is kept."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`chat.disableInheritingDefaultResources` により、カスタムエージェントは既定のステアリング、スキル、AGENTS.md の継承をやめられます。",
+    "en": "`chat.disableInheritingDefaultResources` lets custom agents stop inheriting default steering, skills and AGENTS.md."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Windows のシステムツール解決が、信頼できない検索パスからの実行(CWE-426)に対して強化されました。",
+    "en": "Windows system-tool resolution was hardened against untrusted-search-path execution (CWE-426)."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "Agent and MCP configs now reconcile live when you save a change, without restarting the session"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Only affected servers restart, and your conversation context is preserved. The config diff is order-independent, so reordering environment variables won't trigger unnecessary restarts."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "stops custom agents from inheriting default steering, skills, and AGENTS.md. Set it to `true` when you run only custom agents"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "now show navigate, select, and cancel hints"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "caret loss and height jitter on selection"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "The crew tool now fails fast with a clear error"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "empty responses degrade gracefully instead of blocking the session"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Hardened Windows system-tool resolution against untrusted-search-path execution (CWE-426)"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェント設定と MCP 設定は、ディスク上で変更を保存した時点でライブに再読み込みされます(エージェント設定の編集、エージェントファイルの追加、`mcp.json` の変更が対象)。セッションの再起動は不要で、会話履歴も保持されます。",
+     "en": "Agent configs and MCP configs now reload live when you save a change on disk (editing an agent config, adding an agent file, or changing `mcp.json`). The session is not restarted and the conversation history is kept."
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "再起動されるのは影響を受けるサーバーのみで、会話コンテキストは保持されます。設定の差分比較は順序に依存しないため、環境変数を並び替えただけではサーバーの不要な再起動は起きません。",
+     "en": "Only the affected servers restart and the conversation context is preserved. The config diff ignores ordering, so reordering environment variables does not trigger a needless server restart."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しい `chat.disableInheritingDefaultResources` 設定を使うと、カスタムエージェントが既定のステアリング、スキル、AGENTS.md を継承しなくなります。カスタムエージェントだけを使い、グローバルなリソースを取り込みたくない場合に `true` に設定する、と案内されています。",
+     "en": "The new `chat.disableInheritingDefaultResources` setting stops custom agents from inheriting the default steering, skills and AGENTS.md. The entry suggests setting it to `true` when you run only custom agents and do not want global resources pulled in."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スラッシュコマンドと承認のメニューに、移動、選択、キャンセルのヒントが表示されるようになり、キーボードショートカットを見つけやすくなりました。",
+     "en": "Slash command menus and approval menus now show navigate, select and cancel hints, so the keyboard shortcuts are easier to discover."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正: `/chat` のメニューピッカーで、選択時にキャレットが失われたり高さが揺れたりしなくなりました。ステージが失敗すると crew パイプラインがハングしていた問題は、crew ツールが明確なエラーで即座に失敗する形に改善されました。サブエージェントの空応答でセッションが止まることもなくなりました。",
+     "en": "Fixes: the `/chat` menu picker no longer loses the caret or jitters in height on selection. A crew pipeline that used to hang when a stage failed now fails fast with a clear error from the crew tool. Empty subagent responses no longer block the session."
+    },
+    "evidence_refs": [
+     "e16",
+     "e17",
+     "e18"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このリリースのエントリには AWS サービスへの言及がなく、AWS 固有の影響は判断できません。",
+     "en": "The entry names no AWS service in this release, so an AWS-specific effect cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリには MCP の試行を速めること以外の具体的な運用例の記載がなく、これ以上の利用場面は判断できません。",
+     "en": "The entry gives no concrete workflow beyond faster MCP iteration, so further use cases cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "グローバルなステアリング、スキル、AGENTS.md をカスタムエージェントに取り込ませたくない場合は、`chat.disableInheritingDefaultResources` を `true` に設定します。",
+     "en": "To keep global steering, skills and AGENTS.md out of custom agents, set `chat.disableInheritingDefaultResources` to `true`."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リソース継承の設定が関係するのはカスタムエージェントを使う場合のみです。ホットリロードの対象はエージェント設定ファイルと `mcp.json` です。",
+     "en": "The resource-inheritance setting matters only when you run custom agents. Hot reload covers agent config files and `mcp.json`."
+    },
+    "evidence_refs": [
+     "e12",
+     "e8"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "カスタムエージェントが既定のリソースを自動的に継承する動作は v2.7.0 以降の既存の動作です。新しい設定は、その継承を無効にする手段を加えるものです。",
+     "en": "Custom agents have inherited default resources automatically since v2.7.0 (existing behavior). The new setting only adds a way to turn that inheritance off."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "既存の設定やセッションへの互換性への影響は、エントリに記載がありません。",
+     "en": "The entry does not state any compatibility impact on existing configs or sessions."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows のシステムツール解決が、信頼できない検索パスからの実行(CWE-426)に対して強化されました。対象となるツールや条件はエントリに記載されていません。",
+     "en": "Windows system-tool resolution was hardened against untrusted-search-path execution (CWE-426). The entry does not say which tools or which conditions are affected."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "設定の保存時に実行中のツール呼び出しがどう扱われるか、また再読み込みに失敗した場合にどう通知されるかは、エントリに記載がありません。",
+     "en": "The entry does not say what happens to a tool call that is running when a config is saved, or how a failed reload is reported."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These header lines only state the product, version number, release date, latest patch date and canonical address of the entry. They carry no behavior change for users.",
+    "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、最新パッチの日付、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

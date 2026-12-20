@@ -1,0 +1,675 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-2",
+ "input_sha256": "7111128b72fb5430ede50da3a05440bf4ae88986fdbda8ddb0025b88bf2aa604",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-767ee013d6cf-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro IDE 1.2.4: バックグラウンドのマルチエージェント Workflows、信頼されないワークスペースの保護強化、企業のサインイン制御",
+  "en": "Kiro IDE 1.2.4: Background multi-agent Workflows, stricter prompts in untrusted workspaces, enterprise sign-in controls"
+ },
+ "summary": {
+  "ja": "IDE 1.2(版数 1.2.4)は、再利用できる複数ステップのプランをバックグラウンドで実行する Workflows を導入する。既定では無効で、Agent Focus の Workspace Configuration または `kiroAgent.workflows.enabled` で有効にし、新しいチャットセッションを開始する。Kiro は、エージェント、フック、Powers のファイルと `.kiro/workflows/` のレシピをエージェントが変更する前に、広い書き込み権限があっても確認する。信頼されていないワークスペースでは、他の Kiro 設定の変更と、許可済みのコマンドを含むすべてのコマンドの実行前にも確認し、ワークフローのレシピは信頼するまで読み込まれない。管理者はサインイン方法を制限でき、テレメトリとアクティビティデータは選択した企業プロファイルの AWS リージョンに送られる。Electron は 44.4.3 に更新され、CVE-2026-87491 に対処する。パッチ 1.2.37 では、macOS と Linux のローカル状態が OS アカウントに限定される。",
+  "en": "IDE 1.2 (version 1.2.4) introduces Workflows, which run reusable multi-step plans in the background. They are off by default; turn them on in Workspace Configuration in Agent Focus or with `kiroAgent.workflows.enabled`, then start a new chat session. Kiro asks before the agent changes agent, Hook or Power files or the `.kiro/workflows/` recipes, even when broader write permissions allow it. In an untrusted workspace it also asks before changing other Kiro configuration and before every command, even previously allowed ones, and Workflow recipes are not loaded until the workspace is trusted. Administrators can restrict sign-in methods, and telemetry and activity data go to the AWS Region of the selected enterprise profile. Electron is updated to 44.4.3 to address CVE-2026-87491. Patch 1.2.37 limits local state on macOS and Linux to the operating-system account."
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "strengthens safeguards for untrusted workspaces"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "turn on Workflows in Workspace Configuration in Agent Focus, or set `kiroAgent.workflows.enabled` in Settings, then start a new chat session"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Kiro asks before the agent changes agent, Hook, or Power files, or the Workflow recipes in `.kiro/workflows/`"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Administrators can restrict which sign-in methods are permitted"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Workflows and Artifacts have dedicated views"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Kiro now sends telemetry and activity data to the AWS Region of the selected enterprise profile."
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Updated Electron to 44.4.3, including Chromium 152.0.7977.130, to address CVE-2026-87491"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Fixed requests for enterprise profiles outside `us-east-1` failing after an account or profile switch"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Fixed MCP OAuth sign-in failing when `oauth.redirectUri` used a documented full URL or port-only format."
+  },
+  {
+   "ref_id": "e32",
+   "quote": "tightens local-state access on macOS and Linux"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "On macOS and Linux, Kiro limits local state and saved IDE sessions to your operating-system account"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Search models and set Effort from one panel."
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Pull current file contents and line ranges into Steering, or add a one-level folder listing"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "Fixed completed tool actions running again when Kiro recovers from a stalled or interrupted model response"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "Steps now retry for up to 24 hours, with a parent-chat update after five minutes."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows を導入した。再利用できる複数ステップのプランをバックグラウンドで実行し、各ステップは専用のエージェントセッションで動く。チャット上部の Workflows 領域で進行を確認し、ステップを開き、実行を一時停止、再開、停止できる。",
+     "en": "Workflows are introduced. They run a reusable multi-step plan in the background, each step in its own agent session. The Workflows area above the chat shows progress, opens a step, and pauses, resumes or stops the run."
+    },
+    "evidence_refs": [
+     "e12",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows は既定で無効である。Agent Focus の Workspace Configuration で有効にするか、設定で `kiroAgent.workflows.enabled` を設定し、新しいチャットセッションを開始する。",
+     "en": "Workflows are off by default. Turn them on in Workspace Configuration in Agent Focus, or set `kiroAgent.workflows.enabled` in Settings, then start a new chat session."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェント、フック、Powers のファイル、または Workflows を定義する `.kiro/workflows/` のレシピをエージェントが変更する前に、Kiro は確認する。より広いファイル権限が書き込みを許可していても同じである。",
+     "en": "Kiro asks before the agent changes agent, Hook or Power files, or the Workflow recipes in `.kiro/workflows/` that define Workflows, even when broader file permissions allow the write."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼されていないワークスペースでは、Kiro はそれ以外の Kiro 設定の変更の前にも、以前に許可したコマンドを含めて各コマンドの実行前にも確認する。ワークフローのレシピは、ワークスペースを信頼するまで読み込まれない。",
+     "en": "In an untrusted workspace, Kiro also asks before changing any other Kiro configuration and before each command runs, even when you previously allowed it. Workflow recipes are not loaded until you trust the workspace."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理者は、許可するサインイン方法を制限し、組織のサインイン情報を事前入力し、サインイン画面にヘルプのリンクを追加できる。許可されていない方法を選ぶと、Kiro は許可された選択肢を表示する。",
+     "en": "Administrators can restrict which sign-in methods are permitted, prefill the organization's sign-in details and add a help link to the sign-in screen. If you choose a method that is not permitted, Kiro shows the permitted options."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus Mode のセッション詳細に、Workflows と Artifacts の専用ビューが加わり、ステップの動き、アーティファクトのプレビュー、すべてのアーティファクトでの Open in IDE が使える。",
+     "en": "Agent Focus Mode session details gain dedicated views for Workflows and Artifacts, with step activity, artifact previews and Open in IDE on every artifact."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、テレメトリとアクティビティデータを、選択した企業プロファイルの AWS リージョンに送る。",
+     "en": "Kiro now sends telemetry and activity data to the AWS Region of the selected enterprise profile."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Electron を 44.4.3(Chromium 152.0.7977.130 を含む)に更新し、CVE-2026-87491 に対処した。",
+     "en": "Electron is updated to 44.4.3, including Chromium 152.0.7977.130, to address CVE-2026-87491."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`us-east-1` 以外の企業プロファイルへのリクエストが、アカウントやプロファイルの切り替え後、ウィンドウを再読み込みするまで失敗する不具合が修正された。",
+     "en": "Requests for enterprise profiles outside `us-east-1` no longer fail after an account or profile switch until the window is reloaded."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`oauth.redirectUri` に文書化された完全な URL またはポートのみの形式を使ったときに、MCP OAuth のサインインが失敗する不具合が修正された。Kiro は設定値を使い、使えない値は設定エラーとして表示され、ランダムなポートには戻らない。",
+     "en": "MCP OAuth sign-in no longer fails when `oauth.redirectUri` uses a documented full URL or port-only format. Kiro uses the configured value, and an unusable value shows as a configuration error instead of falling back to a random port."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 1.2.37 では、macOS と Linux で Kiro がローカル状態と保存済みの IDE セッションを、OS のアカウント内に制限する。",
+     "en": "In patch 1.2.37, on macOS and Linux Kiro limits local state and saved IDE sessions to your operating-system account."
+    },
+    "evidence_refs": [
+     "e34",
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 1.2.37 では、モデルの検索と Effort の設定を 1 つのパネルで行える。Steering で、現在のファイルの内容と行範囲を取り込むか、1 階層のフォルダ一覧を追加できる。",
+     "en": "In patch 1.2.37, models can be searched and Effort set from one panel, and Steering can pull current file contents and line ranges or add a one-level folder listing."
+    },
+    "evidence_refs": [
+     "e35",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 1.2.37 では、モデルの応答が停止または中断してから回復するときに、完了したツール操作が再実行される不具合が修正された。ワークフローの一時的な接続障害は、最長 24 時間再試行され、5 分後に親チャットへ更新が出る。",
+     "en": "In patch 1.2.37, completed tool actions no longer run again when Kiro recovers from a stalled or interrupted model response. Workflow steps retry transient connection failures for up to 24 hours, with a parent-chat update after five minutes."
+    },
+    "evidence_refs": [
+     "e41",
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、テレメトリとアクティビティデータを、選択した企業プロファイルの AWS リージョンに送る。",
+     "en": "Kiro sends telemetry and activity data to the AWS Region of the selected enterprise profile."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "classification": "DIRECT_IMPACT"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "長い複数ステップの作業をバックグラウンドで進めながら、親チャットで別の作業を続ける用途と考えられる。",
+     "en": "Workflows may be used to run a long multi-step task in the background while you keep working in the parent chat."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Line e12 says a plan runs in the background while the user continues in the parent chat. It gives no concrete business example. The premise is that the work can be split into reusable steps. The scope is limited to when Workflows are enabled. The actual benefit was not measured.",
+    "basis_i18n": {
+     "ja": "e12 は、プランをバックグラウンドで実行し、利用者が親チャットで続けられると述べる。具体的な業務例は挙げていない。前提は、作業が再利用できるステップに分けられること。範囲は Workflows を有効にした場合に限る。実際の効果は測定されていない。",
+     "en": "Line e12 says a plan runs in the background while the user continues in the parent chat. It gives no concrete business example. The premise is that the work can be split into reusable steps. The scope is limited to when Workflows are enabled. The actual benefit was not measured."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: Workflows を使うには、Agent Focus の Workspace Configuration で有効にするか、設定で `kiroAgent.workflows.enabled` を設定し、新しいチャットセッションを開始する。",
+     "en": "Official: to use Workflows, turn them on in Workspace Configuration in Agent Focus or set `kiroAgent.workflows.enabled` in Settings, then start a new chat session."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付き: CVE-2026-87491 への対処が必要な環境では、この Electron の更新を含む版に IDE を更新する。",
+     "en": "Conditional: where CVE-2026-87491 matters to you, update the IDE to a version that includes this Electron update."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "basis": "Line e20 says the Electron update addresses CVE-2026-87491. The premise is that the user's environment can be affected by this CVE. Whether it is affected, and the update steps, are not in the entry, so the method is unconfirmed.",
+    "basis_i18n": {
+     "ja": "e20 は Electron を更新して CVE-2026-87491 に対処したと述べる。前提は、利用者の環境がこの CVE の影響を受けうること。影響の有無と更新の具体的な手順はエントリにないため、方法は未確認である。",
+     "en": "Line e20 says the Electron update addresses CVE-2026-87491. The premise is that the user's environment can be affected by this CVE. Whether it is affected, and the update steps, are not in the entry, so the method is unconfirmed."
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付き: 企業プロファイルでデータの送信先リージョンが要件になる場合は、選択したプロファイルのリージョンが要件と合っているかを確認する。",
+     "en": "Conditional: if the destination Region of data is a requirement for an enterprise profile, check that the selected profile's Region matches it."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "basis": "Line e18 says telemetry and activity data go to the selected enterprise profile's Region. The premise is that the organization has a requirement on the destination Region. The entry gives no checking procedure, so the method is unconfirmed.",
+    "basis_i18n": {
+     "ja": "e18 は、テレメトリとアクティビティデータが選択した企業プロファイルのリージョンに送られると述べる。前提は、組織が送信先リージョンを要件にしていること。確認の具体的な手順はエントリにないため、方法は未確認である。",
+     "en": "Line e18 says telemetry and activity data go to the selected enterprise profile's Region. The premise is that the organization has a requirement on the destination Region. The entry gives no checking procedure, so the method is unconfirmed."
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付き: エージェントがフック、エージェント、Powers のファイルや `.kiro/workflows/` を無人で書き換える運用では、確認が出るようになったため、承認の手順を確認する。",
+     "en": "Conditional: if you run the agent so that it edits hook, agent or Power files or `.kiro/workflows/` unattended, check your approval routine, because Kiro now asks first."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Line e14 says Kiro asks even when broader write permissions allow the write. The premise is an unattended or near-unattended workflow. The scope is limited to the agent changing these files. The entry gives no way to skip the prompt, and skipping it is not recommended.",
+    "basis_i18n": {
+     "ja": "e14 は、より広い書き込み権限があっても確認を求めると述べる。前提は、利用者が無人またはほぼ無人の運用をしていること。範囲はエージェントがこれらのファイルを変更する場合に限る。確認を省略する方法はエントリになく、省略を勧めない。",
+     "en": "Line e14 says Kiro asks even when broader write permissions allow the write. The premise is an unattended or near-unattended workflow. The scope is limited to the agent changing these files. The entry gives no way to skip the prompt, and skipping it is not recommended."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows は、有効にして新しいチャットセッションを開始した場合に使える。",
+     "en": "Workflows can be used once they are turned on and a new chat session is started."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼されていないワークスペースの追加の確認は、ワークスペースを信頼するまで続く。",
+     "en": "The extra prompts in an untrusted workspace apply until the workspace is trusted."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインイン方法の制限は、管理者が設定した場合に適用される。許可されていない方法を選ぶと、許可された選択肢が表示される。",
+     "en": "Sign-in method restrictions apply when administrators set them, and choosing a method that is not permitted shows the permitted options."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "AWS リージョンへの送信は、選択した企業プロファイルが対象である。",
+     "en": "Sending to an AWS Region applies to the selected enterprise profile."
+    },
+    "evidence_refs": [
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`us-east-1` の修正は、`us-east-1` 以外の企業プロファイルでアカウントやプロファイルを切り替えた場合が対象である。",
+     "en": "The `us-east-1` fix applies when you switch accounts or profiles with an enterprise profile outside `us-east-1`."
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`oauth.redirectUri` の修正は、文書化された完全な URL またはポートのみの形式を使う場合が対象である。",
+     "en": "The `oauth.redirectUri` fix applies when a documented full URL or port-only format is used."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカル状態の制限は、macOS と Linux が対象である。",
+     "en": "The local state restriction applies to macOS and Linux."
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Effort は、Agent Focus の下書きとクラウドセッションでは表示されない。",
+     "en": "Effort stays hidden in Agent Focus drafts and cloud sessions."
+    },
+    "evidence_refs": [
+     "e35"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール操作の再実行の修正は、モデルの応答が停止または中断してから回復する場合が対象である。",
+     "en": "The tool action fix applies when Kiro recovers from a stalled or interrupted model response."
+    },
+    "evidence_refs": [
+     "e41"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフローの再試行は、一時的な接続障害が対象である。",
+     "en": "The workflow retry applies to transient connection failures."
+    },
+    "evidence_refs": [
+     "e42"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼されていないワークスペースでは、ワークフローのレシピはワークスペースを信頼するまで読み込まれない。",
+     "en": "In an untrusted workspace, Workflow recipes are not loaded until the workspace is trusted."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "より広いファイル権限が書き込みを許可していても確認が出るため、フック、エージェント、Powers のファイルを自動で書き換える既存の運用は、確認が加わることで挙動が変わる可能性がある。",
+     "en": "Because Kiro asks even when broader file permissions allow the write, existing routines that rewrite hook, agent or Power files automatically may behave differently now that a prompt is added."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Line e14 says the prompt applies despite broader permissions. The premise is that an existing routine relies on writes without a prompt. The scope is limited to the agent changing these files. The size of the impact is unverified.",
+    "basis_i18n": {
+     "ja": "e14 は確認が広い権限より優先されると述べる。前提は、既存の運用が確認なしの書き込みに依存していること。範囲は、エージェントがこれらのファイルを変更する場合に限る。影響の大きさは未確認である。",
+     "en": "Line e14 says the prompt applies despite broader permissions. The premise is that an existing routine relies on writes without a prompt. The scope is limited to the agent changing these files. The size of the impact is unverified."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼されていないワークスペースでは、他の Kiro 設定の変更の前と、以前に許可したコマンドを含むすべてのコマンドの実行前に確認が求められる。",
+     "en": "In an untrusted workspace, Kiro asks before changing other Kiro configuration and before every command runs, including commands previously allowed."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Electron を 44.4.3 に更新し、CVE-2026-87491 に対処した。",
+     "en": "Electron is updated to 44.4.3 to address CVE-2026-87491."
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS と Linux で、ローカル状態と保存済みの IDE セッションが OS のアカウント内に制限される。",
+     "en": "On macOS and Linux, local state and saved IDE sessions are limited to your operating-system account."
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Workflows の使用上限、料金、対応するモデルの条件は、エントリに記載がない。",
+     "en": "Workflows usage limits, pricing and supported model conditions are not stated in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "CVE-2026-87491 の内容と深刻度は、エントリに記載がない。",
+     "en": "The content and severity of CVE-2026-87491 are not stated in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "キャッチコピーと、製品名、版数、公開日、最新パッチ、正規 URL を示すメタデータ行で、利用者に影響する変更ではない。",
+    "en": "These lines are the tagline and metadata (product, version, release date, latest patch, canonical address). They are not changes that affect a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u21",
+    "u22",
+    "u23",
+    "u24",
+    "u25"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "アカウント更新の繰り返し、JavaScript デバッガーのアタッチ、スキルのインポート、仕様の見出しの大文字小文字、ツールが返す画像に関する個別の不具合修正で、設定や移行の作業は要らない。",
+    "en": "Individual fixes for repeated account refreshes, JavaScript debugger attach, skill import, specification heading case and tool images. They need no configuration or migration work."
+   }
+  },
+  {
+   "unit_ids": [
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "パッチ 1.2.56 の別のエントリへの案内行である。内容はそのエントリで扱われ、このエントリの変更ではない。",
+    "en": "This is a pointer to the separate patch 1.2.56 entry. Its content belongs to that entry and is not a change of this entry."
+   }
+  },
+  {
+   "unit_ids": [
+    "u34",
+    "u36",
+    "u37"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "コンテキスト収集サブエージェントの再試行、権限ルールが多い場合のセッション開始、Kiro のドキュメントへのリンクに関する小さな使い勝手の改善で、設定や移行の作業は要らない。",
+    "en": "Small usability improvements for context-gathering sub-agent retries, session start with many permission rules and a link to the Kiro docs. They need no configuration or migration work."
+   }
+  },
+  {
+   "unit_ids": [
+    "u41",
+    "u42",
+    "u43",
+    "u44",
+    "u45",
+    "u46",
+    "u47",
+    "u48"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ワークフローの再開、差分表示、Windows の更新、端末の書式コード、タブのラベル、グローバルステアリングの二重読み込み、ワークフローの選択肢に関する個別の不具合修正で、設定や移行の作業は要らない。",
+    "en": "Individual fixes for workflow resume, diff display, Windows updates, terminal formatting codes, tab labels, doubled global steering and workflow choices. They need no configuration or migration work."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Workflows は既定で無効で、Agent Focus の Workspace Configuration または `kiroAgent.workflows.enabled` で有効にし、新しいチャットセッションを開始する。",
+    "en": "Workflows are off by default; turn them on in Workspace Configuration in Agent Focus or with `kiroAgent.workflows.enabled`, then start a new chat session."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "エージェント、フック、Powers のファイルと `.kiro/workflows/` のレシピの変更前に、広い書き込み権限があっても確認が出る。",
+    "en": "Kiro asks before the agent changes agent, Hook or Power files or `.kiro/workflows/` recipes, even when broader write permissions allow it."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "信頼されていないワークスペースでは、他の Kiro 設定の変更と、すべてのコマンドの実行前にも確認が出て、ワークフローのレシピは信頼するまで読み込まれない。",
+    "en": "In an untrusted workspace Kiro also asks before other configuration changes and before every command, and Workflow recipes are not loaded until the workspace is trusted."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "constraints-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "テレメトリとアクティビティデータは、選択した企業プロファイルの AWS リージョンに送られる。",
+    "en": "Telemetry and activity data go to the AWS Region of the selected enterprise profile."
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "管理者はサインイン方法を制限でき、許可されない方法を選ぶと許可された選択肢が表示される。",
+    "en": "Administrators can restrict sign-in methods, and choosing a method that is not permitted shows the permitted options."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Electron が 44.4.3 に更新され、CVE-2026-87491 に対処する。",
+    "en": "Electron is updated to 44.4.3 to address CVE-2026-87491."
+   },
+   "claim_ids": [
+    "specific-changes-8",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 1.2.37 で、macOS と Linux のローカル状態が OS のアカウント内に制限される。",
+    "en": "Patch 1.2.37 limits local state on macOS and Linux to the operating-system account."
+   },
+   "claim_ids": [
+    "specific-changes-11"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

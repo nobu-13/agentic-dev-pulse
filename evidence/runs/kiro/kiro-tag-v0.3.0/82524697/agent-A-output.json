@@ -1,0 +1,769 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.3.0",
+ "input_sha256": "eb61740505a6e6f82b5c3f08bbc6673e99956cdbc55d1eaf18568aa103c19831",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-bb223b4d9b42-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.3.0: Parallel Crew Mode, built-in browser, Node.js 22 minimum and stronger job and app controls",
+  "ja": "Kiro Crew v0.3.0: 並列の Crew Mode、内蔵ブラウザー、Node.js 22 が最小要件、ジョブとアプリの制御強化"
+ },
+ "summary": {
+  "ja": "この版は並列実行の Crew Mode と内蔵ブラウザーを加え、Linux ARM64 と Windows を正式ビルドにした。アップグレード前に、Node.js 22 が最小であること、Telegram の複数アカウントが廃止されたこと、logout が更新トークンを失効させること、端末出力の資格情報走査が廃止されたこと、ナレッジ自動取り込みがオプトインになったことを確認する。ジョブの実行ごとの再検査などの保護も強化された。EC2 クラウド Crew の権限や費用は不明。",
+  "en": "This version adds parallel Crew Mode and a built-in browser and makes Linux ARM64 and Windows first-class builds. Before upgrading, check that Node.js 22 is the minimum, multi-account Telegram is withdrawn, logout revokes refresh tokens, terminal credential scanning is removed, and knowledge auto-ingest is opt-in. Protections such as per-run job re-vetting were also strengthened. Permissions and cost for the EC2 cloud crew are not stated."
+ },
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "Node.js 22 is now the minimum** (24 LTS recommended)"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Multi-account Telegram is withdrawn.** Only a single bot token is accepted;"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "The terminal no longer scans its output for credentials."
+  },
+  {
+   "ref_id": "e186",
+   "quote": "Scheduled jobs are re-vetted every run** — Checked against current policy"
+  },
+  {
+   "ref_id": "e159",
+   "quote": "Up to 24 hours, replacing one fixed"
+  },
+  {
+   "ref_id": "e197",
+   "quote": "Memory edits require a recognised session"
+  },
+  {
+   "ref_id": "e249",
+   "quote": "`agent.dangerously_skip_permissions` no longer treats"
+  },
+  {
+   "ref_id": "e107",
+   "quote": "Remote EC2 provisioning, device"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【アップグレード前に確認】Node.js 22 が最小要件になった（推奨は 24 LTS）。Node 20 の環境は、フロントエンドのビルド途中で失敗するのではなく、最初に拒否される。",
+     "en": "[Check before upgrading] Node.js 22 is now the minimum (24 LTS recommended). A Node 20 install is refused up front instead of failing partway through a frontend build."
+    },
+    "evidence_refs": [
+     "e9",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【アップグレード前に確認】Telegram の複数アカウント対応は廃止された。受け付けるのは単一の bot トークンのみで、残したいトークンは telegram.bot_token に移す。既存の設定は解析されて保持されるが、アカウントマップは何も読まない。",
+     "en": "[Check before upgrading] Multi-account Telegram is withdrawn. Only a single bot token is accepted; the token to keep serving goes in telegram.bot_token. Existing config is still parsed and preserved, but nothing reads the account map."
+    },
+    "evidence_refs": [
+     "e11",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【アップグレード前に確認】kirocrew logout はアクセストークンだけでなく更新トークンも失効させるため、ログアウトで全端末のセッションが終わる。ナレッジの自動取り込みはオプトインになり、新規インストールでは有効化するまで何も取り込まず、抽出の費用も発生しない。",
+     "en": "[Check before upgrading] kirocrew logout now revokes refresh tokens as well as access tokens, so logging out ends the session everywhere. Knowledge auto-ingest is opt-in: a fresh install ingests nothing and spends nothing on extraction until it is switched on."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "端末は出力に対する資格情報の走査をやめ、出力をそのまま通す。走査は PTY ストリーム内の CJK 文字や絵文字を壊し、意図して表示した秘密も飲み込んでいたためである。",
+     "en": "The terminal no longer scans its output for credentials and passes output through untouched. The scan corrupted CJK text and emoji in the PTY stream and swallowed secrets the user printed deliberately."
+    },
+    "evidence_refs": [
+     "e16",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Crew Mode は前のメッセージの完了を待たずに次を送れ、話題ごとに並列のサブセッションへ振り分けて回答が独立して返る。セッション要約（オプトイン、トークン費用が明示される）、バックグラウンドでの即時再開、コンテキスト使用量の表示、固まったターンの自動復旧、メッセージのピン留めも加わった。",
+     "en": "Crew Mode lets the next message be sent without waiting for the last one; topics go to parallel sub-sessions and answers return independently. Also added: session summaries (opt-in, token cost stated), background session loading for instant resume, a context-usage meter, automatic recovery of a wedged turn, and pinned messages."
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントはダッシュボード自身のブラウザーパネルを直接操作する（移動、クリック、入力、スクリーンショット）。Node や npm は不要で、検証済みの専用コピーが取得される。Playwright CLI はリモートセッションとログイン済みブラウザー用に残る。Computer Use は動作する macOS でのみ提示される。",
+     "en": "The agent drives the dashboard's own Browser panel directly (navigate, click, type, screenshot). Node and npm are no longer needed because a private verified copy is fetched. The Playwright CLI remains for remote sessions and an already logged-in browser. Computer Use is offered only on macOS, where it works."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ダッシュボードに Git パネル、下側にもドッキングできるサイドパネル、Issue/PR/MR リンクのチップ表示、Feature Previews ページ、再設計されたセッション一覧、Crew メンバーごとの活動ログが加わった。",
+     "en": "The dashboard gains a Git panel, a side panel that can dock to the bottom, issue/PR/MR link chips, a Feature Previews page, a redesigned session list, and a persistent activity log for each crew member."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "性能面では、最初のメッセージの遅延が約 7.4 秒から約 350 ミリ秒に、コールドロード時の転送量が 7.8 MB から 1.85 MB に減ったと記載されている。多コアのホストでは音声入力が約 2 倍速く、ストリーミングの描画負荷も抑えられる。数値は変更履歴の記載であり、こちらで測定したものではない。",
+     "en": "For performance the entry states that the first-message latency drops from roughly 7.4 seconds to about 350 milliseconds and a cold dashboard load from 7.8 MB to 1.85 MB. Dictation is about twice as fast on a many-core host and streaming render pressure is reduced. These figures are the changelog's statements and were not measured here."
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アプリ面では、Personal Shopper、Issue Radar Crews（担当 Issue ごとに専用 worktree を使い、進捗を公開の claim ledger に投稿し、プルリクエストを push する）、編集された App Store、Meetings のトランスクリプト保持、Code Review Sage への追質問が加わった。アーティファクトの公開は明示的な確認を要し、運用者は経路ごと閉じられる。",
+     "en": "In apps: Personal Shopper, Issue Radar Crews (each crew works an issue in its own worktree, posts progress to a public claim ledger and pushes a pull request), a curated App Store, a kept Meetings transcript, and follow-up questions to Code Review Sage. Publishing an artifact publicly requires an explicit acknowledgement, and an operator can close that path entirely."
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "配布面では、Linux ARM64（aarch64）のネイティブデスクトップビルド、Windows の正式ビルド、全アプリ共通のホットキー、About からの Stable・Insider・Nightly 切り替え、kirocrew tailnet up による Tailscale ネットワークへの公開、別の場所のゲートウェイへの接続設定が加わった。",
+     "en": "For reach: a native Linux ARM64 (aarch64) desktop build, Windows as a first-class build, a system-wide hotkey, switching between Stable, Insider and Nightly from About, kirocrew tailnet up to put the dashboard on a Tailscale network, and a setting to connect to a gateway run elsewhere."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "音声入力（キー押下で話す）、ターミナルのドッキング位置選択、画像のアーティファクト保存、Mermaid の拡大表示に加え、チャネル（Discord/Telegram への返信ミラー、Telegram のコマンドメニュー、WeChat の添付、チャネルごとの保存先フォルダー）が拡張された。",
+     "en": "Voice (push to talk), a dockable terminal, image artifacts and enlarged Mermaid diagrams were added, along with channel improvements: dashboard replies mirrored to Discord or Telegram, a Telegram command menu, WeChat attachments, and a per-channel sidebar folder."
+    },
+    "evidence_refs": [
+     "r8",
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP 関連では、プロバイダーの承認リンクをその場で発行する接続、サーバーごとのプール可否の判定、エージェント単位のツールセット、Tool Search の遅延度合いの調整、リモート MCP サーバーへのリクエストヘッダー指定が加わった。kirocrew policy show は拒否コマンドのカタログを表示する。",
+     "en": "For tools and connections: connecting mints the provider's approval link immediately, MCP pooling is decided per server, tool sets can be assigned per agent, Tool Search deferral can be tuned, and request headers can be supplied for a remote MCP server. kirocrew policy show lists the denied-command catalog."
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自律実行では、メモリが危険なほど不足するとスケジュールジョブが延期され新しいサブエージェントが拒否される。ジョブごとの時間予算は固定 30 分の上限に代わり最大 24 時間になり、指示は 50,000 文字まで書ける。一時的な失敗は自動停止の回数に数えられず、サブエージェントの承認要求も本体と同じく信頼、自動承認、プロンプトを経る。",
+     "en": "For autonomy: scheduled jobs defer and new subagents are refused when memory is critically low. Each job can set a time budget of up to 24 hours instead of one fixed thirty-minute cap, and instructions can run to 50,000 characters. Transient throttles and server errors no longer count toward auto-pause, and a subagent's approval request now goes through trust, auto-approve or a prompt like the main agent."
+    },
+    "evidence_refs": [
+     "e159",
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記憶面では、関連する過去の訂正が文脈から落ちにくくなり、ナレッジの費用には sweep 予算、ソース別のレート制限と上限、抽出モデルの設定が加わった。同名の同梱スキルと衝突する自作スキルは起動時に削除されなくなった。",
+     "en": "In memory, applicable older lessons stop decaying out of context, knowledge spending gains a sweep budget, per-source rate limits and caps and a configurable extraction model, and a user-written skill whose name collides with a bundled one is no longer deleted on startup."
+    },
+    "evidence_refs": [
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セキュリティとガバナンスでは、アプリは自分のマニフェストが宣言したイベントスコープだけを受け取る。スケジュールジョブは作成時だけでなく実行のたびに現行ポリシーで再検査され、復元したバックアップ経由でシェルコマンドが承認を迂回することはできなくなった。メモリ上限は同時実行の全エージェント合計に適用され、資格情報の伏せ字処理はライブのストリームにも及ぶ。",
+     "en": "On security and governance: installed apps receive only the event scopes their manifest declares. Scheduled jobs are re-vetted against current policy every run, not only at creation, and a restored backup can no longer smuggle shell commands past the approval system. The memory ceiling covers all concurrent agents together, and credential redaction now covers the live stream."
+    },
+    "evidence_refs": [
+     "e186",
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理されたホストでは、固定されたポリシーの下限はローカル設定で下げられず、サンドボックス外実行のオプトインよりも優先される。メモリの編集には認識されたセッションが必要になり、偽造キーでメモリを削除できる経路が塞がれた。管理者は設定で独自の OAuth プロバイダーを許可できる。",
+     "en": "On a governed host a pinned policy floor cannot be lowered by local configuration, including the unsandboxed-exec opt-in. Memory edits require a recognised session, closing a path where a forged key could delete stored memory. Administrators can authorise their own OAuth providers by configuration."
+    },
+    "evidence_refs": [
+     "e197",
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正の主なもの：agent.dangerously_skip_permissions が空でない文字列をすべて真と扱わなくなり、設定の \"false\" が包括的な承認を与えることがなくなった。MCP ゲートウェイのデーモンは起動元が死んでもリークしない。Slack は同梱マニフェストで非公開チャネルに対応し、Teams の応答は送信がレート制限されても途中で切れない。その他、チャット、セッション停止、アプリ、デスクトップ、CLI の多数の不具合が直った。",
+     "en": "Notable fixes: agent.dangerously_skip_permissions no longer treats any non-empty string as true, so \"false\" in config cannot silently grant blanket approval. MCP gateway daemons no longer leak when their launcher dies. Slack works in private channels with the shipped manifest and a Teams answer is no longer truncated when a send is rate-limited. Many further chat, session-stop, app, desktop and CLI defects were fixed."
+    },
+    "evidence_refs": [
+     "e249",
+     "r14",
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "変更履歴の導入文は、エージェント自身のブラウザー、複数スレッドの並列実行、戻ったときに自己説明するセッション、Git パネル、Linux ARM64 と Windows の正式ビルド、キー長押しによる音声入力を主な変更として挙げる。",
+     "en": "The entry's introduction names the agent's own browser, several parallel threads of work, sessions that explain themselves on return, a Git panel, Linux ARM64 and Windows first-class builds, and voice by holding a key as the main changes."
+    },
+    "evidence_refs": [
+     "r16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ダッシュボードからクラウド Crew を起動でき、リモートの EC2 プロビジョニング（デバイスサインイン込み）が再開可能なジョブとして動く。--subnet でプライベートサブネットに配置できる。必要な権限、リージョン、費用はこのエントリに書かれていない。",
+     "en": "A cloud crew can be launched from the dashboard: remote EC2 provisioning, device sign-in included, runs as a restartable job, and --subnet pins it into a private subnet. The entry does not state the permissions, region or cost involved."
+    },
+    "evidence_refs": [
+     "e107",
+     "r17"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "IAC",
+     "OPS_AUTOMATION"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "スケジュールジョブが実行のたびに現行ポリシーで再検査され、復元バックアップ経由でシェルコマンドが承認を迂回できなくなったことは、AWS の CLI や IaC のコマンドを定期実行するジョブを持つ利用者にとって、意図しない変更系コマンドの実行を減らす方向に働く可能性がある。",
+     "en": "Re-vetting scheduled jobs against current policy on every run, and blocking restored backups from smuggling shell commands past approval, may reduce unintended execution of resource-changing commands for users whose scheduled jobs run AWS CLI or infrastructure-as-code commands."
+    },
+    "evidence_refs": [
+     "e186",
+     "r13"
+    ],
+    "basis": "Basis: the cited lines state per-run re-vetting and the backup-restore fix. Premise: a user schedules jobs that call AWS tooling. Reasoning: a policy check at each run can stop a command that policy now denies, even if it was allowed at creation. Scope: only jobs and commands that the policy covers. Unverified: which commands the policy denies and whether any are AWS-related.",
+    "basis_i18n": {
+     "ja": "根拠：引用箇所は、実行ごとの再検査とバックアップ復元に関する修正を述べる。前提：利用者が AWS 関連ツールを呼ぶジョブをスケジュールしている。推論：実行ごとのポリシー確認により、作成時には許可されていたが現在は拒否される命令を止められる。適用範囲：ポリシーが対象とするジョブとコマンドのみ。未確認：ポリシーが拒否するコマンドと、AWS 関連が含まれるか。",
+     "en": "Basis: the cited lines state per-run re-vetting and the backup-restore fix. Premise: a user schedules jobs that call AWS tooling. Reasoning: a policy check at each run can stop a command that policy now denies, even if it was allowed at creation. Scope: only jobs and commands that the policy covers. Unverified: which commands the policy denies and whether any are AWS-related."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "SECURITY",
+     "HUMAN_GATE",
+     "OPS_AUTOMATION"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "実行時のポリシー再検査は、作成後にポリシーが厳しくなったジョブの実行を止められる。",
+      "en": "A per-run policy check can stop a job whose command was allowed at creation but is denied by current policy."
+     },
+     "assumed_aws_context": {
+      "ja": "スケジュールジョブから AWS の CLI や IaC のコマンドを実行する運用を想定する。",
+      "en": "Scheduled jobs that run AWS CLI or infrastructure-as-code commands."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "ポリシーが当該コマンドを対象にしている場合に限る。",
+       "en": "Only when policy covers the command."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "どのコマンドが拒否されるか、AWS 関連が含まれるか。",
+       "en": "Which commands are denied and whether any are AWS-related."
+      },
+      {
+       "ja": "AWS 環境での動作確認は行っていない。",
+       "en": "Nothing was run or checked in an AWS environment."
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "複数の独立した作業を 1 つのチャットから並行して進めたい場合は Crew Mode、固定 30 分を超える長いジョブには最大 24 時間の時間予算が使える。",
+     "en": "Crew Mode suits advancing several independent pieces of work from one chat, and the up-to-24-hour job time budget suits jobs that outgrow the old fixed thirty-minute cap."
+    },
+    "evidence_refs": [
+     "r2",
+     "e159"
+    ],
+    "basis": "Basis: the cited lines describe parallel sub-sessions and the new per-job time budget. Premise: the user has such workloads. Reasoning: the features remove the stated single-thread and 30-minute limits. Scope: as described, not measured. Unverified: practical limits under load.",
+    "basis_i18n": {
+     "ja": "根拠：引用箇所は並列サブセッションとジョブごとの新しい時間予算を述べる。前提：利用者にそのような作業がある。推論：記載の機能は、単一スレッドと 30 分という従来の制限を取り除く。適用範囲：記載どおりで、実測ではない。未確認：負荷時の実用上の限界。",
+     "en": "Basis: the cited lines describe parallel sub-sessions and the new per-job time budget. Premise: the user has such workloads. Reasoning: the features remove the stated single-thread and 30-minute limits. Scope: as described, not measured. Unverified: practical limits under load."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】アップグレード前に Node.js のバージョンを確認する。最小は 22 で、24 LTS が推奨される。",
+     "en": "[Official] Before upgrading, check the Node.js version: 22 is the minimum and 24 LTS is recommended."
+    },
+    "evidence_refs": [
+     "e9",
+     "r1"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】Telegram の複数アカウントを使っていた場合は、残したい bot トークンを telegram.bot_token に移す。",
+     "en": "[Official] If you used multiple Telegram accounts, move the bot token you want served to telegram.bot_token."
+    },
+    "evidence_refs": [
+     "e11",
+     "r1"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】kirocrew policy show で、拒否コマンドのカタログを読める。",
+     "en": "[Official] kirocrew policy show lists the denied-command catalog."
+    },
+    "evidence_refs": [
+     "r10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】Tailscale ネットワークに公開するには kirocrew tailnet up を使う。",
+     "en": "[Official] kirocrew tailnet up puts the dashboard on a Tailscale network."
+    },
+    "evidence_refs": [
+     "r7"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "【条件付き】ナレッジの自動取り込みを使いたい場合は、費用が発生しうることを踏まえて明示的に有効化し、sweep 予算やソース別の上限も合わせて確認することを検討できる。有効化の具体的な設定方法はこのエントリでは確認できない。",
+     "en": "[Conditional] If you want knowledge auto-ingest, enable it explicitly with its cost in mind and consider checking the sweep budget and per-source caps. The entry does not confirm the exact setting to enable it."
+    },
+    "evidence_refs": [
+     "r1",
+     "r12"
+    ],
+    "basis": "Basis: auto-ingest is opt-in and spends on extraction once on, and the memory section adds budgets and caps. Premise: the user wants auto-ingest. Reasoning: new opt-in plus new spending controls suggest reviewing both together. Scope: knowledge ingestion only. Unverified: where the switch and budgets are set.",
+    "basis_i18n": {
+     "ja": "根拠：自動取り込みはオプトインで、有効化すると抽出の費用が発生し、記憶の節には予算と上限が追加されている。前提：利用者が自動取り込みを使いたい。推論：新しいオプトインと新しい費用管理は合わせて確認するのがよい。適用範囲：ナレッジの取り込みのみ。未確認：スイッチと予算の設定場所。",
+     "en": "Basis: auto-ingest is opt-in and spends on extraction once on, and the memory section adds budgets and caps. Premise: the user wants auto-ingest. Reasoning: new opt-in plus new spending controls suggest reviewing both together. Scope: knowledge ingestion only. Unverified: where the switch and budgets are set."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Node.js 20 以前の環境はこの版にアップグレードすると拒否される。Telegram の複数アカウント構成は影響を受ける。ナレッジ自動取り込みと セッション要約は有効化した場合のみ動く。",
+     "en": "Node 20 installs are refused on upgrade, multi-account Telegram setups are affected, and knowledge auto-ingest and session summaries run only when opted in."
+    },
+    "evidence_refs": [
+     "r1",
+     "r2"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ポリシーの下限が固定されるのは管理されたホストのみで、そこではローカル設定による引き下げができない。",
+     "en": "A pinned policy floor applies only on a governed host, where local configuration cannot lower it."
+    },
+    "evidence_refs": [
+     "r13"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "端末出力の資格情報走査は廃止されたため、端末に意図して表示した秘密は伏せ字にならない。ライブストリームの伏せ字処理は別に拡張されたが、どの出力経路が対象かの詳細はこのエントリでは分からない。",
+     "en": "Because terminal output is no longer scanned for credentials, secrets printed deliberately in the terminal are not masked there. Redaction of the live stream was extended separately, but which output paths it covers is not detailed in this entry."
+    },
+    "evidence_refs": [
+     "e16",
+     "r1",
+     "r13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Telegram の既存の複数アカウント設定は保持されるが、アカウントマップは読まれない。",
+     "en": "An existing multi-account Telegram config is preserved, but its account map is not read."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "互換性に影響する変更：Node.js 22 が最小、Telegram の複数アカウントは廃止、logout が更新トークンを失効、端末の資格情報走査の廃止、ナレッジ自動取り込みのオプトイン化。",
+     "en": "Compatibility-relevant changes: Node.js 22 minimum, multi-account Telegram withdrawn, logout revoking refresh tokens, terminal credential scanning removed, and knowledge auto-ingest made opt-in."
+    },
+    "evidence_refs": [
+     "r1"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保護が強化された点：アプリのイベント範囲の制限、実行ごとのジョブ再検査、全エージェント合計のメモリ上限、ライブストリームの伏せ字、固定ポリシー下限、メモリ編集の認証、dangerously_skip_permissions の文字列判定の修正。",
+     "en": "Protections strengthened: app event scoping, per-run job re-vetting, a memory ceiling across all agents, live-stream redaction, a pinned policy floor, authenticated memory edits, and the dangerously_skip_permissions string-handling fix."
+    },
+    "evidence_refs": [
+     "r13",
+     "e249",
+     "e197"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保護が外れた点：端末出力の資格情報走査が廃止された。logout が更新トークンを失効させる点は保護の強化に当たる。",
+     "en": "A protection was removed: terminal output is no longer scanned for credentials. Revoking refresh tokens on logout is a strengthening."
+    },
+    "evidence_refs": [
+     "e16",
+     "r1"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "EC2 クラウド Crew の起動に必要な権限、リージョン、費用、後片付けの方法は、このエントリからは判断できない。",
+     "en": "The permissions, region, cost and clean-up path for launching an EC2 cloud crew cannot be determined from this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "性能の数値（約 7.4 秒から約 350 ミリ秒など）の測定条件は、このエントリからは判断できない。",
+     "en": "The conditions under which the performance figures (for example roughly 7.4 seconds to about 350 milliseconds) were measured cannot be determined from this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "note": {
+    "ja": "各チャンクを順に分析し、最後に変更点と条件を統合した。",
+    "en": "Each chunk was analyzed in turn and the changes and conditions were merged in a final pass."
+   }
+  }
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 12,
+   "last_line": 25,
+   "range_sha256": "df80955ed21187a4b251214b95893fbe7e7fbc16f7a525998a7d60ce6f27251d"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 27,
+   "last_line": 45,
+   "range_sha256": "f107b99f775468479a95eb06fdc24e67eba26ce5cadd50ffdef58f8366c02e21"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 47,
+   "last_line": 58,
+   "range_sha256": "bff831935a25847c52a302f1d9c212291892ad5353cc003c28aa7af5467bb9a7"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 60,
+   "last_line": 79,
+   "range_sha256": "582e8ff3075b68e78f1434516a48fb23bd675b9d92fab8aba93500c45eade252"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 81,
+   "last_line": 91,
+   "range_sha256": "edbc902bafd56dc57fa50afa2e80118b2e0e9886b5d64b3f63e9d169318c2f4b"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 93,
+   "last_line": 110,
+   "range_sha256": "aceb21c88278b40a80674ca9d1fcc494b94b20f2f27949e10b394441e3c8d32c"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 112,
+   "last_line": 132,
+   "range_sha256": "ea1783ef7ec028d7d873dc8866f73d4e607094b4a5298dd459327567c781a87e"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 134,
+   "last_line": 145,
+   "range_sha256": "a41c35536d8b6f9f21dde713db74787fe12b8e802c6c2066d199148f88c34888"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 147,
+   "last_line": 159,
+   "range_sha256": "5dda2e97e17777fe62e01c54d8c22bde80658e1be597173968094c179def53da"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 161,
+   "last_line": 177,
+   "range_sha256": "1a053e129d783727d30eb3d573995530ed7fc6d37f70bd4e90c28d4b1861f97c"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 179,
+   "last_line": 195,
+   "range_sha256": "c85d041c8909271ff19d384ed21245221c5a0f0d7c753965e5c457439b31b8b9"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 197,
+   "last_line": 208,
+   "range_sha256": "9bda24b748d2cba162d045dac47fcc445fa0fa8ec5a0ffe760e52021ec489e0c"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 210,
+   "last_line": 229,
+   "range_sha256": "73d81878de18bb61708311755d0e6cb6a9cc9bee38e6bf7f7dd7075ad709461b"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 231,
+   "last_line": 264,
+   "range_sha256": "74d60a277da88643dcc4a32cd8fe9c5997dbe91168838683730484fe7cf13767"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 266,
+   "last_line": 300,
+   "range_sha256": "cc1e1ec3c1b58d2d2937fb0e63d4eba79e7172be1e3b73c4154f43fe2b9a686c"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 5,
+   "last_line": 10,
+   "range_sha256": "a92e54f1103e33c7e8277a70a9d39bd1eca9b1cba1851ce3c58b4fce276a9f33"
+  },
+  {
+   "ref_id": "r17",
+   "source": "changelog",
+   "first_line": 124,
+   "last_line": 126,
+   "range_sha256": "149968f89ddfc022293acd51f86790439d62a26d32fa62e926e60bc1bc14e32f"
+  }
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u94"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "修正節の導入文であり、変更そのものではない。",
+    "en": "Introductory sentence of the fixes section, not a change itself."
+   }
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "アップグレード前の確認事項：Node.js 22 が最小。Telegram の複数アカウントは廃止され、bot トークンは telegram.bot_token に移す。",
+    "en": "Before upgrading: Node.js 22 is the minimum, and multi-account Telegram is withdrawn (move the bot token to telegram.bot_token)."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "how-to-use-1",
+    "how-to-use-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "logout は更新トークンを失効させ、ナレッジ自動取り込みはオプトインになった。端末出力の資格情報走査は廃止された。",
+    "en": "logout now revokes refresh tokens, knowledge auto-ingest is opt-in, and terminal credential scanning is removed."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Crew Mode で複数の作業を並列に進められ、ジョブの時間予算は最大 24 時間になった。",
+    "en": "Crew Mode runs several pieces of work in parallel and job time budgets reach 24 hours."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-13"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ダッシュボードからリモート EC2 を起動するクラウド Crew が加わった。権限や費用は不明。",
+    "en": "A cloud crew with remote EC2 provisioning can be launched from the dashboard; permissions and cost are not stated."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ジョブの実行ごとの再検査、アプリのイベント範囲制限、固定ポリシー下限など、保護が多く強化された。",
+    "en": "Many protections were strengthened: per-run job re-vetting, app event scoping and a pinned policy floor."
+   },
+   "claim_ids": [
+    "specific-changes-15",
+    "specific-changes-16",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Linux ARM64 と Windows が正式ビルドになった。",
+    "en": "Linux ARM64 and Windows became first-class builds."
+   },
+   "claim_ids": [
+    "specific-changes-10"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

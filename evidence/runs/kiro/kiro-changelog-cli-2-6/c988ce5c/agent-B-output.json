@@ -1,0 +1,511 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-6",
+ "input_sha256": "0eb0a7a88b414401f6bb87a645b5cb03023e6b5eef67c6b36855c7e120ab798d",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.6.0: Transcript export, launch-time effort flag and persistent model and effort choices",
+  "ja": "Kiro CLI 2.6.0: 会話の書き出し、起動時の --effort 指定、モデルと推論強度の選択の永続化"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.6.0 adds `/transcript save` to export a chat as markdown, plaintext or JSON, a `--effort` flag for `kiro-cli chat`, and automatic persistence of `/model` and `/effort` choices. Effort applies only to models that declare it under `reasoning.effort`. Patch 2.6.1 removes the startup need for `libasound.so.2` on Linux. No action is required, but scripts that run `/model set-current-as-default` may now be redundant.",
+  "ja": "Kiro CLI 2.6.0 では、`/transcript save` による markdown・プレーンテキスト・JSON での会話の書き出し、`kiro-cli chat` の `--effort` フラグ、`/model` と `/effort` の選択の自動保存が追加されました。推論強度は `reasoning.effort` で強度を宣言するモデルにのみ適用されます。パッチ 2.6.1 では Linux で起動時に `libasound.so.2` が不要になりました。必須の対応はありませんが、`/model set-current-as-default` を実行している手順は不要になる可能性があります。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Chats can be exported with `/transcript save` as markdown, plaintext or JSON.",
+    "ja": "`/transcript save` で会話を markdown、プレーンテキスト、JSON として書き出せます。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/model` and `/effort` choices now persist across sessions, and `kiro-cli chat --effort` sets the launch level.",
+    "ja": "`/model` と `/effort` の選択が以後のセッションに保存され、`kiro-cli chat --effort` で起動時の強度を指定できます。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Check that a persisted model is the one you want before work that needs a specific model; `/model set-current-as-default` steps may be redundant.",
+    "ja": "特定のモデルが必要な作業の前に、保存されたモデルが意図したものか確認してください。`/model set-current-as-default` の手順は不要になる可能性があります。"
+   },
+   "claim_ids": [
+    "compatibility-1",
+    "how-to-use-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "In V2 mode, `web_fetch` trusted and blocked URL patterns are now enforced, and directory listings skip `.git`, `node_modules` and build directories.",
+    "ja": "V2 モードでは `web_fetch` の trusted と blocked の URL パターンが強制され、ディレクトリ一覧は `.git`、`node_modules`、ビルド用ディレクトリを除外します。"
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "specific-changes-8"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.6.1 removes the startup need for `libasound.so.2` on Linux.",
+    "ja": "パッチ 2.6.1 で、Linux の起動時に `libasound.so.2` が不要になりました。"
+   },
+   "claim_ids": [
+    "specific-changes-11"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "Your model and effort choices now stick around on their own"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Save a conversation to share with a teammate, attach to a ticket, or feed into another tool. Run **`/transcript save`** to export the full chat as markdown, plaintext, or JSON."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Use **`/title`** to set or clear the terminal window title"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "sets the initial effort level (low, medium, high, xhigh, max) when you launch"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "now remember your choices automatically"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "re-index every knowledge base in a single command"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "so they stay clickable even when they span multiple lines"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "now opens at the bottom"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "now warns when required language servers are missing from your PATH"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "now exclude `.git`, `node_modules`, and build directories by default"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "URL patterns are now enforced in V2 mode"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "now apply to models that declare effort under `reasoning.effort`"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "now reach the launched server"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "now load alongside registry-managed servers when the registry is active"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "Empty responses are now surfaced as an error after retrying"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "no longer require `libasound.so.2` at startup"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/transcript save` exports the full chat as markdown, plaintext or JSON. The `--plain` and `--json` flags also switch the rendered transcript format in the pager.",
+     "ja": "`/transcript save` で会話全体を markdown、プレーンテキスト、JSON として書き出せます。`--plain` と `--json` フラグは、ページャで表示するトランスクリプトの形式も切り替えます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/title` sets or clears the terminal window title; the entry says to turn it on from `/settings display` under `Terminal title`.",
+     "ja": "`/title` でターミナルのウィンドウタイトルを設定または解除できます。有効化は `/settings display` の `Terminal title` から行うと説明されています。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The new `--effort` flag of `kiro-cli chat` sets the initial effort level (low, medium, high, xhigh, max) at launch.",
+     "ja": "`kiro-cli chat` の新しい `--effort` フラグで、起動時の初期の推論強度（low、medium、high、xhigh、max）を指定できます。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/model` and `/effort` now remember the choice and carry it into future sessions, so `/model set-current-as-default` is no longer needed to make a choice stick.",
+     "ja": "`/model` と `/effort` の選択が自動的に記憶され、以後のセッションに引き継がれます。選択を固定するために `/model set-current-as-default` を実行する必要はなくなりました。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/knowledge update` with no arguments re-indexes every knowledge base in one command.",
+     "ja": "引数なしの `/knowledge update` で、すべてのナレッジベースを1コマンドで再インデックスできます。"
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "URLs are wrapped in terminal hyperlinks so they stay clickable across line wraps, and the `/transcript` pager now opens at the bottom, showing the latest messages first.",
+     "ja": "URL がターミナルのハイパーリンクとして包まれ、折り返しをまたいでもクリックできます。`/transcript` のページャは末尾から開き、最新のメッセージが最初に見えます。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V2 agent directory listings now exclude `.git`, `node_modules` and build directories by default.",
+     "ja": "V2 のエージェントのディレクトリ一覧は、既定で `.git`、`node_modules`、ビルド用ディレクトリを除外します。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `toolsSettings.web_fetch.trusted` and `toolsSettings.web_fetch.blocked` URL patterns are now enforced in V2 mode.",
+     "ja": "`toolsSettings.web_fetch.trusted` と `toolsSettings.web_fetch.blocked` の URL パターンが V2 モードで強制されるようになりました。"
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`mcp.json` env, header and timeout overrides for registry-type MCP server entries now reach the launched server, and personal MCP servers in `mcp.json` load alongside registry-managed servers.",
+     "ja": "レジストリ型 MCP サーバーエントリに対する `mcp.json` の env、ヘッダー、タイムアウトの上書きが、起動されるサーバーに届くようになりました。`mcp.json` の個人用 MCP サーバーも、レジストリ管理のサーバーと並んで読み込まれます。"
+    },
+    "evidence_refs": [
+     "e29",
+     "e30"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/code init` now warns when required language servers are missing from the PATH, and empty model responses now surface as an error after retrying instead of returning silently.",
+     "ja": "`/code init` は、必要な言語サーバーが PATH にない場合に警告します。モデルの空の応答は、再試行後にエラーとして表示され、黙って返ることはなくなりました。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.6.1: Linux builds no longer require `libasound.so.2` at startup, so audio dependencies need not be installed.",
+     "ja": "パッチ 2.6.1: Linux ビルドは起動時に `libasound.so.2` を必要としなくなり、音声関連の依存をインストールする必要がなくなりました。"
+    },
+    "evidence_refs": [
+     "e36"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS development workflow for this change, so no AWS impact is claimed.",
+     "ja": "このエントリは、この変更に関する AWS サービスや AWS 開発ワークフローを挙げていないため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry names sharing a conversation with a teammate, attaching it to a ticket or feeding it into another tool as the purpose of the transcript export.",
+     "ja": "エントリは、会話を同僚と共有する、チケットに添付する、別のツールに入力する、といった用途をトランスクリプト書き出しの目的として挙げています。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To export a chat, run `/transcript save`. The entry lists markdown, plaintext and JSON as the export formats but does not say how the format is chosen.",
+     "ja": "（公式）会話を書き出すには `/transcript save` を実行します。エントリは書き出し形式として markdown、プレーンテキスト、JSON を挙げていますが、形式の選び方は記載していません。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To start at a chosen reasoning depth, launch `kiro-cli chat` with `--effort` and one of low, medium, high, xhigh or max.",
+     "ja": "（公式）推論の深さを指定して開始するには、`kiro-cli chat` を `--effort` 付きで起動し、low、medium、high、xhigh、max のいずれかを指定します。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "(Official) To refresh all knowledge bases, run `/knowledge update` without arguments.",
+     "ja": "（公式）すべてのナレッジベースを更新するには、引数なしで `/knowledge update` を実行します。"
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "(Conditional, INFERENCE) If your team notes or scripts run `/model set-current-as-default` only to keep a model, the step may now be redundant. Check it before removing it, because the entry does not say that the command was removed.",
+     "ja": "（条件付き・推論）モデルを維持するためだけに `/model set-current-as-default` を実行している手順やメモがある場合、その手順は不要になっている可能性があります。エントリはこのコマンドが廃止されたとは述べていないため、削除する前に確認してください。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "e17 says choices now persist and that the command is no longer needed for that purpose; it does not say the command is removed.",
+    "basis_i18n": {
+     "en": "e17 says choices now persist and that the command is no longer needed for that purpose; it does not say the command is removed.",
+     "ja": "e17 は選択が保存され、その目的でコマンドが不要になったと述べていますが、コマンドが廃止されたとは述べていません。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/effort` and `--effort` apply only to models that declare effort under `reasoning.effort`.",
+     "ja": "`/effort` と `--effort` は、`reasoning.effort` で強度を宣言するモデルにのみ適用されます。"
+    },
+    "evidence_refs": [
+     "e27"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Personal MCP servers in `mcp.json` load alongside registry-managed servers when the registry is active.",
+     "ja": "レジストリが有効な場合、`mcp.json` の個人用 MCP サーバーはレジストリ管理のサーバーと並んで読み込まれます。"
+    },
+    "evidence_refs": [
+     "e30"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The directory-listing exclusion and the `web_fetch` URL pattern enforcement apply to V2 agents and V2 mode.",
+     "ja": "ディレクトリ一覧の除外と `web_fetch` の URL パターンの強制は、V2 のエージェントと V2 モードに適用されます。"
+    },
+    "evidence_refs": [
+     "e25",
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `libasound.so.2` change in patch 2.6.1 concerns Linux builds.",
+     "ja": "パッチ 2.6.1 の `libasound.so.2` に関する変更は Linux ビルドが対象です。"
+    },
+    "evidence_refs": [
+     "e36"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state further exceptions beyond those given with each change.",
+     "ja": "このエントリは、各変更に付随する以外の例外を示していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Because model and effort choices now persist, a later session may start on a model or effort chosen earlier. Check the active model before running work that needs a specific one.",
+     "ja": "モデルと推論強度の選択が保存されるため、以後のセッションが以前に選んだモデルや強度で始まる可能性があります。特定のモデルが必要な作業の前に、現在のモデルを確認してください。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "e17 states that the preference is carried into future sessions; the entry does not describe a reset mechanism, so the reader-visible consequence is an inference.",
+    "basis_i18n": {
+     "en": "e17 states that the preference is carried into future sessions; the entry does not describe a reset mechanism, so the reader-visible consequence is an inference.",
+     "ja": "e17 は設定が以後のセッションに引き継がれると述べています。リセット方法の記載はないため、利用者への影響は推論です。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Teams that listed `web_fetch` trusted or blocked patterns may see different V2 fetch results after this release, since the patterns are now enforced.",
+     "ja": "`web_fetch` の trusted または blocked パターンを設定しているチームでは、パターンが強制されるようになったため、このリリース以降 V2 の取得結果が変わる可能性があります。"
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "basis": "e26 says the patterns are now enforced in V2 mode, which implies they were not enforced there before; the entry does not state previous behavior.",
+    "basis_i18n": {
+     "en": "e26 says the patterns are now enforced in V2 mode, which implies they were not enforced there before; the entry does not state previous behavior.",
+     "ja": "e26 はパターンが V2 モードで強制されるようになったと述べており、以前は強制されていなかったことを示唆しますが、以前の挙動は記載されていません。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Enforcement of `web_fetch` trusted and blocked URL patterns in V2 mode may tighten control over which sites the agent can fetch. Review that your patterns express the intended policy.",
+     "ja": "V2 モードで `web_fetch` の trusted と blocked の URL パターンが強制されることで、エージェントが取得できるサイトの制御が厳しくなる可能性があります。パターンが意図した方針を表しているか確認してください。"
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "basis": "e26 states enforcement of URL patterns; that this strengthens control is an inference, and the entry gives no threat model.",
+    "basis_i18n": {
+     "en": "e26 states enforcement of URL patterns; that this strengthens control is an inference, and the entry gives no threat model.",
+     "ja": "e26 は URL パターンの強制を述べています。制御の強化は推論であり、エントリに脅威モデルの記載はありません。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "Where the persisted model and effort preferences are stored, and how to reset them, is not stated in the entry.",
+     "ja": "保存されたモデルと推論強度の設定がどこに保存されるか、またどう初期化するかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which version introduced the `web_fetch` pattern settings, or how V2 mode treated them before this release.",
+     "ja": "`web_fetch` のパターン設定がどのバージョンで導入されたか、このリリース前に V2 モードがそれをどう扱っていたかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+    "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u19",
+    "u26",
+    "u29",
+    "u30"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Small terminal interface adjustments (settings display panel closing on Enter, wrap mode for code blocks, tab path completion after prompt invocations, a double cursor in tmux and Zellij). They change presentation or input convenience and carry no migration step.",
+    "ja": "設定の表示パネルが Enter で閉じる、コードブロックの折り返しモード、プロンプト呼び出し後のタブ補完、tmux と Zellij での二重カーソルといった、端末画面の小さな調整です。表示や入力の利便性の変更で、移行手順は伴いません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

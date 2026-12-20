@@ -1,0 +1,1030 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.11.0",
+ "input_sha256": "ee9ee67b58984c53b9e8252ed38393ad8e8fbd17443880987255eca485047370",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f14732fb611e-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew 0.11.0: Mate 2.0 with conductor and worker, KAS by default on new installs and per-job schedule limits",
+  "ja": "Kiro Crew 0.11.0: conductor と worker を持つ Mate 2.0、新規インストールで KAS を既定に、ジョブ単位のスケジュール上限"
+ },
+ "summary": {
+  "ja": "0.11.0 は、Mate を専用の設定、conductor、worker を持つ Mate 2.0 にし、保存された選択のない新規インストールで KAS を既定にします。スケジュールのジョブごとに実行時間と自動一時停止の上限を設定でき、Escape でターンを停止でき、アプリは kiro-cli の同梱をやめます。シェル展開によるクラウドメタデータ拒否の回避、ルートやホームの `rm -rf`、AWS キーペアの伏せ字などセキュリティ修正が多数あります。タグのみで GitHub Release はなく、更新手順の記載はありません。",
+  "en": "0.11.0 turns mates into Mate 2.0 with their own configuration, conductor and worker, and makes KAS the default for new installs with no saved choice. Schedule jobs get per-job run time and auto-pause limits, Escape stops a turn, and the app stops bundling kiro-cli. Many security fixes land, including the cloud metadata denial bypass through shell expansion, `rm -rf` of root or home, and AWS key pair redaction. It is tag only with no GitHub Release, and no update procedure is given."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "各 Mate は専用のエージェントファイル、conductor、worker を持つ Mate 2.0 になり、既存の Mate は起動時に 1 回だけ移行されます。",
+    "en": "Each mate gets its own agent file, conductor and worker as Mate 2.0, and existing mates migrate only once, at startup."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "保存されたハーネスの選択がない新規インストールは KAS で始まります。Kiro CLI の明示的な選択は保たれ、アプリは kiro-cli の同梱をやめます。",
+    "en": "New installs with no saved harness choice start on KAS; an explicit Kiro CLI choice is kept, and the app stops bundling kiro-cli."
+   },
+   "claim_ids": [
+    "specific-changes-10",
+    "applicability-1",
+    "compatibility-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "スケジュールのジョブごとに実行時間と自動一時停止の上限を設定できます(0 は一時停止しない)。`kirocrew cron add` と `update` に `--auto-pause-after` が加わります。",
+    "en": "Schedule jobs get per-job run time and auto-pause limits (0 means never), and `kirocrew cron add` and `update` take `--auto-pause-after`."
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "specific-changes-8"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Escape で実行中のターンを停止でき、返信のストリーム中に選んだモデルはターンの境界で有効になります。",
+    "en": "Escape stops the running turn, and a model picked while a reply streams takes effect at the turn boundary."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "シェル展開はクラウドメタデータの拒否をすり抜けません。ルートまたはホームの `rm -rf` は一般的な書き方で拒否されます。",
+    "en": "Shell expansion no longer slips past the cloud metadata denial, and `rm -rf` of root or home is denied in its common spellings."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "分割された AWS キーペアは 1 つの塊として伏せ字になります。",
+    "en": "A split AWS key pair is redacted as one piece."
+   },
+   "claim_ids": [
+    "security-considerations-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`agent.kas_persist_mcp_sign_in` は既定でオフです。オンにするとリモート MCP サインインがセッションをまたいで保持されます。",
+    "en": "`agent.kas_persist_mcp_sign_in` is off by default and keeps remote MCP sign-ins across sessions when turned on."
+   },
+   "claim_ids": [
+    "applicability-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "every mate owns an agent file under `~/.kiro/mates/agents/`"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "existing mates move over once at startup, with a notice saying what changed."
+  },
+  {
+   "ref_id": "e21",
+   "quote": "an opt-in Heartbeat check-in on the Goals tab wakes"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "with a mate's own preview switched on, off by"
+  },
+  {
+   "ref_id": "e68",
+   "quote": "auto-pause limit (0 means never)"
+  },
+  {
+   "ref_id": "e86",
+   "quote": "new installs with no saved harness choice start on KAS"
+  },
+  {
+   "ref_id": "e95",
+   "quote": "`agent.kas_persist_mcp_sign_in`, off by default, keeps remote MCP sign-ins"
+  },
+  {
+   "ref_id": "e109",
+   "quote": "first-run and Settings import can read an Amazon Quick setup"
+  },
+  {
+   "ref_id": "e144",
+   "quote": "**Security and access.** Shell expansion no longer slips past the cloud metadata"
+  },
+  {
+   "ref_id": "e145",
+   "quote": "`rm -rf` of root or home is denied in its common spellings"
+  },
+  {
+   "ref_id": "e149",
+   "quote": "A split AWS key pair or a cut link in a"
+  },
+  {
+   "ref_id": "e148",
+   "quote": "mate records live in a gateway-only directory"
+  },
+  {
+   "ref_id": "e140",
+   "quote": "**Desktop and updates.** The system-wide summon hotkey is opt-in on new"
+  }
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 13,
+   "range_sha256": "ce28f9386ba334e003b7f56cb6430946808137c2dfb86281e078b6d422ed7258"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 17,
+   "last_line": 20,
+   "range_sha256": "ab2ead9348924a02ad394554a730a10ed18e158475270c620211969875264c44"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 21,
+   "last_line": 23,
+   "range_sha256": "fac32827c9669f45a2838d1b07f0e2397b9d2d2ce854a85a60cbbe098795af39"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 24,
+   "last_line": 25,
+   "range_sha256": "b0b69d11f5219cc8bc67c86dba3832ba36254519219e5cfc7256604c78a1d8c9"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 26,
+   "last_line": 28,
+   "range_sha256": "9b27eaf8e90c4b46f56ab636a459a9d69d2bda958538adc7a7f27ec2026e9a80"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 32,
+   "range_sha256": "e1c2a06c0d3c743e0b297309d691bdfafd87eaeff7c0cc7147128be9b70ae1de"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 33,
+   "last_line": 34,
+   "range_sha256": "3e3f5d454d6ddba7fb8e824a6f6e8ac3496cc5bcaf8645bb2f69e2e174a9b18f"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 35,
+   "last_line": 38,
+   "range_sha256": "607fb28747d8ad0456c6d8a55249b5918645bac5c93bcc4e1b3fe7eb168462ef"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 42,
+   "last_line": 44,
+   "range_sha256": "8fa8e1640e704c4348206cba4c76656c79cfbe8ade434b0c810454c7c8418489"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 45,
+   "last_line": 46,
+   "range_sha256": "4af6843f043ff407db3391446ae84be681d0bb7281c78995d4416d371e53b7da"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 47,
+   "last_line": 48,
+   "range_sha256": "627f50b61bbfd7348d503d5188bf45f08d9e43c0f63f0864f453887bf6330c50"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 49,
+   "last_line": 52,
+   "range_sha256": "cd71d3049c99159f08a557831c8284d68e0423f3a68ae46d6a5f68e7e9e729c2"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 53,
+   "last_line": 55,
+   "range_sha256": "d876ff6ea3f2d3e27973743c97e3dfa71422715196b3d046c549d39ad21ae77a"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 56,
+   "last_line": 59,
+   "range_sha256": "a46b378914377c5df341a2a05003926c684a79078452aee4820252e26a12031b"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 63,
+   "last_line": 66,
+   "range_sha256": "0a8dfab005d4fa00b789c6b8684d4f9abde5db3293cd7fc0e5e7a64e0bda6283"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 67,
+   "last_line": 69,
+   "range_sha256": "028cd3529b2793d379430821a36e405d7a2e47288f79f7b239ff1184f1ba1802"
+  },
+  {
+   "ref_id": "r17",
+   "source": "changelog",
+   "first_line": 70,
+   "last_line": 71,
+   "range_sha256": "55fb95e24d97510266f301c0f56235ac93b504057a50f89018459e7dbdbbd3e0"
+  },
+  {
+   "ref_id": "r18",
+   "source": "changelog",
+   "first_line": 72,
+   "last_line": 74,
+   "range_sha256": "54e2535dbd346b7d15bb49dfebc4ac4763d33e8b272d051b7d7ab4e00d35117c"
+  },
+  {
+   "ref_id": "r19",
+   "source": "changelog",
+   "first_line": 78,
+   "last_line": 82,
+   "range_sha256": "41a65c1564da4ef080f15a8b40305a94e44cd237458205727d7570ea471c479a"
+  },
+  {
+   "ref_id": "r20",
+   "source": "changelog",
+   "first_line": 83,
+   "last_line": 87,
+   "range_sha256": "2981e1fae8bc835ff248b38b718eeeb1d634f259904e0a5dedc4c87046e33880"
+  },
+  {
+   "ref_id": "r21",
+   "source": "changelog",
+   "first_line": 91,
+   "last_line": 94,
+   "range_sha256": "86fb85e1a81a51691ef0b86e0d2b92c64da7de53dc6f5f911e936d6cd6f7f016"
+  },
+  {
+   "ref_id": "r22",
+   "source": "changelog",
+   "first_line": 95,
+   "last_line": 97,
+   "range_sha256": "0435aa3aa0f8833691e2f2785f96a096e2364edfd1a7efe4644ff4ed8de3c2d0"
+  },
+  {
+   "ref_id": "r23",
+   "source": "changelog",
+   "first_line": 101,
+   "last_line": 103,
+   "range_sha256": "428bc73b32ca937f2cc28a597ffa8ff2d65921a3d2582268be1880cba05140f2"
+  },
+  {
+   "ref_id": "r24",
+   "source": "changelog",
+   "first_line": 104,
+   "last_line": 107,
+   "range_sha256": "d37529e26268c67b9efcc1452201d39b8aa8c60d712c308fda88c9d4e9d296b6"
+  },
+  {
+   "ref_id": "r25",
+   "source": "changelog",
+   "first_line": 108,
+   "last_line": 111,
+   "range_sha256": "13399c8e52492055df3ce6f42031212a76c79fa0fc595160b3e2dd4eb6e057f6"
+  },
+  {
+   "ref_id": "r26",
+   "source": "changelog",
+   "first_line": 112,
+   "last_line": 115,
+   "range_sha256": "993c7533ec6b4c72ea4bda2f78f7c3219d1071d30a1ebd845a70fbd60fd2a982"
+  },
+  {
+   "ref_id": "r27",
+   "source": "changelog",
+   "first_line": 116,
+   "last_line": 117,
+   "range_sha256": "ee6599cc11dba959e3797009e95b01976c3bfdf805e54f239276d1aec0318aaa"
+  },
+  {
+   "ref_id": "r28",
+   "source": "changelog",
+   "first_line": 121,
+   "last_line": 123,
+   "range_sha256": "1d1d07fda52a16bfc9f8b7f438ae0302a5a006beda69ffb235e6bde33360e706"
+  },
+  {
+   "ref_id": "r29",
+   "source": "changelog",
+   "first_line": 124,
+   "last_line": 126,
+   "range_sha256": "ba0f44a8fd433a6da8c0c024f331ced882051ee6fc65ef89bbeb2569561a7269"
+  },
+  {
+   "ref_id": "r30",
+   "source": "changelog",
+   "first_line": 127,
+   "last_line": 130,
+   "range_sha256": "634f661cc9d92fc6efec702bbf3ce744d12b0eef349a422a46aadfd460e7877b"
+  },
+  {
+   "ref_id": "r31",
+   "source": "changelog",
+   "first_line": 131,
+   "last_line": 133,
+   "range_sha256": "3fb1ee06d95d6ee45f478bd545178d2bfd87de5b43f77a04f271ad77ace4e110"
+  },
+  {
+   "ref_id": "r32",
+   "source": "changelog",
+   "first_line": 137,
+   "last_line": 139,
+   "range_sha256": "77cbdc6a579689709f4d5795d13ecb55bb43bcb67db021bbf9fbd004c3392cb4"
+  },
+  {
+   "ref_id": "r33",
+   "source": "changelog",
+   "first_line": 140,
+   "last_line": 143,
+   "range_sha256": "9566bc964df393933d63417b69f4c90528a89e6635fdc69a20e69353dd2416b7"
+  },
+  {
+   "ref_id": "r34",
+   "source": "changelog",
+   "first_line": 147,
+   "last_line": 152,
+   "range_sha256": "8fcf5ed3c9e6266eccf2a2684614bf374f30a694ef344be83ee76ae14e20d93a"
+  },
+  {
+   "ref_id": "r35",
+   "source": "changelog",
+   "first_line": 154,
+   "last_line": 158,
+   "range_sha256": "f36fc4785cd98a3e232d90a31ab631e24376b46ea58ccf3f4994987bdd661d65"
+  },
+  {
+   "ref_id": "r36",
+   "source": "changelog",
+   "first_line": 160,
+   "last_line": 162,
+   "range_sha256": "c310727f1b6899ed05be3fe7e3b02c5b6f13cd1a819fa63e508c312d42b3bab3"
+  },
+  {
+   "ref_id": "r37",
+   "source": "changelog",
+   "first_line": 164,
+   "last_line": 167,
+   "range_sha256": "d77a00406f09268d6caedf105df10b9a7f9a08282c78495ac76c5516bcff90b3"
+  },
+  {
+   "ref_id": "r38",
+   "source": "changelog",
+   "first_line": 169,
+   "last_line": 175,
+   "range_sha256": "cfb6d8609b6b8e7e29e9fd4fa3268f74818ba7721fe03ad3283098ec289d8e1a"
+  },
+  {
+   "ref_id": "r39",
+   "source": "changelog",
+   "first_line": 170,
+   "last_line": 173,
+   "range_sha256": "70ba53e14fa44632d5f8c50f4d7020a8cfdbfe09a724f382a2e4f9815eb7b6ae"
+  },
+  {
+   "ref_id": "r40",
+   "source": "changelog",
+   "first_line": 173,
+   "last_line": 174,
+   "range_sha256": "0ec761a6dc70bcbd02e87b4807e4ad0380e0be9cd397cea6c2f1b8e7bcc41649"
+  },
+  {
+   "ref_id": "r41",
+   "source": "changelog",
+   "first_line": 174,
+   "last_line": 175,
+   "range_sha256": "e68d893bfcf3ef0ad9590d2cb945ea62cdadf2659ecf27b1f15dbda08e7d2b29"
+  },
+  {
+   "ref_id": "r42",
+   "source": "changelog",
+   "first_line": 124,
+   "last_line": 125,
+   "range_sha256": "962e86a258f31406720ba5aa4efa2e4a9d08b6b48c88b3f5642f9b958daad67b"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Mate 2.0: 各 Mate は `~/.kiro/mates/agents/` の下に自分のエージェントファイルを持ち、ノートを保持する conductor チャットで利用者と話し、実作業はプロフィールに従いスキルを持つ worker セッションに渡します。既存の Mate は起動時に 1 回だけ移行され、変更内容を伝える通知が出ます。conductor はアーカイブ済みの worker にメッセージを送って復帰させ、worker の報告は再起動後も Mate を起こし、worker タブは解放済みの worker を示します。画面上の「crewmate」は「Mate」に変わり、翻訳も追従します。",
+     "en": "Mate 2.0: every mate owns an agent file under `~/.kiro/mates/agents/`, talks to you through a conductor chat that keeps its notes, and hands hands-on work to a worker session that follows its Profile and gets its skills. Existing mates move over only once, at startup, with a notice saying what changed. A conductor can message an archived worker and revive it first, a worker's report wakes its mate after a restart, and a worker tab marks a released worker. The label \"crewmate\" now reads \"Mate\" in the interface, with translations following."
+    },
+    "evidence_refs": [
+     "e12",
+     "e15",
+     "r2",
+     "r3",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Mate の補助機能: Goals タブのオプトインの Heartbeat チェックインは Mate を 30、60、120、240 分ごとに起こし、プロフィールは監視状態を示し、1 つの Mate は `.crewmate` ファイルから取り込めます。Mate は自分のダッシュボードページを構築してテーマ設定し、適用で公開され、1 回の呼び出しでロールバックできます。ページを PNG で確認し、進捗をチャットではなくページに置き、worker セッションを表示し、週次レポートを印刷可能なページとして送れます。チャットを開き直すと最後に読んだメッセージに着地し、古い履歴はスクロールで読み込まれ、メッセージは実行中のターンに steer されます。",
+     "en": "Mate helpers: an opt-in Heartbeat check-in on the Goals tab wakes a mate every 30, 60, 120 or 240 minutes, the Profile shows monitor status, and one mate can be imported from a `.crewmate` file. A mate builds and themes its own Dashboard page, which goes live on apply with one call to roll back; it can view the page as a PNG, keep progress on the page instead of in chat, show its worker sessions there and send its weekly report as a printable page. Reopening a mate's chat lands on the last message you read, older history loads as you scroll up, and your message is steered into the running turn."
+    },
+    "evidence_refs": [
+     "e21",
+     "r5",
+     "r6",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツールの要求(プレビュー): Mate 自身のプレビュースイッチ(既定ではオフ)をオンにすると、worker に足りないツールを見つけ、カードで要求できます。",
+     "en": "Tools on request (preview): with a mate's own preview switched on (off by default), it can find tools its worker lacks and request them through a card."
+    },
+    "evidence_refs": [
+     "e28",
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットの停止と分岐: コンポーザーで Escape を押すと実行中のターンが止まり、返信のストリーム中に選んだモデルは失敗せずターンの境界で有効になり、Optimize prompt はターンの実行中も使えてキャンセルできます。Tail-only Fork がオンの場合、メッセージメニューに「Fork with later messages only」と「Fork with earlier messages」が出ます。右クリックメニューに「Open link in new tab」が、コンポーザーのリストに Tab と Shift+Tab のインデントが加わります。",
+     "en": "Stopping and forking chat: Escape in the composer stops the running turn, a model picked while a reply streams takes effect at the turn boundary without failing, and Optimize prompt works while a turn runs and can be cancelled. With Tail-only Fork on, a message's menu offers \"Fork with later messages only\" and \"Fork with earlier messages\". The right-click menu adds \"Open link in new tab\", and Tab and Shift+Tab indent and outdent list lines in the composer."
+    },
+    "evidence_refs": [
+     "r9",
+     "r10",
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "トランスクリプトと画面: エージェントが lesson を保存すると行で知らせて Review lessons にリンクし、画像の読み取りは見た内容のサムネイルを示し、同じファイルへの連続した編集は 1 行にまとまり、会話途中のセッションリセットはすべて印が付き、コンパクションで途切れた返信は続きます。Settings → Chat → Sessions はサイドバーのセッションを専用タブで開け、Side panel に「Keep Side Panel Open」と「Pin Summary in Side Panel」が加わります。Git タブはチャットが作業するすべてのリポジトリを列挙し、ファイルツリーが切り詰めたフォルダーは専用タブで開き、アーティファクトのコードブロックは行に固定されたコメントを受け付けます。",
+     "en": "Transcripts and panels: a row tells you when the agent saves a lesson and links to Review lessons, image reads show thumbnails of what they looked at, consecutive edits to one file merge into one row, every mid-conversation session reset is marked, and a reply cut off by compaction continues. Settings → Chat → Sessions can open sidebar sessions in their own tab, and the Side panel settings gain \"Keep Side Panel Open\" and \"Pin Summary in Side Panel\". The Git tab lists every repo a chat works in, a folder the file tree cuts off opens in its own tab, and code blocks in artifacts take line-anchored comments."
+    },
+    "evidence_refs": [
+     "r12",
+     "r13",
+     "r14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サイドバー・検索・通知: 固定されていない 2 行の間にセッションをドロップすると並び順が Manual になり、Undo 付きの「Sorted by hand」が出ます。Alt+Up と Alt+Down は選択行を動かし、並び順と並び替えの選択はゲートウェイに保存されて全ブラウザで同じ一覧になります。Broadcast message は多数のセッションに 1 通を送り、Settings → Chat は新しいチャットの既定のサイドバーフォルダーを指定します。`title:` 接頭辞はセッション検索をタイトルに限定し、中国語のクエリは 1 文字ではなく単語に分割されます。通知は送信者ごとに積み重なりグループで消え、Fix with Crew は通知付きの新しいチャットを開きます。",
+     "en": "Sidebar, search and notifications: dropping a session between two unpinned rows switches the sort to Manual and offers \"Sorted by hand\" with Undo, Alt+Up and Alt+Down move a focused row, and the order and sort choice live on the gateway so every browser shows the same list. Broadcast message sends one message to many sessions, and Settings → Chat names a default sidebar folder for new chats. A `title:` prefix limits a session search to titles only, and Chinese queries are split into words instead of single characters. Notifications stack by sender and clear by group, and Fix with Crew opens a new chat pre-filled with the notification."
+    },
+    "evidence_refs": [
+     "r15",
+     "r16",
+     "r17",
+     "r18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スケジュールのジョブごとの上限: Schedule ジョブフォームは実行時間の上限と自動一時停止の上限(0 は一時停止しないことを意味します)を設定し、ボードはジョブが失敗のバックオフ中であることを示します。「Runs as」スイッチは Custom agent か Mate を選び、Mate のジョブは Mate として一覧され、by-mate フィルターがあります。`app.json` の cron は `strict_schedule` で分の頭に開始できます。",
+     "en": "Per-job schedule limits: the Schedule job form sets a run time limit and an auto-pause limit (0 means never), and the board says when a job is in failure backoff. A Runs as switch picks Custom agent or Mate, a mate's jobs are listed as Mate with a by-mate filter, and an `app.json` cron can set `strict_schedule` to start on the minute."
+    },
+    "evidence_refs": [
+     "e68",
+     "r19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コマンドライン: `kirocrew spawn run` は `--model`、`--agent`、`--crew` を受け付けます。`kirocrew agent create` と `update` は `--model` を、`kirocrew cron add` と `update` は `--auto-pause-after` を受け付けます。チャットの権限プロンプトは入力した返答を受け付け、`spawn_run` タスクは短いラベルを持てます。",
+     "en": "Command line: `kirocrew spawn run` takes `--model`, `--agent` and `--crew`. `kirocrew agent create` and `update` take `--model`, and `kirocrew cron add` and `update` take `--auto-pause-after`. A chat permission prompt accepts a typed reply, and `spawn_run` tasks can carry a short label."
+    },
+    "evidence_refs": [
+     "r20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "音声とテーマ: 設定で Text-to-Speech の言語を選べ、Settings → Voice → Fine-tuning は意図的に止めたときにディクテーションを送れ、音声設定は選んだプロバイダーについて「Is my audio kept?」に答え、ゲートウェイのホストが読み上げできない場合は Read aloud が自分のデバイスで話します。Nu Disco がビルトインテーマに加わり、Create Theme ダイアログには AI 向けのデザインプロンプトをコピーできる Paste CSS タブが加わります。",
+     "en": "Voice and themes: a setting picks the Text-to-Speech language, Settings → Voice → Fine-tuning can send a dictation when you deliberately stop it, voice settings answer \"Is my audio kept?\" for the chosen provider, and Read aloud speaks on your device when the gateway host cannot. Nu Disco joins the built-in themes, and the Create Theme dialog gains a Paste CSS tab with a copyable design prompt for an AI."
+    },
+    "evidence_refs": [
+     "r21",
+     "r22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS を既定に: 保存されたハーネスの選択がない新規インストールは KAS で始まり、Kiro CLI の前に Kiro Agent として各ハーネスのロゴ付きで並びます。Kiro CLI を明示的に選んでいる場合はその選択が保たれます。デスクトップアプリは固定された KAS エンジンを同梱し、`install.sh` はそれを取得でき、アプリは kiro-cli の同梱をやめて自分のインストールを検出し、クレジット使用量は Crew のサインインから読まれ、エンジンの切り替えは Settings → Developer → Feature Previews に移ります。",
+     "en": "KAS by default: new installs with no saved harness choice start on KAS, listed before Kiro CLI and shown as Kiro Agent with each harness's logo, and an explicit Kiro CLI choice is kept. The desktop app ships the pinned KAS engine, `install.sh` can fetch it, the app stops bundling kiro-cli and detects your own install, credit usage is read from Crew's sign-in, and the engine switch now sits in Settings → Developer → Feature Previews."
+    },
+    "evidence_refs": [
+     "e86",
+     "r23",
+     "r24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS 上の MCP とその他のバックエンド: MCP サーバーからの elicitation 要求に応答し、MCP の変更は全チャットをリセットせずライブセッションに適用されます。`agent.kas_persist_mcp_sign_in` は既定でオフで、オンにするとリモート MCP サインインがセッションをまたいで保持されます。実行中の pi ターンは steer でき、opencode は実行中のターンへのメッセージ追加を受け付け、DeepSeek ハーネスの Side Chat は読み取りのみのツールを実行し、Kiro の side chat は認証情報のパスを拒否します。Opus 5.5、Sonnet 5.5、Fable 5.1、MiniMax のウィンドウが登録され、Usage タブは kiro-cli の推定トークンを表示しません。",
+     "en": "MCP on KAS and other backends: elicitation requests from MCP servers are now answered, and an MCP change applies to a live session in place instead of resetting every chat. `agent.kas_persist_mcp_sign_in` is off by default and keeps remote MCP sign-ins across sessions when on. A running pi turn can be steered, opencode takes a message added to a running turn, Side Chat runs read-only tools on the DeepSeek harness, and Kiro side chats refuse credential paths. Opus 5.5, Sonnet 5.5, Fable 5.1 and MiniMax windows are registered, and the Usage tab no longer shows estimated kiro-cli tokens."
+    },
+    "evidence_refs": [
+     "e95",
+     "r25",
+     "r26",
+     "r27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リモートセッション・ソース・アプリ: チャットは、エージェントエンジンをゲートウェイに置いたまま、ワークスペースを Coder ワークスペース上で実行でき、ファイル、ターミナル、Settings カード、コンポーザーのチップが付きます。Bitbucket Server のプルリクエストは `dashboard.bitbucket_server_hosts` を通して読まれ、Azure DevOps の監視は編集されたレビューコメントで起き、初回起動と設定のインポートは Amazon Quick の設定を読めます。インストール済みアプリは新しいバージョンの公開を知り、ストアは外部レジストリのアプリの更新を提示し、インストール同意ゲートはコミュニティレジストリのレビュー階層を示し、ChatEmbed ホストはチャットの一部を隠して停止ボタンを表示できます。ビルトインの `living-ui` スキルは、ウィジェットとダッシュボードページでのモーション、フォーカス、表示の挙動を教えます。",
+     "en": "Remote sessions, sources and apps: a chat can run its workspace on a Coder workspace while the agent engine stays on the gateway, with files, a terminal, a Settings card and a composer chip. Bitbucket Server pull requests are read through `dashboard.bitbucket_server_hosts`, Azure DevOps watches wake on edited review comments, and first-run and Settings import can read an Amazon Quick setup. An installed app learns when a newer version is published, the store offers updates for external-registry apps, the install consent gate shows a community registry's review tier, and ChatEmbed hosts can hide parts of the chat and show a stop button. A built-in `living-ui` skill teaches how motion, focus and readouts behave in widgets and Dashboard pages."
+    },
+    "evidence_refs": [
+     "e109",
+     "r28",
+     "r29",
+     "r30",
+     "r31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "軽量化と高速化: ストリーム中の返信は最後の段落だけを再解析し、バックグラウンドセッションはフレームごとに 1 回ページへ通知し、確定した行はチャンクごとに再描画されません。新しいチャットのメモリ検索はセッション起動と並行して走り、ブラウジングが未設定ならプロンプトから Browser セクションが省かれ、ターンが使えないスキルは注入されず、Crew 自身の MCP サーバーは起動時の読み込みが減り、コールド検索はスコアリングを 1 回に共有します。",
+     "en": "Lighter and faster: a streaming reply re-parses only its last paragraph, background sessions notify the page once per frame, and settled rows no longer redraw on every chunk. A new chat's memory lookup runs beside session startup, the prompt leaves out the Browser section when browsing is not set up, skills a turn cannot use are not injected, Crew's own MCP servers load less at start, and cold searches share one scoring pass."
+    },
+    "evidence_refs": [
+     "r32",
+     "r33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正(チャット・チャネル・スケジュール・デスクトップ): 古いセッション一覧が遅れて届いても、新しいチャット、フォーク、インポートは開いたままになり、スロットルされたターンはプロンプトのコピーを 1 つだけ付けて再送され、Claude のシート利用上限はスロットリングとして再試行されず上限として報告されます。Slack はターンの返信全体をリンクされたスレッドに反映し、キャンセル時に作業中ステータスを消し、Telegram は保留メッセージを再通知せず、Weixin は再接続後も QR でサインインしたトークンを保持します。保存に失敗した cron の変更はロールバックされ、期限に達した実行はアラートを出し、タイムゾーンデータのないホストでもチャットとスケジュールが動きます。システム全体の呼び出しホットキーは新規インストールでオプトインになり、アップデーターは置き換えられたダウンロードではなく最新のビルドを入れ、プロキシ設定を尊重し、macOS のアップデーターは 1 GiB を超える更新でクラッシュしません。",
+     "en": "Fixes (chat, channels, schedules, desktop): a new chat, fork or import stays open when an older session list arrives late, a throttled turn is re-sent with one copy of the prompt, and a Claude seat usage limit is reported as a limit instead of being retried as throttling. Slack mirrors a turn's whole reply to a linked thread and clears its working status on cancel, Telegram stops re-announcing a held message, and Weixin keeps its QR-signed token after reconnecting. A cron mutation whose save fails is rolled back, a run that hits its deadline raises an alert, and chat and schedules keep working on a host with no timezone data. The system-wide summon hotkey is opt-in on new installs, the updater installs the newest build rather than a superseded download and honors proxy settings, and the macOS updater no longer crashes on updates above 1 GiB."
+    },
+    "evidence_refs": [
+     "e140",
+     "r34",
+     "r35",
+     "r36",
+     "r37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セキュリティとアクセス(概要): シェル展開はクラウドメタデータの拒否をすり抜けません。ルートまたはホームの `rm -rf` は一般的な書き方で拒否され、リモート MCP プローブ URL は SSRF の観点で検査されます。CLI はローカルシークレットを送る前にゲートウェイのピアを確認し、オーナーゲートはセッション履歴、ナレッジの読み取り、タスク操作に及び、Mate の記録はゲートウェイのみが使うディレクトリに置かれ、各ハーネス自身の権限ファイルは書き込み保護されます。分割された AWS キーペアやストリーム中で切れたリンクは 1 つの塊として伏せ字になり、advisory のために certifi が更新されました。",
+     "en": "Security and access (overview): shell expansion no longer slips past the cloud metadata denial, `rm -rf` of root or home is denied in its common spellings, and a remote MCP probe URL is vetted for SSRF. The CLI proves the gateway peer before sending the local secret, the owner gate covers session history, knowledge reads and task actions, mate records live in a gateway-only directory, and each harness's own permission files are write-protected. A split AWS key pair or a cut link in a stream is redacted as one piece, and certifi is updated for an advisory."
+    },
+    "evidence_refs": [
+     "e144",
+     "e145",
+     "e149",
+     "e148",
+     "r38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分割された AWS キーペアは、ストリーム中で切れたリンクと同じく、1 つの塊として伏せ字になります。",
+     "en": "A split AWS key pair is redacted as one piece, as is a cut link in a stream."
+    },
+    "evidence_refs": [
+     "e149",
+     "r41"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "初回起動と設定のインポートは、Amazon Quick の設定を読めます。CHANGELOG の節は、その設定に含まれる内容を述べていません。",
+     "en": "First-run and Settings import can read an Amazon Quick setup. The CHANGELOG section does not say what that setup contains."
+    },
+    "evidence_refs": [
+     "e109"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "UNDETERMINED",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "エージェントが EC2 インスタンスのような AWS 上のマシンでホストされている場合、クラウドメタデータの拒否がシェル展開で回避されなくなったことは、インスタンスのメタデータへの意図しないアクセスを抑える方向に働く可能性があります。",
+     "en": "For an agent hosted on an AWS machine such as an EC2 instance, the fix that stops shell expansion from slipping past the cloud metadata denial may reduce unintended access to instance metadata."
+    },
+    "evidence_refs": [
+     "e144"
+    ],
+    "basis": "Follows from the line saying shell expansion no longer slips past the cloud metadata denial. The CHANGELOG names no AWS service for this item.",
+    "basis_i18n": {
+     "en": "Follows from the line saying shell expansion no longer slips past the cloud metadata denial. The CHANGELOG names no AWS service for this item.",
+     "ja": "シェル展開がクラウドメタデータの拒否をすり抜けなくなったという記述に基づく。この項目について CHANGELOG は AWS サービス名を挙げていない。"
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "SECURITY"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "クラウドメタデータの拒否は、クラウド上のホストでメタデータ経由の認証情報取得を抑える目的と考えられます。シェル展開による回避が塞がれたため、同じホストでのエージェント実行のリスクが下がる可能性があります。",
+      "en": "A cloud metadata denial is generally meant to limit metadata-based credential retrieval on cloud hosts. Closing a shell-expansion bypass may therefore lower the risk of hosting agents on such a machine."
+     },
+     "assumed_aws_context": {
+      "ja": "エージェントが EC2 などの AWS ホスト上で動き、インスタンスメタデータが利用可能であると仮定します。",
+      "en": "The agent is hosted on an AWS machine such as EC2 where instance metadata is available."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "ホストがクラウドメタデータエンドポイントを持ち、Kiro Crew のシェル拒否が有効であること。",
+       "en": "The host has a cloud metadata endpoint and Kiro Crew's shell denial is active."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "拒否の対象にどのメタデータエンドポイントが含まれるか、および AWS 環境での実際の効果は未検証です。",
+       "en": "Which metadata endpoints the denial covers and the actual effect in an AWS environment are unverified."
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "複数のエージェントを conductor と worker に分けて運用するチームは、Mate 2.0 の Mate ごとの設定とダッシュボードページで、継続的な作業の状況を追いやすくなる可能性があります。",
+     "en": "Teams that split work between a conductor and workers may find the per-mate configuration and Dashboard pages of Mate 2.0 make long-running work easier to follow."
+    },
+    "evidence_refs": [
+     "r2",
+     "r6"
+    ],
+    "basis": "Follows from the Mate 2.0 and Dashboard page lines. Premises: the team uses mates for ongoing work. Scope: mates only. Unverified: whether the pages and notes help in practice.",
+    "basis_i18n": {
+     "en": "Follows from the Mate 2.0 and Dashboard page lines. Premises: the team uses mates for ongoing work. Scope: mates only. Unverified: whether the pages and notes help in practice.",
+     "ja": "Mate 2.0 とダッシュボードページの記述に基づく。前提: チームが継続的な作業に Mate を使うこと。適用範囲: Mate のみ。未検証: ページやノートが実際に役立つか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] ジョブごとの実行時間の上限と自動一時停止の上限は、Schedule ジョブフォームで設定します。コマンドラインでは `kirocrew cron add` と `update` の `--auto-pause-after` を使います。0 は一時停止しないことを意味します。",
+     "en": "[Official] Set the per-job run time limit and auto-pause limit in the Schedule job form, or use `--auto-pause-after` on `kirocrew cron add` and `update`; 0 means never pause."
+    },
+    "evidence_refs": [
+     "e68",
+     "r19",
+     "r20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] リモート MCP サインインをセッションをまたいで保持したい場合は、既定でオフの `agent.kas_persist_mcp_sign_in` をオンにします。",
+     "en": "[Official] To keep remote MCP sign-ins across sessions, turn on `agent.kas_persist_mcp_sign_in`, which is off by default."
+    },
+    "evidence_refs": [
+     "e95"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] Bitbucket Server のプルリクエストを読むには `dashboard.bitbucket_server_hosts` を使います。設定する値の形式は CHANGELOG の節に記載がありません。",
+     "en": "[Official] Bitbucket Server pull requests are read through `dashboard.bitbucket_server_hosts`; the section does not give the value format."
+    },
+    "evidence_refs": [
+     "r42"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] kiro-cli を自分でインストールしている場合は、更新後にアプリが自分のインストールを検出することと、KAS が既定になる新規インストールの条件を確認します。",
+     "en": "[Conditional] If you installed kiro-cli yourself, check after updating that the app detects your own install, and check the conditions under which KAS becomes the default for new installs."
+    },
+    "evidence_refs": [
+     "r24",
+     "r23"
+    ],
+    "basis": "Follows from the lines on the app no longer bundling kiro-cli and on KAS as default. Premises: the setup relies on your own kiro-cli. Scope: desktop app and new installs. Unverified: detection behavior in a given setup.",
+    "basis_i18n": {
+     "en": "Follows from the lines on the app no longer bundling kiro-cli and on KAS as default. Premises: the setup relies on your own kiro-cli. Scope: desktop app and new installs. Unverified: detection behavior in a given setup.",
+     "ja": "アプリが kiro-cli を同梱しなくなることと、KAS が既定になることの記述に基づく。前提: 構成が自分の kiro-cli に依存すること。適用範囲: デスクトップアプリと新規インストール。未検証: 個々の環境での検出動作。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Mate 2.0 への移行が元に戻せるか、および移行で変更される内容の詳細は、CHANGELOG の節に記載がありません。方法は未確認です。",
+     "en": "Whether the Mate 2.0 migration can be reversed, and the details of what it changes, are unknown: the CHANGELOG section does not say. The method is not confirmed."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS が既定になるのは、保存されたハーネスの選択がない新規インストールのみです。Kiro CLI を明示的に選んでいる場合はその選択が保たれます。",
+     "en": "KAS becomes the default only for new installs with no saved harness choice; an explicit Kiro CLI choice is kept."
+    },
+    "evidence_refs": [
+     "e86",
+     "r23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Mate の Heartbeat チェックインはオプトインで、Mate の「ツールの要求」は Mate 自身のプレビュースイッチをオンにした場合のみ働きます(既定ではオフ)。",
+     "en": "The Heartbeat check-in is opt-in, and a mate's tools-on-request works only with that mate's own preview switch on (off by default)."
+    },
+    "evidence_refs": [
+     "e21",
+     "e28"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分岐の「Fork with later messages only」と「Fork with earlier messages」は、Tail-only Fork がオンの場合のみ出ます。",
+     "en": "\"Fork with later messages only\" and \"Fork with earlier messages\" are offered only when Tail-only Fork is on."
+    },
+    "evidence_refs": [
+     "r10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`agent.kas_persist_mcp_sign_in` は既定でオフで、オンにしたときだけリモート MCP サインインがセッションをまたいで保持されます。",
+     "en": "`agent.kas_persist_mcp_sign_in` is off by default and keeps remote MCP sign-ins across sessions only when on."
+    },
+    "evidence_refs": [
+     "e95"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "システム全体の呼び出しホットキーがオプトインになるのは新規インストールです。",
+     "en": "The system-wide summon hotkey is opt-in on new installs."
+    },
+    "evidence_refs": [
+     "e140"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自動一時停止の上限は、0 が一時停止しないことを意味します。",
+     "en": "In the auto-pause limit, 0 means never pause."
+    },
+    "evidence_refs": [
+     "e68"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存の Mate は起動時に 1 回だけ移行されます。",
+     "en": "Existing mates move over only once, at startup."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "画面上の「crewmate」は「Mate」に変わります。既存の Mate は起動時に 1 回だけ移行され、変更内容を伝える通知が出ます。",
+     "en": "\"crewmate\" now reads \"Mate\" in the interface, and existing mates are migrated only once, at startup, with a notice saying what changed."
+    },
+    "evidence_refs": [
+     "e15",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アプリは kiro-cli の同梱をやめ、自分のインストールを検出します。デスクトップアプリは固定された KAS エンジンを同梱し、Usage タブは kiro-cli の推定トークンを表示しません。",
+     "en": "The app stops bundling kiro-cli and detects your own install, the desktop app ships the pinned KAS engine, and the Usage tab no longer shows estimated kiro-cli tokens."
+    },
+    "evidence_refs": [
+     "r24",
+     "r27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このタグには GitHub Release がなく、分類は TAG_ONLY です。CHANGELOG 見出しの日付 2026-10-24 は Release 日や公開日ではありません。",
+     "en": "This tag has no GitHub Release and its classification is TAG_ONLY. The CHANGELOG heading date 2026-10-24 is not a Release or publication date."
+    },
+    "evidence_refs": [
+     "r1"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "シェル展開はクラウドメタデータの拒否をすり抜けません。ルートまたはホームの `rm -rf` は一般的な書き方で拒否されます。",
+     "en": "Shell expansion no longer slips past the cloud metadata denial, and `rm -rf` of root or home is denied in its common spellings."
+    },
+    "evidence_refs": [
+     "e144",
+     "e145"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リモート MCP プローブ URL は SSRF の観点で検査され、CLI はローカルシークレットを送る前にゲートウェイのピアを確認し、オーナーゲートはセッション履歴、ナレッジの読み取り、タスク操作に及びます。",
+     "en": "A remote MCP probe URL is vetted for SSRF, the CLI proves the gateway peer before sending the local secret, and the owner gate covers session history, knowledge reads and task actions."
+    },
+    "evidence_refs": [
+     "r39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Mate の記録はゲートウェイのみが使うディレクトリに置かれ、各ハーネス自身の権限ファイルは書き込み保護されます。Kiro の side chat は認証情報のパスを拒否します。",
+     "en": "Mate records live in a gateway-only directory and each harness's own permission files are write-protected. Kiro side chats refuse credential paths."
+    },
+    "evidence_refs": [
+     "e148",
+     "r40",
+     "r26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分割された AWS キーペアやストリーム中で切れたリンクは 1 つの塊として伏せ字になり、certifi は advisory のために更新されました。",
+     "en": "A split AWS key pair or a cut link in a stream is redacted as one piece, and certifi is updated for an advisory."
+    },
+    "evidence_refs": [
+     "e149",
+     "r41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "0.10.x からの更新手順と、クラウドメタデータ拒否の対象範囲、Amazon Quick の設定の内容は、CHANGELOG の節からは判断できません。",
+     "en": "The update steps from 0.10.x, the scope of the cloud metadata denial and the contents of an Amazon Quick setup cannot be determined from the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "セキュリティ項目の個々の修正の詳細な範囲(オーナーゲートの対象、SSRF 検査の基準)は、CHANGELOG の節からは判断できません。",
+     "en": "The detailed scope of the individual security fixes (what the owner gate covers beyond the listed items, the SSRF vetting rules) cannot be determined from the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "ja": "チャンク c1 と c2 を順に分析し、1 回の統合で合わせました。各ユニットは主張が引用する参照範囲に含まれます。",
+    "en": "Chunks c1 and c2 were analyzed in order and merged in one pass. Every unit sits inside a range that a claim cites."
+   }
+  }
+ }
+}

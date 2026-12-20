@@ -1,0 +1,693 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-2-56",
+ "input_sha256": "8a14e72d7b0800b46c65f55151adc38ba70bc403e215bf1e0738be35f4869ae9",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-767ee013d6cf-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro IDE 1.2.56: Hook マッチャーのカテゴリとセレクター、spec 専用スラッシュコマンド、ワークフローの信頼性とフィードバック",
+  "en": "Kiro IDE 1.2.56: Category and selector matching for Hooks, spec-only slash commands, and more reliable Workflows with a feedback link"
+ },
+ "summary": {
+  "ja": "IDE 1.2.56 は、PreToolUse と PostToolUse の Hook で、ツール ID を個別に列挙せず、カテゴリとセレクター(`shell`、`read`、`write`、`@builtin`、`@mcp`、`@server`、`@server/tool`)でツールのグループを指定できるようにする。`/quick-spec`、`/architecture-selection`、`/bug-fix` は spec セッションにのみ表示される。Workflows には短いフィードバック調査へのリンクが加わるが、GovCloud、AWS の分離リージョン、中国リージョンでは利用できない。ワークフローが固定のブランチではなく開始時にチェックアウトされているブランチを使うようになり、空のモデル応答は自動で再試行される。`web_fetch` は URL のクエリ文字列とフラグメントを保持し、埋め込まれた資格情報を削除する。端末、文字コード、ウィンドウ間の承認状態などの不具合も多数修正される。公式の記載に移行手順はない。",
+  "en": "IDE 1.2.56 lets PreToolUse and PostToolUse Hooks match groups of tools with categories and selectors (`shell`, `read`, `write`, `@builtin`, `@mcp`, `@server`, `@server/tool`) instead of listing each tool ID. `/quick-spec`, `/architecture-selection` and `/bug-fix` are listed only in spec sessions. Workflows gain a link to a short feedback survey, which is unavailable in GovCloud, AWS isolated Regions and China Regions. Workflows now use the branch checked out when a run starts instead of a fixed branch, and an empty model response is retried automatically. `web_fetch` keeps URL query strings and fragments and removes embedded credentials. Many fixes cover terminals, file encodings and approval state across windows. The entry gives no migration steps."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "improves workflow reliability, spec-only commands, and Hook matching"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "The survey is unavailable in GovCloud, AWS isolated Regions, and China Regions"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Find a Power faster by filtering cards by name in the Available Powers view"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "`/quick-spec`, `/architecture-selection`, and `/bug-fix` now appear only in spec sessions"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Kiro keeps that choice instead of resetting it once the session starts"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Match groups of tools in PreToolUse and PostToolUse Hooks with categories and selectors"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Kiro now shows the launch failure and its exit code"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "it now uses the repository you clicked"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Kiro now tells each run to use the branch checked out when it starts"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Kiro now decodes files using their detected encoding"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "it now says whether the tool never ran, returned a result, or has an unknown outcome"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "they now work anywhere in the message, as long as they're preceded by whitespace"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "not clearing it in other open windows or in the Agent Focus Needs you panel"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "not sticking, so it kept asking again until the step's call limit was reached"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "it now retries automatically before pausing the run"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "being dropped from the model's context after a session reload"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "it also now upgrades HTTP to HTTPS and removes embedded credentials"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "sometimes leaving its process running or starting it later anyway"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Fixed memory use growing over the course of a long chat session"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "PreToolUse と PostToolUse の Hook で、ツール ID を個別に列挙する代わりに、カテゴリとセレクター(`shell`、`read`、`write`、`@builtin`、`@mcp`、`@server`、`@server/tool`)でツールのグループを指定できる。",
+     "en": "PreToolUse and PostToolUse Hooks can match groups of tools with categories and selectors (`shell`, `read`, `write`, `@builtin`, `@mcp`, `@server`, `@server/tool`) instead of listing each tool ID."
+    },
+    "evidence_refs": [
+     "e15",
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/quick-spec`、`/architecture-selection`、`/bug-fix` は spec セッションにのみ表示され、他のセッションのコマンド一覧を散らかさない。",
+     "en": "`/quick-spec`, `/architecture-selection` and `/bug-fix` are listed only in spec sessions, so they no longer clutter the command list in other sessions."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デスクトップアプリのチャットの Workflows ドロワーから、短いフィードバック調査を開ける。この調査は GovCloud、AWS の分離リージョン、中国リージョンでは利用できない。",
+     "en": "A short feedback survey can be opened from the chat Workflows drawer in the desktop app. The survey is unavailable in GovCloud, AWS isolated Regions and China Regions."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフローが固定のブランチへ誘導される不具合が修正された。Kiro は各実行に、開始時にチェックアウトされているブランチを使うよう指示する。",
+     "en": "Workflows are no longer guided toward a fixed branch; Kiro now tells each run to use the branch checked out when it starts."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "空のモデル応答でワークフローのステップが作業なしで完了していた不具合が修正され、実行を一時停止する前に自動で再試行される。",
+     "en": "A workflow step with an empty model response no longer completes with no work done; it retries automatically before the run is paused."
+    },
+    "evidence_refs": [
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール承認、Hook のプロンプト、安全性のプロンプトに、あるウィンドウで答えても、他のウィンドウと Agent Focus の Needs you パネルで消えず、セッションが待機状態のままになる不具合が修正された。ワークフローのステップの権限カードで「このセッション中は常に許可」が保存されない不具合も修正された。",
+     "en": "Answering a tool approval, Hook prompt or safety prompt in one window now clears it in other open windows and in the Agent Focus Needs you panel, which left a session stuck waiting on you. Always allow for this session on a workflow step's permission card now sticks, where it previously kept asking until the step's call limit."
+    },
+    "evidence_refs": [
+     "e31",
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`web_fetch` が URL のクエリ文字列とフラグメントを保持し、HTTP を HTTPS に引き上げ、埋め込まれた資格情報を削除する。",
+     "en": "`web_fetch` now keeps URL query strings and fragments, upgrades HTTP to HTTPS and removes embedded credentials."
+    },
+    "evidence_refs": [
+     "e35"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows でシェルの起動に失敗したときにターミナルが空白のパネルと点滅するカーソルになる不具合が修正され、Kiro は起動の失敗と終了コードを表示する。",
+     "en": "On Windows, the terminal no longer shows a blank panel with a blinking cursor when a shell fails to start; Kiro now shows the launch failure and its exit code."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "UTF-8 以外の文字コードのファイルが文字化けして読み込まれる不具合が修正され、Kiro は検出した文字コードで復号する。",
+     "en": "Files with non-UTF-8 encodings are no longer garbled when read; Kiro now decodes files using their detected encoding."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "実行されなかったツール呼び出しに、常に「ユーザーによって中止された」とモデルへ伝えていた不具合が修正され、ツールが実行されなかったか、結果を返したか、結果が不明かを伝える。",
+     "en": "Kiro no longer always tells the model that an unanswered tool call was aborted by the user; it says whether the tool never ran, returned a result, or has an unknown outcome."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ステアリングのスラッシュコマンドが、プロンプトの先頭に限らず、空白の後ならメッセージ内のどこでも使える。Effort と Thinking を最初のメッセージの前に設定すると、その選択が保持される。",
+     "en": "Steering slash commands now work anywhere in the message as long as whitespace precedes them, and Effort and Thinking set before the first message are kept."
+    },
+    "evidence_refs": [
+     "e27",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "UserPromptSubmit とクライアントホストのコマンド Hook の出力が、セッションの再読み込み後にモデルのコンテキストから消える不具合が修正された。",
+     "en": "Output from UserPromptSubmit and client-hosted command Hooks is no longer dropped from the model's context after a session reload."
+    },
+    "evidence_refs": [
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "キャンセルされた stdio MCP サーバーの接続が、プロセスを残したり、後から起動したりする場合がある不具合と、長いチャットでメモリ使用が増えてエージェントがクラッシュする場合がある不具合が修正された。",
+     "en": "A canceled stdio MCP server connection no longer sometimes leaves its process running or starts it later anyway, and memory use no longer grows over a long chat session."
+    },
+    "evidence_refs": [
+     "e36",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "マルチリポジトリのワークスペースで、Generate Commit Message がクリックしたリポジトリを使う。Powers の画面では名前でカードを絞り込める。",
+     "en": "In a multi-repository workspace, Generate Commit Message now uses the repository you clicked, and Available Powers cards can be filtered by name."
+    },
+    "evidence_refs": [
+     "e20",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows のフィードバック調査は、GovCloud、AWS の分離リージョン、中国リージョンでは利用できない。",
+     "en": "The Workflows feedback survey is unavailable in GovCloud, AWS isolated Regions and China Regions."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "classification": "DIRECT_IMPACT"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ビルドや検査のツールをまとめて対象にしたいときに、`shell` や `@mcp` のようなカテゴリでフックを書ける用途と考えられる。",
+     "en": "A hook can target a whole class of tools, such as shell commands or MCP tools, with a category like `shell` or `@mcp`, which may suit policy-style checks."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "Line e15 says tool groups can be matched with categories and selectors. The policy-style use is an inference. The premise is that hooks are used to check or log tool calls. The scope is PreToolUse and PostToolUse Hooks. Actual behavior is unverified.",
+    "basis_i18n": {
+     "ja": "e15 は、カテゴリとセレクターでツールのグループを指定できると述べる。ポリシー型の検査という用途は推論である。前提は、フックでツール呼び出しを検査または記録していること。範囲は PreToolUse と PostToolUse の Hook に限る。実際の動作は未確認である。",
+     "en": "Line e15 says tool groups can be matched with categories and selectors. The policy-style use is an inference. The premise is that hooks are used to check or log tool calls. The scope is PreToolUse and PostToolUse Hooks. Actual behavior is unverified."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: PreToolUse と PostToolUse の Hook で複数のツールを対象にするときは、ツール ID を列挙する代わりに、`shell`、`read`、`write`、`@builtin`、`@mcp`、`@server`、`@server/tool` のカテゴリとセレクターを使う。",
+     "en": "Official: to target several tools in PreToolUse and PostToolUse Hooks, use the categories and selectors `shell`, `read`, `write`, `@builtin`, `@mcp`, `@server` and `@server/tool` instead of listing tool IDs."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: ステアリングのスラッシュコマンドは、空白の後ならメッセージ内のどこにでも置ける。",
+     "en": "Official: steering slash commands can be placed anywhere in a message as long as whitespace precedes them."
+    },
+    "evidence_refs": [
+     "e27"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付き: GovCloud、AWS の分離リージョン、中国リージョンで Workflows を使う場合は、フィードバック調査が使えないため、フィードバックは別の手段で伝える必要がある。",
+     "en": "Conditional: if you use Workflows in GovCloud, AWS isolated Regions or China Regions, the feedback survey is unavailable, so feedback has to be given another way."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Line e10 says the survey is unavailable in these Regions. The premise is that the user runs Workflows there and wants to send feedback. The entry names no alternative channel, so the method is unconfirmed.",
+    "basis_i18n": {
+     "ja": "e10 は調査がこれらの地域で利用できないと述べる。前提は、利用者がこれらの地域で Workflows を使い、フィードバックを送りたいこと。代替の連絡手段はエントリにないため、方法は未確認である。",
+     "en": "Line e10 says the survey is unavailable in these Regions. The premise is that the user runs Workflows there and wants to send feedback. The entry names no alternative channel, so the method is unconfirmed."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フィードバック調査は、デスクトップアプリのチャットの Workflows ドロワーから開く。GovCloud、AWS の分離リージョン、中国リージョンでは利用できない。",
+     "en": "The feedback survey is opened from the chat Workflows drawer in the desktop app and is unavailable in GovCloud, AWS isolated Regions and China Regions."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スラッシュコマンドの絞り込みは、spec セッションにのみ適用される。",
+     "en": "The slash command filtering applies only to spec sessions."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Hook のセレクターは、PreToolUse と PostToolUse の Hook が対象である。概要は、spec のみのコマンドと Hook のマッチングの改善も挙げている。",
+     "en": "The Hook selectors apply to PreToolUse and PostToolUse Hooks. The overview also lists spec-only commands and Hook matching among the improvements."
+    },
+    "evidence_refs": [
+     "e15",
+     "e8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ステアリングのスラッシュコマンドは、空白の後に置いた場合に使える。",
+     "en": "Steering slash commands work when they are preceded by whitespace."
+    },
+    "evidence_refs": [
+     "e27"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Effort の保持は、最初のメッセージの前に Effort と Thinking を設定した場合が対象である。",
+     "en": "Effort is kept when Effort and Thinking are set before the first message."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ブランチの修正は、ワークフローの実行が開始されるときが対象である。",
+     "en": "The branch fix applies when a Workflow run starts."
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "空のモデル応答の再試行は、ワークフローのステップが対象である。",
+     "en": "The retry for an empty model response applies to workflow steps."
+    },
+    "evidence_refs": [
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "起動失敗の表示は、Windows でシェルの起動に失敗した場合が対象である。",
+     "en": "The launch failure display applies on Windows when a shell fails to start."
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Generate Commit Message の修正は、複数のリポジトリが開いているワークスペースが対象である。",
+     "en": "The Generate Commit Message fix applies to workspaces with more than one repository open."
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "承認の同期の修正は、複数のウィンドウや Agent Focus で同じセッションを開いている場合が対象である。",
+     "en": "The approval sync fix applies when the same session is open in more than one window or in Agent Focus."
+    },
+    "evidence_refs": [
+     "e31"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP の修正は、stdio MCP サーバーの接続をキャンセルした場合が対象である。",
+     "en": "The MCP fix applies when a stdio MCP server connection is canceled."
+    },
+    "evidence_refs": [
+     "e36"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "文字コードの修正は、UTF-8 以外のファイルを読み込む場合が対象である。",
+     "en": "The encoding fix applies when non-UTF-8 files are read."
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Hook の出力の修正は、セッションの再読み込みの後が対象である。",
+     "en": "The Hook output fix applies after a session reload."
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリ増加の修正は、長いチャットセッションが対象である。",
+     "en": "The memory growth fix applies to long chat sessions."
+    },
+    "evidence_refs": [
+     "e37"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール呼び出しの結果の伝え方は、応答のないツール呼び出しが対象である。",
+     "en": "The way tool call outcomes are reported applies to tool calls that did not get an answer."
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`web_fetch` の URL の扱いは、クエリ文字列、フラグメント、埋め込まれた資格情報を含む URL が対象である。",
+     "en": "The `web_fetch` URL handling applies to URLs with query strings, fragments or embedded credentials."
+    },
+    "evidence_refs": [
+     "e35"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`Always allow for this session` の修正は、ワークフローのステップの権限カードが対象である。",
+     "en": "The Always allow for this session fix applies to a workflow step's permission card."
+    },
+    "evidence_refs": [
+     "e32"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フィードバック調査は、GovCloud、AWS の分離リージョン、中国リージョンでは利用できない。",
+     "en": "The feedback survey is unavailable in GovCloud, AWS isolated Regions and China Regions."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`web_fetch` は HTTP の URL を HTTPS に引き上げ、埋め込まれた資格情報を削除するため、これらを含む URL を渡している運用では、取得される URL が変わる。",
+     "en": "Because `web_fetch` upgrades HTTP to HTTPS and removes embedded credentials, routines that pass URLs containing them will fetch a changed URL."
+    },
+    "evidence_refs": [
+     "e35"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`web_fetch` は、URL に埋め込まれた資格情報を削除する。",
+     "en": "`web_fetch` removes credentials embedded in URLs."
+    },
+    "evidence_refs": [
+     "e35"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール承認、Hook のプロンプト、安全性のプロンプトの答えが複数のウィンドウで同期され、セッションが待機状態のままになる状況が減る。",
+     "en": "Answers to tool approvals, Hook prompts and safety prompts now clear across windows, which avoids sessions stuck waiting on you."
+    },
+    "evidence_refs": [
+     "e31"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Hook のカテゴリとセレクターの正確な一致規則と優先順位は、エントリに記載がない。",
+     "en": "The exact matching rules and precedence of Hook categories and selectors are not stated in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、版数、公開日、正規 URL を示すメタデータ行で、利用者に影響する変更ではない。",
+    "en": "These lines give the product, version, release date and canonical address. They are metadata, not changes that affect a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u12"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ワークフロー一覧の読み込み速度の改善で、設定や運用の変更は要らない。",
+    "en": "A load-speed improvement of the Workflows list that needs no configuration or operational change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u17",
+    "u20",
+    "u22",
+    "u23",
+    "u26",
+    "u27",
+    "u28",
+    "u36"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "チャット内検索、変更の表示、コマンド出力、作業中の表示、別のチャットのスキル、停止操作、セッションの再読み込み、ターン終了時のメッセージ、`#[[file:...]]` 参照に関する個別の不具合修正で、設定や移行の作業は要らない。",
+    "en": "Individual fixes for chat find, change views, command output, the working indicator, skills from another chat, the stop action, session reload, a message sent as a turn ends and `#[[file:...]]` references. They need no configuration or migration work."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "PreToolUse と PostToolUse の Hook で、`shell`、`read`、`write`、`@builtin`、`@mcp`、`@server`、`@server/tool` によってツールのグループを指定できる。",
+    "en": "PreToolUse and PostToolUse Hooks can match tool groups with `shell`, `read`, `write`, `@builtin`, `@mcp`, `@server` and `@server/tool`."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/quick-spec`、`/architecture-selection`、`/bug-fix` は spec セッションにのみ表示される。",
+    "en": "`/quick-spec`, `/architecture-selection` and `/bug-fix` are listed only in spec sessions."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ワークフローは開始時にチェックアウトされているブランチを使い、空のモデル応答は自動で再試行される。",
+    "en": "Workflows use the branch checked out when a run starts, and an empty model response is retried automatically."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Workflows のフィードバック調査は、GovCloud、AWS の分離リージョン、中国リージョンでは利用できない。",
+    "en": "The Workflows feedback survey is unavailable in GovCloud, AWS isolated Regions and China Regions."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "aws-developer-impact-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`web_fetch` は URL のクエリ文字列とフラグメントを保持し、HTTP を HTTPS に引き上げ、埋め込まれた資格情報を削除する。",
+    "en": "`web_fetch` keeps query strings and fragments, upgrades HTTP to HTTPS and removes embedded credentials."
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ウィンドウをまたぐ承認の同期、Windows の起動失敗の表示、UTF-8 以外のファイルの復号が修正された。",
+    "en": "Approval sync across windows, Windows shell launch failure display and non-UTF-8 file decoding were fixed."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "specific-changes-8",
+    "specific-changes-9"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

@@ -1,0 +1,540 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.2.0",
+ "input_sha256": "b9546f03cb6f180ee12b0027629bf3e38f62fbd96c6f89849b4833d7cbf90227",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-bb223b4d9b42-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.2.0: Persistent browser mode, opt-in built-in apps and Slack-free setup",
+  "ja": "Kiro Crew v0.2.0: 常駐ブラウザーモード、オプトインの組み込みアプリ、Slack を前提としないセットアップ"
+ },
+ "summary": {
+  "ja": "この版は Persistent Browser Mode、オプトインの組み込みアプリ、Windows の NSIS インストーラー、韓国語と日本語の UI を加えた。kirocrew setup は Slack トークンを尋ねなくなり、必要なときだけ --slack を付ける。ゲートウェイはデータホームが状態を保存できないと起動を拒否する。新規アプリの数は導入文と見出しで食い違い、正確な数は不明。",
+  "en": "This version adds Persistent Browser Mode, opt-in built-in apps, a Windows NSIS installer and Korean and Japanese interfaces. kirocrew setup stops asking for Slack tokens and needs --slack only when wanted. The gateway refuses to boot when its data home cannot persist state. The introduction and the heading disagree on how many apps are new, so the exact number is not known."
+ },
+ "evidence": [
+  {
+   "ref_id": "e32",
+   "quote": "Every one of these is **opt-in**: install it from the App Store and enable it"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "third-party apps now run under **per-app trust grants**"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "named tokens, HMAC signing, and a kill switch for inbound"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "per-device **Preview pages** toggle under Developer and is hidden by default."
+  },
+  {
+   "ref_id": "e47",
+   "quote": "launcher spawn/stop fixes, and a configurable sandbox tier for agent"
+  },
+  {
+   "ref_id": "e80",
+   "quote": "`kirocrew setup` stops asking for Slack tokens.**"
+  },
+  {
+   "ref_id": "e82",
+   "quote": "credentials only when you ask for them with `kirocrew setup --slack`"
+  },
+  {
+   "ref_id": "e108",
+   "quote": "Loopback requests no longer leak the internal secret to a proxy"
+  },
+  {
+   "ref_id": "e113",
+   "quote": "the seven always-on git-publish rules now render locked in"
+  },
+  {
+   "ref_id": "e115",
+   "quote": "refuses to boot when its data home cannot persist state**"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Persistent Browser Mode が加わった。Settings のスイッチ 1 つでエージェントが実ブラウザーを操作し（移動、クリック、入力、フォーム入力）、ライブ映像がダッシュボードの Browser パネルに流れる。インストールは自動で、失敗しても自己復旧し、有効化がエラーで止まらない。ネイティブの埋め込みビューでも作業できる。",
+     "en": "Persistent Browser Mode is added. One switch in Settings lets the agent operate a real browser (navigate, click, type, fill forms) with the live view streaming into the dashboard's Browser panel. Installation happens automatically and recovers on its own, so enabling it never errors out, and the agent can also serve browser work from the native embedded view."
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組み込みアプリが追加された。Spec Builder、Ops Mission Control、Crew Companion、Auto-Improvement、Meetings、Papyrus、Mochi、PPTX Maker。いずれもオプトインで、App Store からインストールして有効にするまで何もしない。サードパーティ製アプリはアプリごとの信頼付与（trust grants）の下で動き、拒否された場合は何をすべきかが示される。",
+     "en": "Built-in apps are added: Spec Builder, Ops Mission Control, Crew Companion, Auto-Improvement, Meetings, Papyrus, Mochi and PPTX Maker. Every one is opt-in and does nothing until it is installed from the App Store and enabled. Third-party apps now run under per-app trust grants, with a denial that says what to do about it."
+    },
+    "evidence_refs": [
+     "e32",
+     "e35",
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP Apps 専用のスイッチが加わり（接続プーリングのトグルとは分離）、共有 MCP ゲートウェイはそれに従う。Connections にはプロバイダーのレジストリが加わり、同意 URL が検証される。OAuth 認証の MCP サーバーには、kiro-cli が実際に読むフィールドでスコープ一覧とクライアント ID が渡されるため、これまで黙って失敗していた接続が認可される。Code Review Sage は GitHub Enterprise Server に対応した。",
+     "en": "MCP Apps has its own switch instead of riding the connection-pooling toggle, and the shared MCP gateway follows it. Connections gained a provider registry and its consent URL is validated. An OAuth-authenticated MCP server now receives the scope list and client id in the fields kiro-cli actually reads, so connections that silently failed now authorize. Code Review Sage works against GitHub Enterprise Server hosts."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows のデスクトップビルドは NSIS インストーラー、一体型のタイトルバー、ランチャーの起動・停止の修正、エージェントのサブプロセス用に設定できるサンドボックス階層を備えた。",
+     "en": "The Windows desktop build moved to an NSIS installer with an integrated titlebar, launcher spawn and stop fixes, and a configurable sandbox tier for agent subprocesses."
+    },
+    "evidence_refs": [
+     "e47",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ダッシュボードの System はタスクマネージャーになり、セッションごとのリソース使用量を表示する。Storage 画面はセッションのディスク使用量を示し、容量をごみ箱に回収する。Webhooks には名前付きトークン、HMAC 署名、受信自動化のキルスイッチが加わった。ページは未完成のため、Developer の下のデバイス別トグル Preview pages の後ろに置かれ、既定では非表示である。",
+     "en": "System becomes a task manager with live per-session resource usage, and a Storage screen reports what sessions cost on disk and reclaims space to a trash. Webhooks gain named tokens, HMAC signing and a kill switch for inbound automation. The page is still being finished, so it sits behind a per-device Preview pages toggle under Developer and is hidden by default."
+    },
+    "evidence_refs": [
+     "e55",
+     "e57",
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "中断したターンを止まった位置から再開でき、ツールフックのブロックや失敗した復元からも復旧する。待機中はカウントダウンと早期終了ボタンが出る。ターミナルは別ウィンドウに分離でき、サブコマンドとフラグを補完し、フォントを設定できる。セッションのコピーを、自分が動かす別の Kiro Crew インスタンスへ送れる。",
+     "en": "An interrupted turn can resume from where it stopped, and the agent recovers from tool-hook blocks and failed restores. A wait shows a live countdown with a button to end it early. The terminal pops out into its own window, completes subcommands and flags and takes a configurable font. A copy of a session can be sent to another Kiro Crew instance the user runs."
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "kirocrew setup は Slack トークンを尋ねなくなり、ウィザードはダッシュボードで終わってチャットチャネルの一覧を案内する。Slack の認証情報の手順は kirocrew setup --slack で求めたときだけ行われる。ドキュメントとアプリ内の文言も、Slack 優先ではなくマルチチャネルの説明になった。",
+     "en": "kirocrew setup stops asking for Slack tokens: the wizard finishes on the dashboard and points at the full set of chat channels. The Slack credential walkthrough runs only when requested with kirocrew setup --slack. Docs and in-app copy describe Kiro Crew as multi-channel rather than Slack-first."
+    },
+    "evidence_refs": [
+     "e80",
+     "e82",
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Telegram はゲートウェイごとに複数の bot アカウントを持て、画像（ビジョン用）、文書、到着時に文字起こしされる音声の添付を受け付ける。サブエージェントの完了は Slack 以外の親セッションにも報告され、Discord は返信が届くと接続済みのセッションを継続し、Slack は OPTIONS プロンプトを実際の操作部品として描画する。",
+     "en": "Telegram takes multiple bot accounts per gateway and accepts inbound attachments: images for vision, documents, and audio transcribed on arrival. A sub-agent's completion now reports into non-Slack parent sessions, Discord continues the connected session when a reply arrives, and Slack renders an OPTIONS prompt as a real control."
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "韓国語と日本語が加わり UI は 12 言語になった。Apple のオンデバイス音声認識がライブストリーミングで使える。モデルピッカーはクレジット倍率を表示し、アカウントが使えるモデルに絞り、バックグラウンドとサブエージェントの作業にはロールごとのモデルと推論強度を設定できる。",
+     "en": "Korean and Japanese join the dashboard, making twelve interface languages. On-device Apple speech-to-text runs with live streaming. The model picker shows each model's credit multiplier and scopes itself to what the account can use, and background and sub-agent work take a configurable per-role model and reasoning effort."
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブエージェントは追加の指示をキューに入れて誘導でき、必要な文脈だけに限定され、完了はチャットのカード（cards）で報告される。監視ループには実時間の予算を設定でき、cron ジョブはフォルダーにまとめられ 15 個のプリセットのテンプレートギャラリーから作れる。スキルは注入ごとの文脈コストを表示し、注入を拒否でき、ナレッジライブラリは .kiroignore を尊重する。",
+     "en": "Sub-agents can be steered with queued follow-ups, are scoped to the context a task needs, and report completions as cards in the chat. Monitoring loops accept a wall-clock runtime budget, and cron jobs group into folders and start from a template gallery of 15 presets. Skills show their per-injection context cost and can opt out of injection, and the knowledge library honors .kiroignore."
+    },
+    "evidence_refs": [
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "診断面では、Report a Problem が CLI または UI からサポート用バンドルを収集し、すべてのエラーに「エージェントに聞く」の導線が付く。内部シークレットがプロキシへ漏れる問題（ループバック要求）が修正され、資格情報の伏せ字処理は緩めずに高速化された。ゲートウェイは、データホームが状態を保存できないときは起動を拒否し、作業を黙って失うことがなくなった。ツール承認の待ち時間とウォッチドッグの停止判定時間はターンの上限で制限される。",
+     "en": "In diagnostics, Report a Problem collects a support bundle from the CLI or UI and every error carries an Ask the agent hand-off. Loopback requests no longer leak the internal secret to a proxy, and credential redaction got faster without getting looser. The gateway refuses to boot when its data home cannot persist state, rather than losing work silently. The tool-approval window and the watchdog stall windows are bounded by the turn ceiling."
+    },
+    "evidence_refs": [
+     "e108",
+     "e115",
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自分で設定した拒否パターンによる拒否には、理由のメモを添えられる。常時有効の 7 つの git publish ルールは、効かないトグルを見せる代わりに Settings でロック表示される。kirocrew update は wheel と cli.sh のインストールで動く。ACP ランタイムは過大な出力フレームに耐える。ほかに約 280 件の修正がある。",
+     "en": "A refusal from one of the user's own deny patterns can carry a note explaining it, and the seven always-on git-publish rules now render locked in Settings instead of offering a toggle that never took effect. kirocrew update works for wheel and cli.sh installs, and the ACP runtime survives oversize output frames. The entry also mentions roughly 280 further fixes."
+    },
+    "evidence_refs": [
+     "e113",
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "導入文は、エージェント用の実ブラウザー、新しい組み込みアプリ、Windows ネイティブビルド、韓国語と日本語の UI、Slack を前提としないセットアップ、初期の数週間で出た数百件の修正を主な変更として挙げる。",
+     "en": "The introduction names a real browser for the agent, new built-in apps, a native Windows build, Korean and Japanese interfaces, setup that no longer assumes Slack, and several hundred fixes as the main changes."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS サービスや AWS 関連の用語を述べておらず、AWS 開発者への影響は判断できない。",
+     "en": "The entry names no AWS service or AWS term, so impact on AWS developers cannot be determined."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "仕様駆動の開発や、フォーム入力を含むブラウザー作業をエージェントに任せたい場合に、Spec Builder や Persistent Browser Mode が候補になる。",
+     "en": "Spec Builder and Persistent Browser Mode are candidates for people who want to hand spec-driven development or form-filling browser work to the agent."
+    },
+    "evidence_refs": [
+     "r3",
+     "r2"
+    ],
+    "basis": "Basis: the cited lines describe Spec Builder shaping requirements into a spec the agent implements, and a browser mode that navigates and fills forms. Premise: the user has such tasks. Reasoning: the features match them. Scope: as described. Unverified: reliability on real sites.",
+    "basis_i18n": {
+     "ja": "根拠：引用箇所は、要件を仕様にまとめてエージェントに実装させる Spec Builder と、移動やフォーム入力ができるブラウザーモードを述べる。前提：利用者にそのような作業がある。推論：機能がその作業に合う。適用範囲：記載どおり。未確認：実際のサイトでの信頼性。",
+     "en": "Basis: the cited lines describe Spec Builder shaping requirements into a spec the agent implements, and a browser mode that navigates and fills forms. Premise: the user has such tasks. Reasoning: the features match them. Scope: as described. Unverified: reliability on real sites."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】組み込みアプリは App Store からインストールして有効にして初めて動く。",
+     "en": "[Official] A built-in app does nothing until it is installed from the App Store and enabled."
+    },
+    "evidence_refs": [
+     "e32"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】Slack の認証情報の手順が必要な場合は kirocrew setup --slack を実行する。",
+     "en": "[Official] To walk through Slack credentials, run kirocrew setup --slack."
+    },
+    "evidence_refs": [
+     "e82"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】Persistent Browser Mode は Settings のスイッチで有効にする。",
+     "en": "[Official] Persistent Browser Mode is enabled with one switch in Settings."
+    },
+    "evidence_refs": [
+     "r2"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Webhooks ページは、Developer の下のデバイス別 Preview pages トグルをオンにしたデバイスにのみ表示される。",
+     "en": "The Webhooks page is shown only on a device where the per-device Preview pages toggle under Developer is on."
+    },
+    "evidence_refs": [
+     "e57"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "拒否パターンの理由メモは、自分で設定した拒否パターンによる拒否にのみ付けられる。",
+     "en": "A note on a refusal applies only to refusals from the user's own deny patterns."
+    },
+    "evidence_refs": [
+     "e113",
+     "r9"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Webhooks のページは未完成と記されている。常時有効の 7 つの git publish ルールは Settings で切り替えられない。",
+     "en": "The Webhooks page is described as still being finished, and the seven always-on git-publish rules cannot be toggled in Settings."
+    },
+    "evidence_refs": [
+     "e57",
+     "e113"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "kirocrew setup の既定の動作が変わり、Slack トークンを尋ねない。Slack を使う手順は --slack を付けたときのみ。",
+     "en": "The default behavior of kirocrew setup changed: it no longer asks for Slack tokens, and the Slack walkthrough needs --slack."
+    },
+    "evidence_refs": [
+     "e80",
+     "e82"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP Apps は専用のスイッチを持ち、接続プーリングのトグルとは分離された。OAuth の MCP サーバーへ渡すフィールドも変わっている。",
+     "en": "MCP Apps now has its own switch separate from the connection-pooling toggle, and the fields passed to OAuth MCP servers changed."
+    },
+    "evidence_refs": [
+     "r3"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サードパーティ製アプリは信頼付与の下で動き、内部シークレットがループバック要求でプロキシへ漏れる問題が修正され、データホームが保存できないときゲートウェイは起動を拒否する。コンセントの URL は検証される。",
+     "en": "Third-party apps run under trust grants, an internal secret no longer leaks to a proxy on loopback requests, the gateway refuses to boot when its data home cannot persist state, and consent URLs are validated."
+    },
+    "evidence_refs": [
+     "e35",
+     "e108",
+     "e115",
+     "r3"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "導入文は「4 つの新しい組み込みアプリ」とし、見出しは「8 つの新しい組み込みアプリ」とするため、新規に加わったアプリの正確な数は判断できない。",
+     "en": "The introduction says four new built-in apps while the heading says eight, so the exact number of newly added apps cannot be determined."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "サンドボックス階層に設定できる値と既定値、Job オブジェクトの上限値は、このエントリには書かれていない。",
+     "en": "The values available for the sandbox tier and its default are not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "ja": "各チャンクを順に分析し、最後に変更点と条件を統合した。",
+    "en": "Each chunk was analyzed in turn and the changes and conditions were merged in a final pass."
+   }
+  }
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 5,
+   "last_line": 10,
+   "range_sha256": "9e0b704adf474ec5ff25c8893908b2527911a4f57276afa4f727acf25b2262f0"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 12,
+   "last_line": 18,
+   "range_sha256": "e6d15a939d736b6fc86bb5f53befa750c1b3ebae83ddc2b40f2088d72bdccedb"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 20,
+   "last_line": 51,
+   "range_sha256": "13c27ff52a2b989711f2d5cff88bb0603639d53517254de4e021977489805e6f"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 53,
+   "last_line": 58,
+   "range_sha256": "229a951f25111d67f070f678dc608c9b1f1c2d88dc4bfeaf4d11bcf73f259d00"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 60,
+   "last_line": 89,
+   "range_sha256": "90a1bef184e4b4373027cff00d3d5484688c911d95085ac20d4f5806fd40be16"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 91,
+   "last_line": 102,
+   "range_sha256": "199717ba17cad3d0b610a411ef35e9b26fb79da685ccf15836bfcb10227c4c46"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 104,
+   "last_line": 111,
+   "range_sha256": "500fda53c5e457d03e5361afb777d447ddb02260b1910b3eca6de03e86774601"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 113,
+   "last_line": 121,
+   "range_sha256": "b6142159dfd6d8c4692a6d9711d19860ec455d07b4d8ac01713c6322aec7d75b"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 123,
+   "last_line": 140,
+   "range_sha256": "df7d5272084f1e3cfeb3711adde03c849c4d56712a6be8d66d8cd71b70dff191"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Persistent Browser Mode と組み込みアプリが加わった。アプリはオプトインで、サードパーティ製は信頼付与の下で動く。",
+    "en": "Persistent Browser Mode and built-in apps are added. Apps are opt-in, and third-party apps run under trust grants."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "kirocrew setup は Slack トークンを尋ねなくなった。Slack の手順が必要なときは --slack を付ける。",
+    "en": "kirocrew setup no longer asks for Slack tokens; use --slack when the Slack walkthrough is needed."
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "データホームが状態を保存できないとゲートウェイは起動を拒否するようになった。",
+    "en": "The gateway now refuses to boot when its data home cannot persist state."
+   },
+   "claim_ids": [
+    "specific-changes-11"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Webhooks は HMAC 署名とキルスイッチを持つが、未完成のため既定では非表示である。",
+    "en": "Webhooks gain HMAC signing and a kill switch but are hidden by default while unfinished."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Windows の NSIS インストーラー、韓国語と日本語の UI、Telegram の複数アカウントが加わった。",
+    "en": "A Windows NSIS installer, Korean and Japanese interfaces and multi-account Telegram were added."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-8",
+    "specific-changes-9"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

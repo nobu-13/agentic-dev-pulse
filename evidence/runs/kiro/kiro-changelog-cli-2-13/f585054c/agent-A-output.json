@@ -1,0 +1,343 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-13",
+ "input_sha256": "58e43c185adb687abd9a98294523da6c55a2bb38b8aa936357285930e0439252",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.13.0: Global hooks in ~/.kiro/hooks/ and an introspect subagent arrive in V3",
+  "ja": "Kiro CLI 2.13.0: V3 に ~/.kiro/hooks/ のグローバルフックと introspect サブエージェントが登場"
+ },
+ "summary": {
+  "ja": "バージョン 2.13.0 では、V3(`kiro-cli --v3`、早期アクセス)に2つの機能が加わりました。Kiro の機能を説明しエージェント、フック、ステアリングファイルの作成を支援する introspect サブエージェントと、`~/.kiro/hooks/` からすべてのワークスペースで実行され、ワークスペースのフックとも併存するグローバルフックです。V3 では、バックエンド API 接続で `HTTP_PROXY` と `HTTPS_PROXY` が尊重されるようになりました。パッチ 2.13.1 では、モデル過負荷と月間クォータのメッセージが分かれました。",
+  "en": "Version 2.13.0 adds two V3 features (`kiro-cli --v3`, early access): an introspect subagent that explains Kiro features and helps write agents, hooks and steering files, and global hooks that fire in every workspace from `~/.kiro/hooks/` alongside workspace hooks. In V3, `HTTP_PROXY` and `HTTPS_PROXY` are now honored for backend API connections. Patch 2.13.1 separates model-overloaded and monthly-quota messages."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 では `~/.kiro/hooks/` のフックがすべてのワークスペースで実行され、ワークスペースのフックも並んで動作し続けます。",
+    "en": "Hooks in `~/.kiro/hooks/` fire in every workspace in V3, and workspace hooks keep working alongside them."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "introspect サブエージェントは Kiro の機能を説明し、エージェント、フック、ステアリングファイルの作成を支援します。利用できるのは V3 のみです。",
+    "en": "The introspect subagent explains Kiro features and helps write agents, hooks and steering files, in V3 only."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 では、バックエンド API 接続で `HTTP_PROXY` と `HTTPS_PROXY` が尊重されるようになりました。",
+    "en": "In V3, `HTTP_PROXY` and `HTTPS_PROXY` are now honored for backend API connections."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 2.13.1 では、モデル過負荷と月間クォータのエラーが別々のメッセージで表示されます。",
+    "en": "Patch 2.13.1 shows distinct messages for model-overloaded and monthly-quota errors."
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "a built-in subagent for learning Kiro's features and global hooks that apply across all workspaces"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "walk you through writing custom agents, hooks, and steering files, and suggest the right configuration for your workflow. Available in V3 (`kiro-cli --v3`)."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Hooks placed in `~/.kiro/hooks/` now fire in every workspace automatically"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Refusal errors no longer pin a persistent toast above the prompt bar"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "`HTTP_PROXY` and `HTTPS_PROXY` environment variables are now honored for backend API connections in V3"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Rate limit errors now persist in scroll back"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Always-accept approval in V3 no longer loops on shell commands containing backslash escapes"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Model-overloaded and monthly-quota errors now show distinct messages instead of a generic throttle notice"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "`/context` no longer lists the same file multiple times when it matches overlapping resource globs or symlinked paths"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "`/agent generate` no longer fails when the model wraps the generated config in markdown code fences"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "MCP servers no longer spawn visible console windows on Windows"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Registry access errors no longer flood the terminal on Windows machines with restricted Group Policy settings"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しい introspect サブエージェントは、Kiro の機能に関する質問にその場で答え、カスタムエージェント、フック、ステアリングファイルの作成を案内し、ワークフローに合った設定を提案します。V3(`kiro-cli --v3`)で利用できます。",
+     "en": "A new introspect subagent answers questions about Kiro's features in line, can walk you through writing custom agents, hooks and steering files, and suggests configuration for your workflow. It is available in V3 (`kiro-cli --v3`)."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "グローバルフック: `~/.kiro/hooks/` に置いたフックはすべてのワークスペースで自動的に実行されるため、横断的な動作をプロジェクトごとに複製する必要がなくなります。ワークスペースレベルのフックもグローバルフックと並んで引き続き動作します。この機能は V3(`kiro-cli --v3`)で利用できます。",
+     "en": "Global hooks: hooks placed in `~/.kiro/hooks/` now fire in every workspace automatically, so cross-cutting behavior no longer needs to be duplicated per project. Workspace-level hooks keep working alongside the global ones. This is available in V3 (`kiro-cli --v3`)."
+    },
+    "evidence_refs": [
+     "e13",
+     "e9"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、バックエンド API 接続で `HTTP_PROXY` と `HTTPS_PROXY` の環境変数が尊重されるようになり、社内プロキシ越しの接続の問題が解消されました。",
+     "en": "In V3, `HTTP_PROXY` and `HTTPS_PROXY` environment variables are now honored for backend API connections, which fixes connectivity behind corporate proxies."
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の常に承認(always-accept)では、バックスラッシュのエスケープを含むシェルコマンドでループしなくなりました。",
+     "en": "Always-accept approval in V3 no longer loops on shell commands that contain backslash escapes."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "拒否エラーはプロンプトバーの上に常駐するトーストとして固定されなくなり、レート制限エラーはスクロールバックに残るため、トーストが消えた後もメッセージを確認できます。",
+     "en": "Refusal errors no longer pin a persistent toast above the prompt bar, and rate limit errors now persist in scroll back so the message stays visible after the toast fades."
+    },
+    "evidence_refs": [
+     "e15",
+     "e18"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.13.1 では、モデル過負荷と月間クォータのエラーが別々のメッセージで表示され、一時的なサービスの急増なのか月間クォータへの到達なのかを区別できます。重複するリソースの glob やシンボリックリンクのパスに一致したファイルが `/context` に複数回表示される問題や、モデルが生成した設定を Markdown のコードフェンスで囲むと `/agent generate` が失敗する問題も修正されました。",
+     "en": "Patch 2.13.1 shows distinct messages for model-overloaded and monthly-quota errors, so you can tell a temporary service spike from reaching your monthly quota. It also stops `/context` from listing a file several times when overlapping resource globs or symlinked paths match it, and keeps `/agent generate` from failing when the model wraps the generated config in markdown code fences."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23",
+     "e24"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.13.1 では、Windows で MCP サーバーが可視のコンソールウィンドウを開かなくなり、グループポリシーが制限された Windows マシンでレジストリアクセスのエラーが端末にあふれなくなりました。",
+     "en": "Patch 2.13.1 also stops MCP servers from spawning visible console windows on Windows, and stops registry access errors from flooding the terminal on Windows machines with restricted Group Policy settings."
+    },
+    "evidence_refs": [
+     "e25",
+     "e26"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このリリースのエントリには AWS サービスへの言及がなく、AWS 固有の影響は判断できません。",
+     "en": "The entry names no AWS service in this release, so an AWS-specific effect cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "グローバルフックは、エントリが例に挙げる保存時の lint、コミット前のセキュリティチェック、カスタムの承認ゲートのように、すべてのプロジェクトで実行したいチェックに向いている可能性があります。",
+     "en": "Global hooks may suit checks you want in every project, such as the linting on save, security checks before commits or custom approval gates that the entry names as examples."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "The entry lists these behaviors as cross-cutting examples. Which of them run reliably as global hooks was not checked.",
+    "basis_i18n": {
+     "ja": "エントリはこれらを横断的な動作の例として挙げています。どれがグローバルフックとして確実に動作するかは確認されていません。",
+     "en": "The entry lists these behaviors as cross-cutting examples. Which of them run reliably as global hooks was not checked."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フックをすべてのワークスペースで共有するには、`~/.kiro/hooks/` に置き、`kiro-cli --v3` で V3 の Kiro CLI を実行します。",
+     "en": "To share a hook across all workspaces, place it in `~/.kiro/hooks/` and run Kiro CLI in V3 with `kiro-cli --v3`."
+    },
+    "evidence_refs": [
+     "e13",
+     "e11"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "introspect サブエージェント、グローバルフック、プロキシの処理、常に承認の修正は V3 のセッションが対象で、エントリはこれを早期アクセスの CLI 3.0 と説明しています。",
+     "en": "The introspect subagent, global hooks, proxy handling and always-accept fix apply to V3 sessions, which the entry describes as CLI 3.0 in early access."
+    },
+    "evidence_refs": [
+     "e9",
+     "e17",
+     "e19"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "グローバルフックと introspect サブエージェントは、`kiro-cli --v3` で起動する V3 でのみ利用できます。",
+     "en": "Global hooks and the introspect subagent are available in V3 only, started with `kiro-cli --v3`."
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "グローバルフックはすべてのワークスペースで実行され、ワークスペースのフックも動作し続けるため、同じ目的のグローバルフックとプロジェクト固有のフックの両方が実行される場合がある可能性があります。",
+     "en": "Because global hooks fire in every workspace while workspace hooks keep working, a project may now run both a global hook and its own hook for the same behavior."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "The entry says workspace-level hooks continue to work alongside global ones. Whether an overlap runs both hooks or has a precedence rule is not stated, so this is an expectation only.",
+    "basis_i18n": {
+     "ja": "エントリはワークスペースレベルのフックがグローバルフックと並んで動作し続けると述べています。重複した場合に両方が実行されるのか優先順位があるのかは記載がなく、ここでの記述は見込みにとどまります。",
+     "en": "The entry says workspace-level hooks continue to work alongside global ones. Whether an overlap runs both hooks or has a precedence rule is not stated, so this is an expectation only."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`~/.kiro/hooks/` のグローバルフックがワークスペースのフックと異なる扱いで信頼されるか、望ましくないグローバルフックに対する保護があるかは、エントリに記載がありません。",
+     "en": "The entry does not say whether a global hook in `~/.kiro/hooks/` is trusted differently from a workspace hook, or what protects against an unwanted global hook."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "V3 の機能がいつ早期アクセスを終えるかは、エントリに記載がありません。",
+     "en": "The entry does not state when the V3 features will leave early access."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These header lines only state the product, version number, release date, latest patch date and canonical address of the entry. They carry no behavior change for users.",
+    "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、最新パッチの日付、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

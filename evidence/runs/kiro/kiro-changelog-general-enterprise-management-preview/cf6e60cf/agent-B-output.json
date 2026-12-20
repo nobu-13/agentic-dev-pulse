@@ -1,0 +1,507 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-general-enterprise-management-preview",
+  "input_sha256": "f47b5dc36783c26f9f4cd1cd3b118ea3936f6fe52a093c7a4d260f1e13d74c69",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-bd9e3d456b5d-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Enterprise Management preview: one AWS console policy governs the IDE, CLI, Web and Crew LTS",
+    "ja": "Kiro Enterprise Management プレビュー: AWS コンソールの 1 つのポリシーで IDE、CLI、Web、Crew LTS を管理"
+  },
+  "summary": {
+    "en": "Kiro Enterprise Management is in preview for newly created profiles in `us-east-1`: one policy written in the AWS console applies to Kiro IDE (1.4.154 or later), Kiro CLI (3.1.0 or later), Kiro Web and Kiro Crew LTS. Models, API keys and Crew messaging and network access are denied until a rule allows them. Kiro Crew LTS adds Crew-specific rules, needs a `us-east-1` profile with Enterprise Management on, and requires sign-in through Kiro CLI first.",
+    "ja": "Kiro Enterprise Management は `us-east-1` で新しく作成されたプロファイルを対象にプレビュー中で、AWS コンソールで書いた 1 つのポリシーが Kiro IDE (1.4.154 以降)、Kiro CLI (3.1.0 以降)、Kiro Web、Kiro Crew LTS に適用される。モデル、API キー、Crew のメッセージングとネットワークアクセスは規則で許可されるまで拒否される。Kiro Crew LTS は Crew 固有の規則を加え、Enterprise Management が有効な `us-east-1` のプロファイルが必要で、先に Kiro CLI でのサインインが必要である。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e4",
+      "quote": "Write one policy in the AWS console and Kiro applies it in the IDE, the CLI, Kiro Web, and Kiro Crew LTS."
+    },
+    {
+      "ref_id": "e8",
+      "quote": "Kiro IDE users need version 1.4.154 or later; Kiro CLI users need version 3.1.0 or later."
+    },
+    {
+      "ref_id": "e9",
+      "quote": "Models, API keys, and Kiro Crew messaging and network access are denied until a rule allows them"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "auto-approve stays off unless a rule allows it"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "Kiro Crew LTS has no sign-in dialog of its own"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "macOS (universal)"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "macOS (Apple silicon)"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "Linux (x86_64)"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "Windows"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "Python wheel"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "Replace `0.2.0` with `latest` in the desktop app links"
+    },
+    {
+      "ref_id": "e23",
+      "quote": "curl -fsSL https://download.crew.kiro.dev/cli.sh | sh -s -- --channel lts"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro Enterprise Management is in preview. An administrator writes one policy in the AWS console and every developer on the profile gets it in the Kiro IDE, Kiro CLI, Kiro Web and Kiro Crew LTS.",
+          "ja": "Kiro Enterprise Management はプレビュー段階である。管理者が AWS コンソールで 1 つのポリシーを書くと、そのプロファイルのすべての開発者が Kiro IDE、Kiro CLI、Kiro Web、Kiro Crew LTS でそれを受け取る。"
+        },
+        "evidence_refs": [
+          "e4",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A policy has three parts: rules that allow, deny or ask before Kiro uses a model, runs a shell command, reads or writes a file, searches the web or calls an MCP tool; settings such as the default model, prompt logging and usage reports; and the steering files, Skills and Powers chosen for distribution.",
+          "ja": "ポリシーは 3 つの部分からなる。Kiro がモデルを使う、シェルコマンドを実行する、ファイルを読み書きする、ウェブを検索する、MCP ツールを呼び出す前に許可、拒否、確認を行う規則、既定のモデル、プロンプトのログ記録、使用状況レポートなどの設定、そして配布対象に選ぶステアリングファイル、Skills、Powers である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "A rule can apply to everyone on the profile, to one group or to one user, and the identity source can be IAM Identity Center, Okta or Microsoft Entra ID.",
+          "ja": "規則はプロファイルの全員、1 つのグループ、1 人のユーザーのいずれにも適用でき、ID の供給元は IAM Identity Center、Okta、Microsoft Entra ID のいずれかである。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Models, API keys, and Kiro Crew messaging and network access are denied until a rule allows them. Files, shell, web, MCP and Kiro Crew scheduled jobs keep Kiro's own default until a rule names them.",
+          "ja": "モデル、API キー、Kiro Crew のメッセージングとネットワークアクセスは、規則で許可されるまで拒否される。ファイル、シェル、ウェブ、MCP、Kiro Crew のスケジュールジョブは、規則で指定されるまで Kiro 自身の既定の動作のままである。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro Crew LTS is the Kiro Crew edition for organizations that govern Kiro with Enterprise Management. It applies the same policy as every Kiro client to models, shell commands, file reads and writes and MCP tool calls, plus a Crew-specific layer.",
+          "ja": "Kiro Crew LTS は、Enterprise Management で Kiro を管理する組織向けの Kiro Crew のエディションである。モデル、シェルコマンド、ファイルの読み書き、MCP ツール呼び出しには他の Kiro クライアントと同じポリシーを適用し、さらに Crew 固有の層を適用する。"
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The Crew-specific layer governs which messaging channels the agent may connect to, whether it may message people, which approval modes a user may pick, whether scheduled jobs run, which hosts its fetch tool may reach, whether the agent may drive its web browser, whether the dashboard may be opened from other devices on a Tailscale tailnet, and whether users may install third-party dashboard themes.",
+          "ja": "Crew 固有の層は、エージェントが接続できるメッセージングチャネル、人にメッセージを送れるか、ユーザーが選べる承認モード、スケジュールジョブを実行するか、fetch ツールが到達できるホスト、エージェントがウェブブラウザーを操作できるか、Tailscale の tailnet 上の他のデバイスからダッシュボードを開けるか、ユーザーがサードパーティのダッシュボードテーマをインストールできるかを管理する。"
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Feature Previews and Debug tools stay off in Kiro Crew LTS. It installs beside the regular Kiro Crew app and updates only from its own `lts` channel.",
+          "ja": "Kiro Crew LTS では Feature Previews と Debug tools はオフのままである。通常の Kiro Crew アプリと並べてインストールされ、専用の `lts` チャネルからのみ更新される。"
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro Crew LTS 0.2.0 downloads are listed for macOS (universal), macOS (Apple silicon), Linux (x86_64), Windows and a Python wheel. Replacing `0.2.0` with `latest` in the desktop app links gives the newest LTS app build.",
+          "ja": "Kiro Crew LTS 0.2.0 のダウンロードは macOS (universal)、macOS (Apple silicon)、Linux (x86_64)、Windows、Python wheel について記載されている。デスクトップアプリのリンクの `0.2.0` を `latest` に置き換えると最新の LTS アプリビルドになる。"
+        },
+        "evidence_refs": [
+          "e16",
+          "e17",
+          "e18",
+          "e19",
+          "e20",
+          "e21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro Crew can be installed from the command line on the LTS channel with the install script option `--channel lts`, as shown in the entry.",
+          "ja": "コマンドラインから LTS チャネルで Kiro Crew をインストールするには、エントリに示されたとおり、インストールスクリプトのオプション `--channel lts` を使う。"
+        },
+        "evidence_refs": [
+          "e23"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The preview is available to newly created Kiro profiles in US East (N. Virginia) (`us-east-1`): creating a profile there shows the Controls page with no setup step. Support for existing profiles and for profiles in Europe comes later, as of this entry.",
+          "ja": "プレビューは US East (N. Virginia) (`us-east-1`) で新しく作成された Kiro プロファイルが対象で、そこでプロファイルを作ると設定作業なしで Controls ページが表示される。既存プロファイルと Europe のプロファイルへの対応は、このエントリの時点では今後の予定である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro Crew LTS needs a Kiro profile created in US East (N. Virginia) with Enterprise Management on.",
+          "ja": "Kiro Crew LTS には、US East (N. Virginia) で作成され Enterprise Management が有効な Kiro プロファイルが必要である。"
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro IDE users need version 1.4.154 or later, and Kiro CLI users need version 3.1.0 or later.",
+          "ja": "Kiro IDE のユーザーにはバージョン 1.4.154 以降、Kiro CLI のユーザーにはバージョン 3.1.0 以降が必要である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Auto-approve stays off in Kiro Crew LTS unless a rule allows it.",
+          "ja": "Kiro Crew LTS では、規則で許可されない限り自動承認はオフのままである。"
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro Crew LTS has no sign-in dialog of its own. Sign in with Kiro CLI through the organization's single sign-on (IAM Identity Center or an external identity provider), not a personal account, before opening it.",
+          "ja": "Kiro Crew LTS には独自のサインインダイアログがない。開く前に、個人アカウントではなく組織のシングルサインオン(IAM Identity Center または外部 ID プロバイダー)で Kiro CLI からサインインする。"
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro Crew LTS installs beside the regular Kiro Crew app and updates only from its own `lts` channel, so it does not replace the regular app.",
+          "ja": "Kiro Crew LTS は通常の Kiro Crew アプリと並べてインストールされ、専用の `lts` チャネルからのみ更新されるため、通常のアプリを置き換えない。"
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The policy is written in the AWS console, so Kiro governance for the profile is administered there, and the identity source can be IAM Identity Center.",
+          "ja": "ポリシーは AWS コンソールで書くため、プロファイルの Kiro の管理はそこで行い、ID の供給元には IAM Identity Center を使える。"
+        },
+        "evidence_refs": [
+          "e4"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "perspectives": [
+          "SECURITY",
+          "HUMAN_GATE"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Official: to use Kiro Crew LTS, first sign in with Kiro CLI through the organization's single sign-on. If a gateway error asks you to sign in from the CLI, sign in and then choose Retry.",
+          "ja": "公式の手順: Kiro Crew LTS を使うには、まず組織のシングルサインオンで Kiro CLI からサインインする。CLI からのサインインを求めるゲートウェイエラーが出た場合は、サインインしてから Retry を選ぶ。"
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Official: for the newest LTS desktop app, replace `0.2.0` with `latest` in the desktop app links; for the command line, use the LTS channel install shown in the entry.",
+          "ja": "公式の手順: 最新の LTS デスクトップアプリを入手するには、デスクトップアプリのリンクの `0.2.0` を `latest` に置き換える。コマンドラインでは、エントリに示された LTS チャネルのインストール方法を使う。"
+        },
+        "evidence_refs": [
+          "e21",
+          "e23"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Conditional: because models, API keys and Crew messaging and network access are denied until a rule allows them, an administrator may want to write the allow rules for the features developers need before rolling out to the profile. The entry gives no rule syntax, so the method is not confirmed here.",
+          "ja": "条件付き: モデル、API キー、Crew のメッセージングとネットワークアクセスは規則で許可されるまで拒否されるため、管理者はプロファイルに展開する前に、開発者が必要とする機能の許可規則を書いておくとよい。規則の記述形式はエントリに記載がなく、方法はここでは未確認である。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "basis": "Basis: the sentence that these items are denied until a rule allows them. Premise: developers need model access on the first day. Reasoning: without an allow rule, models stay denied. Scope: profiles with Enterprise Management on. Unverified: rule syntax and propagation time.",
+        "basis_i18n": {
+          "en": "Basis: the sentence that these items are denied until a rule allows them. Premise: developers need model access on the first day. Reasoning: without an allow rule, models stay denied. Scope: profiles with Enterprise Management on. Unverified: rule syntax and propagation time.",
+          "ja": "根拠: これらの項目は規則で許可されるまで拒否されるという記述。前提: 開発者が初日からモデルを使う必要がある。推論: 許可規則がなければモデルは拒否されたままである。範囲: Enterprise Management が有効なプロファイル。未確認: 規則の記述形式と反映時間。"
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Default-deny applies to models, API keys and Kiro Crew messaging and network access, while files, shell, web, MCP and scheduled jobs keep Kiro's own default until a rule names them.",
+          "ja": "モデル、API キー、Kiro Crew のメッセージングとネットワークアクセスは既定で拒否され、ファイル、シェル、ウェブ、MCP、スケジュールジョブは規則で指定されるまで Kiro 自身の既定のままである。"
+        },
+        "evidence_refs": [
+          "e9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "The command-line install pipes a downloaded script into the shell, so an organization may want to decide whether that method fits its software installation policy; the entry does not describe a checksum or signature check.",
+          "ja": "コマンドラインのインストールはダウンロードしたスクリプトをシェルに渡す方式のため、組織はその方法が自社のソフトウェア導入方針に合うかを判断する必要がある。チェックサムや署名の検証はエントリに記載がない。"
+        },
+        "evidence_refs": [
+          "e23"
+        ],
+        "basis": "Basis: the install command shown in the entry that pipes a downloaded script to the shell. Premise: the organization has a policy on installing software. Reasoning: a piped script is executed as received. Scope: the command-line install only. Unverified: any integrity check the vendor offers.",
+        "basis_i18n": {
+          "en": "Basis: the install command shown in the entry that pipes a downloaded script to the shell. Premise: the organization has a policy on installing software. Reasoning: a piped script is executed as received. Scope: the command-line install only. Unverified: any integrity check the vendor offers.",
+          "ja": "根拠: エントリに示されたインストールコマンドが、ダウンロードしたスクリプトをシェルに渡す方式であること。前提: 組織にソフトウェア導入の方針がある。推論: パイプされたスクリプトは受け取ったまま実行される。範囲: コマンドラインでのインストールのみ。未確認: ベンダーが提供する整合性検証。"
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "An organization that wants one set of rules for models, shell commands and file access across IDE, CLI and Crew can write the policy once instead of configuring each client.",
+          "ja": "IDE、CLI、Crew にわたってモデル、シェルコマンド、ファイルアクセスの規則を 1 つにまとめたい組織は、クライアントごとに設定せず、ポリシーを 1 回書けばよい。"
+        },
+        "evidence_refs": [
+          "e4",
+          "e12"
+        ],
+        "basis": "Basis: the statements that one policy applies in all clients and that Crew LTS applies the same policy. Premise: the organization uses several Kiro clients. Scope: profiles with Enterprise Management on. Unverified: how conflicts between rules are resolved in this preview entry.",
+        "basis_i18n": {
+          "en": "Basis: the statements that one policy applies in all clients and that Crew LTS applies the same policy. Premise: the organization uses several Kiro clients. Scope: profiles with Enterprise Management on. Unverified: how conflicts between rules are resolved in this preview entry.",
+          "ja": "根拠: 1 つのポリシーがすべてのクライアントに適用され、Crew LTS が同じポリシーを適用するという記述。前提: 組織が複数の Kiro クライアントを使っている。範囲: Enterprise Management が有効なプロファイル。未確認: このプレビューのエントリでは規則同士の競合の扱い。"
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not give the rule syntax, how quickly a policy change reaches clients, or the pricing of Enterprise Management.",
+          "ja": "規則の記述形式、ポリシーの変更がクライアントに届く速さ、Enterprise Management の料金はエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say what happens when two rules overlap.",
+          "ja": "2 つの規則が重複した場合にどうなるかはエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Enterprise Management preview: one policy written in the AWS console applies to Kiro IDE (1.4.154 or later), Kiro CLI (3.1.0 or later), Kiro Web and Kiro Crew LTS, for newly created profiles in `us-east-1`.",
+        "ja": "Enterprise Management のプレビュー: AWS コンソールで書いた 1 つのポリシーが、`us-east-1` で新しく作成されたプロファイルの Kiro IDE (1.4.154 以降)、Kiro CLI (3.1.0 以降)、Kiro Web、Kiro Crew LTS に適用される。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1",
+        "constraints-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Defaults: models, API keys and Crew messaging and network access are denied until a rule allows them; files, shell, web, MCP and Crew scheduled jobs keep Kiro's default until a rule names them.",
+        "ja": "既定: モデル、API キー、Crew のメッセージングとネットワークアクセスは規則で許可されるまで拒否され、ファイル、シェル、ウェブ、MCP、Crew のスケジュールジョブは規則で指定されるまで Kiro の既定のままである。"
+      },
+      "claim_ids": [
+        "specific-changes-4"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Kiro Crew LTS adds a Crew-specific rule layer, keeps auto-approve off unless allowed, installs beside the regular app and updates only from its `lts` channel.",
+        "ja": "Kiro Crew LTS は Crew 固有の規則の層を加え、許可されない限り自動承認をオフに保ち、通常のアプリと並べてインストールされ、`lts` チャネルからのみ更新される。"
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "specific-changes-7",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Before opening Kiro Crew LTS, sign in with Kiro CLI through the organization's single sign-on; the profile must be in `us-east-1` with Enterprise Management on.",
+        "ja": "Kiro Crew LTS を開く前に、組織のシングルサインオンで Kiro CLI からサインインする。プロファイルは Enterprise Management が有効な `us-east-1` のものが必要である。"
+      },
+      "claim_ids": [
+        "constraints-3",
+        "applicability-2"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "en": "An administrator may need to write allow rules before rollout, and the piped-script install may need a policy check.",
+        "ja": "管理者は展開前に許可規則を書く必要があり、スクリプトをパイプするインストール方式は方針の確認が必要になる可能性がある。"
+      },
+      "claim_ids": [
+        "how-to-use-3",
+        "security-considerations-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Product, release date and canonical address lines are entry metadata, not a change to Kiro; the release date is already carried by the record.",
+        "ja": "製品名、公開日、正規アドレスの各行は変更内容ではなくエントリのメタデータであり、公開日は記録側で別に保持されているため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u8",
+        "u23"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The two lines are pointers to vendor documentation pages and add no change of their own.",
+        "ja": "この 2 行は製品ドキュメントへの案内で、それ自体は変更内容を含まないため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u12",
+        "u13"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The two lines are the header and the separator row of the download table, which only structure the platform rows analyzed separately.",
+        "ja": "この 2 行はダウンロード表の見出し行と区切り行で、別に分析したプラットフォーム行の体裁を整えるだけのため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u20",
+        "u22"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The two lines are the opening and closing markers of the code block around the install command analyzed separately.",
+        "ja": "この 2 行は別に分析したインストールコマンドを囲むコードブロックの開始と終了の記号であり、変更内容を含まないため軽微と判断した。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ]
+}

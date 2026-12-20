@@ -1,0 +1,547 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-242",
+ "input_sha256": "003661af5950d2971eb37e6fdcc12165c4487282cf7f04d5e45896f3bfce514e",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.242: Editor actions, guided hook creation, Code OSS 1.108.2 and tighter command trust patterns",
+  "ja": "Kiro IDE 1.0.242: エディターの操作、ガイド付きフック作成、Code OSS 1.108.2、より厳密なコマンド信頼パターン"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.242 adds a Kiro submenu and an Ask Kiro to Fix quick fix in the editor, a guided form for creating hooks, and file references that use unsaved edits. It moves to Code OSS v1.108.2 with Terminal IntelliSense on by default, replies in the IDE display language and anchors saved always-allow patterns on the program being run. Several sign-in and trust fixes are included.",
+  "ja": "Kiro IDE 1.0.242 では、エディターの Kiro サブメニューと Ask Kiro to Fix のクイックフィックス、ガイド付きのフック作成フォーム、未保存の編集を使うファイル参照が追加された。Code OSS v1.108.2 に移行してターミナルの IntelliSense が既定で有効になり、IDE の表示言語で返信し、保存される「always allow」パターンは実行されるプログラムに固定される。サインインと信頼に関する修正も複数含まれる。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Customize any of the prompts with the `kiroAgent.editorActions.prompts` setting"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "now offers `Ask Kiro to Fix`, with an editable prompt"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "opens a Create a hook form where you can configure a hook by hand"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Kiro reads your VS Code display language and replies in it."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Terminal IntelliSense (`terminal.integrated.suggest.enabled`) is now on by default"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Commands run through `env` are saved as exact matches only"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "now use the current editor contents instead of what is saved on disk"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "no longer pause a session to ask for approval"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "`web_fetch` no longer retries a page that returns a client error"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "it now honors that wait instead of guessing"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "The option appears when a Kiro CLI newer than 2.8.1 is installed"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "when certain extensions (e.g. SARIF Viewer) are installed"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "could leave it briefly unreadable and end a valid session"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "which also saved an \"Always Allow\" rule that never matched (Windows only)"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "starting a turn with no memory of the conversation"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "failing with a `cannot open file:///consent` error"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "failing with an abort error immediately after sign-in completed"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "The markup now appears as literal text"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Command trust patterns are more precise. When a user chooses always allow for a command that starts with an environment variable assignment, the saved pattern now anchors on the program that runs instead of the assignment, and commands run through env are saved as exact matches only.",
+     "ja": "コマンドの信頼パターンがより正確になった。環境変数の代入で始まるコマンドに「always allow」を選ぶと、保存されるパターンは代入ではなく実行されるプログラムに固定され、env 経由で実行されるコマンドは完全一致のみで保存される。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Commands that only call sleep no longer pause a session to ask for approval.",
+     "ja": "sleep だけを呼び出すコマンドでは、セッションが承認を求めて停止しなくなった。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "File references and selections sent from the editor now use the current editor contents, including unsaved edits, instead of the saved file on disk.",
+     "ja": "エディターから送られるファイル参照と選択範囲は、ディスク上の保存済みの内容ではなく、未保存の編集を含む現在のエディターの内容を使うようになった。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A Kiro submenu was added to the editor context menu with one-click actions, and the lightbulb on any error or warning now offers an Ask Kiro to Fix quick fix with an editable prompt. The context menu prompts can be customized with the kiroAgent.editorActions.prompts setting.",
+     "ja": "エディターのコンテキストメニューにワンクリックの操作を備えた Kiro サブメニューが追加され、エラーや警告の電球に、編集可能なプロンプト付きのクイックフィックス「Ask Kiro to Fix」が表示されるようになった。コンテキストメニューのプロンプトは kiroAgent.editorActions.prompts 設定でカスタマイズできる。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro reads the VS Code display language and replies in it; code, API names, file paths and command output stay untranslated.",
+     "ja": "Kiro は VS Code の表示言語を読み取り、その言語で返信する。コード、API 名、ファイルパス、コマンドの出力は翻訳されない。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro moved from Code OSS v1.107.1 to v1.108.2, and Terminal IntelliSense is now on by default, matching the upstream default.",
+     "ja": "Kiro は Code OSS v1.107.1 から v1.108.2 に移行し、上流の既定に合わせてターミナルの IntelliSense が既定で有効になった。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A guided form for creating a hook was added: the plus button in the Agent Hooks view opens a Create a hook form for configuring a hook by hand.",
+     "ja": "フックを作成するためのガイド付きフォームが追加された。Agent Hooks ビューの + ボタンから、フックを手動で設定する「Create a hook」フォームが開く。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Failure handling: web_fetch no longer retries a page that returns a client error, so a dead link fails in about 30 seconds, and when the service asks Kiro to wait before retrying, Kiro now honors that wait.",
+     "ja": "失敗時の処理: web_fetch はクライアントエラーを返すページを再試行しなくなり、無効なリンクは約 30 秒で失敗する。サービスが再試行までの待機を求めた場合、Kiro はその待機に従う。"
+    },
+    "evidence_refs": [
+     "e22",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In Agent Focus Mode, the Add Project menu can hand a folder to the Kiro CLI in a popped-out terminal when a Kiro CLI newer than 2.8.1 is installed.",
+     "ja": "Agent Focus Mode では、2.8.1 より新しい Kiro CLI がインストールされている場合に限り、プロジェクト追加メニューからフォルダーを別ウィンドウのターミナルで Kiro CLI に渡せる。"
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: chat failing to start when extensions such as SARIF Viewer are installed, unexpected sign-outs when two IDE windows saved the token at the same time, and a follow-up message sent during a pending tool approval starting a turn with no memory of the conversation.",
+     "ja": "修正: SARIF Viewer などの拡張機能がインストールされているとチャットを開始できない問題、2つの IDE ウィンドウが同時にトークンを保存したときの予期しないサインアウト、ツールの承認待ちの間に送った追加メッセージが会話の記憶なしでターンを開始する問題。"
+    },
+    "evidence_refs": [
+     "e27",
+     "e28",
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: on Windows, the trust dialog showed 1 for cmd commands containing 2>&1 and saved an Always Allow rule that never matched; granting Always Allow for a file outside the workspace failed; an MCP server requiring OAuth failed right after sign-in; and a message with raw HTML rendered as an empty bubble and now shows as literal text.",
+     "ja": "修正: Windows で 2>&1 を含む cmd コマンドの信頼ダイアログがコマンドの代わりに 1 を表示し、決して一致しない「Always Allow」ルールが保存される問題、ワークスペース外のファイルへの「Always Allow」の付与が失敗する問題、OAuth が必要な MCP サーバーがサインイン直後に失敗する問題、生の HTML を含むメッセージが空の吹き出しになる問題(現在はそのままテキストとして表示される)。"
+    },
+    "evidence_refs": [
+     "e29",
+     "e38",
+     "e39",
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS-specific setting, so no effect on AWS development can be derived from it.",
+     "ja": "このエントリは AWS のサービスや AWS 固有の設定に言及しておらず、AWS 開発への影響は導けない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A developer may use the context menu actions and the Ask Kiro to Fix quick fix to send a selection or a diagnostic to the agent without typing the context by hand.",
+     "ja": "開発者は、コンテキストメニューの操作や「Ask Kiro to Fix」のクイックフィックスを使い、コンテキストを手で入力せずに、選択範囲や診断をエージェントに送れる可能性がある。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e11"
+    ],
+    "basis": "Basis: e10 and e11 (selection or the affected lines are attached as context). Premise: the developer works in the editor and wants a quick agent action. Reasoning: both entries attach context automatically. Scope: editor actions. Unverified: result quality and the exact prompts.",
+    "basis_i18n": {
+     "en": "Basis: e10 and e11 (selection or the affected lines are attached as context). Premise: the developer works in the editor and wants a quick agent action. Reasoning: both entries attach context automatically. Scope: editor actions. Unverified: result quality and the exact prompts.",
+     "ja": "根拠: e10 と e11(選択範囲または対象の行がコンテキストとして添付される)。前提: 開発者がエディターで作業し、手早くエージェントを呼び出したい。推論: どちらも自動でコンテキストを添付する。適用範囲: エディターの操作。未確認: 結果の品質と実際のプロンプト。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To change the prompts behind the editor context menu actions, set kiroAgent.editorActions.prompts.",
+     "ja": "エディターのコンテキストメニューの操作で使うプロンプトを変えるには、kiroAgent.editorActions.prompts を設定する。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To create a hook with the guided form, use the plus button in the Agent Hooks view.",
+     "ja": "ガイド付きフォームでフックを作成するには、Agent Hooks ビューの + ボタンを使う。"
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A user who saved always-allow patterns for commands that begin with an environment variable assignment may want to review them, because new patterns anchor on the program and env commands are saved as exact matches. The entry does not say whether older saved patterns are rewritten (method unconfirmed).",
+     "ja": "環境変数の代入で始まるコマンドに「always allow」のパターンを保存した利用者は、新しいパターンがプログラムに固定され、env 経由のコマンドが完全一致で保存されるため、見直したいと考えるかもしれない。以前に保存したパターンが書き換えられるかは、エントリに書かれていない(方法は未確認)。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Basis: e16. Premise: the user has older saved patterns. Reasoning: the saving rule changed, so old and new patterns can differ. Scope: always-allow patterns for commands with a leading assignment. Unverified: migration of old patterns.",
+    "basis_i18n": {
+     "en": "Basis: e16. Premise: the user has older saved patterns. Reasoning: the saving rule changed, so old and new patterns can differ. Scope: always-allow patterns for commands with a leading assignment. Unverified: migration of old patterns.",
+     "ja": "根拠: e16。前提: 利用者が以前に保存したパターンを持っている。推論: 保存規則が変わったため、古いパターンと新しいパターンが異なる場合がある。適用範囲: 先頭に代入を持つコマンドの「always allow」パターン。未確認: 古いパターンの移行。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The Open with Kiro CLI option appears only when a Kiro CLI newer than 2.8.1 is installed.",
+     "ja": "Kiro CLI で開くオプションは、2.8.1 より新しい Kiro CLI がインストールされている場合にのみ表示される。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The cmd trust dialog fix applies on Windows only.",
+     "ja": "cmd の信頼ダイアログの修正は、Windows のみに適用される。"
+    },
+    "evidence_refs": [
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The pattern change applies when a user chooses always allow for a command that begins with an environment variable assignment.",
+     "ja": "パターンの変更は、環境変数の代入で始まるコマンドに「always allow」を選んだ場合に適用される。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "web_fetch does not retry a page that returns a client error; a dead link or unresponsive host fails after about 30 seconds.",
+     "ja": "web_fetch は、クライアントエラーを返すページを再試行しない。無効なリンクや応答しないホストは約 30 秒で失敗する。"
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Two changes can alter what a user sees after updating: Terminal IntelliSense is on by default after the Code OSS upgrade, and Kiro now replies in the IDE display language. The entry names no migration step.",
+     "ja": "更新後に見え方が変わり得る変更が2つある。Code OSS のアップグレードで、ターミナルの IntelliSense が既定で有効になったことと、Kiro が IDE の表示言語で返信するようになったことである。エントリは移行手順を示していない。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Command trust patterns for commands with a leading environment variable assignment now anchor on the program that runs, and commands run through env are saved as exact matches only, which narrows what a saved always-allow rule can approve.",
+     "ja": "先頭に環境変数の代入を持つコマンドの信頼パターンは、実行されるプログラムに固定され、env 経由のコマンドは完全一致のみで保存されるため、保存した「always allow」ルールで承認できる範囲が絞られる。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Commands that only call sleep no longer ask for approval, which removes a prompt for a command that does nothing else. The entry limits this to commands that only call sleep.",
+     "ja": "sleep だけを呼び出すコマンドは承認を求めなくなり、ほかに何もしないコマンドの確認が省かれる。エントリはこれを、sleep だけを呼び出すコマンドに限っている。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "basis": "Basis: e21. Premise: the command line contains nothing besides sleep. Reasoning: a sleep-only command has no effect beyond waiting. Scope: sleep-only commands. Unverified: how the check treats a sleep combined with other commands.",
+    "basis_i18n": {
+     "en": "Basis: e21. Premise: the command line contains nothing besides sleep. Reasoning: a sleep-only command has no effect beyond waiting. Scope: sleep-only commands. Unverified: how the check treats a sleep combined with other commands.",
+     "ja": "根拠: e21。前提: コマンドラインに sleep 以外が含まれない。推論: sleep だけのコマンドは待機以外の影響を持たない。適用範囲: sleep だけのコマンド。未確認: sleep を他のコマンドと組み合わせた場合の判定。"
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes to sign-in and trust handling: unexpected sign-outs when two windows saved the token at the same time, and on Windows a trust dialog that showed 1 instead of the command and saved a rule that never matched.",
+     "ja": "サインインと信頼の扱いに関する修正: 2つのウィンドウが同時にトークンを保存したときの予期しないサインアウトと、Windows で信頼ダイアログがコマンドの代わりに 1 を表示し、決して一致しないルールを保存する問題。"
+    },
+    "evidence_refs": [
+     "e28",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether previously saved always-allow patterns are rewritten, or what the permission model does when a sleep command is combined with other commands.",
+     "ja": "エントリは、以前に保存した「always allow」パターンが書き換えられるかどうかも、sleep が他のコマンドと組み合わされた場合に権限のモデルがどう動作するかも述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates the improvements and fixes analyzed individually below.",
+    "ja": "以下で個別に分析している改善と修正を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u16",
+    "u17",
+    "u18",
+    "u22"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Interface conveniences (plain-text paste shortcut, Powers card titles, export dialog folder memory, truncated path tooltip, read-only Agent Settings page); none changes behavior, security or compatibility.",
+    "ja": "操作性の改善(プレーンテキスト貼り付けのショートカット、Powers のカードタイトル、エクスポートダイアログのフォルダー記憶、省略されたパスのツールチップ、読み取り専用の Agent Settings ページ)。動作、セキュリティ、互換性は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u28",
+    "u29",
+    "u31",
+    "u32",
+    "u33",
+    "u34",
+    "u35",
+    "u38",
+    "u39",
+    "u41",
+    "u42"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Interface and workflow fixes (Tab selection in pickers, URL paste from browsers, Supervised mode review panel, spec question and picker handling in Agent Focus Mode, answered question cards, diagnostics reporting, long command wrapping, Ask Kiro quick fix on spec format problems); each repairs an expected behavior without a documented compatibility or security effect.",
+    "ja": "操作とワークフローの修正(ピッカーでの Tab 選択、ブラウザーからの URL 貼り付け、Supervised モードのレビューパネル、Agent Focus Mode での spec の質問とピッカーの扱い、回答済みの質問カード、診断の報告、長いコマンドの折り返し、spec 形式の問題での Ask Kiro のクイックフィックス)。いずれも本来の動作を直すもので、互換性やセキュリティへの影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Analyzed each chunk, then merged the findings into one analysis.",
+    "ja": "各チャンクを分析したうえで、結果を1つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Command trust patterns for commands with a leading environment variable assignment now anchor on the program, and env commands are saved as exact matches only.",
+    "ja": "先頭に環境変数の代入を持つコマンドの信頼パターンは、プログラムに固定され、env 経由のコマンドは完全一致のみで保存されるようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Editor context menu actions, Ask Kiro to Fix and a guided hook creation form were added; file references use unsaved editor contents.",
+    "ja": "エディターのコンテキストメニューの操作、Ask Kiro to Fix、ガイド付きのフック作成フォームが追加され、ファイル参照は未保存のエディターの内容を使うようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro moved to Code OSS v1.108.2 with Terminal IntelliSense on by default, and replies in the IDE display language.",
+    "ja": "Kiro は Code OSS v1.108.2 に移行してターミナルの IntelliSense が既定で有効になり、IDE の表示言語で返信するようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6",
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Windows trust fixes: the cmd dialog showing 1 for commands with 2>&1 and a saved rule that never matched were fixed.",
+    "ja": "Windows の信頼に関する修正: 2>&1 を含む cmd コマンドで信頼ダイアログが 1 を表示し、決して一致しないルールが保存される問題が修正された。"
+   },
+   "claim_ids": [
+    "specific-changes-11",
+    "security-considerations-3"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

@@ -1,0 +1,393 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-2-1",
+ "input_sha256": "1b597590dd0d53f4f1d362291530d821b58275f1238793540645608d3aee78a4",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 3.2.1: Output details 設定の追加と Linux ホストのサインイン修正",
+  "en": "Kiro CLI 3.2.1: Output details setting and sign-in fixes for Linux hosts"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.2.1 は、ツール呼び出しの表示量を選ぶ Output details 設定を追加し、ツール呼び出しとファイル書き込み差分の表示を変更し、グラフィカルセッションのない Linux ホストと Identity Center フラグでのサインインを修正します。セッション、ワークフロー、検索、権限に関する修正も含まれます。思考の表示設定は Output details に移りました。",
+  "en": "Kiro CLI 3.2.1 adds an Output details setting for how much detail tool calls show, changes how tool calls and file-write diffs are displayed, and fixes sign-in on Linux hosts with no graphical session and with Identity Center flags. Many session, workflow, search and permission fixes are included. The thinking display moved to Output details."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "choose in `/settings` how much detail tool calls show, from one line per call to the full output"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "The thinking display now lives here instead of under `/settings display`"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "A file-write approval shows the complete diff instead of a capped preview"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "`/model fallback` settings work with the current agent"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "the MCP tools themselves stay listed"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "prints the sign-in hint instead of starting a sign-in"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "uses the device flow and prints the code and URL"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "signs in to that Identity Center instance instead of failing"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "no longer pauses for several seconds"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "keep their full details when you reload a session"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "stay available after the conversation is summarized"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "tells you how to turn Workflows on"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "finds the right task"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "keeps its results when ripgrep reports an error"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "keep live-reloading"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro CLI に「Output details」設定ページが加わりました。ツール呼び出しの表示量を、1 呼び出し 1 行から完全な出力までの範囲で選べます。プリセットは `collapsed`、`lean`、`default`、`full` で、ツール引数、推論、出力フィルタ、サブエージェントの詳細、切り詰めも個別に設定できます。",
+     "en": "Output details is a new settings page in the Kiro CLI. It lets you choose how much detail tool calls show, from one line per call up to the full output. The presets are `collapsed`, `lean`, `default` and `full`, and tool arguments, reasoning, output filters, sub-agent detail and truncation can also be set one by one."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール呼び出しの表示が変わりました。シェル、検索、汎用ツールの出力は呼び出しに付随して表示され、`read` は返したファイル行を表示し、完了した呼び出しが 2 つ以上続くと 1 つの要約行に畳まれて `Ctrl+O` で展開できます。ファイル書き込みの承認では、上限付きのプレビューではなく差分の全体が表示されます。",
+     "en": "Tool call display changed: shell, search and generic tool output hangs off the call, `read` calls show the lines they returned, and two or more finished calls in a row fold into one summary row that `Ctrl+O` expands. A file-write approval shows the whole diff instead of a capped preview."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインインの修正です。端末のない状態でログアウト中の `kiro-cli chat` を実行すると、サインインを開始せずにサインインの案内を表示します。グラフィカルセッションのない Linux ホストでは、端末上の `kiro-cli login` がデバイスフローを使い、コードと URL を表示します。`--identity-provider` と `--region` を付けた `kiro-cli login --license pro` は、リージョン未指定のエラーにならず、その Identity Center インスタンスにサインインします。",
+     "en": "Sign-in fixes: a logged-out `kiro-cli chat` run with no terminal prints the sign-in hint instead of starting a sign-in. On a Linux host with no graphical session, `kiro-cli login` at a terminal uses the device flow and prints the code and URL. `kiro-cli login --license pro` with `--identity-provider` and `--region` now signs in to that Identity Center instance instead of failing with a missing-region error."
+    },
+    "evidence_refs": [
+     "e16",
+     "e17",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッション関連の修正です。長時間のセッションで権限ファイルが変わってもエージェントが数秒止まらなくなり、権限承認カードはセッションを再読み込みしても詳細を保ち、セッションで読み込んだ Skills は会話が要約された後も利用できます。",
+     "en": "Session fixes: the agent no longer pauses for several seconds when a permissions file changes in a long-running session, permission approval cards keep their full details after a session reload, and Skills loaded in a session stay available after the conversation is summarized."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/model fallback` の設定が現在のエージェントで機能します。Workflows がオフのとき、`/goal` のようなワークフローコマンドは、入力をプロンプトとしてモデルに送る代わりに Workflows の有効化方法を案内します。",
+     "en": "`/model fallback` settings now work with the current agent. With Workflows off, a workflow command such as `/goal` tells you how to turn Workflows on instead of sending your text to the model as a prompt."
+    },
+    "evidence_refs": [
+     "e14",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "小さな修正です。仕様タスクを番号で指定すると正しいタスクが見つかり、ファイル検索は一部の検索で ripgrep がエラーを報告しても結果を保ち、Windows のネットワークドライブ上の設定ファイルのライブ再読み込みが続きます。",
+     "en": "Smaller fixes: asking for a spec task by its number finds the right task, file search keeps its results when ripgrep reports an error for part of the search, and configuration files on Windows network drives keep live-reloading."
+    },
+    "evidence_refs": [
+     "e24",
+     "e25",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この項目は AWS のサービス名を挙げていません。`kiro-cli login` の Identity Center インスタンスに触れていますが、それが AWS のサービスかどうか、AWS 開発との関係は述べていないため、AWS への影響は示されていません。",
+     "en": "The entry names no AWS service. It mentions an Identity Center instance for `kiro-cli login`, but it does not say whether that is an AWS service or how it relates to AWS development, so no AWS impact is stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "長いエージェントセッションを読みやすく保つために `lean` や `collapsed` プリセットを選び、デバッグでツール出力を確認したいときに `full` へ切り替えるといった使い分けが考えられます。",
+     "en": "Teams can pick a lean or collapsed preset to keep long agent sessions readable, and switch to the full preset when they need to inspect tool output while debugging."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "basis": "The entry offers presets from one line per call to the full output; the use pattern is an inference from that range.",
+    "basis_i18n": {
+     "ja": "エントリは 1 呼び出し 1 行から完全な出力までのプリセットを提供しており、この使い方はその範囲からの推論です。",
+     "en": "The entry offers presets from one line per call to the full output; the use pattern is an inference from that range."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ツール呼び出しの表示を変えるには、`/settings` を実行して Output details を開くか、`/settings output-details` を実行し、プリセットを選ぶか個別の項目を設定します。",
+     "en": "To change the tool call display, run `/settings` and open Output details, or run `/settings output-details`. Pick a preset or set the individual options."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "完了したツール呼び出しが 2 つ以上続いて畳まれた要約行は、`Ctrl+O` で展開できます。",
+     "en": "`Ctrl+O` expands a summary row that folds two or more finished tool calls in a row."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "デバイスフローでのログインは、グラフィカルセッションのない Linux ホストで `kiro-cli login` を端末から実行する場合に適用されます。Identity Center の修正は、`--identity-provider` と `--region` の両方を付けた `kiro-cli login --license pro` が対象です。",
+     "en": "The device-flow login applies on a Linux host with no graphical session, when `kiro-cli login` runs at a terminal. The Identity Center fix applies to `kiro-cli login --license pro` given both `--identity-provider` and `--region`."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows を有効にする案内の表示は、Workflows がオフの場合に `/goal` などのワークフローコマンドで行われます。",
+     "en": "The `/goal` message about enabling Workflows applies when Workflows is off."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "思考の表示設定は `/settings display` ではなく Output details に移りました。",
+     "en": "The thinking display now lives under Output details instead of `/settings display`."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/tools` は、MCP ツールをオンデマンドで読み込む組み込みヘルパーを表示しなくなりましたが、MCP ツール自体は引き続き表示されます。",
+     "en": "`/tools` no longer lists the built-in helpers that load MCP tools on demand, while the MCP tools themselves stay listed."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ファイル書き込みの承認で差分の全体を表示し、再読み込み後も権限承認カードの詳細を保つことで、承認前に変更全体を確認しやすくなる可能性があります。効果は測定されていません。",
+     "en": "Showing the complete diff in file-write approvals, and keeping full details on permission approval cards after a reload, may let a reviewer see the whole change before approving. This was not measured."
+    },
+    "evidence_refs": [
+     "e11",
+     "e20"
+    ],
+    "basis": "Follows from the two source lines about the full diff and the retained approval card details; premise: reviewers read the diff before approving; unverified: any effect on review quality.",
+    "basis_i18n": {
+     "ja": "完全な差分と承認カードの詳細保持に関する 2 行からの推論です。前提は承認者が承認前に差分を読むことで、審査品質への効果は未確認です。",
+     "en": "Follows from the two source lines about the full diff and the retained approval card details; premise: reviewers read the diff before approving; unverified: any effect on review quality."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、Output details の設定が非対話実行にも適用されるか、ワークスペース単位で上書きできるかを述べていません。",
+     "en": "The entry does not say whether the Output details settings apply to non-interactive runs or can be overridden per workspace."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Output details で、ツール呼び出しの表示量を 1 行から完全な出力まで選べます。",
+    "en": "Output details lets you choose how much detail tool calls show, from one line per call to full output."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サインインの修正は、端末のない実行、グラフィカルセッションのない Linux ホスト、Identity Center 関連フラグを対象にしています。",
+    "en": "Sign-in fixes cover terminal-less runs, Linux hosts with no graphical session, and Identity Center flags."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "思考の表示設定は `/settings display` から Output details に移りました。",
+    "en": "The thinking display moved from `/settings display` to Output details."
+   },
+   "claim_ids": [
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ファイル書き込みの承認では差分全体が表示され、`/tools` は組み込みの MCP ローダーヘルパーを表示しなくなりました。",
+    "en": "File-write approvals show the whole diff, and `/tools` no longer lists the built-in MCP loader helpers."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, canonical address) carry no behavior change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u10",
+    "u21",
+    "u25"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "起動画面の絵柄、却下したワークフロープランの表示維持、起動時の余分な行の削除は、見た目に関する軽微な修正です。",
+    "en": "Startup screen artwork, a rejected workflow plan staying visible, and a stray startup line are cosmetic display fixes."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

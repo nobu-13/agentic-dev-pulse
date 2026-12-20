@@ -1,0 +1,384 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-33-1",
+ "input_sha256": "abfeeaef88d396cd2de44f3dc2e4e952c940fa867fbf405734dd6433e41c318c",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.33.1: V3 workflows start only when you explicitly ask, plus MCP and V2-to-V3 resume fixes",
+  "ja": "Kiro CLI 2.33.1: V3 のワークフローは明示的に依頼したときだけ開始、MCP と V2 から V3 への再開の修正"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.33.1 は V3 のワークフローの開始方法を変更します。Workflows を有効にしても、ワークフローは機能をオンにしたときではなく、明示的に依頼したときだけ実行されます。V2 セッションを V3 で再開すると、保存済みのツール承認が引き継がれなかったことが通知されます。mcp add --agent、レジストリの MCP サーバー、サブエージェントのスキル、ホームフォルダでのエージェントルール、スクリーンリーダーの出力、画像の多い長いセッションの修正も含まれます。",
+  "en": "Kiro CLI 2.33.1 changes how V3 Workflows start: with Workflows enabled, a workflow runs only when you explicitly ask for one, not when you turn the feature on. Resuming a V2 session in V3 now says that saved tool approvals were not carried over. Fixes cover mcp add --agent, registry MCP servers, subagent skills, home folder agent rules, screen reader output and long sessions with many images."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 で Workflows を有効にしても、ワークフローは明示的に依頼したときだけ実行され、機能をオンにしただけでは始まりません。",
+    "en": "With Workflows enabled in V3, a workflow runs only when you explicitly ask for one; turning the feature on no longer starts one."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V2 セッションを V3 で再開しても保存済みのツール承認は引き継がれず、その旨が通知されます。",
+    "en": "Resuming a V2 session in V3 does not carry over saved tool approvals, and the session now says so."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "kiro-cli mcp add --agent は新しいサーバーをエージェントに付与し、chat.enableAutoAgentUpgrade がオンならエージェントファイルを V3 向けにアップグレードします。",
+    "en": "kiro-cli mcp add --agent now grants the new server to the agent and, when chat.enableAutoAgentUpgrade is on, upgrades the agent file for V3."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サブエージェントのスキル、@builtin の Web 検索、ホームフォルダのエージェントルール、レジストリの MCP サーバー、OAuth ポート、画像の多い長いセッションの修正が含まれます。",
+    "en": "Fixes cover subagent skills, @builtin web search, home folder agent rules, registry MCP servers, OAuth ports and long sessions with many images."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "V2 のツール承認を V3 で保つ方法は書かれていません。",
+    "en": "How to keep V2 tool approvals in V3 is not stated."
+   },
+   "claim_ids": [
+    "unknowns-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "a workflow runs only when you explicitly ask for one, not when you turn the feature on"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "so your screen reader announces each tool's Source, Status, and Description"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "now grants the new server to an agent whose `tools` list did not include it, and upgrades the agent file for V3 when `chat.enableAutoAgentUpgrade` is on"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "its saved tool approvals were not carried over"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "After an MCP sign-in, V3 no longer leaves a pinned OAuth callback port occupied"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "An unavailable optional Power MCP server no longer blocks V3 prompt turns"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "A long V3 session with many images no longer fails on the request limit"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "An MCP server you add from the V3 registry now works again, launching the catalog's package version"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "A V3 agent that uses `@builtin` now includes web search, as in V2"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Dispatched V3 subagents now load their own skills instead of the parent agent's skills"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Starting a V3 session in your home folder no longer drops your user agents' file allow and deny rules"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "V3 セッションで Workflows を有効にしても、ワークフローは機能をオンにしたときではなく、明示的に依頼したときだけ実行されます。",
+     "en": "With Workflows enabled in a V3 session, a workflow now runs only when you explicitly ask for one, not when you turn the feature on."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "kiro-cli mcp add --agent は、tools リストに含まれていなかったエージェントに新しいサーバーへの権限を付与し、chat.enableAutoAgentUpgrade がオンの場合はエージェントファイルを V3 向けにアップグレードします。",
+     "en": "kiro-cli mcp add --agent now grants the new server to an agent whose tools list did not include it, and upgrades the agent file for V3 when chat.enableAutoAgentUpgrade is on."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V2 セッションを V3 で再開すると、保存済みのツール承認が引き継がれなかったこと、および V3 で承認を保つ方法が通知されます。",
+     "en": "Resuming a V2 session in V3 now tells you that its saved tool approvals were not carried over, and how to keep approvals in V3."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "エージェントの修正: @builtin を使う V3 のエージェントが V2 と同様に Web 検索を含みます。起動された V3 のサブエージェントは、親エージェントではなく自身のスキルを読み込みます。ホームフォルダで V3 セッションを開始しても、ユーザーエージェントのファイル allow/deny ルールが失われなくなりました。",
+     "en": "Agent fixes: a V3 agent that uses @builtin now includes web search as in V2, dispatched V3 subagents load their own skills instead of the parent agent's, and starting a V3 session in the home folder no longer drops user agents' file allow and deny rules."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e24",
+     "e25",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "MCP の修正: レジストリの MCP サーバーが、カタログのパッケージバージョンを起動して再び動作します。MCP サインイン後に固定の OAuth コールバックポートが占有されたままになりません。利用できない任意の Power の MCP サーバーがプロンプトのターンを妨げなくなりました。",
+     "en": "MCP fixes: a registry MCP server now works again by launching the catalog's package version, an MCP sign-in no longer leaves a pinned OAuth callback port occupied, and an unavailable optional Power MCP server no longer blocks prompt turns."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e22",
+     "e16",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "画像の多い長い V3 セッションがリクエスト上限で失敗しなくなりました。スクリーンリーダーがオンの場合、/tools は各ツールをフィールドごとに 1 行のラベル付きで表示します。",
+     "en": "A long V3 session with many images no longer fails on the request limit, and with a screen reader on, /tools lists each tool with one labelled line per field."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e18",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "このエントリには AWS サービスも AWS 固有の挙動も書かれておらず、AWS 開発との具体的な結び付きは根拠をもって示せません。",
+     "en": "The entry names no AWS service and no AWS-specific behavior, so a concrete link to AWS development cannot be supported from it."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "Workflows を使うチームは、機能をオンにしても意図しないワークフローの実行が始まらなくなるため、明示的に依頼する動作を好む可能性があります。",
+     "en": "Teams that run Workflows may prefer the explicit-ask behavior because turning the feature on no longer starts runs unexpectedly."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: e10. Premises: the team enabled Workflows. Reasoning: a run now needs an explicit request. Scope: V3 sessions with Workflows. Unverified: how often unintended runs occurred before.",
+    "basis_i18n": {
+     "ja": "根拠: e10。前提: チームが Workflows を有効にしていること。推論: 実行には明示的な依頼が必要になった。適用範囲: Workflows を有効にした V3 セッション。未検証: 以前に意図しない実行がどの程度あったか。",
+     "en": "Basis: e10. Premises: the team enabled Workflows. Reasoning: a run now needs an explicit request. Scope: V3 sessions with Workflows. Unverified: how often unintended runs occurred before."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "公式に示された操作: Workflows を有効にした V3 セッションでは、ワークフローを明示的に依頼します。",
+     "en": "Official action: ask explicitly for a workflow in a V3 session with Workflows enabled."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V2 セッションを V3 で再開した後は、承認に関する通知を読み、求められたときにツールを承認し直してください。承認を保つ方法はエントリに書かれていません(方法は未確認)。",
+     "en": "After resuming a V2 session in V3, read the notice about approvals and re-approve tools as prompted. The entry does not state the method to keep approvals (method unconfirmed)."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e14"
+    ],
+    "basis": "Basis: e14. Premises: the session had saved tool approvals. Reasoning: approvals are not carried over, so V3 will not reuse them. Scope: V2 sessions resumed in V3. Unverified: the way to keep approvals.",
+    "basis_i18n": {
+     "ja": "根拠: e14。前提: セッションに保存済みのツール承認があること。推論: 承認は引き継がれないため、V3 はそれらを再利用しない。適用範囲: V3 で再開した V2 セッション。未検証: 承認を保つ方法。",
+     "en": "Basis: e14. Premises: the session had saved tool approvals. Reasoning: approvals are not carried over, so V3 will not reuse them. Scope: V2 sessions resumed in V3. Unverified: the way to keep approvals."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "ワークフローの変更の対象は、Workflows を有効にした V3 セッションです。mcp add --agent によるエージェントファイルのアップグレードは、chat.enableAutoAgentUpgrade がオンの場合のみ行われます。",
+     "en": "The workflow change applies to V3 sessions with Workflows enabled. The mcp add --agent upgrade of the agent file happens only when chat.enableAutoAgentUpgrade is on."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "V2 セッションで保存したツール承認は、V3 で再開しても引き継がれません。",
+     "en": "Tool approvals saved in a V2 session are not carried over when you resume it in V3."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "機能を有効にした後にワークフローが自動で始まることに頼っていた場合、今後は明示的に依頼する必要があります。V2 のツール承認は V3 に引き継がれないため、V3 で再度確認される可能性があります。",
+     "en": "Anyone who relied on a workflow starting by itself after enabling the feature must now ask for it. V2 tool approvals do not carry to V3, so V3 may prompt again."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "ホームフォルダで V3 セッションを開始しても、ユーザーエージェントのファイル allow/deny ルールが保たれるように修正されました。mcp add --agent は、指定したエージェントに新しいサーバーへの権限を付与します。",
+     "en": "A fix keeps user agents' file allow and deny rules in place when a V3 session starts in the home folder. mcp add --agent grants the new server to the named agent."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e26",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "エントリには、V2 セッションを V3 で再開するときにツール承認を保つ具体的な方法が書かれていません。",
+     "en": "The entry does not say how to keep tool approvals when resuming a V2 session in V3."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that restates the items below.",
+    "ja": "以下の各項目を言い換えた概要文です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u17",
+    "u18",
+    "u19",
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual fixes (compaction retry without images, highlighted first option in plan approvals, code preview colors, subagent knowledge base search, spec task follow-up messages) with no stated condition or compatibility effect.",
+    "ja": "画像なしでのコンパクション再試行、計画承認での最初の選択肢の強調、コードプレビューの配色、サブエージェントの知識ベース検索、spec タスク後のメッセージという個別の修正で、条件や互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

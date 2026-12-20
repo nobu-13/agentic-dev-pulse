@@ -1,0 +1,591 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-288",
+ "input_sha256": "51660d819df742174dd34f8e478302ed39ded307926483ba4635e3ee18c005b3",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.288: Agent Plugin format for Powers, MCP install confirmation and remote host trust prompts",
+  "ja": "Kiro IDE 1.0.288: Power の Agent Plugin 形式への対応、MCP インストールの確認、リモートホストの信頼確認"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.288 supports Powers in the open Agent Plugin format and adds trust prompts: MCP installs from a kiro:// link need confirmation before configuration is written, and remote hosts need trust before remote extensions run. Ignore rules now apply to writes as well as reads, and saved workspace Always Allow rules now apply in later sessions, so review them.",
+  "ja": "Kiro IDE 1.0.288 では、オープンな Agent Plugin 形式の Power に対応し、信頼の確認が追加された。kiro:// リンクからの MCP インストールは設定の書き込み前に確認が必要になり、リモートホストはリモート拡張機能の実行前に信頼が必要になる。無視ルールは読み取りに加えて書き込みにも適用され、保存済みのワークスペースの「Always Allow」ルールは以後のセッションで適用されるため、見直すこと。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Install powers aligned with the open Agent Plugin format"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "opens a confirmation dialog before anything is written to your configuration"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "`terminal.integrated.allowInUntrustedWorkspace` lets you opt in to terminals in untrusted workspaces"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "A Migrate All button migrates every remaining pre-upgrade session in one pass"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Failures that occur before a response starts streaming are now retried automatically"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "The agent writes terminal commands for the shell you're actually running"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "`grep_search` and `file_search` now run through the IDE's own search"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Spec workflows pause for a check-in between phases"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Connecting to a remote host now asks you to trust it before any remote extension runs"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "ignore rules are enforced on writes rather than reads alone"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "An `AGENTS.md` file placed in a steering directory is now loaded as regular steering"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Custom agent profiles now accept hooks written in Kiro CLI's format"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "A hook can supply its confirm options at run time with `confirmCommand`"
+  },
+  {
+   "ref_id": "e45",
+   "quote": "Fixed `Always Allow` rules saved for a workspace not applying in future sessions"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "Fixed `Always Allow` not persisting for PowerShell commands that use `--flag=value` syntax"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "unable to create or edit `mcp.json` files outside Kiro's configuration directories"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "after an external identity provider session expired. You now return to the sign-in page"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "Fixed the Windows updater installing a second copy of Kiro in another location"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "Fixed switching agents mid-session not taking effect"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Installing an MCP server from a kiro:// link now opens a confirmation dialog before anything is written to the configuration. The dialog shows the command and its arguments and the names of environment variables or headers with their values hidden; spec hover tooltips render spec content as literal text and contain no clickable links in untrusted workspaces.",
+     "ja": "kiro:// リンクから MCP サーバーをインストールすると、設定に何かが書き込まれる前に確認ダイアログが開くようになった。ダイアログにはコマンドとその引数、環境変数やヘッダーの名前(値は非表示)が表示される。spec のホバーツールチップは spec の内容をそのままテキストとして表示し、信頼されていないワークスペースではクリックできるリンクを含まない。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Connecting to a remote host now asks for trust before any remote extension runs; the options are to trust and connect, not to connect, or to always trust the remote host, which is remembered per machine.",
+     "ja": "リモートホストへの接続時に、リモート拡張機能が実行される前に信頼するかどうかを確認するようになった。選択肢は、信頼して接続、接続しない、このリモートホストを常に信頼するで、常に信頼する設定はマシンごとに記憶される。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Editing kiroAgent.agentIgnoreFiles takes effect in running sessions without a reload, ignore rules are enforced on writes and not only on reads, and invalid entries are now reported instead of failing quietly.",
+     "ja": "kiroAgent.agentIgnoreFiles の編集は、再読み込みなしで実行中のセッションに反映され、無視ルールは読み取りだけでなく書き込みにも適用され、無効なエントリは黙って失敗せずに報告される。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Powers aligned with the open Agent Plugin format can be installed from a local folder or a GitHub URL, and Kiro now supports plugins that bundle skills and MCP.",
+     "ja": "オープンな Agent Plugin 形式に沿った Power を、ローカルフォルダーまたは GitHub の URL からインストールでき、Kiro はスキルと MCP をまとめたプラグインに対応した。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro moved from Code OSS v1.108.2 to v1.109.5. A setting, terminal.integrated.allowInUntrustedWorkspace, lets a user opt in to terminals in untrusted workspaces.",
+     "ja": "Kiro は Code OSS v1.108.2 から v1.109.5 に移行した。terminal.integrated.allowInUntrustedWorkspace 設定により、信頼されていないワークスペースでのターミナルの利用をオプトインできる。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Steering and hooks: an AGENTS.md file in a steering directory loads as regular steering, custom agent profiles accept hooks in the Kiro CLI format, and a hook can supply its confirm options at run time with confirmCommand.",
+     "ja": "ステアリングとフック: ステアリングディレクトリ内の AGENTS.md は通常のステアリングとして読み込まれ、カスタムエージェントのプロファイルは Kiro CLI 形式のフックを受け付け、フックは confirmCommand で実行時に確認オプションを渡せる。"
+    },
+    "evidence_refs": [
+     "e25",
+     "e26",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agent behavior: failures before a response starts streaming are retried automatically, the agent writes terminal commands for the shell actually in use, and grep_search and file_search run through the IDE's own search so results match what the editor sees.",
+     "ja": "エージェントの動作: 応答のストリーミング開始前の失敗は自動的に再試行され、エージェントは実際に使っているシェル向けにターミナルコマンドを書き、grep_search と file_search は IDE 自身の検索を通して実行されるため、結果がエディターから見えるものと一致する。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Spec workflows pause for a check-in between phases, and a Migrate All button migrates every remaining pre-upgrade chat session in one pass.",
+     "ja": "spec のワークフローはフェーズの間でチェックインのために一時停止し、「Migrate All」ボタンで、アップグレード前の残りのチャットセッションを一括で移行できる。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Always Allow fixes: rules saved for a workspace now apply in future sessions, and Always Allow now persists for PowerShell commands that use the --flag=value syntax.",
+     "ja": "「Always Allow」の修正: ワークスペースに保存したルールが以後のセッションでも適用されるようになり、--flag=value 構文を使う PowerShell コマンドでも「Always Allow」が保持されるようになった。"
+    },
+    "evidence_refs": [
+     "e45",
+     "e46"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Other fixes: the agent can create or edit mcp.json files outside Kiro's configuration directories, a signed-in Kiro whose external identity provider session expired returns to the sign-in page, the Windows updater no longer installs a second copy, and switching agents mid-session now takes effect.",
+     "ja": "そのほかの修正: エージェントが Kiro の設定ディレクトリ外の mcp.json ファイルを作成・編集できるようになり、外部 ID プロバイダーのセッションが失効した場合はサインインページに戻り、Windows のアップデーターが2つ目のコピーをインストールしなくなり、セッション途中でのエージェントの切り替えが有効になった。"
+    },
+    "evidence_refs": [
+     "e48",
+     "e52",
+     "e36",
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service or AWS-specific setting, so no effect on AWS development can be derived from it.",
+     "ja": "このエントリは AWS のサービスや AWS 固有の設定に言及しておらず、AWS 開発への影響は導けない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A team that shares a power or a custom agent between the IDE and Kiro CLI may find sharing easier, because Agent Plugin format powers install from a folder or GitHub and CLI-format hooks load in agent profiles.",
+     "ja": "IDE と Kiro CLI の間で Power やカスタムエージェントを共有するチームは、Agent Plugin 形式の Power をフォルダーや GitHub からインストールでき、CLI 形式のフックをエージェントのプロファイルで読み込めるため、共有が容易になる可能性がある。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e26"
+    ],
+    "basis": "Basis: e10 (Agent Plugin format powers) and e26 (CLI-format hooks in agent profiles). Premise: the team uses both Kiro surfaces. Reasoning: both changes reduce rewriting between formats. Scope: powers and agent profiles. Unverified: which Agent Plugin features are supported.",
+    "basis_i18n": {
+     "en": "Basis: e10 (Agent Plugin format powers) and e26 (CLI-format hooks in agent profiles). Premise: the team uses both Kiro surfaces. Reasoning: both changes reduce rewriting between formats. Scope: powers and agent profiles. Unverified: which Agent Plugin features are supported.",
+     "ja": "根拠: e10(Agent Plugin 形式の Power)と e26(エージェントのプロファイルでの CLI 形式のフック)。前提: チームが Kiro の両方の環境を使う。推論: どちらも形式間の書き直しを減らす。適用範囲: Power とエージェントのプロファイル。未確認: Agent Plugin のどの機能に対応しているか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To install a power in the Agent Plugin format, install it from a local folder or a GitHub URL.",
+     "ja": "Agent Plugin 形式の Power をインストールするには、ローカルフォルダーまたは GitHub の URL から行う。"
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To move old chat history, use the Migrate All button to migrate all remaining pre-upgrade sessions in one pass.",
+     "ja": "古いチャット履歴を移すには、「Migrate All」ボタンで、アップグレード前の残りのセッションを一括で移行する。"
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A user who saved Always Allow rules for a workspace should review them, because rules that did not apply in later sessions now apply. The entry does not say how to list or edit saved rules (method unconfirmed).",
+     "ja": "ワークスペースに「Always Allow」ルールを保存した利用者は、以後のセッションで適用されていなかったルールが適用されるようになったため、見直すとよい。保存済みルールの一覧表示や編集の方法は、エントリに書かれていない(方法は未確認)。"
+    },
+    "evidence_refs": [
+     "e45"
+    ],
+    "basis": "Basis: e45. Premise: the user saved workspace rules that were not honored before. Reasoning: a fix that makes them persist widens automatic approval in later sessions. Scope: workspace Always Allow rules. Unverified: the rule storage location and editing method.",
+    "basis_i18n": {
+     "en": "Basis: e45. Premise: the user saved workspace rules that were not honored before. Reasoning: a fix that makes them persist widens automatic approval in later sessions. Scope: workspace Always Allow rules. Unverified: the rule storage location and editing method.",
+     "ja": "根拠: e45。前提: 利用者が以前は有効にならなかったワークスペースのルールを保存している。推論: 保持されるようになる修正は、以後のセッションでの自動承認を広げる。適用範囲: ワークスペースの「Always Allow」ルール。未確認: ルールの保存場所と編集方法。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The install confirmation applies to MCP installs from a kiro:// link, and the hover change applies to spec hovers, with no links in untrusted workspaces.",
+     "ja": "インストールの確認は kiro:// リンクからの MCP インストールに適用され、ホバーの変更は spec のホバーに適用される。信頼されていないワークスペースではリンクは表示されない。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The remote host trust prompt applies when connecting to a remote host, before any remote extension runs.",
+     "ja": "リモートホストの信頼確認は、リモートホストへの接続時に、リモート拡張機能が実行される前に適用される。"
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The terminals-in-untrusted-workspaces opt-in is a setting that a user must turn on explicitly.",
+     "ja": "信頼されていないワークスペースでのターミナルのオプトインは、利用者が明示的に有効にする設定である。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The install confirmation hides the values of environment variables and headers and shows only their names.",
+     "ja": "インストールの確認ダイアログは、環境変数とヘッダーの値を表示せず、名前だけを表示する。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Two behavior changes can affect existing configuration: ignore rules now apply to writes as well as reads, and workspace Always Allow rules now apply in future sessions. The entry names no migration step.",
+     "ja": "既存の設定に影響し得る動作の変更が2つある。無視ルールが読み取りに加えて書き込みにも適用されること、ワークスペースの「Always Allow」ルールが以後のセッションで適用されることである。エントリは移行手順を示していない。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e45"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Trust handling was tightened: MCP installs from a kiro:// link need confirmation before configuration is written, remote hosts need trust before remote extensions run, and terminals in untrusted workspaces are opt-in through a setting.",
+     "ja": "信頼の扱いが強化された。kiro:// リンクからの MCP インストールは設定の書き込み前に確認が必要になり、リモートホストはリモート拡張機能の実行前に信頼が必要になり、信頼されていないワークスペースのターミナルは設定によるオプトインになった。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e22",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Ignore rules are enforced on writes and not only on reads, so files covered by an ignore rule are protected from agent writes as well.",
+     "ja": "無視ルールが読み取りだけでなく書き込みにも適用されるため、無視ルールの対象のファイルはエージェントによる書き込みからも保護される。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "The opt-in setting for terminals in untrusted workspaces re-enables a capability that is off by default there. The entry offers it as a choice and does not recommend turning it on.",
+     "ja": "信頼されていないワークスペースでのターミナルのオプトイン設定は、そこでは既定で無効の機能を有効にするものである。エントリはこれを選択肢として示しており、有効にすることを推奨してはいない。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "Basis: e15. Premise: the term opt in implies the capability is otherwise off in untrusted workspaces. Reasoning: enabling it lets commands run where the workspace is not trusted. Scope: the terminal setting. Unverified: the default value and the exact risk.",
+    "basis_i18n": {
+     "en": "Basis: e15. Premise: the term opt in implies the capability is otherwise off in untrusted workspaces. Reasoning: enabling it lets commands run where the workspace is not trusted. Scope: the terminal setting. Unverified: the default value and the exact risk.",
+     "ja": "根拠: e15。前提: オプトインという表現は、信頼されていないワークスペースでは通常その機能が無効であることを示唆する。推論: 有効にすると、信頼されていないワークスペースでコマンドを実行できる。適用範囲: ターミナルの設定。未確認: 既定値と具体的なリスク。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which Agent Plugin features beyond bundling skills and MCP are supported, how older Always Allow rules are handled, or what the default is for terminals in untrusted workspaces.",
+     "ja": "エントリは、スキルと MCP をまとめる以外に Agent Plugin のどの機能に対応しているか、古い「Always Allow」ルールがどう扱われるか、信頼されていないワークスペースのターミナルの既定値を述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates the features and improvements analyzed individually below.",
+    "ja": "以下で個別に分析している機能と改善を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u10"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Agent Focus Mode session rail additions (Pin Session, Open with Kiro CLI, update row, Check for Updates button, direct opening of spec documents); they belong to an experimental layout and do not change safety or compatibility.",
+    "ja": "Agent Focus Mode のセッションレールの追加(セッションのピン留め、Kiro CLI で開く、更新行、更新の確認ボタン、spec 文書の直接表示)。実験的なレイアウトの機能で、安全性や互換性は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u19",
+    "u21",
+    "u26",
+    "u27",
+    "u28",
+    "u29"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Small usability improvements (Quick Spec next-step links, Powers panel load status, clearer custom agent and MCP failure messages, Explorer context selection, hook migration wording); none changes behavior, security or compatibility.",
+    "ja": "小さな使い勝手の改善(Quick Spec 後の次のステップのリンク、Powers パネルの読み込み状態、カスタムエージェントと MCP の失敗メッセージの明確化、エクスプローラーからのコンテキスト選択、フック移行の文言)。動作、セキュリティ、互換性は変わらない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u31",
+    "u35",
+    "u42",
+    "u45",
+    "u49",
+    "u51",
+    "u55",
+    "u63"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Category labels inside the Fixes list; they carry no change of their own.",
+    "ja": "修正一覧内の分類ラベル。単独の変更は含まない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u32",
+    "u33",
+    "u37",
+    "u38",
+    "u39",
+    "u40",
+    "u41",
+    "u46",
+    "u47",
+    "u48",
+    "u52",
+    "u53",
+    "u54",
+    "u56",
+    "u57",
+    "u58",
+    "u59",
+    "u60",
+    "u61",
+    "u62",
+    "u64",
+    "u65"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Fixes for terminal continuation prompts, orphaned shell processes, cancellation and error reporting, dropped messages, long agent names, sub-agent recovery, MCP registry names, Steering panel clicks, Supervised mode and tree view layout, Agent Focus Mode session handling and spec tool errors; each repairs an expected behavior without a documented compatibility or security effect.",
+    "ja": "ターミナルの継続プロンプト、残存するシェルプロセス、キャンセルとエラーの報告、破棄されるメッセージ、長いエージェント名、サブエージェントの回復、MCP レジストリの名前、Steering パネルのクリック、Supervised モードとツリービューのレイアウト、Agent Focus Mode のセッションの扱い、spec ツールのエラーに関する修正。いずれも本来の動作を直すもので、互換性やセキュリティへの影響は記載されていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Analyzed each chunk, then merged the findings into one analysis.",
+    "ja": "各チャンクを分析したうえで、結果を1つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Trust prompts were added: MCP installs from a kiro:// link need confirmation before configuration is written, and remote hosts need trust before remote extensions run.",
+    "ja": "信頼の確認が追加された。kiro:// リンクからの MCP インストールは設定の書き込み前に確認が必要になり、リモートホストはリモート拡張機能の実行前に信頼が必要になった。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Ignore rules (kiroAgent.agentIgnoreFiles) now apply to writes as well as reads and take effect in running sessions.",
+    "ja": "無視ルール(kiroAgent.agentIgnoreFiles)が読み取りに加えて書き込みにも適用され、実行中のセッションに反映されるようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Workspace Always Allow rules that were not honored before now persist; review them. The method to list or edit rules is not stated.",
+    "ja": "以前は有効にならなかったワークスペースの「Always Allow」ルールが保持されるようになった。見直すこと。ルールの一覧表示や編集の方法は述べられていない。"
+   },
+   "claim_ids": [
+    "how-to-use-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Powers in the open Agent Plugin format can be installed from a folder or GitHub URL, and agent profiles accept Kiro CLI format hooks.",
+    "ja": "オープンな Agent Plugin 形式の Power をフォルダーまたは GitHub の URL からインストールでき、エージェントのプロファイルは Kiro CLI 形式のフックを受け付ける。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro moved to Code OSS v1.109.5, which adds an opt-in setting for terminals in untrusted workspaces.",
+    "ja": "Kiro は Code OSS v1.109.5 に移行し、信頼されていないワークスペースでのターミナルのオプトイン設定が加わった。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

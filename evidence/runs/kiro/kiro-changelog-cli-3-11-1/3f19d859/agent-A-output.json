@@ -1,0 +1,317 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-11-1",
+ "input_sha256": "e5a12d8921b650dfde7bf503f5062643318c1719b05be3b64faf4836e57fa5e0",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-abb7506380d2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.11.1: MCP App views open in your browser and credentials redacted in diagnostics",
+  "ja": "Kiro CLI 3.11.1: MCP アプリのビューをブラウザーで開ける機能と、診断での認証情報の秘匿"
+ },
+ "summary": {
+  "en": "Kiro CLI 3.11.1 lets an interactive V3 session open an MCP tool's own view in the browser with `Alt+O`, which should be done only for trusted servers. `kiro-cli diagnostic` and `kiro-cli issue` now redact credentials, and several stability fixes are included.",
+  "ja": "Kiro CLI 3.11.1 は、対話型の V3 セッションで MCP ツール独自のビューを `Alt+O` でブラウザーに開けるようにします。信頼できるサーバーに限って使ってください。`kiro-cli diagnostic` と `kiro-cli issue` は認証情報を秘匿するようになり、安定性に関する複数の修正も含まれます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "An MCP tool that ships its own view can open it in the browser with `Alt+O` in an interactive V3 session; open views only from servers you trust.",
+    "ja": "対話型の V3 セッションでは、独自のビューを持つ MCP ツールのビューを `Alt+O` でブラウザーに開けます。ビューは信頼できるサーバーのものだけを開いてください。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`kiro-cli diagnostic` and `kiro-cli issue` now show `<redacted>` in place of the API key and other credential values.",
+    "ja": "`kiro-cli diagnostic` と `kiro-cli issue` は、API キーなどの認証情報の値の代わりに `<redacted>` を表示するようになりました。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Fixes cover `database is locked` errors with many sessions, CPU load on Linux, and detached servers that stopped with the session.",
+    "ja": "多数のセッションでの `database is locked` エラー、Linux での CPU 負荷、切り離したサーバーがセッションとともに停止する問題が修正されました。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "The view's content comes from the MCP server, so open views only from servers you trust"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "a `systemMessage` from a Post Tool Use hook now shows in chat"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "show `<redacted>` in place of your API key and other credential values"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "no longer fails with `database is locked`"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "no longer drives up CPU load on the host"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "keeps running after the session ends"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "a throttled model request is retried instead of ending the turn"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対話型の V3 セッションでは、独自のビューを持つ MCP ツールのツールカードにビューの行が表示され、`Alt+O` で最新のビューをブラウザーで開き、出力をテキストで読む代わりにそのツール独自のインターフェースを使えます。",
+     "en": "In an interactive V3 session, an MCP tool that ships its own view gets a view row on its tool card, and `Alt+O` opens the newest view in the browser so the tool's own interface can be used instead of reading its output as text."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "対話型の V3 セッションで、Post Tool Use フックの `systemMessage` がチャットに表示されるようになりました。",
+     "en": "A `systemMessage` from a Post Tool Use hook now shows in chat in an interactive V3 session."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli diagnostic` と `kiro-cli issue` は、API キーなどの認証情報の値の代わりに `<redacted>` を表示します。",
+     "en": "`kiro-cli diagnostic` and `kiro-cli issue` show `<redacted>` in place of the API key and other credential values."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "1 台のマシンで多数の Kiro CLI セッションを実行しても `database is locked` で失敗しなくなり、Linux ではアイドルまたは再開したセッションがホストの CPU 負荷を押し上げなくなりました。",
+     "en": "Running many Kiro CLI sessions on one machine no longer fails with `database is locked`, and on Linux an idle or resumed session no longer drives up CPU load on the host."
+    },
+    "evidence_refs": [
+     "e15",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS と Linux の V3 セッションでは、たとえば `nohup` でシェルコマンドが切り離して起動したサーバーがセッション終了後も動き続け、V2 エージェントハーネスではスロットリングされたモデルリクエストが、ターンを終了せずに再試行されます。",
+     "en": "In a V3 session on macOS and Linux, a server that a shell command starts detached, for example with `nohup`, keeps running after the session ends, and in the V2 agent harness a throttled model request is retried instead of ending the turn."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴エントリには、このリリースに関する AWS サービスや AWS 固有の挙動の記載がなく、AWS 開発者への影響は変更履歴だけからは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior for this release, so an AWS developer impact cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "独自のビューを提供する MCP ツールを、ブラウザー上のそのツール独自のインターフェースで使えます。出力がテキストでは読みにくいツールに向く可能性があります。",
+     "en": "An MCP tool that provides its own view can be used through its own interface in the browser, which can suit tools whose output is not readable as plain text."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: e10 says the user can use the tool's own interface instead of reading its output as text. Premises: the MCP server ships a view and the user trusts the server. Reasoning: a dedicated interface can present output that is hard to read as text. Scope: interactive V3 sessions with MCP tools that ship a view. Unverified: which tools ship views and how they behave.",
+    "basis_i18n": {
+     "ja": "根拠: e10 は、出力をテキストで読む代わりにツール独自のインターフェースを使えると述べています。前提: MCP サーバーがビューを提供し、利用者がそのサーバーを信頼しています。推論: 専用のインターフェースにより、テキストでは読みにくい出力を示せます。適用範囲: ビューを提供する MCP ツールを使う対話型 V3 セッション。未検証: どのツールがビューを提供し、どう動くか。",
+     "en": "Basis: e10 says the user can use the tool's own interface instead of reading its output as text. Premises: the MCP server ships a view and the user trusts the server. Reasoning: a dedicated interface can present output that is hard to read as text. Scope: interactive V3 sessions with MCP tools that ship a view. Unverified: which tools ship views and how they behave."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP アプリのビューを開くには、ビューの行が表示されているツールカードで `Alt+O` を押します。ビューは信頼できるサーバーのものだけを開いてください。",
+     "en": "To open an MCP app view, press `Alt+O` on a tool card that shows a view row; open views only from servers you trust."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP アプリのビューは、対話型の V3 セッションと、独自のビューを提供する MCP ツールが対象です。",
+     "en": "MCP App views are for interactive V3 sessions and for MCP tools that ship their own view."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP アプリのビューの内容は MCP サーバーから来るため、ビューは信頼できるサーバーのものだけを開く必要があります。",
+     "en": "The content of an MCP app view comes from the MCP server, so views should be opened only from trusted servers."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このパッチについて、エントリには破壊的変更や移行手順の記載がありません。",
+     "en": "The entry does not state a breaking change or a migration step for this patch."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP アプリのビューの内容は MCP サーバーから来るため、エントリは信頼できるサーバーのビューだけを開くよう述べています。",
+     "en": "The content of an MCP app view comes from the MCP server, so the entry says to open views only from servers you trust."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`kiro-cli diagnostic` と `kiro-cli issue` は、API キーなどの認証情報の値の代わりに `<redacted>` を表示するようになりました。",
+     "en": "`kiro-cli diagnostic` and `kiro-cli issue` now show `<redacted>` in place of the API key and other credential values."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "MCP アプリのビューがブラウザー内で何らかの制限付きで動くかは、エントリに記載がありません。",
+     "en": "The entry does not say whether an MCP app view runs with any restrictions in the browser."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースを要約した導入文で、独立した変更はありません。",
+    "en": "Introductory paragraph that summarizes the release; it adds no separate change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u17"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "iTerm2 のフルスクリーンチャットでのマウスホイールの速度の修正です。操作や設定は不要です。",
+    "en": "A mouse wheel speed correction for iTerm2 fullscreen chat. It needs no action or configuration."
+   }
+  },
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, dates, canonical page address). They restate what the title and the release record already carry and describe no change.",
+    "ja": "リリースのメタデータ行(製品、バージョン、日付、正規ページの所在)です。タイトルとリリース記録が既に示している内容の繰り返しで、変更内容は含みません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

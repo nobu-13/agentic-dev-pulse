@@ -1,0 +1,302 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-337",
+ "input_sha256": "e4e08fc54cf2b059b130de741d16b3ebe6589fb259d13e1e43ae2c891fd8f632",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-767ee013d6cf-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.337: Search honors read permissions and ignore rules, tighter permission matching, agent commands in your Windows shell",
+  "ja": "Kiro IDE 1.0.337: 検索が読み取り権限と無視ルールに従い、権限の一致が正確になり、Windows のシェルでエージェントコマンドを実行"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.337 checks every file and text search result against read permissions and ignore rules, makes directory, absolute and `~/` permission patterns match correctly (existing rules may match differently), hides Always allow and Always deny when a saved rule cannot be verified, and runs agent commands in your default terminal profile on Windows, including Git Bash and WSL.",
+  "ja": "Kiro IDE 1.0.337 では、ファイル検索とテキスト検索のすべての結果を読み取り権限と無視ルールに照らして確認し、ディレクトリ、絶対パス、`~/` の権限パターンが正しく一致する(既存のルールの一致対象が変わる可能性がある)。保存したルールを確認できない場合は Always allow と Always deny を非表示にし、Windows では Git Bash や WSL を含む既定のターミナルプロファイルでエージェントコマンドを実行する。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Search results are checked against read permissions and ignore rules, so ignored paths and matching content do not appear.",
+    "ja": "検索結果は読み取り権限と無視ルールに照らして確認され、無視されるパスと一致した内容は表示されない。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Corrected permission pattern matching may change which paths existing rules cover.",
+    "ja": "権限パターンの一致の修正により、既存のルールが対象とするパスが変わる可能性がある。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Always allow and Always deny are hidden when a saved rule cannot be verified.",
+    "ja": "保存したルールを確認できない場合、Always allow と Always deny は非表示になる。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "On Windows, agent commands run in your default terminal profile, including Git Bash and WSL.",
+    "ja": "Windows では、エージェントのコマンドが Git Bash や WSL を含む既定のターミナルプロファイルで実行される。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Ignored files stay out of"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "`src/` and `src/**`"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Persistent choices for"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Git Bash and WSL"
+  },
+  {
+   "ref_id": "e8",
+   "quote": "This version keeps ignored files out of"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ファイル検索とテキスト検索は、すべての結果を読み取り権限と無視ルールに照らして確認するようになり、無視されるパスと一致した内容は結果に表示されない。",
+     "en": "File and text search now check every result against your read permissions and ignore rules, so ignored paths and matching content no longer appear in results."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ファイルシステムの権限ルール: `src/` や `src/**` のようなディレクトリパターンがディレクトリとその配下を対象にし、絶対パスと `~/` で始まるパターンが正しく一致し、ファイルを変更するコードアクションは書き込み権限を使う。",
+     "en": "Filesystem permission rules: directory patterns such as `src/` and `src/**` now cover the directory and its descendants, absolute paths and patterns beginning with `~/` match correctly, and code actions that modify files use write permissions."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保存したルールが機能することを確認できない場合、Kiro は Always allow と Always deny を非表示にして理由を説明する。連結された `cmd.exe` コマンドの解析も正確になり、不要な確認と一致しないルールが減る。",
+     "en": "Kiro hides Always allow and Always deny when it cannot verify that a saved rule will work, and explains why. Chained `cmd.exe` commands are parsed more accurately, which reduces unnecessary prompts and rules that fail to match."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows では、エージェントのコマンドが Git Bash や WSL を含む既定のターミナルプロファイルで実行され、Kiro はシェルがプロファイルと一致するエージェントターミナルのみを再利用する。",
+     "en": "On Windows, agent commands now run in your default terminal profile, including Git Bash and WSL, and Kiro reuses agent terminals only when their shell matches your profile."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "概要は、無視されるファイルを検索結果に出さないこと、ファイルシステムとコマンドの権限ルールの改善、Windows で設定済みのターミナルプロファイルでエージェントコマンドを実行することをまとめている。",
+     "en": "The overview summarizes search that keeps ignored files out, improved filesystem and command permission rules, and agent commands that run in the configured terminal profile on Windows."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは権限、検索、Windows のシェルの変更について AWS サービスや AWS リソースを挙げておらず、AWS 開発への影響は述べられていない。",
+     "en": "The entry names no AWS service or AWS resource for the permission, search or Windows shell changes, so no AWS development effect is stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "生成ファイル、シークレット、ローカル設定を無視されるパスに置いている開発者は、エージェントの検索にそれらが表示されなくなると考えられ、Git Bash や WSL を使う Windows の利用者は、期待するシェルでエージェントコマンドが動くと考えられる。",
+     "en": "Developers who keep generated files, secrets or local configuration in ignored paths may find that agent search no longer shows them, and Windows users of Git Bash or WSL may find agent commands run in the shell they expect."
+    },
+    "evidence_refs": [
+     "e10",
+     "e13"
+    ],
+    "basis": "Basis: search results are checked against read permissions and ignore rules; commands run in the default terminal profile. Premises: the user has ignore rules or a non-default shell profile. Reasoning: the stated behavior matches those setups. Scope: users with such configuration. Unverified: which file types are covered by the ignore rules and any exceptions.",
+    "basis_i18n": {
+     "en": "Basis: search results are checked against read permissions and ignore rules; commands run in the default terminal profile. Premises: the user has ignore rules or a non-default shell profile. Reasoning: the stated behavior matches those setups. Scope: users with such configuration. Unverified: which file types are covered by the ignore rules and any exceptions.",
+     "ja": "根拠: 検索結果は読み取り権限と無視ルールに照らして確認され、コマンドは既定のターミナルプロファイルで実行される。前提: 利用者が無視ルールや既定以外のシェルプロファイルを持つ。推論: 記載の動作はそれらの構成に合う。適用範囲: そのような設定を持つ利用者。未検証: 無視ルールの対象となるファイルの種類と例外。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コマンドに対して Always allow と Always deny が非表示になった場合、保存したルールが機能することを確認できない理由を Kiro が説明する。そのコマンドには永続的なルールは提示されない。",
+     "en": "When Always allow and Always deny are hidden for a command, Kiro explains why it cannot verify that a saved rule would work; no persistent rule is offered for that command."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、Always allow が再び使えるようにコマンドやルールをどう書き換えるかを述べておらず、方法はここでは確認できていない。",
+     "en": "The entry does not say how to rewrite a command or rule so that Always allow becomes available again; that method is not confirmed here."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "設定済みシェルの動作は Windows に適用される。Kiro は、シェルがプロファイルと一致する場合にのみエージェントターミナルを再利用する。",
+     "en": "The configured-shell behavior applies on Windows. Kiro reuses an agent terminal only when its shell matches your profile."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "保存したルールが機能することを Kiro が確認できない場合、永続的な Always allow と Always deny の選択肢は非表示になる。",
+     "en": "Kiro hides the persistent Always allow and Always deny choices when it cannot verify that a saved rule will work."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "権限の一致の仕組みが変わった。`src/` や `src/**` のようなパターンは配下も対象にし、`~/` と絶対パスは正しく一致する。そのため既存のルールが以前と異なるパスの集合に一致する可能性がある。",
+     "en": "Permission matching changed: patterns such as `src/` and `src/**` now cover descendants, and `~/` and absolute paths match correctly. Existing rules may therefore match a different set of paths than before."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Basis: the entry describes corrected matching for directory, absolute and home-relative patterns. Premises: existing rules use these pattern forms. Reasoning: corrected matching can change which paths a rule covers. Scope: users with saved filesystem permission rules. Unverified: whether any current rule loses or gains coverage.",
+    "basis_i18n": {
+     "en": "Basis: the entry describes corrected matching for directory, absolute and home-relative patterns. Premises: existing rules use these pattern forms. Reasoning: corrected matching can change which paths a rule covers. Scope: users with saved filesystem permission rules. Unverified: whether any current rule loses or gains coverage.",
+     "ja": "根拠: エントリは、ディレクトリ、絶対パス、ホーム相対のパターンの一致の修正を説明している。前提: 既存のルールがこれらの形式のパターンを使っている。推論: 一致の修正により、ルールが対象とするパスが変わりうる。適用範囲: 保存済みのファイルシステム権限ルールを持つ利用者。未検証: 現在のルールの対象が増減するか。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "検索はすべての結果で読み取り権限と無視ルールに従い、ファイルを変更するコードアクションは書き込み権限を使うため、無視された内容が検索結果から見えることはなく、ファイルの編集は書き込み権限の対象になる。",
+     "en": "Search now respects read permissions and ignore rules for every result, and code actions that modify files use write permissions, so ignored content is not exposed through search results and file edits are subject to write permissions."
+    },
+    "evidence_refs": [
+     "e10",
+     "e11"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリはこの変更の前に検索が何を表示していたかを述べておらず、無視された内容が以前の結果に出ていたかどうかは記載されていない。",
+     "en": "The entry does not say what search showed before this change, so whether ignored content previously appeared in results is not stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "references": [],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These lines are release metadata (product, version, date, canonical address) that repeat the title and need no user action.",
+    "ja": "これらはリリースのメタデータ(製品、バージョン、日付、正規のアドレス)でタイトルの繰り返しであり、利用者の対応は不要である。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

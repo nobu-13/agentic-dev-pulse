@@ -1,0 +1,376 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-2",
+ "input_sha256": "39e97622f7eebc2cbd69517ee7067b8dfe03c3ba8e23ba7e1e171fdeb0b296a2",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.2.0: Adaptive thinking keeps reasoning across turns, plus a subagent tool dispatch fix",
+  "ja": "Kiro CLI 2.2.0: 適応型思考で複数ターンにわたり推論を保持、サブエージェントのツール呼び出し修正"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.2 preserves model reasoning across turns of a conversation, so follow-up answers stay aligned with earlier thinking, and fixes a silent failure in subagent tool dispatch when MCP servers update tool specs during execution. Patch 2.2.1 (2026-05-04) adds the `chat.disableWrap` setting, `/model set-current-as-default` and `/agent swap` autocomplete, and makes the code tool ask for explicit approval before reading files outside the workspace. It also fixes API key authentication for non us-east-1 users and a set of tmux, resize, CRLF and shell-hang problems.",
+  "ja": "Kiro CLI 2.2 は、会話の複数ターンにわたってモデルの推論を保持し、後続の回答が以前の思考と整合するようにします。また、実行中に MCP サーバーがツール仕様を更新した際にサブエージェントのツール呼び出しが無言で失敗する問題を修正しました。パッチ 2.2.1(2026-05-04)では `chat.disableWrap` 設定、`/model set-current-as-default`、`/agent swap` の補完が追加され、コードツールはワークスペース外のファイルを読む前に明示的な承認を求めるようになります。us-east-1 以外のユーザーの API キー認証、および tmux、リサイズ、CRLF、シェルのハングに関する不具合も修正されています。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Reasoning from earlier turns is now kept across a conversation.",
+    "ja": "会話の複数ターンにわたって以前の推論が保持されます。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Subagent tool dispatch no longer fails silently when MCP tool specs change mid-execution.",
+    "ja": "実行中に MCP のツール仕様が変わっても、サブエージェントのツール呼び出しが無言で失敗しなくなります。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.2.1 adds `chat.disableWrap` and `/model set-current-as-default`.",
+    "ja": "パッチ 2.2.1 で `chat.disableWrap` と `/model set-current-as-default` が追加されます。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "From patch 2.2.1 the code tool asks for approval to read outside the workspace; unattended runs may be interrupted.",
+    "ja": "パッチ 2.2.1 以降、コードツールはワークスペース外の読み取りに承認を求めます。無人実行が中断される可能性があります。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.2.1 fixes non us-east-1 API key authentication, CRLF file edits and shell hangs.",
+    "ja": "パッチ 2.2.1 は、us-east-1 以外の API キー認証、CRLF ファイルの編集、シェルのハングを修正します。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "preserves model reasoning across multi-turn conversations"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Fixed subagent tool dispatch silently failing"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Disable word-wrapping in chat output"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Save the currently selected model as your default"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Shadow text autocomplete now works for `/agent swap`"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "now requires explicit approval to read files outside the current workspace"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Fixed API key authentication failing for non us-east-1 users"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "failing on files with CRLF (Windows) line endings"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "hanging when the spawned process forked a background daemon (Unix)"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Fixed panics on multi-byte characters"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "bumping embedded bun from 1.3.12 to 1.3.13"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Model reasoning from earlier turns now stays available on later turns of a multi-turn conversation, so follow-up answers stay aligned with the reasoning behind previous responses.",
+     "ja": "複数ターンの会話で、以前のターンのモデルの推論が後続のターンでも利用できるようになり、追加の回答が以前の回答の根拠となった推論と整合します。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Subagent tool dispatch no longer fails silently when MCP server events invalidate cached tool specs during execution.",
+     "ja": "MCP サーバーのイベントで実行中にキャッシュ済みツール仕様が無効化されても、サブエージェントのツール呼び出しが無言で失敗しなくなりました。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.2.1 adds a `chat.disableWrap` setting that turns off word-wrapping in chat output so long lines stay one logical line for copy-paste, and a `/model set-current-as-default` command that saves the selected model as the default for new sessions.",
+     "ja": "パッチ 2.2.1 は、チャット出力の単語折り返しを無効にして長い行を論理的に1行のままコピーできる `chat.disableWrap` 設定と、選択中のモデルを新規セッションの既定として保存する `/model set-current-as-default` コマンドを追加します。"
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In patch 2.2.1, autocomplete now works for `/agent swap`, and the code tool requires explicit approval to read files outside the current workspace.",
+     "ja": "パッチ 2.2.1 では `/agent swap` の補完が使えるようになり、コードツールが現在のワークスペース外のファイルを読む際に明示的な承認を要求します。"
+    },
+    "evidence_refs": [
+     "e20",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.2.1 fixes API key authentication for users outside us-east-1, `fs_write` str_replace on CRLF files, and shell commands that hung when the spawned process forked a background daemon on Unix. It also fixes UTF-8 truncation panics and updates the embedded bun from 1.3.12 to 1.3.13.",
+     "ja": "パッチ 2.2.1 は、us-east-1 以外のユーザーの API キー認証、CRLF ファイルに対する `fs_write` の str_replace、Unix でバックグラウンドデーモンを起動したプロセスによるシェルコマンドのハングを修正します。UTF-8 での切り詰めによるパニックも修正し、組み込みの bun を 1.3.12 から 1.3.13 に更新します。"
+    },
+    "evidence_refs": [
+     "e23",
+     "e27",
+     "e29",
+     "e30",
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry mentions a region name in an API key authentication fix but names no AWS service, resource or deployment effect. No AWS impact is claimed.",
+     "ja": "エントリは API キー認証の修正でリージョン名に触れていますが、AWS のサービス、リソース、デプロイへの影響は述べていません。AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Developers who work in long, multi-step conversations, or who run subagents against MCP servers that change their tool specs while a session is open, may see more consistent follow-ups and fewer silent dispatch failures.",
+     "ja": "長い複数ステップの会話を行う開発者や、セッション中にツール仕様を変更する MCP サーバーに対してサブエージェントを動かす開発者は、より一貫した追加回答と、無言のツール呼び出し失敗の減少を期待できる場合があります。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ],
+    "basis": "Basis: the adaptive thinking and dispatch fix lines. Premises: the changes work as written. Reasoning: carrying reasoning forward targets coherence in multi-step work. Scope: conversations that span turns. Unverified: no measurement of answer quality is given.",
+    "basis_i18n": {
+     "en": "Basis: the adaptive thinking and dispatch fix lines. Premises: the changes work as written. Reasoning: carrying reasoning forward targets coherence in multi-step work. Scope: conversations that span turns. Unverified: no measurement of answer quality is given.",
+     "ja": "根拠: 適応型思考とツール呼び出し修正の記述。前提: 記載どおりに動作すること。推論: 推論の引き継ぎは複数ステップ作業の一貫性を狙っています。範囲: 複数ターンにまたがる会話。未確認: 回答品質の測定値は示されていません。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To copy long lines cleanly, set `chat.disableWrap`. To keep a preferred model for new sessions, run `/model set-current-as-default` after selecting it (patch 2.2.1).",
+     "ja": "長い行をきれいにコピーするには `chat.disableWrap` を設定します。次回以降のセッションで好みのモデルを使うには、モデルを選んだ後に `/model set-current-as-default` を実行します(パッチ 2.2.1)。"
+    },
+    "evidence_refs": [
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The workspace read approval applies to the code tool and only to files outside the current workspace. The authentication fix concerns users outside us-east-1, and the CRLF and daemon-hang fixes concern Windows-style line endings and Unix respectively.",
+     "ja": "読み取り承認は、コードツールが現在のワークスペース外のファイルを読む場合にのみ適用されます。認証の修正は us-east-1 以外のユーザー、CRLF の修正は Windows 形式の改行、ハングの修正は Unix を対象とします。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e23",
+     "e27",
+     "e29"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry describes the approval requirement for the code tool only. It does not say whether other tools that read files are affected.",
+     "ja": "承認要件についてエントリが述べているのはコードツールのみで、ファイルを読む他のツールが対象かどうかは記載されていません。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Workflows where the code tool read outside the workspace without a prompt will now be asked for approval in patch 2.2.1, which can interrupt unattended runs. The entry gives no way to pre-approve.",
+     "ja": "これまでワークスペース外をプロンプトなしで読んでいたコードツールの運用では、パッチ 2.2.1 から承認が求められるため、無人実行が中断される可能性があります。事前承認の方法はエントリに記載されていません。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Requiring explicit approval before the code tool reads files outside the workspace narrows what it can read without confirmation. The entry does not describe a vulnerability behind the change.",
+     "ja": "コードツールがワークスペース外のファイルを読む前に明示的な承認を求めることで、確認なしに読める範囲が狭まります。この変更の背景にある脆弱性はエントリに記載されていません。"
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how much of the reasoning is kept across turns, whether it is limited to certain models, or whether any setting turns the behavior off.",
+     "ja": "エントリは、どの程度の推論が保持されるのか、特定のモデルに限られるのか、この動作を無効にする設定があるのかを述べていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata or an illustrative video or image link. These lines carry no behavior change for a user, so no claim is needed.",
+    "ja": "エントリの見出しメタデータ、または説明用の動画・画像リンクです。利用者にとっての動作変更を含まないため、個別の主張は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory paragraph that restates the sections below it; the changes it names are analyzed through the claims on those sections.",
+    "ja": "見出し直後の導入段落で、以下の各節の内容を要約したものです。挙げられた変更は各節に対する主張で分析しています。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u23",
+    "u24",
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Terminal rendering and input fixes (re-renders on tmux focus and resize, out-of-memory on tiny widths, pasted paths shown as unknown commands) restore expected behavior and need no user action.",
+    "ja": "tmux のフォーカス/リサイズでの再描画、極小幅でのメモリ不足、貼り付けパスが不明なコマンド扱いになる問題など、端末の描画と入力に関する修正で、期待動作を戻すだけのため利用者の対応は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u22"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "tmux attach memory growth and resize performance fixes concern terminal rendering only and need no configuration change.",
+    "ja": "tmux アタッチ時のメモリ増加とリサイズ時の性能に関する修正で、端末描画のみに関わり設定変更は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u14"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Patch introduction paragraph that restates the bullets below it; each named change is covered by a claim.",
+    "ja": "パッチの導入段落で、以下の各項目を要約したものです。挙げられた変更は各主張で扱っています。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

@@ -1,0 +1,1732 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/changelog/ide/1-2",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e12",
+        "e10"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Workflows are new: Kiro can run a reusable multi-step plan in the background while you keep chatting in the parent chat. Each step runs in its own agent session, and the Workflows area above the chat lets you inspect progress, open a step, and pause, resume or stop the run.",
+        "ja": "Workflows が追加された。再利用できる複数ステップの計画をバックグラウンドで実行でき、その間も親チャットで作業を続けられる。各ステップは個別のエージェントセッションで動き、チャット上部の Workflows 領域で進捗の確認、ステップを開く操作、実行の一時停止・再開・停止ができる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Workflows are off by default. Turn them on in Workspace Configuration in Agent Focus, or set `kiroAgent.workflows.enabled` in Settings, then start a new chat session.",
+        "ja": "Workflows は既定で無効である。Agent Focus の Workspace Configuration で有効にするか、設定で `kiroAgent.workflows.enabled` を設定し、新しいチャットセッションを開始する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro now asks before the agent changes agent, Hook or Power files, or the Workflow recipes under `.kiro/workflows/`, even when broader file permissions would allow the write.",
+        "ja": "エージェントが、エージェント、Hook、Power のファイルや `.kiro/workflows/` 配下の Workflow レシピを変更する前に、より広いファイル権限が書き込みを許可していても、Kiro が確認を求めるようになった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In an untrusted workspace, Kiro additionally asks before changing any other Kiro configuration and before every command runs, including commands you allowed earlier. Workflow recipes of an untrusted workspace are not loaded until you trust the workspace.",
+        "ja": "信頼されていないワークスペースでは、他の Kiro 設定を変更する前と、以前に許可したコマンドも含めて各コマンドを実行する前に、Kiro が確認を求める。信頼されていないワークスペースの Workflow レシピは、そのワークスペースを信頼するまで読み込まれない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Administrators can restrict which sign-in methods are permitted, prefill the organization sign-in details and add a help link to the sign-in screen. If a user picks a method that is not permitted, Kiro shows the permitted options.",
+        "ja": "管理者は、許可するサインイン方法の制限、組織のサインイン情報の事前入力、サインイン画面へのヘルプリンクの追加ができる。許可されていない方法を選ぶと、Kiro は許可された選択肢を表示する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Agent Focus Mode session details now have dedicated views for Workflows and Artifacts, with step activity, artifact previews and an Open in IDE action on every artifact.",
+        "ja": "Agent Focus Mode のセッション詳細に、Workflows と Artifacts それぞれの専用ビューが追加され、ステップのアクティビティ、成果物のプレビュー、すべての成果物での IDE で開く操作が使える。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro now sends telemetry and activity data to the AWS Region of the selected enterprise profile.",
+        "ja": "Kiro は、テレメトリとアクティビティデータを、選択した企業プロファイルの AWS リージョンに送る。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e21"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Requests for enterprise profiles outside `us-east-1` no longer fail after an account or profile switch until the window is reloaded.",
+        "ja": "`us-east-1` 以外の企業プロファイルへのリクエストが、アカウントやプロファイルの切り替え後、ウィンドウを再読み込みするまで失敗する不具合が修正された。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Electron is updated to 44.4.3, including Chromium 152.0.7977.130, to address CVE-2026-87491.",
+        "ja": "Electron を 44.4.3(Chromium 152.0.7977.130 を含む)に更新し、CVE-2026-87491 に対処した。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-10",
+      "evidence_refs": [
+        "e22"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "MCP OAuth sign-in no longer fails when `oauth.redirectUri` is a documented full URL or port-only value: Kiro uses the configured value, and an unusable value is reported as a configuration error instead of falling back to a random port.",
+        "ja": "`oauth.redirectUri` に文書化された完全な URL またはポートのみの形式を使った場合の MCP OAuth サインインの失敗が修正された。Kiro は設定値を使い、使えない値はランダムなポートへ切り替えず設定エラーとして表示する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-11",
+      "evidence_refs": [
+        "e23",
+        "e24",
+        "e25",
+        "e26",
+        "e27"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Other fixes: repeated account refreshes that could freeze the IDE when the profile file was rewritten unchanged, and a usage-data error now gives at most one notification; the JavaScript debugger now attaches to Node.js 24.20 and later; skill import from the root of a GitHub repository; Acceptance Criteria headings with different capitalization in specs; images returned by tools surviving a session reload.",
+        "ja": "その他の修正: プロファイルファイルが変更なしで書き直されたときに IDE が応答しなくなりうる繰り返しのアカウント更新、使用量データ取得エラーの通知を最大1回にしたこと、JavaScript デバッガーが Node.js 24.20 以降にアタッチできること、GitHub リポジトリのルートからのスキルのインポート、大文字小文字の異なる Acceptance Criteria 見出しを spec が認識すること、ツールが返した画像がセッション再読み込み後も残ること。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-12",
+      "evidence_refs": [
+        "e32",
+        "e34",
+        "e35",
+        "e36",
+        "e37",
+        "e38",
+        "e39"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Patch 1.2.37 (2026-10-05 UTC): on macOS and Linux Kiro limits local state and saved IDE sessions to your operating-system account; models can be searched and Effort set from one panel (Effort stays hidden in Agent Focus drafts and cloud sessions where it does not apply); a context-gathering sub-agent that ends without reporting is asked again before Kiro gives up; Steering can pull in current file contents, line ranges or a one-level folder listing; chat sessions open faster when `permissions.yaml` has many rules; the Docs link is in Settings and Help > Documentation.",
+        "ja": "パッチ 1.2.37(2026-10-05 UTC): macOS と Linux では、ローカル状態と保存済み IDE セッションをオペレーティングシステムのアカウントに限定する。モデル検索と Effort の設定を1つのパネルで行える(Effort は適用されない Agent Focus の下書きとクラウドセッションでは非表示)。レポートなしで終了したコンテキスト収集サブエージェントは、諦める前に再度依頼される。Steering に現在のファイル内容、行範囲、1階層のフォルダ一覧を取り込める。`permissions.yaml` に多数のルールがあるときチャットセッションが速く開く。Settings の Docs リンクと Help > Documentation からドキュメントを開ける。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-13",
+      "evidence_refs": [
+        "e41",
+        "e42",
+        "e43",
+        "e44",
+        "e45",
+        "e46",
+        "e47",
+        "e48",
+        "e49",
+        "e50"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Patch 1.2.37 fixes: completed tool actions no longer run again when Kiro recovers from a stalled or interrupted model response; stale content in multi-file diffs after files are removed or replaced; Windows in-app updates started from IDE 1.2.37 can no longer be cancelled once installation begins; hidden terminal formatting codes in command output sent to Kiro; asterisks next to spaces and underscores altered before the prompt reaches the model; a workflow staying paused in the parent chat after Kiro restarts and a step resumes; workflow step tabs losing labels after a window reload; global Steering files loading twice when the home folder is the workspace; workflows created inside running workflows missing the available model and agent choices.",
+        "ja": "パッチ 1.2.37 の修正: 停止または中断したモデル応答から回復する際に完了済みのツール操作が再実行される問題、ファイルの削除や置換後に複数ファイル差分に古い内容が残る問題、IDE 1.2.37 から開始した Windows のアプリ内更新がインストール開始後にキャンセルできてしまう問題、Kiro に送るコマンド出力に非表示の端末書式コードが含まれる問題、スペースやアンダースコアの隣のアスタリスクがモデルに届く前に変わる問題、Kiro の再起動後にステップが再開してもワークフローが親チャットで一時停止のままになる問題、ウィンドウ再読み込み後にワークフローのステップタブからラベルが消える問題、ホームフォルダをワークスペースにしたときグローバル Steering ファイルが二重に読み込まれる問題、実行中のワークフロー内で作成したワークフローでモデルとエージェントの選択肢が欠ける問題が修正された。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-14",
+      "evidence_refs": [
+        "e30"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Patch 1.2.56 (2026-10-08 UTC) is listed here only as a pointer to its own changelog entry, titled Workflow Feedback, Power Search, and Flexible Hook Matching; this entry gives no details of it.",
+        "ja": "パッチ 1.2.56(2026-10-08 UTC)は、独自の変更履歴エントリ(Workflow Feedback, Power Search, and Flexible Hook Matching)への案内として載っているだけで、このエントリに詳細はない。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "SECURITY"
+      ],
+      "text": {
+        "en": "The entry states that telemetry and activity data now go to the AWS Region of the selected enterprise profile, which concerns where enterprise data is handled.",
+        "ja": "エントリは、テレメトリとアクティビティのデータが選択した企業プロファイルの AWS リージョンへ送られるようになったと述べており、企業データの取り扱い先に関わる。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-2",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry names no AWS service or AWS resource for Workflows, the permission prompts or the sign-in controls, so no AWS development effect of these is stated.",
+        "ja": "エントリは Workflows、権限の確認、サインイン制御について AWS サービスや AWS リソースを挙げておらず、これらが AWS 開発に与える影響は述べられていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Basis: the Workflows and sign-in control descriptions. Premises: the described controls work as written. Reasoning: step-level control and method restrictions fit supervision and governance needs. Scope: users who enable Workflows; enterprise administrators. Unverified: effectiveness, limits and runtime behavior.",
+      "basis_i18n": {
+        "en": "Basis: the Workflows and sign-in control descriptions. Premises: the described controls work as written. Reasoning: step-level control and method restrictions fit supervision and governance needs. Scope: users who enable Workflows; enterprise administrators. Unverified: effectiveness, limits and runtime behavior.",
+        "ja": "根拠: Workflows とサインイン制御の説明。前提: 説明どおりに動作する。推論: ステップ単位の制御と方法の制限は監督とガバナンスの要件に合う。適用範囲: Workflows を有効にした利用者と企業管理者。未検証: 効果、制限、実行時の挙動。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e12",
+        "e16"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Workflows may suit long multi-step tasks that you want to supervise (pause, resume, stop) without blocking the parent chat; enterprise administrators may use the sign-in controls to keep users on approved identity methods.",
+        "ja": "Workflows は、親チャットを止めずに(一時停止・再開・停止で)見守りたい長い複数ステップの作業に向く可能性がある。企業の管理者は、サインイン制御で利用者を承認済みの認証方法に揃えられる可能性がある。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "To use Workflows, turn on Workflows in Workspace Configuration in Agent Focus, or set `kiroAgent.workflows.enabled` in Settings, then start a new chat session. Workflows are off by default.",
+        "ja": "Workflows を使うには、Agent Focus の Workspace Configuration で Workflows を有効にするか、Settings で `kiroAgent.workflows.enabled` を設定し、新しいチャットセッションを開始する。Workflows は既定で無効である。"
+      }
+    },
+    {
+      "basis": "Line e14 says Kiro asks even when broader write permissions allow the write. The premise is an unattended or near-unattended workflow. The scope is limited to the agent changing these files. The entry gives no way to skip the prompt, and skipping it is not recommended.",
+      "basis_i18n": {
+        "en": "Line e14 says Kiro asks even when broader write permissions allow the write. The premise is an unattended or near-unattended workflow. The scope is limited to the agent changing these files. The entry gives no way to skip the prompt, and skipping it is not recommended.",
+        "ja": "e14 は、より広い書き込み権限があっても確認を求めると述べる。前提は、利用者が無人またはほぼ無人の運用をしていること。範囲はエージェントがこれらのファイルを変更する場合に限る。確認を省略する方法はエントリになく、省略を勧めない。"
+      },
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional: if you run the agent so that it edits hook, agent or Power files or `.kiro/workflows/` unattended, check your approval routine, because Kiro now asks first.",
+        "ja": "条件付き: エージェントがフック、エージェント、Powers のファイルや `.kiro/workflows/` を無人で書き換える運用では、確認が出るようになったため、承認の手順を確認する。"
+      }
+    },
+    {
+      "basis": "Basis: recipes of an untrusted workspace are not loaded until the workspace is trusted. Premises: trusting a workspace is a user decision. Reasoning: reading recipes first lets you judge what will run. Scope: workspaces from unknown sources. Unverified: whether the entry or the documentation recommends this step.",
+      "basis_i18n": {
+        "en": "Basis: recipes of an untrusted workspace are not loaded until the workspace is trusted. Premises: trusting a workspace is a user decision. Reasoning: reading recipes first lets you judge what will run. Scope: workspaces from unknown sources. Unverified: whether the entry or the documentation recommends this step.",
+        "ja": "根拠: 信頼されていないワークスペースのレシピは、信頼するまで読み込まれない。前提: ワークスペースを信頼するかは利用者が決める。推論: 先にレシピを読めば、何が動くかを判断できる。適用範囲: 出所が不明なワークスペース。未検証: この手順をエントリやドキュメントが推奨しているか。"
+      },
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional action: before trusting a workspace that contains `.kiro/workflows/`, read its Workflow recipes, because trusting the workspace is what makes them load.",
+        "ja": "条件付きの対応: `.kiro/workflows/` を含むワークスペースを信頼する前に、Workflow レシピの内容を確認することを勧める。ワークスペースを信頼するとレシピが読み込まれるためである。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not state how administrators configure the sign-in restrictions; it only links to documentation, so the method is not confirmed here.",
+        "ja": "エントリは管理者がサインイン制限をどう設定するかを述べておらず、ドキュメントへのリンクがあるだけなので、方法はここでは確認できていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "basis": "Line e18 says telemetry and activity data go to the selected enterprise profile's Region. The premise is that the organization has a requirement on the destination Region. The entry gives no checking procedure, so the method is unconfirmed.",
+      "basis_i18n": {
+        "en": "Line e18 says telemetry and activity data go to the selected enterprise profile's Region. The premise is that the organization has a requirement on the destination Region. The entry gives no checking procedure, so the method is unconfirmed.",
+        "ja": "e18 は、テレメトリとアクティビティデータが選択した企業プロファイルのリージョンに送られると述べる。前提は、組織が送信先リージョンを要件にしていること。確認の具体的な手順はエントリにないため、方法は未確認である。"
+      },
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional: if the destination Region of data is a requirement for an enterprise profile, check that the selected profile's Region matches it.",
+        "ja": "条件付き: 企業プロファイルでデータの送信先リージョンが要件になる場合は、選択したプロファイルのリージョンが要件と合っているかを確認する。"
+      }
+    },
+    {
+      "basis": "Line e20 says the Electron update addresses CVE-2026-87491. The premise is that the user's environment can be affected by this CVE. Whether it is affected, and the update steps, are not in the entry, so the method is unconfirmed.",
+      "basis_i18n": {
+        "en": "Line e20 says the Electron update addresses CVE-2026-87491. The premise is that the user's environment can be affected by this CVE. Whether it is affected, and the update steps, are not in the entry, so the method is unconfirmed.",
+        "ja": "e20 は Electron を更新して CVE-2026-87491 に対処したと述べる。前提は、利用者の環境がこの CVE の影響を受けうること。影響の有無と更新の具体的な手順はエントリにないため、方法は未確認である。"
+      },
+      "claim_id": "how-to-use-6",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional: where CVE-2026-87491 matters to you, update the IDE to a version that includes this Electron update.",
+        "ja": "条件付き: CVE-2026-87491 への対処が必要な環境では、この Electron の更新を含む版に IDE を更新する。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Workflows can be used once they are turned on and a new chat session is started.",
+        "ja": "Workflows は、有効にして新しいチャットセッションを開始した場合に使える。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The extra confirmation prompts for other Kiro configuration and for every command apply only in an untrusted workspace; the confirmation for agent, Hook, Power and Workflow recipe files applies regardless of broader file permissions.",
+        "ja": "他の Kiro 設定と各コマンドに対する追加の確認は信頼されていないワークスペースにのみ適用される。エージェント、Hook、Power、Workflow レシピのファイルに対する確認は、より広いファイル権限があっても適用される。"
+      }
+    },
+    {
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Sign-in method restrictions apply when administrators set them, and choosing a method that is not permitted shows the permitted options.",
+        "ja": "サインイン方法の制限は、管理者が設定した場合に適用される。許可されていない方法を選ぶと、許可された選択肢が表示される。"
+      }
+    },
+    {
+      "claim_id": "applicability-4",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Sending to an AWS Region applies to the selected enterprise profile.",
+        "ja": "AWS リージョンへの送信は、選択した企業プロファイルが対象である。"
+      }
+    },
+    {
+      "claim_id": "applicability-5",
+      "evidence_refs": [
+        "e21"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The `us-east-1` fix applies when you switch accounts or profiles with an enterprise profile outside `us-east-1`.",
+        "ja": "`us-east-1` の修正は、`us-east-1` 以外の企業プロファイルでアカウントやプロファイルを切り替えた場合が対象である。"
+      }
+    },
+    {
+      "claim_id": "applicability-6",
+      "evidence_refs": [
+        "e22"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The `oauth.redirectUri` fix applies when a documented full URL or port-only format is used.",
+        "ja": "`oauth.redirectUri` の修正は、文書化された完全な URL またはポートのみの形式を使う場合が対象である。"
+      }
+    },
+    {
+      "claim_id": "applicability-7",
+      "evidence_refs": [
+        "e34",
+        "e45"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The patch 1.2.37 private local state change applies on macOS and Linux, and the Windows in-app update fix applies to updates started from IDE 1.2.37.",
+        "ja": "パッチ 1.2.37 のローカル状態の限定は macOS と Linux に適用され、Windows のアプリ内更新の修正は IDE 1.2.37 から開始した更新に適用される。"
+      }
+    },
+    {
+      "claim_id": "applicability-8",
+      "evidence_refs": [
+        "e41"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The tool action fix applies when Kiro recovers from a stalled or interrupted model response.",
+        "ja": "ツール操作の再実行の修正は、モデルの応答が停止または中断してから回復する場合が対象である。"
+      }
+    },
+    {
+      "claim_id": "applicability-9",
+      "evidence_refs": [
+        "e42"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The workflow retry applies to transient connection failures.",
+        "ja": "ワークフローの再試行は、一時的な接続障害が対象である。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In an untrusted workspace, Workflow recipes are not loaded until the workspace is trusted.",
+        "ja": "信頼されていないワークスペースでは、ワークフローのレシピはワークスペースを信頼するまで読み込まれない。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e35"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Effort is hidden in Agent Focus drafts and cloud sessions, where it does not apply.",
+        "ja": "Effort は、適用されない Agent Focus の下書きとクラウドセッションでは非表示になる。"
+      }
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "e42"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Transient workflow connection failures: steps now retry for up to 24 hours, with a parent-chat update after five minutes, instead of pausing after short retries.",
+        "ja": "ワークフローの一時的な接続失敗では、短い再試行の後に一時停止する代わりに、ステップは最大24時間再試行し、5分後に親チャットへ状況を知らせる。"
+      }
+    },
+    {
+      "basis": "Line e14 says the prompt applies despite broader permissions. The premise is that an existing routine relies on writes without a prompt. The scope is limited to the agent changing these files. The size of the impact is unverified.",
+      "basis_i18n": {
+        "en": "Line e14 says the prompt applies despite broader permissions. The premise is that an existing routine relies on writes without a prompt. The scope is limited to the agent changing these files. The size of the impact is unverified.",
+        "ja": "e14 は確認が広い権限より優先されると述べる。前提は、既存の運用が確認なしの書き込みに依存していること。範囲は、エージェントがこれらのファイルを変更する場合に限る。影響の大きさは未確認である。"
+      },
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because Kiro asks even when broader file permissions allow the write, existing routines that rewrite hook, agent or Power files automatically may behave differently now that a prompt is added.",
+        "ja": "より広いファイル権限が書き込みを許可していても確認が出るため、フック、エージェント、Powers のファイルを自動で書き換える既存の運用は、確認が加わることで挙動が変わる可能性がある。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Kiro now asks before the agent edits agent, Hook, Power or Workflow recipe files and, in an untrusted workspace, before any other Kiro configuration change and before each command, even when previously allowed. This limits what the agent can change or run without a confirmation.",
+        "ja": "Kiro は、エージェントがエージェント、Hook、Power、Workflow レシピのファイルを編集する前と、信頼されていないワークスペースでは他の Kiro 設定の変更の前と、以前に許可したコマンドでも各コマンドの前に確認を求める。確認なしにエージェントが変更または実行できる範囲が狭まる。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Electron is updated to 44.4.3 to address CVE-2026-87491.",
+        "ja": "Electron を 44.4.3 に更新し、CVE-2026-87491 に対処した。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-3",
+      "evidence_refs": [
+        "e34"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "On macOS and Linux, local state and saved IDE sessions are limited to your operating-system account.",
+        "ja": "macOS と Linux で、ローカル状態と保存済みの IDE セッションが OS のアカウント内に制限される。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The content and severity of CVE-2026-87491 are not stated in the entry.",
+        "ja": "CVE-2026-87491 の内容と深刻度は、エントリに記載がない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say which Kiro versions or platforms were affected by CVE-2026-87491, or what the issue was.",
+        "ja": "エントリは CVE-2026-87491 の影響を受けた Kiro のバージョンやプラットフォーム、問題の内容を述べていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Workflows usage limits, pricing and supported model conditions are not stated in the entry.",
+        "ja": "Workflows の使用上限、料金、対応するモデルの条件は、エントリに記載がない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "6bc72645cb978be437f8c17cf1d40ba13b12dfb6125ee8ecabe0aeff77aa3a39",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-ide-1-2",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "kiroAgent.workflows.enabled",
+      "file_line": 19,
+      "locator": "ENTRY.md:section-line-14",
+      "quote_sha256": "dd769bfd6b9dc628ca13d4fb2a848a64d6c754b74e34821a86261ef8749d13a1",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e72b0e0fe3e7ae133c161bfae5531fd45cbbd2ac36a0d3c08243e06a7c2aacaf",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "IDE 1.2 introduces Workflows,",
+      "file_line": 15,
+      "locator": "ENTRY.md:section-line-10",
+      "quote_sha256": "bf2ec310105827dbaa11f2996e4e7376d9242d448bf7dffadc0c90f7be352219",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c46d205450ea25d01d567a2797da6f0b1fff350761c0af582b2b07d95011ae3a",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "even when broader file permissions allow the write",
+      "file_line": 23,
+      "locator": "ENTRY.md:section-line-18",
+      "quote_sha256": "255474c7f5daf48dc5f945a4f546d8944feb63c0d781d28af2bd0eaf1742f0f3",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "cd7dad56c66b2308a8a694fb97d791505199e8753a0e53056ef20aa800671d1d",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "**Enterprise sign-in",
+      "file_line": 27,
+      "locator": "ENTRY.md:section-line-22",
+      "quote_sha256": "63cafe9e633c17c12664de554a2b0785e18cb05bc83d7c27899751616ee30505",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f4984c11c2828d024f96a4e41cfaaa90d4618e57b52a0709bc305efc51f28b57",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "**Agent Focus Mode session",
+      "file_line": 28,
+      "locator": "ENTRY.md:section-line-23",
+      "quote_sha256": "1b13a478d02524819094ad8d00912e2ffc72c97a03f1095cb986493b3ec445be",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f78bd4191c4746d11518d7e4999a8748b7123bf5a8f5538f1fab73976c02c29c",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "AWS Region of the selected enterprise profile",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "b808d11af2a2b42e066b1b423cb0b7d341b6203726ff77ff968a5bd40cd99226",
+      "ref_id": "e18",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "74049adefa463da17ef80eb61d724316b03581dd15811f492bf929c826d01c3d",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "outside `us-east-1`",
+      "file_line": 34,
+      "locator": "ENTRY.md:section-line-29",
+      "quote_sha256": "3ad86fc14970ef41ad8fdd4f97c6b06e9b11c05a7da71040953605a9407b8e48",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "57b83f9aec6ddb3c462918f285f08e9b33ee8e74f680b9ce4036dcad18681d7a",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "CVE-2026-87491",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "3f1b5c1c631e5a24ec1ebdb9585b056b207e589b1f4b55d7eb7302cdfbf61f67",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c166f9dca2393e7325e7667825589a79b136d922cf69c8bfb767041439c0ebe5",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed MCP OAuth sign-in",
+      "file_line": 35,
+      "locator": "ENTRY.md:section-line-30",
+      "quote_sha256": "e5f61f237a920c6f736784ccd1f75cad9f015728d47cd6117171361cea5a4780",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ac79731ec3f36690c9cf988ced712cd5f61f20d968503719a6b6e76372a93e6a",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed repeated account",
+      "file_line": 36,
+      "locator": "ENTRY.md:section-line-31",
+      "quote_sha256": "82fd5747d46736e46c31e71b69f258ca146566b9f2f1708053023ea5d150c1c5",
+      "ref_id": "e23",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "6f803f6beb0b5474f595eae3083478e954f04ad1a83e45a5892bcbb0a0fe2e1d",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed the JavaScript debugger",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "8706968b25815938e6f7f0481184d9b4ee36876e10aa5a8a616abfd627f9850d",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "4b865078c773bbdfe2888adc13704e928870524b64f888ee1715ae9c5e3ea950",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed importing a skill from",
+      "file_line": 38,
+      "locator": "ENTRY.md:section-line-33",
+      "quote_sha256": "cbd4c47d966f304585ffd38c26aeab33bd835dcfaa02a96f90825eb620c484dc",
+      "ref_id": "e25",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8767a16128e469f466ab76c7eecf7cfc176cbe58f382064431cb4329d440c5b7",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed specs not recognizing",
+      "file_line": 39,
+      "locator": "ENTRY.md:section-line-34",
+      "quote_sha256": "14dce402fdab54bdfc6b950d1c703ed6c232ab63c927af5bd96a5099f33f74aa",
+      "ref_id": "e26",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5425dc1bedea9f5fec1036ceec9442ec30bc2a8756b50040fc872781e182e881",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed images returned by",
+      "file_line": 40,
+      "locator": "ENTRY.md:section-line-35",
+      "quote_sha256": "c1f51708f191bfbb909be4b839d28e515feb8b4ecdb1e90f71b0b64176c6c508",
+      "ref_id": "e27",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "de532cc79f0ec7645946f73aba33fe4b3a63fcc6479dfb79c2b5893f081ce1dd",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "IDE 1.2.37 tightens",
+      "file_line": 50,
+      "locator": "ENTRY.md:section-line-45",
+      "quote_sha256": "5d3432cd48e46b37a0ac34975ad2f499477ea5a42a0cbf0b4fbddc48a613b3ba",
+      "ref_id": "e32",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a4fcfedb9ffc8f6a646f8eda73a50c2598e5623ac49fc9698e9222231f1cdea0",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "limits local state",
+      "file_line": 54,
+      "locator": "ENTRY.md:section-line-49",
+      "quote_sha256": "3ec3dcfb345f0d11a5e373ace6488daed929c81d30a2c44fc3ea0269c2358697",
+      "ref_id": "e34",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "182aaefc8759e69f120a895ecbf6cc36f181bd4d72e7d65f97723b418483e8c6",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "**Model and effort",
+      "file_line": 55,
+      "locator": "ENTRY.md:section-line-50",
+      "quote_sha256": "d81933b8daa625eecb3902ea4082952611622156df43a1e132385f3751846ec8",
+      "ref_id": "e35",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "661645181935b9ca5291642e255e658147c7bcb10968e071facac6e6c1ef0410",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "**More reliable context",
+      "file_line": 56,
+      "locator": "ENTRY.md:section-line-51",
+      "quote_sha256": "99d1b96b5801e4893666af653699bf877304841ac59169eaff8fd3ed0fd5b3d2",
+      "ref_id": "e36",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c8e533de6fac7026df32390d220abe3e83a77241723442c55759aa7b33185a2b",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "**Live Steering references:**",
+      "file_line": 57,
+      "locator": "ENTRY.md:section-line-52",
+      "quote_sha256": "6d518ed5307fb521561167d2fc64be316ccc1a2adb4ee99ce2bde6f32d923169",
+      "ref_id": "e37",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "24ba896c8d51791d9b472e51c5ce9ffbef5468d04bb71a0cdfa86c23810d62fc",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "**Faster session start:**",
+      "file_line": 58,
+      "locator": "ENTRY.md:section-line-53",
+      "quote_sha256": "f3ff3aeb5f653eb8cd117d41da289e4c89fea36e121ad8b9a670890547b501e6",
+      "ref_id": "e38",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "84c1a4fddf463d522abb00837f47811b76fd7900bbaac33da15c38dbdbe22fd1",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "**Open Kiro docs from the",
+      "file_line": 59,
+      "locator": "ENTRY.md:section-line-54",
+      "quote_sha256": "004056ec8da873e2c059a8452f2d05bf96617bca5ac35b4249405f02bbd31fd9",
+      "ref_id": "e39",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "40ebe1002a016bbb0a26025483f9db0860d3cb1263e57c72017d9c6ef6427bfa",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed completed tool actions",
+      "file_line": 63,
+      "locator": "ENTRY.md:section-line-58",
+      "quote_sha256": "b033aa918a715d35bc120e90c804dd7f82994326a2da749ea67bb8665cc46565",
+      "ref_id": "e41",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5aa954b01f55fe088fb1ee5112326bf488e67ea2ec376e9635bb26b9a0e88f95",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed transient workflow",
+      "file_line": 64,
+      "locator": "ENTRY.md:section-line-59",
+      "quote_sha256": "1c3a94b7d030340b73f163903aadb41bc99a196edff25577a090683b9e273627",
+      "ref_id": "e42",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "bb4ed8fa36e420f0634cafd60dfc256421c77cd9aea4358e72f44dfbf0ade2d1",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed a workflow staying",
+      "file_line": 65,
+      "locator": "ENTRY.md:section-line-60",
+      "quote_sha256": "a5643e5243b0232b0826125dae08a20b0af737ab873cce524dc8391d1e8e61a3",
+      "ref_id": "e43",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9047404b70e81fddee0319064f5b31ce0e352e6a1d7f5782f145be3c5928acec",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed stale content appearing",
+      "file_line": 66,
+      "locator": "ENTRY.md:section-line-61",
+      "quote_sha256": "75a56890167b45ce9c439c2f201afbaae376549f30b22fd73892d0e29d31663f",
+      "ref_id": "e44",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c2fb1e263148f9ddfbe7cb2c2efcb84084c5fca1688c5db0fa165eff69222c01",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed Windows in-app updates",
+      "file_line": 67,
+      "locator": "ENTRY.md:section-line-62",
+      "quote_sha256": "1910b2be9ea36d5aeb0ebee3b52fcf56a067ef539a08695befc99d916ecd7b74",
+      "ref_id": "e45",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9f58ccccb183ff0e7a98731141b2c0f2ee0667ece4fde627425aa248d356e1c7",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed command output sent to",
+      "file_line": 68,
+      "locator": "ENTRY.md:section-line-63",
+      "quote_sha256": "814234ecc4ad05f52e54ff6341b9db5379f344da10a8d975c1c1cae19e04f950",
+      "ref_id": "e46",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "830aa7028ff3ce4f0c9d883c4ea49bfa14595e9fbac5a17169bf4d10c62200df",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed asterisks next to",
+      "file_line": 69,
+      "locator": "ENTRY.md:section-line-64",
+      "quote_sha256": "18bf77e02433b4902a7d252b01e4158051300f3b539dd10c0e30d27c87a6c897",
+      "ref_id": "e47",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b2d78bb627c6f234ac47bddb67253647c111ddf25522b06147a6f4e0d7b54016",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed workflow step tabs",
+      "file_line": 70,
+      "locator": "ENTRY.md:section-line-65",
+      "quote_sha256": "62161337438f03648f98ee66dee14ebf5071b47fc2109c550b349bc0d97ecb2a",
+      "ref_id": "e48",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "695154d0e9b46ae5e04299ccb29d0b5941c5774db861defc937221cd0a79b7c5",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed global Steering files",
+      "file_line": 71,
+      "locator": "ENTRY.md:section-line-66",
+      "quote_sha256": "dfb79e4f97154f7ab52884d0d2898bf5bb0597987eaa9b8661ffa493392914aa",
+      "ref_id": "e49",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "83a7cc7ab464652fb9fe512e00d5173a12b4b1a141ad47784330e66bfca57273",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Fixed workflows created",
+      "file_line": 72,
+      "locator": "ENTRY.md:section-line-67",
+      "quote_sha256": "76c347e02ee052808788d88bd1a05cdc26082cb6a4d42d059c3782468d0fb3db",
+      "ref_id": "e50",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "80d0cacaf6e5e9255096539f2e4d2330c794f67b8c51115b2f0197b3324a0f3e",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    },
+    {
+      "excerpt": "Workflow Feedback, Power",
+      "file_line": 46,
+      "locator": "ENTRY.md:section-line-41",
+      "quote_sha256": "57fbac9cf3d908f24e55b81d00b2cdbe0468e9af295b0472acdb4e0073284293",
+      "ref_id": "e30",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "source_content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3f96dfdcaa09d239aa30421fa9eac9d416bde09b5a72177e7889f3d01eece004",
+      "update_id": "kiro-changelog-ide-1-2",
+      "url": "https://kiro.dev/changelog/ide/1-2"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-09-30"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T03:44:54Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "7111128b72fb5430ede50da3a05440bf4ae88986fdbda8ddb0025b88bf2aa604",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "9599fb549f7a6592fc2a796fa21413289e07048b5f9735e75ea4e5a658e108d9",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Workflows are off by default; turn them on in Workspace Configuration in Agent Focus or with `kiroAgent.workflows.enabled`, then start a new chat session.",
+            "ja": "Workflows は既定で無効で、Agent Focus の Workspace Configuration または `kiroAgent.workflows.enabled` で有効にし、新しいチャットセッションを開始する。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro asks before the agent changes agent, Hook or Power files or `.kiro/workflows/` recipes, even when broader write permissions allow it.",
+            "ja": "エージェント、フック、Powers のファイルと `.kiro/workflows/` のレシピの変更前に、広い書き込み権限があっても確認が出る。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-4",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In an untrusted workspace Kiro also asks before other configuration changes and before every command, and Workflow recipes are not loaded until the workspace is trusted.",
+            "ja": "信頼されていないワークスペースでは、他の Kiro 設定の変更と、すべてのコマンドの実行前にも確認が出て、ワークフローのレシピは信頼するまで読み込まれない。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-7",
+            "aws-developer-impact-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Telemetry and activity data go to the AWS Region of the selected enterprise profile.",
+            "ja": "テレメトリとアクティビティデータは、選択した企業プロファイルの AWS リージョンに送られる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Administrators can restrict sign-in methods, and choosing a method that is not permitted shows the permitted options.",
+            "ja": "管理者はサインイン方法を制限でき、許可されない方法を選ぶと許可された選択肢が表示される。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-9",
+            "security-considerations-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Electron is updated to 44.4.3 to address CVE-2026-87491.",
+            "ja": "Electron が 44.4.3 に更新され、CVE-2026-87491 に対処する。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-12"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Patch 1.2.37 limits local state on macOS and Linux to the operating-system account.",
+            "ja": "パッチ 1.2.37 で、macOS と Linux のローカル状態が OS のアカウント内に制限される。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3",
+          "applicability-4",
+          "applicability-5",
+          "applicability-6",
+          "applicability-7",
+          "applicability-8",
+          "applicability-9"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5",
+          "how-to-use-6"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2",
+          "security-considerations-3"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10",
+          "specific-changes-11",
+          "specific-changes-12",
+          "specific-changes-13",
+          "specific-changes-14"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 32,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "These lines are the tagline and metadata (product, version, release date, latest patch, canonical address). They are not changes that affect a user.",
+            "ja": "キャッチコピーと、製品名、版数、公開日、最新パッチ、正規 URL を示すメタデータ行で、利用者に影響する変更ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u7"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 6,
+      "not_analyzed": 0,
+      "units_total": 38,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 5597,
+        "first_line": 5,
+        "last_line": 72,
+        "lines": 48
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 5597,
+        "first_line": 5,
+        "last_line": 73,
+        "nonblank_lines": 48
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "03aa22c18184172f1366fbdefb8389483b48e08a462ccbe297d2d04a6bc48ece",
+          "run_id": "dual-767ee013d6cf-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "955cf0eca0cc47e6b4010eb6d161790aba6d320f31534e26af2634aa30b98ded",
+          "run_id": "dual-767ee013d6cf-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "624be73c8ac1b6acbb6b3f0efd5d004bf2e2e4414a794da4e52d2ee6611ad862",
+          "run_id": "dual-767ee013d6cf-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 9,
+        "A_ONLY": 1,
+        "B_ONLY": 3,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 1,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-767ee013d6cf",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "7111128b72fb5430ede50da3a05440bf4ae88986fdbda8ddb0025b88bf2aa604",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 38,
+            "numerator": 32
+          },
+          "analyzed_cited": 32,
+          "disposition_coverage": {
+            "denominator": 38,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 38
+          },
+          "high_priority": {
+            "cited": 5,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 5,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 6,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u7"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 822,
+          "quotes": 32,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 38,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['05', '10', '2026', '44.4.3'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-11"
+          },
+          {
+            "code": "DUPLICATE_FINAL_CLAIMS",
+            "detail": "specific-changes-2 and how-to-use-1 are near-identical in en: merge them into one claim",
+            "where": "specific-changes-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['24']",
+            "where": "constraints-3"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 2,
+            "P2": 3,
+            "P3": 13,
+            "P4": 1,
+            "entries_before_grouping": 25,
+            "total": 19
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED",
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-11",
+              "text": "classified AGREEMENT but code/number tokens ['05', '10', '2026', '44.4.3'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "NEGATION_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-11",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-12",
+              "text": "cited source line has condition words (before,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-13",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "constraints-3",
+              "text": "code or number tokens differ between ja and en: ['24']"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-7",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "The entry names no AWS service or AWS resource for Workflows, the permission prompts or the sign-in controls, so no AWS "
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-2",
+              "text": "Conditional: if you run the agent so that it edits hook, agent or Power files or `.kiro/workflows/` unattended, check yo"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "Conditional action: before trusting a workspace that contains `.kiro/workflows/`, read its Workflow recipes, because tru"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "The entry does not state how administrators configure the sign-in restrictions; it only links to documentation, so the m"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "Conditional: if the destination Region of data is a requirement for an enterprise profile, check that the selected profi"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-6",
+              "text": "Conditional: where CVE-2026-87491 matters to you, update the IDE to a version that includes this Electron update."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "Because Kiro asks even when broader file permissions allow the write, existing routines that rewrite hook, agent or Powe"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The content and severity of CVE-2026-87491 are not stated in the entry."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The entry does not say which Kiro versions or platforms were affected by CVE-2026-87491, or what the issue was."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-3",
+              "text": "Workflows usage limits, pricing and supported model conditions are not stated in the entry."
+            },
+            {
+              "codes": [
+                "DUPLICATE_FINAL_CLAIMS"
+              ],
+              "priority": "P4",
+              "ref": "specific-changes-2",
+              "text": "specific-changes-2 and how-to-use-1 are near-identical in en: merge them into one claim"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "3d65fe1640de5b3ffb869705b6601e9627c8ffec7a625fdb8d364a7ba4c82847",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "applicability[6]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[10]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "specific_changes[10]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[10]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[10]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,when) but no applicability item cites the same unit",
+        "where": "specific_changes[11]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[12]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[12]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[0]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "6bc72645cb978be437f8c17cf1d40ba13b12dfb6125ee8ecabe0aeff77aa3a39",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-ide-md",
+      "url": "https://kiro.dev/changelog/ide/1-2.md"
+    },
+    {
+      "content_sha256": "6bc72645cb978be437f8c17cf1d40ba13b12dfb6125ee8ecabe0aeff77aa3a39",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/ide/1-2.md"
+    },
+    {
+      "content_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/ide/1-2.md",
+      "raw_sha256": "dc39c921083477020a3cae6119db58f83960d1bf8d605b7cfe4fd979f3b2f53f",
+      "retrieved_at": "2026-12-20T01:00:17Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/ide/1-2.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/ide/1-2.md",
+  "summary": {
+    "en": "IDE 1.2 (version 1.2.4) introduces Workflows, which run reusable multi-step plans in the background. They are off by default; turn them on in Workspace Configuration in Agent Focus or with `kiroAgent.workflows.enabled`, then start a new chat session. Kiro asks before the agent changes agent, Hook or Power files or the `.kiro/workflows/` recipes, even when broader write permissions allow it. In an untrusted workspace it also asks before changing other Kiro configuration and before every command, even previously allowed ones, and Workflow recipes are not loaded until the workspace is trusted. Administrators can restrict sign-in methods, and telemetry and activity data go to the AWS Region of the selected enterprise profile. Electron is updated to 44.4.3 to address CVE-2026-87491. Patch 1.2.37 limits local state on macOS and Linux to the operating-system account.",
+    "ja": "IDE 1.2(版数 1.2.4)は、再利用できる複数ステップのプランをバックグラウンドで実行する Workflows を導入する。既定では無効で、Agent Focus の Workspace Configuration または `kiroAgent.workflows.enabled` で有効にし、新しいチャットセッションを開始する。Kiro は、エージェント、フック、Powers のファイルと `.kiro/workflows/` のレシピをエージェントが変更する前に、広い書き込み権限があっても確認する。信頼されていないワークスペースでは、他の Kiro 設定の変更と、許可済みのコマンドを含むすべてのコマンドの実行前にも確認し、ワークフローのレシピは信頼するまで読み込まれない。管理者はサインイン方法を制限でき、テレメトリとアクティビティデータは選択した企業プロファイルの AWS リージョンに送られる。Electron は 44.4.3 に更新され、CVE-2026-87491 に対処する。パッチ 1.2.37 では、macOS と Linux のローカル状態が OS アカウントに限定される。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro IDE 1.2.4: Background multi-agent Workflows, stricter prompts in untrusted workspaces, enterprise sign-in controls",
+    "ja": "Kiro IDE 1.2.4: バックグラウンドのマルチエージェント Workflows、信頼されないワークスペースの保護強化、企業のサインイン制御"
+  },
+  "update_id": "kiro-changelog-ide-1-2",
+  "updated_date": null,
+  "version": "1.2.4"
+}

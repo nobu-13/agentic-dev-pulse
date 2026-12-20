@@ -1,0 +1,520 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-web-session-recap-and-reorganized-settings",
+ "input_sha256": "d6bc83c555af265ff4d321f9bb27b9ebf479dbd8462a23e2a2c5944f7f8ecc93",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e951d044d78b-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Web: Session recap, guided workflows and Agent Config split from account Settings, with Automations renamed Schedule",
+  "ja": "Kiro Web: セッションの要約、対話型のワークフロー、Agent Config とアカウント Settings の分離が加わり、Automations は Schedule に改称された"
+ },
+ "summary": {
+  "en": "Kiro Web separates Agent Config from account Settings, adds an optional Session recap, makes workflows ask for input during planning and review, and renames Automations to Schedule. Review loops now pause after two rejected passes by default, and fallback, image handling, skill size and pull request watches are improved.",
+  "ja": "Kiro Web は Agent Config とアカウントの Settings を分け、任意で使える Session recap を追加し、ワークフローが計画とレビューの間に入力を求めるようになり、Automations は Schedule に名称が変わりました。レビューのループは既定で 2 回却下された時点で一時停止するようになり、フォールバック、画像の扱い、スキルのサイズ、プルリクエストの監視も改善されています。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Agent Config (agent choices) and Settings (account and environment) are now separate sidebar sections, and Automations is now called Schedule. Settings and docs that use the old places need a check.",
+    "ja": "サイドバーが、エージェントの選択肢の Agent Config とアカウントと環境の Settings に分かれ、Automations は Schedule に改称されました。旧い場所や名称を前提にした設定やドキュメントは確認が必要です。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-4",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Session recap, turned on under Agent Config > Memory, summarizes the conversation after each message.",
+    "ja": "Agent Config > Memory で有効にする Session recap は、各メッセージの後に会話を要約します。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Workflows ask for input during planning, and review loops now pause after two rejected passes by default; a workflow's own pass limit still wins.",
+    "ja": "ワークフローは計画の間に入力を求め、レビューのループは既定で 2 回却下された時点で一時停止します。ワークフロー自身のパス上限が優先されます。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Fallback now answers when Auto refuses, and past the image limit the oldest images are dropped.",
+    "ja": "Auto が拒否した場合はフォールバックが応答し、画像の上限を超えると最も古い画像が除外されます。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A skill can include up to 50 files, up from 25.",
+    "ja": "スキルに含められるファイルが 25 個から 50 個に増えました。"
+   },
+   "claim_ids": [
+    "specific-changes-8"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "keep a short recap for each session and separates agent settings from account settings"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "the IAM role under AWS access, themes under Appearance, and model fallback under Agent Config > Model fallback"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Review loops that used to run three to five passes and fail now pause after two rejected passes by default. A workflow's own pass limit still wins."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Turn on Session recap under Agent Config > Memory to summarize the conversation after each message"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Automations is now Schedule, and its tasks are called scheduled tasks"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Reopened sessions keep saved conversations readable and the composer usable while Waking up sandbox is shown"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "When Auto refuses a request, the fallback model answers it. If a model fails partway through a reply, the fallback continues from the visible response"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Past the model's image limit, 100 by default and lower for some models, Kiro leaves out the oldest images"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Older sessions can still reject images that newer sessions accept"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "A skill can now include up to 50 files, up from 25"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Pull request watches now react to merge conflicts and failed checks, and resolve answered review threads"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Follow-up `/kiro` comments now reach a running session instead of being acknowledged and dropped"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Sessions continue without a power's MCP tools when its server cannot connect"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "Workflows now run when an organization removes Auto from its approved models"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The sidebar separates Agent Config (choices that shape the agent) from Settings (account and environment). Agent Config holds Cloud Config, Steering, Skills, Workflows, Powers and MCP, Model fallback and Memory; Settings holds Account and plan, Appearance, Integrations, AWS access, Sandbox, API keys, Privacy and data, and Help and support.",
+     "ja": "サイドバーが、エージェントを形作る選択肢の Agent Config と、アカウントと環境の Settings に分かれました。Agent Config には Cloud Config、Steering、Skills、Workflows、Powers & MCP、Model fallback、Memory があり、Settings には Account & plan、Appearance、Integrations、AWS access、Sandbox、API keys、Privacy & data、Help & support があります。"
+    },
+    "evidence_refs": [
+     "e7",
+     "e9"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Session recap, when turned on under Agent Config > Memory, summarizes the conversation after each message. After a few messages the recap appears above the input area, and new sessions use the same preference.",
+     "ja": "Agent Config > Memory で Session recap を有効にすると、各メッセージの後に会話が要約されます。数回のメッセージの後、要約が入力欄の上に表示され、新しいセッションも同じ設定を使います。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "With Workflows turned on, a workflow created from a prompt starts with a create-workflow step you can open and guide, and it asks when details are missing instead of guessing. Review loops that used to run three to five passes and fail now pause after two rejected passes by default.",
+     "ja": "Workflows を有効にすると、プロンプトから作成したワークフローは、開いて指示できる create-workflow ステップから始まり、情報が足りないときは推測せずに質問します。以前は 3 回から 5 回のパスを実行して失敗していたレビューのループは、既定で 2 回却下された時点で一時停止します。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Automations is now called Schedule and its tasks are called scheduled tasks. Runs that hit concurrent-session or temporary-service limits retry for a limited time.",
+     "ja": "Automations は Schedule に、そのタスクは scheduled tasks に名称が変わりました。同時セッション数や一時的なサービスの制限に当たった実行は、限られた時間だけ再試行されます。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "When Auto refuses a request, the fallback model answers it, and if a model fails partway through a reply, the fallback continues from the visible response.",
+     "ja": "Auto が要求を拒否した場合はフォールバックモデルが応答し、モデルが応答の途中で失敗した場合はフォールバックが表示済みの応答から続けます。"
+    },
+    "evidence_refs": [
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Reopened sessions keep saved conversations readable and the composer usable while Waking up sandbox is shown, and messages sent during startup are kept. If startup fails, Sandbox unavailable stays visible with Retry.",
+     "ja": "セッションを開き直すと、Waking up sandbox の表示中も保存済みの会話は読め、入力欄も使えます。起動中に送ったメッセージは保持されます。起動に失敗した場合は、Sandbox unavailable と Retry が表示されたままになります。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "In conversations with many images, Kiro leaves out the oldest images once the model's image limit is passed. The limit is 100 by default and lower for some models.",
+     "ja": "画像の多い会話では、モデルの画像の上限を超えると Kiro は最も古い画像を除外します。上限は既定で 100 枚で、モデルによってはそれより少なくなります。"
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "A skill can now include up to 50 files, up from 25.",
+     "ja": "スキルに含められるファイルが、25 個から 50 個までに増えました。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Pull request watches in workflows now react to merge conflicts and failed checks, and resolve answered review threads.",
+     "ja": "ワークフローのプルリクエストの監視は、マージコンフリクトとチェックの失敗に反応し、回答済みのレビュースレッドを解決するようになりました。"
+    },
+    "evidence_refs": [
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "GitHub /kiro fixes: follow-up comments now reach a running session instead of being acknowledged and dropped.",
+     "ja": "GitHub の /kiro に関する修正として、フォローアップのコメントが、受領されただけで破棄されることなく、実行中のセッションに届くようになりました。"
+    },
+    "evidence_refs": [
+     "e30"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Sessions continue without a power's MCP tools when its server cannot connect, and show a warning instead of an error card.",
+     "ja": "Power の MCP サーバーに接続できない場合でも、セッションはその MCP ツールなしで続行し、エラーカードではなく警告を表示します。"
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Workflows now run when an organization removes Auto from its approved models.",
+     "ja": "組織が承認済みモデルから Auto を外した場合でも、ワークフローが実行されるようになりました。"
+    },
+    "evidence_refs": [
+     "e46"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "text": {
+     "en": "In the reorganized settings, the IAM role is found under AWS access in Settings. The entry states only where the IAM role setting now sits, not any change to what it does.",
+     "ja": "再編された設定では、IAM ロールは Settings の AWS access の下にあります。エントリが述べているのは IAM ロールの設定の新しい場所だけで、その働きの変更には触れていません。"
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Session recap may help you pick up a long session after a break, because a short summary of the conversation sits above the input area.",
+     "ja": "Session recap により、会話の短い要約が入力欄の上に表示されるため、休憩後に長いセッションへ戻る際の助けになる可能性があります。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Basis: the entry says Session recap summarizes the conversation after each message and shows above the input area. Premise: the summary is accurate enough to orient a reader. Reasoning: a running summary reduces the need to reread the history. Scope: sessions where the recap is turned on. Unverified: recap accuracy, where the summary is stored and how it affects usage.",
+    "basis_i18n": {
+     "en": "Basis: the entry says Session recap summarizes the conversation after each message and shows above the input area. Premise: the summary is accurate enough to orient a reader. Reasoning: a running summary reduces the need to reread the history. Scope: sessions where the recap is turned on. Unverified: recap accuracy, where the summary is stored and how it affects usage.",
+     "ja": "根拠: エントリは、Session recap が各メッセージの後に会話を要約し、入力欄の上に表示すると述べている。前提: 要約が状況を把握できる程度に正確である。推論: 継続的な要約により、履歴を読み直す手間が減る。適用範囲: Session recap を有効にしたセッション。未検証: 要約の正確さ、要約の保存場所、利用量への影響。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Official action: turn on Session recap under Agent Config > Memory to get a recap above the input area after a few messages.",
+     "ja": "公式の手順: Agent Config > Memory で Session recap を有効にすると、数回のメッセージの後に入力欄の上に要約が表示されます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Official action: look for settings under their new names and places (for example the IAM role under AWS access, themes under Appearance, model fallback under Agent Config > Model fallback), and use Schedule where you used Automations.",
+     "ja": "公式の手順: 設定は新しい名称と場所（例: IAM ロールは AWS access、テーマは Appearance、モデルのフォールバックは Agent Config > Model fallback）で探し、Automations の代わりに Schedule を使います。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e14"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Conditional recommendation: if you rely on review loops that used to run three to five passes, check whether the new default of pausing after two rejected passes fits your workflow. A workflow's own pass limit still wins, but the entry does not say how to set it, so the method is unconfirmed.",
+     "ja": "条件付きの推奨: 以前は 3 回から 5 回のパスを実行していたレビューのループに依存している場合は、新しい既定の「2 回却下で一時停止」が自分のワークフローに合うか確認してください。ワークフロー自身のパス上限が優先されますが、設定方法はエントリに記載がなく、方法は未確認です。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Basis: the entry changes the default pause point of review loops and says a workflow's own pass limit wins. Premise: your workflows depend on the old number of passes. Reasoning: a lower default may pause runs you expected to continue. Scope: review loops without their own pass limit. Unverified: where the pass limit is configured and how it is written.",
+    "basis_i18n": {
+     "en": "Basis: the entry changes the default pause point of review loops and says a workflow's own pass limit wins. Premise: your workflows depend on the old number of passes. Reasoning: a lower default may pause runs you expected to continue. Scope: review loops without their own pass limit. Unverified: where the pass limit is configured and how it is written.",
+     "ja": "根拠: エントリは、レビューのループの既定の一時停止位置を変え、ワークフロー自身のパス上限が優先されると述べている。前提: 自分のワークフローが以前のパス数に依存している。推論: 既定が小さくなると、継続を期待していた実行が一時停止する可能性がある。適用範囲: 自前のパス上限を持たないレビューのループ。未検証: パス上限をどこで設定するか、どう記述するか。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Workflow changes apply with Workflows turned on. Session recap applies only when it is turned on under Agent Config > Memory.",
+     "ja": "ワークフローの変更は Workflows を有効にしている場合に適用されます。Session recap は Agent Config > Memory で有効にした場合にのみ適用されます。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "A workflow's own pass limit still wins over the new default of pausing after two rejected passes.",
+     "ja": "新しい既定の「2 回却下で一時停止」よりも、ワークフロー自身のパス上限が優先されます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The oldest images are left out past the model's image limit (100 by default, lower for some models), and older sessions can still reject images that newer sessions accept.",
+     "ja": "モデルの画像の上限（既定で 100 枚、モデルによってはそれ以下）を超えると最も古い画像が除外されます。古いセッションは、新しいセッションが受け付ける画像を引き続き拒否することがあります。"
+    },
+    "evidence_refs": [
+     "e23",
+     "e24"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "Settings moved. MCP servers are under Powers and MCP, the IAM role under AWS access, themes under Appearance, and model fallback under Agent Config > Model fallback. Automations is renamed Schedule. Documentation, scripts or habits that use the old names or locations need updating.",
+     "ja": "設定の場所が変わりました。MCP サーバーは Powers & MCP、IAM ロールは AWS access、テーマは Appearance、モデルのフォールバックは Agent Config > Model fallback にあります。Automations は Schedule に改称されました。旧名称や旧位置を前提にしたドキュメントや手順は更新が必要です。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e14"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry states no security consideration, permission model or data-handling detail for this change.",
+     "ja": "このエントリは、この変更に関するセキュリティ上の考慮事項、権限モデル、データの取り扱いに触れていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how a workflow's own pass limit is set, where Session recap text is stored, or whether recap affects usage or credits.",
+     "ja": "ワークフロー自身のパス上限の設定方法、Session recap の要約テキストの保存場所、要約が利用量やクレジットに影響するかは、このエントリからは分かりません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Page metadata lines (product, release date, canonical address) carry no change to describe. The release date is used in the Summary context only.",
+    "ja": "製品名、リリース日、正規アドレスのメタデータ行であり、説明すべき変更を含みません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u14",
+    "u15",
+    "u16",
+    "u17",
+    "u18",
+    "u20",
+    "u25",
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Interface and message improvements with no required action: What's new row, remembered panel layout per session, context window labels in model pickers, grouped sub-agent reasoning, lighter tool rows, busy and rate-limit messages, the daily session limit reply on GitHub, and reload after a failed page load.",
+    "ja": "操作が不要な画面とメッセージの改善です。What's new の行、セッションごとのパネル配置の記憶、モデルピッカーのコンテキストウィンドウ表示、並列サブエージェントの推論の集約、ツール行の軽量化、混雑とレート制限のメッセージ、GitHub での 1 日のセッション上限時の返信、ページ読み込み失敗後の再読み込みです。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u29",
+    "u30",
+    "u31",
+    "u33",
+    "u34",
+    "u35",
+    "u36",
+    "u37",
+    "u38",
+    "u39",
+    "u40",
+    "u41",
+    "u42",
+    "u43",
+    "u45",
+    "u46",
+    "u47",
+    "u48"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Fixes that restore expected behavior and need no user action: error and comment replies for /kiro, connection error display, OAuth powers, cloud config loading, GitLab and sign-in behavior, GitHub App install messages, refusal fallbacks, code tool diagnostics, session recap wording, workflow session, loop, pause and step handling, placeholders and mobile layout.",
+    "ja": "期待どおりの動作に戻す修正で、利用者の操作は不要です。/kiro のエラーとコメント返信、接続エラーの表示、OAuth の Power、クラウド設定の読み込み、GitLab とサインインの挙動、GitHub App のインストールメッセージ、拒否時のフォールバック、コードツールの診断、Session recap の文言、ワークフローのセッション・ループ・一時停止・ステップの扱い、プレースホルダー、モバイルレイアウトです。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Both chunks (Improvements, then Fixes) were analyzed and merged into one analysis.",
+    "ja": "2 つのチャンク（Improvements と Fixes）を分析し、1 つの分析に統合しました。"
+   }
+  }
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ]
+}

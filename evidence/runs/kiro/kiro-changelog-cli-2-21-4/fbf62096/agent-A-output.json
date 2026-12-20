@@ -1,0 +1,303 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-cli-2-21-4",
+  "input_sha256": "e9ca8141fa97b47928f1aa03c5d091fc902164f083a00cce33114ecd264e6ae1",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-14513963285c-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro CLI 2.21.4: Session search can include agent responses, plus a `--v2` flag and unified settings keys",
+    "ja": "Kiro CLI 2.21.4: セッション検索にエージェント応答を含める設定、`--v2` フラグ、設定メニュー共通のキー操作"
+  },
+  "summary": {
+    "ja": "Kiro CLI 2.21.4 では、V3 の `/sessions` 検索の対象を、プロンプトに加えてエージェントの応答にも広げられます(`/settings` の **Session search**。ツール出力は索引化されません)。また、保存済みの `chat.agentEngine` を上書きせずに 1 回のセッションだけ V2 ハーネスで動かす `--v2` が追加され、すべての設定メニューで同じキー操作が使えるようになります。失敗したターンは、そのターンが出した承認・質問のプロンプトを閉じます(crew セッションや実行中の spec タスクが持つプロンプトは除く)。破壊的変更は記載されていません。",
+    "en": "Kiro CLI 2.21.4 lets V3 `/sessions` search cover agent responses as well as prompts (a **Session search** choice in `/settings`; tool output is never indexed), adds `--v2` to run a single session on the V2 harness without overwriting a saved `chat.agentEngine` value, and gives every settings menu the same keys. A failed turn now dismisses its own pending approval and question prompts, except prompts owned by a crew session or a running spec task. The entry states no breaking change."
+  },
+  "evidence": [
+    {
+      "ref_id": "e11",
+      "quote": "Tool output is not indexed in either mode. If your local index currently covers prompts only, `/sessions` asks once before rebuilding it."
+    },
+    {
+      "ref_id": "e13",
+      "quote": "Pass `--v2` to run one session on the V2 agent harness. It works on both `kiro-cli` and `kiro-cli chat`, and it takes precedence over a saved `chat.agentEngine` value without overwriting it"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "Up and Down move between rows. Right or Enter changes a value, selects an option, or opens a submenu, Left changes a value in the other direction, and Esc goes back"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "`Ctrl+X` cycles the preview through hidden, mini, and expanded"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "A failed turn dismisses its own pending approval and question prompts"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "Resuming a tangent session with `--resume-id`, `/chat`, or the session picker shows the `↯ tangent-N` chip"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "V3 の `/sessions` 検索は、セッションタイトルとプロンプトに加えて、エージェントの応答も索引化できます。`/settings` の **Session search** で **Prompts only** と **Prompts and agent responses** を切り替えます。",
+          "en": "In V3, `/sessions` search can index agent responses in addition to session titles and your prompts. A **Session search** choice in `/settings` switches between **Prompts only** and **Prompts and agent responses**."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`--v2` を指定すると、1 回のセッションだけ V2 エージェントハーネスで実行します。`kiro-cli` と `kiro-cli chat` の両方で使え、保存済みの `chat.agentEngine` の値より優先されますが、その値は上書きされません。",
+          "en": "`--v2` runs one session on the V2 agent harness. It works on `kiro-cli` and `kiro-cli chat` and takes precedence over a saved `chat.agentEngine` value without overwriting it."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "すべての設定メニューで同じキー操作が使えます。上下で行を移動し、右または Enter で値の変更、選択肢の決定、サブメニューを開く操作を行い、左で値を逆方向に変更し、Esc で戻ります。対象は `/settings`、Display、Status line、Theme、`/verbosity` です。",
+          "en": "Every settings menu now responds to the same keys: Up and Down move between rows, Right or Enter changes a value, selects an option or opens a submenu, Left changes a value the other way, and Esc goes back. This covers `/settings`, Display, Status line, Theme and `/verbosity`."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`/verbosity` の中では、`Ctrl+X` でプレビューが hidden、mini、expanded の順に切り替わります。",
+          "en": "Inside `/verbosity`, `Ctrl+X` cycles the preview through hidden, mini and expanded."
+        },
+        "evidence_refs": [
+          "e17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "失敗したターンは、そのターン自身が出した承認と質問のプロンプトを閉じ、対応するツールカードを cancelled と表示するため、ストリームやバックエンドの失敗後はプロンプトに戻れます。`--resume-id`、`/chat`、セッションピッカーで tangent セッションを再開すると、ステータスラインに `↯ tangent-N` チップが表示されます。",
+          "en": "A failed turn dismisses its own pending approval and question prompts and marks their tool cards cancelled, so a stream or backend failure leaves you at the prompt. Resuming a tangent session with `--resume-id`, `/chat` or the session picker now shows the `↯ tangent-N` chip in the status line."
+        },
+        "evidence_refs": [
+          "e19",
+          "e20"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには AWS のサービスや AWS 固有の動作が記載されていないため、AWS への影響は述べられません。",
+          "en": "The entry names no AWS service or AWS-specific behavior, so no AWS impact can be stated from it."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN"
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "自分が何を尋ねたかは覚えていないが Kiro の回答は覚えている利用者は、エージェント応答の検索でセッションを見つけられます。V2 と V3 の挙動を比較したい利用者は、保存済みの既定値を変えずに `--v2` で 1 回の実行だけ切り替えられます。",
+          "en": "Users who remember what Kiro answered but not what they asked can find the session through agent-response search. Users who need to compare V2 and V3 behavior can switch a single run with `--v2` without touching their saved default."
+        },
+        "evidence_refs": [
+          "e11",
+          "e13"
+        ],
+        "basis": "Follows from the stated indexing of agent responses and from `--v2` taking precedence without overwriting `chat.agentEngine`. Premise: the user has both engines available. Scope: interactive use. Not verified: index size or rebuild time.",
+        "basis_i18n": {
+          "ja": "記載されたエージェント応答の索引化と、`--v2` が `chat.agentEngine` を上書きせず優先されることから導いた考察です。前提は、両方のエンジンが利用できることです。適用範囲は対話的な利用です。索引のサイズや再構築の時間は未確認です。",
+          "en": "Follows from the stated indexing of agent responses and from `--v2` taking precedence without overwriting `chat.agentEngine`. Premise: the user has both engines available. Scope: interactive use. Not verified: index size or rebuild time."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro の回答内容で検索するには、`/settings` を開いて **Session search** を選び、**Prompts and agent responses** を選択します。ローカルの索引がプロンプトのみの場合、`/sessions` は再構築の前に 1 回確認します。",
+          "en": "To search by what Kiro answered, open `/settings` and choose **Session search**, then pick **Prompts and agent responses**. If `/sessions` asks to rebuild a prompts-only local index, it asks once before rebuilding."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "1 回の実行だけ V2 ハーネスを試すには、`kiro-cli` または `kiro-cli chat` に `--v2` を渡します。",
+          "en": "To try the V2 harness for one run, pass `--v2` to `kiro-cli` or `kiro-cli chat`."
+        },
+        "evidence_refs": [
+          "e13"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セッション検索の選択肢と索引の再構築は V3 の `/sessions` が対象です。再構築の確認が出るのは、ローカルの索引が現在プロンプトのみを対象としている場合に限られます。",
+          "en": "The session search choice and its index rebuild apply to V3 `/sessions`. A prompt to rebuild appears only if the local index currently covers prompts only."
+        },
+        "evidence_refs": [
+          "e11"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ツール出力はどちらの検索モードでも索引化されません。失敗したターンが閉じないプロンプトもあり、crew セッションや実行中の spec タスクが持つプロンプトは開いたままです。",
+          "en": "Tool output is not indexed in either search mode. A failed turn does not close prompts owned by a crew session or a running spec task; those stay open."
+        },
+        "evidence_refs": [
+          "e11",
+          "e19"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`--v2` は保存済みの `chat.agentEngine` の値を上書きしないため、保存した既定値はそのまま残ります。",
+          "en": "`--v2` does not overwrite a saved `chat.agentEngine` value, so the saved default stays as set."
+        },
+        "evidence_refs": [
+          "e13"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリにはセキュリティ上の変更は記載されていません。エージェント応答をローカルで索引化することにプライバシー上の影響があるかどうかも記載されていません。",
+          "en": "The entry states no security change. It does not say whether indexing agent responses locally has any privacy implication."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "エージェント応答を含めた場合の、索引の再構築に要する時間や索引の大きさは、エントリに記載されていません。",
+          "en": "The entry does not say how long the one-time index rebuild takes or how large the index grows when agent responses are included."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u14"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "エージェントの色の小さなドットが各応答を示します。見た目のマーカーであり、対応は不要です。",
+        "en": "A small colored dot marks each agent response. It is a cosmetic marker and needs no action."
+      }
+    },
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "エントリのヘッダー行(製品、バージョン、日付、正規ページ)、ここで分析した各節を要約した導入文、またはリンクのみの行です。それ自体に変更内容はありません。",
+        "en": "Entry header lines (product, version, dates, canonical page), the introductory paragraph that restates the sections analyzed here, or link-only lines. They carry no change of their own."
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "V3 の `/sessions` 検索に、`/settings` の **Session search** でエージェント応答を含められます。ツール出力は索引化されず、プロンプトのみのローカル索引は 1 回の確認後に再構築されます。",
+        "en": "V3 `/sessions` search can include agent responses via **Session search** in `/settings`; tool output is never indexed, and a prompts-only local index is rebuilt after one confirmation."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`--v2` は 1 回のセッションだけ V2 ハーネスで実行し、保存済みの `chat.agentEngine` の値を上書きしません。",
+        "en": "`--v2` runs a single session on the V2 harness and does not overwrite a saved `chat.agentEngine` value."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "compatibility-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "すべての設定メニューで同じキー操作が使え、失敗したターンは自身の承認・質問プロンプトを閉じます(crew セッションや実行中の spec タスクのものは対象外)。",
+        "en": "All settings menus share the same keys, and a failed turn closes its own pending approval and question prompts (not those of a crew session or running spec task)."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "specific-changes-5"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

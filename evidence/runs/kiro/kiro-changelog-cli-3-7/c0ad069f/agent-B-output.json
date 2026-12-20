@@ -1,0 +1,651 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-7",
+ "input_sha256": "646a13dd8ae6e8ab1bfd5800047e56b45b2dd2b3339c6639042782455856b2a9",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.7.0: UserPromptSubmit hooks block prompts, MCP servers serve skills, and /sandbox honors file mode and organization settings",
+  "ja": "Kiro CLI 3.7.0: UserPromptSubmit フックでプロンプトをブロック、MCP サーバーがスキルを提供、/sandbox がファイルモードと組織設定に対応"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.7.0 では、V3 の `UserPromptSubmit` フックでプロンプトをブロックできる（`{\"decision\":\"block\"}` を出力して終了コード 0 で終了するか、終了コード 2 で終了する。ほかの終了コードでは送信される）。MCP サーバーが提供するスキルが加わり、同じハンドルではローカル優先となる。`/sandbox` は `fsMode` と組織設定を適用する。ローカルの V3 セッションを離れるとワークフローが一時停止し、戻るとそのセッション限りのツール権限が再度確認される。パッチ 3.7.1 は `.agents/skills` からスキルを読み込み、名前が衝突した場合は `.kiro/skills` が優先される。解析できない MCP 設定の内容（認証情報など）はログにコピーされなくなった。",
+  "en": "Kiro CLI 3.7.0 lets a V3 `UserPromptSubmit` hook block a prompt (print `{\"decision\":\"block\"}` and exit 0, or exit 2; any other exit code still sends it), adds skills served by MCP servers with a local-wins rule, and applies `fsMode` and organization settings in `/sandbox`. Leaving a local V3 session pauses its workflows, and a returning user is prompted again for session-only tool permissions. Patch 3.7.1 loads skills from `.agents/skills`, with `.kiro/skills` winning on a name clash. Unparsable MCP configuration contents such as credentials are no longer copied into logs."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の `UserPromptSubmit` フックは、`{\"decision\":\"block\"}` を出力して終了コード 0 で終了するか、終了コード 2 で終了するとプロンプトをブロックする。ほかの終了コードではプロンプトが送信される。",
+    "en": "A V3 `UserPromptSubmit` hook blocks a prompt when it prints `{\"decision\":\"block\"}` and exits 0, or exits 2; any other exit code still sends the prompt."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "MCP サーバーがスキルを提供でき、Kiro は読み込み前に確認し、同じハンドルのローカルスキルが優先される。",
+    "en": "MCP servers can serve skills; Kiro asks before loading one, and a local skill with the same handle wins."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ローカルの V3 セッションを離れるとワークフローが一時停止し実行中のコンパクションが終了する。戻るとセッション限りのツール権限が再度確認される。クラウドセッションは動き続ける。",
+    "en": "Leaving a local V3 session pauses its workflows and ends running compactions, and returning prompts again for session-only tool permissions; cloud sessions keep running."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/sandbox` は `sandbox.json` の `fsMode` と、ロックされていれば変更できない組織設定を適用する。",
+    "en": "`/sandbox` applies `fsMode` from `sandbox.json` and organization settings that you cannot change when locked."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 3.7.1 は `.kiro/skills` と並べて `.agents/skills` からスキルを読み込み、同名では `.kiro/skills` が優先される。",
+    "en": "Patch 3.7.1 loads skills from `.agents/skills` next to `.kiro/skills`, and `.kiro/skills` wins for the same name."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "解析できない MCP 設定ファイルの内容（認証情報など）を、Kiro はログにコピーしなくなった。",
+    "en": "Kiro no longer copies an unparsable MCP configuration file's contents, such as credentials, into logs."
+   },
+   "claim_ids": [
+    "specific-changes-8"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "この修正より前のログには同様の認証情報が残っている可能性があるため、自分の環境に当てはまるか確認するとよい。",
+    "en": "Logs from before the fix may still hold such credentials, so you may want to check whether this applies to you."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "reopen your conversation after a restart"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Any other exit code still sends the prompt"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "a local skill with the same handle wins"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Cloud sessions keep running"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Program Resume Protocol (OSC 7577)"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "you cannot change a value your organization locks"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "cannot read or write Kiro's stored keys"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "no longer need `socat` installed"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Kiro compacts it before it sends the next request"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "may show a simpler line-by-line comparison"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "accepts a full `sess_<id>`"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "now fails instead of staying on"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "ends after the model's reply"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "now keeps the agent working"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "is saved in full for the model"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "now pass their result to the model"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "are no longer refused as possible server starts"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "no longer blocks network access your sandbox rules allow"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "cannot be parsed, such as credentials, into logs"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "names the scope to use"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "`codeWhisperer.shareCodeWhispererContentWithAWS`"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "reports an error for a path that is not in context"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "cancels the active goal"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "no longer lags when `AWS_CONTAINER_CREDENTIALS_FULL_URI` is set"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "also deletes the subagent sessions it owns"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "loads its other servers"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "no longer return files inside `deniedPaths`"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "unless you add `--force`"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "reports that state"
+  },
+  {
+   "ref_id": "e57",
+   "quote": "loads skills from the shared `.agents/skills` folder"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "the `.kiro/skills` skill wins"
+  },
+  {
+   "ref_id": "e64",
+   "quote": "is no longer revoked"
+  },
+  {
+   "ref_id": "e65",
+   "quote": "`argument-hint: [pr] [base]`"
+  },
+  {
+   "ref_id": "e66",
+   "quote": "points outside the Power's folder"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`UserPromptSubmit` フックでプロンプトを拒否できる。標準出力に `{\"decision\":\"block\"}` を出力して終了コード 0 で終了するか、終了コード 2 で終了すると、Kiro はプロンプトをモデルに送らず、フックの出力に理由が表示される。それ以外の終了コードでは、プロンプトは引き続き送信される。",
+     "en": "In a V3 session, a `UserPromptSubmit` hook can reject a prompt. Print `{\"decision\":\"block\"}` to standard output and exit with code 0, or exit with code 2: Kiro then does not send the prompt to the model, and the hook output shows why. Any other exit code still sends the prompt."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro CLI では、MCP Skills 拡張でスキルを提供する MCP サーバーは、そのスキルをローカルのスキルと並べてカタログに追加する。スキルは `mcp/docs::pdf-forms` のような名前空間つきハンドルで読み込み、`docs` は MCP 設定でのサーバー名である。Kiro はサーバーのスキルを読み込む前に確認し、同じハンドルのローカルスキルが優先されるため、サーバーが自分で書いたスキルを置き換えることはできない。",
+     "en": "In Kiro CLI, an MCP server that serves skills through the MCP Skills extension adds them to the catalog next to your local skills. A server skill is loaded through a namespaced handle such as `mcp/docs::pdf-forms`, in which `docs` is the server name from your MCP configuration. Kiro asks for confirmation before loading a server skill, and if a local skill has the same handle the local one is used, so a server cannot override a skill you wrote."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 3.7.1（2026-11-27）。Kiro CLI は、ホームディレクトリと各ワークスペースの `.agents/skills` から、`.kiro/skills` と並べてスキルを読み込む。同じスコープの両方のフォルダーに同名のスキルがある場合は `.kiro/skills` のスキルが優先される。信頼されていないワークスペースでは、`.kiro/skills` と同様に、`.agents/skills` に書き込む前に Kiro が確認する。",
+     "en": "Patch 3.7.1 (2026-11-27): Kiro CLI now reads skills from `.agents/skills`, in the home directory and in every workspace, in addition to `.kiro/skills`. If both folders of one scope hold a same-named skill, the one in `.kiro/skills` is used. In an untrusted workspace Kiro asks before writing to `.agents/skills`, the same as for `.kiro/skills`."
+    },
+    "evidence_refs": [
+     "e57",
+     "e59"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカルの V3 セッションを離れると、Kiro はそのワークフローを一時停止し、実行中のコンパクションを終了する。戻ると、そのセッションに限って許可していたツール権限について、再度確認を求める。クラウドセッションは動き続ける。Program Resume Protocol（OSC 7577）に対応する端末は、再起動後にローカルセッションを復元できる。",
+     "en": "When you leave a local V3 session, Kiro pauses its workflows and ends running compactions, and when you return it prompts for any tool permission you had granted only for that session. Cloud sessions keep running. Terminals that support the Program Resume Protocol (OSC 7577) can bring back your local session after they restart."
+    },
+    "evidence_refs": [
+     "e16",
+     "e17",
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカルの V3 セッションでは、`/sandbox` は `sandbox.json` で設定した `fsMode` をサンドボックス化されたコマンドに適用する。必須利用、ファイルモード、ネットワークモードに関する組織のサンドボックス設定も適用され、組織がロックした値は変更できない。サンドボックス化されたコマンドはファイル権限ルールに従い、Kiro が保存したキーを読み書きできない。ラップされた MCP サーバーは保護された Kiro のファイルを変更できず、Linux ではデスクトップセッション内のサービスにアクセスできない。Linux のフィルタ付きネットワークモードは `socat` のインストールが不要になった。",
+     "en": "In a local V3 session, `/sandbox` applies the `fsMode` you set in `sandbox.json` to sandboxed commands. Your organization's sandbox settings for required use, file mode and network mode also apply, and you cannot change a value your organization locks. Sandboxed commands follow your file permission rules and cannot read or write Kiro's stored keys, wrapped MCP servers cannot change protected Kiro files, and on Linux sandboxed commands cannot access services in your desktop session. Filtered network modes on Linux no longer need `socat` installed."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッション中に `/sandbox` を有効にしても、サンドボックスのルールが許可しているネットワークアクセスや、Windows でのすべてのコマンドがブロックされなくなった。",
+     "en": "Turning on `/sandbox` during a session no longer blocks network access that your sandbox rules allow, nor every command on Windows."
+    },
+    "evidence_refs": [
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "フックの修正。`hookSpecificOutput` と一緒にブロック判断を出力する `Stop` または `SubagentStop` フックは、エージェントを動かし続けるようになった。失敗したフック、`Stop`、`SubagentStop` フックの長い出力は、モデル向けに全文が保存される。構造化コンテンツのみを返す MCP ツールの結果も、モデルに渡される。",
+     "en": "Hook fixes: a `Stop` or `SubagentStop` hook that prints a block decision alongside `hookSpecificOutput` now keeps the agent working, and long output from a failing, `Stop` or `SubagentStop` hook is saved in full for the model. MCP tools that return only structured content now pass their result to the model."
+    },
+    "evidence_refs": [
+     "e33",
+     "e34",
+     "e35"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "解析できない MCP 設定ファイルの内容（認証情報など）を、Kiro がログにコピーしなくなった。",
+     "en": "Kiro no longer copies the contents of an MCP configuration file that cannot be parsed, such as credentials, into logs."
+    },
+    "evidence_refs": [
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コマンドと設定の修正。`docker pull node:22` のように `:<数字>` で終わるシェルコマンドが、サーバー起動の可能性があるとして拒否されなくなった。`kiro-cli settings --delete` は、キーがもう一方のスコープにのみ設定されている場合にエラーを報告し、使うべきスコープを示す。`kiro-cli settings` は `codeWhisperer.shareCodeWhispererContentWithAWS`（および `telemetry.enabled`）に `true` または `false` のみを受け付ける。`/context remove` はコンテキストにないパスに対してエラーを報告し、`/goal clear` は \"clear\" という名前の新しい目標を始めず、アクティブな目標をキャンセルする。`AWS_CONTAINER_CREDENTIALS_FULL_URI` が設定されていても、実行中のコマンドの出力が遅れなくなった。",
+     "en": "Command and settings fixes: shell commands that end in `:<digits>`, such as `docker pull node:22`, are no longer refused as possible server starts; `kiro-cli settings --delete` reports an error and names the scope to use when the key is set only in the other scope; `kiro-cli settings` accepts only `true` or `false` for `codeWhisperer.shareCodeWhispererContentWithAWS` (and for `telemetry.enabled`); `/context remove` reports an error for a path that is not in context; `/goal clear` cancels the active goal instead of starting a new goal named \"clear\"; and output of a running command no longer lags when `AWS_CONTAINER_CREDENTIALS_FULL_URI` is set."
+    },
+    "evidence_refs": [
+     "e36",
+     "e39",
+     "e40",
+     "e41",
+     "e42",
+     "e47"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションとコンパクションの修正。完全なセッション ID で再開すると、保存済みのすべてのセッションを先に列挙せずに開き、`--cloud --resume-id` は完全な `sess_<id>` を受け付ける。空の要約を返すコンパクションは、\"Compacting conversation...\" のまま止まらず失敗する。V3 の `--no-interactive` 実行は、コンパクション後に返信を追加せず、モデルの返信で終了する。ローカルセッションを削除すると、そのセッションが所有するサブエージェントセッションも削除される。会話がモデルに対して大きくなりすぎた場合、Kiro は次のリクエストを送る前にコンパクションする。",
+     "en": "Session and compaction fixes: resuming with a full session ID opens it without first listing every saved session, and `--cloud --resume-id` accepts a full `sess_<id>`; a compaction that returns an empty summary now fails instead of staying on \"Compacting conversation...\"; a V3 `--no-interactive` run ends after the model's reply instead of adding more replies after compaction; deleting a local session also deletes the subagent sessions it owns; and when a conversation grows too large for the model, Kiro compacts it before it sends the next request."
+    },
+    "evidence_refs": [
+     "e26",
+     "e31",
+     "e32",
+     "e49",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "非常に大きな書き込みでは、正確な差分ではなく、より単純な行単位の比較が表示される場合があり、数千行の差分で端末がフリーズすることはなくなった。",
+     "en": "A very large write may show a simpler line-by-line comparison instead of the exact diff, and a diff of thousands of lines no longer freezes the terminal."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 の修正。`grep` と `glob` は、親フォルダーを検索する際に `deniedPaths` 内のファイルを返さなくなった。ただし、すべてのツールが信頼されている場合は除く。別のフォルダーから始まる `glob` は、そのフォルダーの権限に従う。`/chat save <name>` は、`--force` を付けない限り既存の `<name>.json` を上書きしない。ツール検索が有効な場合、起動中またはサインイン待ちの MCP サーバーのツールを検索すると、ツールが存在しないとせずにその状態を報告する。",
+     "en": "V2 fixes: when `grep` and `glob` search a parent folder they no longer return files located in `deniedPaths` (unless all tools are trusted), and a `glob` that starts in a different folder obeys the permissions of that folder; `/chat save <name>` no longer overwrites an existing `<name>.json` unless you add `--force`; and with tool search on, looking up a tool from an MCP server that is still starting or waiting for sign-in reports that state instead of calling the tool missing."
+    },
+    "evidence_refs": [
+     "e51",
+     "e52",
+     "e53"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 3.7.1 の修正。別のセッションが先にトークンを更新しても、MCP サーバーのサインインが取り消されなくなった。`argument-hint: [pr] [base]` のようにフロントマターの値が無効な YAML のスキルも読み込めるようになった。Power のスキル、MCP サーバー、ステアリングファイルは、その中のリンクが Power のフォルダー外を指している場合、Kiro がスキップする。",
+     "en": "Patch 3.7.1 fixes: an MCP server's sign-in is no longer revoked when another session refreshed its token first; skills whose front matter values are invalid YAML, such as `argument-hint: [pr] [base]`, now load; and Kiro skips a Power's skill, MCP server or steering file when a link in it points outside the Power's folder."
+    },
+    "evidence_refs": [
+     "e64",
+     "e65",
+     "e66"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Plugin Power は、無効なヘッダーを持つ HTTP または SSE の MCP サーバーをスキップし、ほかのサーバーを読み込む。",
+     "en": "An Agent Plugin Power skips an HTTP or SSE MCP server with invalid headers and loads its other servers."
+    },
+    "evidence_refs": [
+     "e50"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "変更履歴は `AWS_CONTAINER_CREDENTIALS_FULL_URI` をコマンド出力の遅延の修正でのみ、`codeWhisperer.shareCodeWhispererContentWithAWS` を `true` または `false` のみを受け付ける設定としてのみ挙げており、利用者の AWS リソースや ID への影響は述べていないため、AWS への影響は主張しない。",
+     "en": "The entry names `AWS_CONTAINER_CREDENTIALS_FULL_URI` only in a fix for lagging command output, and the setting `codeWhisperer.shareCodeWhispererContentWithAWS` only as accepting `true` or `false`. It does not state an effect on a user's AWS resources or identity, so no AWS impact is claimed."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チームは `UserPromptSubmit` フックで内容に基づいてプロンプトをブロックでき、`.agents/skills` フォルダーでツール間のスキルを共有し、MCP サーバーから多数のユーザーにスキルを提供できる。",
+     "en": "Teams can block prompts by content with a `UserPromptSubmit` hook, share skills across tools through the `.agents/skills` folder, and serve skills from an MCP server to many users."
+    },
+    "evidence_refs": [
+     "e11",
+     "e57",
+     "e13"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`UserPromptSubmit` フックでプロンプトをブロックするには、標準出力に `{\"decision\":\"block\"}` を出力して終了コード 0 で終了するか、終了コード 2 で終了する。ブロックする経路でそれ以外の終了コードにならないようにする。ほかの終了コードではプロンプトが送信されるためである。",
+     "en": "To block a prompt from a `UserPromptSubmit` hook, print `{\"decision\":\"block\"}` to standard output and exit with code 0, or exit with code 2. Make sure the hook does not exit with another code on the blocking path, because any other exit code still sends the prompt."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバーのスキルを読み込むには、`mcp/docs::pdf-forms` のような名前空間つきハンドルを使う。`docs` は MCP 設定でのサーバー名である。Kiro の確認プロンプトに応答する。",
+     "en": "To load a skill from an MCP server, use its namespaced handle such as `mcp/docs::pdf-forms`, where `docs` is the server name in your MCP configuration, and answer Kiro's confirmation prompt."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "組織がサンドボックスの値をロックする方法や、`fsMode` に指定できる値は変更履歴に書かれておらず、サンドボックスのドキュメントを参照するよう案内されている。ここでは方法を確認していない。",
+     "en": "The entry does not say how an organization locks sandbox values or what `fsMode` values exist; it points to the sandbox documentation. The method is not confirmed here."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`UserPromptSubmit` フックは V3 セッション向けと記載されている。`/sandbox` のファイルモードと組織設定は、ローカルの V3 セッション向けと記載されている。MCP が提供するスキルは、MCP Skills 拡張でスキルを提供する MCP サーバーが必要である。セッションを離れたときの挙動はローカルの V3 セッションに適用され、クラウドセッションには適用されない。",
+     "en": "The `UserPromptSubmit` hook is stated for V3 sessions. The `/sandbox` file mode and organization settings are stated for a local V3 session. MCP-served skills need an MCP server that serves skills through the MCP Skills extension. The session-leave behavior applies to local V3 sessions, not cloud sessions."
+    },
+    "evidence_refs": [
+     "e11",
+     "e18",
+     "e13",
+     "e16"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "制限。標準出力にブロック判断を出して終了コード 0、または終了コード 2 以外で終了するフックでは、プロンプトは送信される。サーバーのスキルは、同じハンドルのローカルスキルを置き換えられない。組織がロックしたサンドボックスの値は変更できない。非常に大きな書き込みでは、正確な差分が表示されない場合がある。`/chat save` は `--force` を付けた場合にだけ既存ファイルを上書きする。",
+     "en": "Limits: a hook that exits with any code other than 0 (with the block decision on standard output) or 2 still sends the prompt; a server skill cannot replace a local skill with the same handle; a sandbox value your organization locks cannot be changed; in a very large write the exact diff may not be shown; and `/chat save` overwrites an existing file only with `--force`."
+    },
+    "evidence_refs": [
+     "e11",
+     "e13",
+     "e18",
+     "e22",
+     "e52"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`.agents/skills` フォルダーが `.kiro/skills` と並んで読み込まれるようになるが、同じスコープで同名のスキルがある場合は引き続き `.kiro/skills` が優先される。以前は拒否されていた、`:<数字>` で終わるシェルコマンドは受け付けられるようになった。",
+     "en": "Because `.agents/skills` is now read next to `.kiro/skills`, a same-named skill in `.kiro/skills` still takes precedence in the same scope. Shell commands ending in `:<digits>` that were refused before are now accepted."
+    },
+    "evidence_refs": [
+     "e59",
+     "e36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "この修正より前に書かれたログには、解析に失敗した MCP 設定ファイル由来の認証情報が残っている可能性があるため、自分の環境に当てはまるか確認するとよい。変更履歴はログの場所や整理方法を示していないため、その方法はここでは確認していない。",
+     "en": "Logs written before this fix may still contain credentials from an MCP configuration file that failed to parse, so you may want to check whether that applies to you. The entry does not say where the logs are or how to clean them, so that method is not confirmed here."
+    },
+    "evidence_refs": [
+     "e38"
+    ],
+    "basis": "Follows from the statement that Kiro no longer copies the contents of an unparsable MCP configuration file, such as credentials, into logs. Premise: earlier versions copied such content into logs, which the wording \"no longer\" suggests. Reasoning: logs written by earlier versions may still hold credentials from a malformed MCP configuration file. Scope: logs created before this fix on machines where an MCP configuration file failed to parse. Unverified: where logs are stored, which versions were affected, and how to remove old content.",
+    "basis_i18n": {
+     "en": "Follows from the statement that Kiro no longer copies the contents of an unparsable MCP configuration file, such as credentials, into logs. Premise: earlier versions copied such content into logs, which the wording \"no longer\" suggests. Reasoning: logs written by earlier versions may still hold credentials from a malformed MCP configuration file. Scope: logs created before this fix on machines where an MCP configuration file failed to parse. Unverified: where logs are stored, which versions were affected, and how to remove old content.",
+     "ja": "解析できない MCP 設定ファイルの内容（認証情報など）をログにコピーしなくなったという記述に基づく。前提は、以前のバージョンがそうした内容をログにコピーしていたこと（「no longer」の表現から示唆される）。推論は、以前のバージョンが書いたログに、不正な MCP 設定ファイル由来の認証情報が残っている可能性があること。適用範囲は、MCP 設定ファイルの解析に失敗した環境で、この修正前に作成されたログ。未確認事項は、ログの保存場所、影響を受けたバージョン、古い内容の削除方法。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "確認プロンプトとローカル優先のルールは、MCP サーバーがスキルカタログに追加できる内容を制限する可能性があるが、承認したスキルは依然としてそのサーバーからの内容である。変更履歴にそれ以上の信頼チェックの記載はない。",
+     "en": "The confirmation prompt and the local-wins rule may limit what an MCP server can add to the skill catalog, but a skill you approve is still content from that server. The entry does not describe further trust checks."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Follows from the statements that a server skill cannot replace a local skill with the same handle and that Kiro asks before loading a server's skill. Premise: a skill from an MCP server is content you did not write. Reasoning: the confirmation and the local-wins rule limit what a server can inject into the skill catalog. Scope: skills served through the MCP Skills extension. Unverified: what the confirmation shows and whether other trust checks exist.",
+    "basis_i18n": {
+     "en": "Follows from the statements that a server skill cannot replace a local skill with the same handle and that Kiro asks before loading a server's skill. Premise: a skill from an MCP server is content you did not write. Reasoning: the confirmation and the local-wins rule limit what a server can inject into the skill catalog. Scope: skills served through the MCP Skills extension. Unverified: what the confirmation shows and whether other trust checks exist.",
+     "ja": "サーバーのスキルが同じハンドルのローカルスキルを置き換えられないこと、Kiro がサーバーのスキルを読み込む前に確認することに基づく。前提は、MCP サーバーのスキルが自分で書いたものではない内容であること。推論は、確認とローカル優先のルールにより、サーバーがスキルカタログに差し込める内容が限られること。適用範囲は MCP Skills 拡張で提供されるスキル。未確認事項は、確認画面の内容と、ほかの信頼チェックの有無。"
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "変更履歴に記載された関連する保護。サンドボックス化されたコマンドはファイル権限ルールに従い、Kiro が保存したキーを読み書きできない。ラップされた MCP サーバーは保護された Kiro のファイルを変更できない。V2 の検索では、すべてのツールが信頼されている場合を除き、`grep` と `glob` が `deniedPaths` 内のファイルを返さない。Power 内のスキル、MCP サーバー、ステアリングファイルは、リンクが Power のフォルダー外を指す場合にスキップされる。",
+     "en": "Related protections stated in the entry: sandboxed commands follow your file permission rules and cannot read or write Kiro's stored keys, wrapped MCP servers cannot change protected Kiro files, in a V2 search `grep` and `glob` no longer return files inside `deniedPaths` unless all tools are trusted, and a skill, MCP server or steering file in a Power is skipped when a link points outside the Power's folder."
+    },
+    "evidence_refs": [
+     "e19",
+     "e51",
+     "e66"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`UserPromptSubmit` フックがどのプロンプト内容を受け取るか、また以前のバージョンがブロック判断をどう扱っていたかは、変更履歴に記載されていない。",
+     "en": "The entry does not say which prompt contents a `UserPromptSubmit` hook receives, or how earlier versions handled a block decision on the prompt path."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、バージョン、公開日、最新パッチ、正規URLのメタデータ行で、ユーザーの挙動に関わる変更を含まないため。",
+    "en": "These lines are product, version, release date, latest patch and canonical address metadata and carry no behavior change for users."
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u22",
+    "u23",
+    "u25",
+    "u26",
+    "u27",
+    "u28",
+    "u41",
+    "u42",
+    "u43",
+    "u44",
+    "u46",
+    "u52",
+    "u59",
+    "u60",
+    "u61"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "初回画面の描画順、セッション切替時のメッセージやパネル表示、起動直後の入力、セッション一覧の表示、`/tangent ls` の見た目、メニューのサイズ調整、カーソル表示、Windows での初回 `!` コマンドの画面保持、クレジット行の記号、V2 のウェルカム行、`/theme` の補完、クリック位置といった表示と操作性の修正で、権限、認証、終了コード、保存データの扱いには影響しないため。",
+    "en": "UI and display fixes: first-screen draw order, messages and panels when switching sessions, typing right after startup, session list display, `/tangent ls` layout, menu sizing, cursor visibility, the screen hold on the first `!` command on Windows, the credits line bullet, the V2 welcome line, `/theme` autocomplete and click positions. None affects permissions, sign-in, exit codes or stored data handling."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "ja": "両方のチャンクを順に分析して1つの主張にまとめた。パッチ 3.7.1 の項目は2つ目のチャンクにあり、3.7.0 の項目と並べて報告している。",
+    "en": "Both chunks were analyzed in turn and merged into one set of claims; the 3.7.1 patch items sit in the second chunk and are reported alongside the 3.7.0 items."
+   }
+  }
+ }
+}

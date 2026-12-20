@@ -1,0 +1,260 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-external-identity-provider-support-for-kiro-cli",
+ "input_sha256": "85c6e9c57fdcf820318a13f02253589259d4c35d55674ff01406db57e51e652b",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 1.25.1: AWS IAM Identity Center と並べて Okta または Microsoft Entra ID でサインイン",
+  "en": "Kiro CLI 1.25.1: Sign in with Okta or Microsoft Entra ID alongside AWS IAM Identity Center"
+ },
+ "summary": {
+  "ja": "Kiro CLI 1.25.1 は、ブラウザベースの OAuth フローによる Okta または Microsoft Entra ID の認証情報での認証を追加します。エンタープライズチームはどちらのプロバイダーも AWS IAM Identity Center と並べて接続でき、ユーザーとグループは SCIM プロビジョニングで同期され、1 回の設定で Kiro IDE と CLI の両方で機能します。エントリは設定手順を示していません。",
+  "en": "Kiro CLI 1.25.1 adds authentication with Okta or Microsoft Entra ID credentials through a browser-based OAuth flow. Enterprise teams can connect either provider alongside AWS IAM Identity Center, with user and group synchronization through SCIM provisioning, and one configuration works across Kiro IDE and CLI. The entry gives no configuration steps."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "authenticating Kiro CLI with Okta or Microsoft Entra ID credentials"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "connect Okta or Microsoft Entra ID alongside AWS IAM Identity Center"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro CLI は、Okta または Microsoft Entra ID の認証情報での認証に対応しました。",
+     "en": "Kiro CLI can now authenticate with Okta or Microsoft Entra ID credentials."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エンタープライズチームは、集中的なアクセス管理のために、AWS IAM Identity Center と並べて Okta または Microsoft Entra ID を接続できます。開発者は、ブラウザベースの OAuth フローで、既存の社内認証情報を使って CLI を認証します。ユーザーとグループの同期は SCIM プロビジョニングで自動的に行われます。ID プロバイダーは 1 回設定すれば、Kiro IDE と CLI の両方で機能します。",
+     "en": "Enterprise teams can connect Okta or Microsoft Entra ID alongside AWS IAM Identity Center for centralized access management. Developers authenticate the CLI with their existing corporate credentials through a browser-based OAuth flow. User and group synchronization happens automatically through SCIM provisioning. An identity provider configured once works across both Kiro IDE and CLI."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro の集中的なアクセス管理のために、AWS IAM Identity Center と並べて Okta または Microsoft Entra ID を接続できます。すでに AWS IAM Identity Center を使っているチームは、その隣に社内の ID プロバイダーを追加できます。",
+     "en": "Okta or Microsoft Entra ID can be connected alongside AWS IAM Identity Center for centralized access management of Kiro, so a team that already uses AWS IAM Identity Center can add a corporate identity provider next to it."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "SECURITY",
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Okta や Microsoft Entra ID で開発者の ID を管理している企業は、Kiro 用に別の ID を持たせる代わりに、同じ社内認証情報で Kiro CLI にサインインさせることができます。",
+     "en": "A company that manages developer identities in Okta or Microsoft Entra ID can let developers sign in to Kiro CLI with the same corporate credentials, instead of keeping a separate identity for Kiro."
+    },
+    "evidence_refs": [
+     "e8",
+     "e11"
+    ],
+    "basis": "Follows from the lines on corporate credentials and centralized access management; premise: the company already runs one of the two providers; unverified: license plan, setup effort and which Kiro features are covered.",
+    "basis_i18n": {
+     "ja": "社内認証情報と集中的なアクセス管理に関する行からの推論です。前提は企業がすでにどちらかのプロバイダーを運用していることで、ライセンスプラン、設定の手間、対象となる Kiro の機能は未確認です。",
+     "en": "Follows from the lines on corporate credentials and centralized access management; premise: the company already runs one of the two providers; unverified: license plan, setup effort and which Kiro features are covered."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "開発者は、ブラウザベースの OAuth フローで、既存の社内認証情報を使って CLI を認証します。エントリは設定について別のドキュメントページを案内しており、設定手順そのものは記載していません（方法未確認）。",
+     "en": "Developers authenticate the CLI with their existing corporate credentials through a browser-based OAuth flow. The entry points to a separate documentation page for configuration and does not list the configuration steps itself (method unconfirmed)."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この変更は、アクセスを一元管理し、Kiro CLI で AWS IAM Identity Center と並べて Okta または Microsoft Entra ID を使いたいエンタープライズチームを対象としています。",
+     "en": "The change is aimed at enterprise teams that manage access centrally and want to use Okta or Microsoft Entra ID, alongside AWS IAM Identity Center, for Kiro CLI."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ユーザーとグループの同期が SCIM プロビジョニングで行われると説明されているため、この自動同期には ID プロバイダーが SCIM に対応している必要がある可能性があります。エントリはこれを要件として述べていません。",
+     "en": "Because user and group synchronization is described as happening through SCIM provisioning, an identity provider may need to support SCIM for that automatic synchronization. The entry does not state this as a requirement."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Follows from the line that names SCIM provisioning for synchronization; premise: the synchronization depends on the provider's SCIM support; unverified: the exact requirement and supported attributes.",
+    "basis_i18n": {
+     "ja": "同期に SCIM プロビジョニングを挙げた行からの推論です。前提は同期がプロバイダーの SCIM 対応に依存することで、正確な要件と対応する属性は未確認です。",
+     "en": "Follows from the line that names SCIM provisioning for synchronization; premise: the synchronization depends on the provider's SCIM support; unverified: the exact requirement and supported attributes."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Okta と Microsoft Entra ID は、AWS IAM Identity Center の代わりではなく並べて接続され、1 回設定した ID プロバイダーは Kiro IDE と CLI の両方で機能します。",
+     "en": "Okta and Microsoft Entra ID are connected alongside AWS IAM Identity Center, not as a replacement, and the identity provider configured once works across both Kiro IDE and CLI."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "既存の社内認証情報を使うブラウザベースの OAuth フローで認証することで、組織が独自のサインインポリシーを Kiro CLI に適用できる可能性があります。多要素認証などどのポリシーが適用されるかは、エントリに記載がありません。",
+     "en": "Authenticating through a browser-based OAuth flow with existing corporate credentials may let an organization apply its own sign-in policies to Kiro CLI. The entry does not say which policies, such as multi-factor authentication, are applied."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Follows from the lines on a browser-based OAuth flow and corporate credentials; premise: the identity provider enforces the organization's policies; unverified: which policies are enforced and the token lifetime.",
+    "basis_i18n": {
+     "ja": "ブラウザベースの OAuth フローと社内認証情報に関する行からの推論です。前提は ID プロバイダーが組織のポリシーを適用することで、どのポリシーが適用されるかとトークンの有効期間は未確認です。",
+     "en": "Follows from the lines on a browser-based OAuth flow and corporate credentials; premise: the identity provider enforces the organization's policies; unverified: which policies are enforced and the token lifetime."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、必要なライセンスプラン、設定手順、トークンの有効期間、SCIM 同期が任意かどうかを述べていません。",
+     "en": "The entry does not state the license plan required, the configuration steps, the token lifetime, or whether the SCIM synchronization is optional."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro CLI は、ブラウザベースの OAuth フローで Okta または Microsoft Entra ID の認証情報により認証できます。",
+    "en": "Kiro CLI can authenticate with Okta or Microsoft Entra ID credentials through a browser-based OAuth flow."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Okta または Microsoft Entra ID は AWS IAM Identity Center と並べて接続され、1 回の設定で Kiro IDE と CLI の両方で機能します。",
+    "en": "Okta or Microsoft Entra ID connects alongside AWS IAM Identity Center, and one configuration works across Kiro IDE and CLI."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "エントリは、設定手順、必要なプラン、トークンの有効期間を示していません。",
+    "en": "The entry does not give the configuration steps, the required plan or the token lifetime."
+   },
+   "claim_ids": [
+    "unknowns-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, canonical address) carry no behavior change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "この行はデモ動画へのリンクで、動作に関する記述を含みません。",
+    "en": "This line is a link to a demo video and holds no text about behavior."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

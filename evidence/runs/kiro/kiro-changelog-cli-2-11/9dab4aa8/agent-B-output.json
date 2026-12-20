@@ -1,0 +1,319 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-11",
+ "input_sha256": "f53714930d91f9cdf4b7c687d126251261c38973a6ef171a4b421f8cf2049848",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.11.0: New /mcp auth, cancel-auth and logout commands manage remote MCP OAuth credentials",
+  "ja": "Kiro CLI 2.11.0: リモートMCPサーバーのOAuth認証を管理する /mcp auth、cancel-auth、logout を追加"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.11.0 adds three commands for OAuth on remote MCP servers: `/mcp auth` to force re-authentication, `/mcp cancel-auth` to abort a stuck pending flow, and `/mcp logout` to remove stored credentials, with matching keyboard shortcuts in the MCP panel status view. The `/usage` display now shows prepaid additional credits packs instead of the legacy post-paid overages section. The release also fixes several subagent, planner and Windows console-window problems.",
+  "ja": "Kiro CLI 2.11.0 は、リモート MCP サーバーの OAuth を管理する3つのコマンドを追加します。`/mcp auth` は再認証の強制、`/mcp cancel-auth` は停止した認証フローの中止、`/mcp logout` は保存済み認証情報の削除で、MCP パネルのステータス画面には対応するキーボードショートカットもあります。`/usage` の表示は、従来の後払い超過分の代わりに前払いの追加クレジットパックを表示するようになりました。サブエージェント、プランナー、Windows のコンソールウィンドウに関する修正も含まれます。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/mcp auth`, `/mcp cancel-auth` and `/mcp logout` manage OAuth for remote MCP servers from inside a session.",
+    "ja": "`/mcp auth`、`/mcp cancel-auth`、`/mcp logout` で、リモート MCP サーバーの OAuth をセッション内から管理できます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/mcp logout` removes stored credentials entirely; use it deliberately.",
+    "ja": "`/mcp logout` は保存済み認証情報を完全に削除します。意図して使ってください。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/usage` shows prepaid additional credits packs instead of the legacy overages section.",
+    "ja": "`/usage` は、従来の超過分セクションの代わりに前払いの追加クレジットパックを表示します。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Planner, subagent and Windows console fixes are included.",
+    "ja": "プランナー、サブエージェント、Windows コンソールに関する修正が含まれます。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "`/mcp auth` forces re-authentication when a token has expired or become invalid"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Now shows prepaid \"Additional credits\" packs in place of the legacy post-paid overages section"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "`kiro_planner` re-entry no longer gets stuck on a nonexistent `dummy` tool"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "no longer fail to load in `--legacy-ui` mode"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Subagent results are no longer silently dropped"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "MCP stdio servers no longer spawn visible console windows on Windows"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Agent now correctly reports the active model when asked in V3 mode"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Three new commands manage OAuth credentials for remote MCP servers: `/mcp auth` forces re-authentication when a token expired or became invalid, `/mcp cancel-auth` aborts a pending flow waiting for browser confirmation, and `/mcp logout` removes stored credentials entirely.",
+     "ja": "リモート MCP サーバーの OAuth 認証情報を管理する3つの新コマンドです。`/mcp auth` はトークンの期限切れや無効化時の再認証を強制し、`/mcp cancel-auth` はブラウザ確認待ちで止まった認証フローを中止し、`/mcp logout` は保存された認証情報を完全に削除します。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The MCP panel status view also offers keyboard shortcuts for these actions: `^A` to force auth, `^X` to abort and `^R` to remove credentials.",
+     "ja": "MCP パネルのステータス画面には、これらの操作用にキーボードショートカットも用意されています。`^A` が再認証の強制、`^X` が中止、`^R` が認証情報の削除です。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/usage` now shows prepaid additional credits packs in place of the legacy post-paid overages section, and hides the progress bar for users without a usage cap.",
+     "ja": "`/usage` は、従来の後払い超過分セクションの代わりに前払いの追加クレジットパックを表示し、使用量の上限がないユーザーには進捗バーを表示しません。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: `kiro_planner` re-entry no longer gets stuck on a nonexistent `dummy` tool after a plan-to-execute handoff, subagent results are no longer silently dropped when the summary tool is cancelled during error teardown, and MCP stdio servers no longer open visible console windows on Windows.",
+     "ja": "修正点: プランから実行への引き継ぎ後に `kiro_planner` の再入が存在しない `dummy` ツールで止まらなくなり、エラー終了処理中に要約ツールがキャンセルされてもサブエージェントの結果が黙って破棄されなくなり、Windows で MCP stdio サーバーが可視のコンソールウィンドウを開かなくなりました。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e18",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agent configs with unknown fields such as `permissions` no longer fail to load in `--legacy-ui` mode, and V3 mode reports the active model correctly when asked.",
+     "ja": "`permissions` などの未知のフィールドを含むエージェント設定が `--legacy-ui` モードで読み込みに失敗しなくなり、V3 モードではアクティブなモデルを尋ねられたときに正しく答えるようになりました。"
+    },
+    "evidence_refs": [
+     "e16",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service, resource or deployment effect for the MCP authentication commands or the `/usage` change. No AWS impact is claimed.",
+     "ja": "エントリは、MCP 認証コマンドや `/usage` の変更について、AWS のサービス、リソース、デプロイへの影響を述べていません。AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "When a remote MCP server's token expires or an auth flow hangs, users can recover from inside the session instead of restarting it or clearing credentials by hand.",
+     "ja": "リモート MCP サーバーのトークン期限切れや認証フローの停止が起きても、セッションを再起動したり認証情報を手作業で消したりせず、セッション内から復旧できます。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: the MCP authentication management line. Premises: the commands work as described. Reasoning: dedicated commands replace restart-and-clear workarounds. Scope: remote MCP servers that use OAuth. Unverified: behavior for servers without OAuth is not described.",
+    "basis_i18n": {
+     "en": "Basis: the MCP authentication management line. Premises: the commands work as described. Reasoning: dedicated commands replace restart-and-clear workarounds. Scope: remote MCP servers that use OAuth. Unverified: behavior for servers without OAuth is not described.",
+     "ja": "根拠: MCP 認証管理の記述。前提: コマンドが記載どおりに動作すること。推論: 専用コマンドにより、再起動と手動削除という回避策が不要になります。範囲: OAuth を使うリモート MCP サーバー。未確認: OAuth を使わないサーバーでの挙動は記載がありません。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Use `/mcp auth` when a token has expired or become invalid, `/mcp cancel-auth` when a flow is stuck waiting for browser confirmation, and `/mcp logout` to remove stored credentials. Be aware that `/mcp logout` removes the stored credentials entirely.",
+     "ja": "トークンが期限切れまたは無効になった場合は `/mcp auth`、ブラウザ確認待ちで止まった場合は `/mcp cancel-auth`、保存済み認証情報を消す場合は `/mcp logout` を使います。`/mcp logout` は認証情報を完全に削除する点に注意してください。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The commands apply to remote MCP servers that use OAuth. The `^A`, `^X` and `^R` shortcuts apply in the MCP panel status view, and the `/usage` change applies when the account has prepaid credits or no usage cap.",
+     "ja": "これらのコマンドは OAuth を使うリモート MCP サーバーが対象です。`^A`、`^X`、`^R` のショートカットは MCP パネルのステータス画面で使えます。`/usage` の変更は、前払いクレジットがある場合や使用量の上限がない場合に関係します。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry describes `/mcp logout` as removing stored credentials entirely and does not mention a confirmation prompt or a way to undo it.",
+     "ja": "エントリは `/mcp logout` が保存済み認証情報を完全に削除すると述べており、確認プロンプトや取り消し方法には触れていません。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether the new `/mcp` subcommands change existing `/mcp` behavior or scripts. No compatibility impact is stated.",
+     "ja": "エントリは、新しい `/mcp` サブコマンドが既存の `/mcp` の動作やスクリプトに影響するかどうかを述べておらず、互換性への影響は記載されていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/mcp logout` removes stored OAuth credentials for a remote MCP server, and `/mcp cancel-auth` aborts a pending authentication. The entry does not describe any vulnerability fix.",
+     "ja": "`/mcp logout` はリモート MCP サーバーの保存済み OAuth 認証情報を削除し、`/mcp cancel-auth` は保留中の認証を中止します。エントリは脆弱性の修正には触れていません。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say where the prepaid credits are defined or how they relate to the plan, so the effect on a user's billing cannot be determined from it.",
+     "ja": "エントリは、前払いクレジットの定義や契約プランとの関係を述べていないため、利用者の課金への影響はエントリからは判断できません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata or an illustrative video or image link. These lines carry no behavior change for a user, so no claim is needed.",
+    "ja": "エントリの見出しメタデータ、または説明用の動画・画像リンクです。利用者にとっての動作変更を含まないため、個別の主張は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory paragraph that restates the sections below it; the changes it names are analyzed through the claims on those sections.",
+    "ja": "見出し直後の導入段落で、以下の各節の内容を要約したものです。挙げられた変更は各節に対する主張で分析しています。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Subagent summary tool compliance was tuned through prompt ordering and wording. It is an internal prompt adjustment with no setting, command or migration for users.",
+    "ja": "サブエージェントの要約ツール遵守は、プロンプトの順序と表現の調整です。利用者向けの設定、コマンド、移行はない内部的な調整です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

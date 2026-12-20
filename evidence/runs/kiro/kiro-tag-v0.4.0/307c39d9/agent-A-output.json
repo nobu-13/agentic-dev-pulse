@@ -1,0 +1,710 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.4.0",
+ "input_sha256": "05c21a9d21414fc939a9386aa080fb4b4c295382b7984b6c2fe3f96004cf3d1f",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e29698f9a2a2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.4.0: Signed Windows and Linux installs, encrypted secrets vault and new messaging channels",
+  "ja": "Kiro Crew v0.4.0: 署名付き Windows・Linux インストール、暗号化された秘密の vault、新しいメッセージングチャネル"
+ },
+ "summary": {
+  "ja": "この版は Windows と Linux の署名付き自動更新インストール、秘密の暗号化 vault、WhatsApp・iMessage・Feishu のチャネル、コード編集ができるダッシュボードを加えた。/yolo とセッション単位の Trust が複数のチャネルで実際に効くようになるので、承認を省略する設定は見直す。Linux デスクトップアプリは glibc 2.34 以上が必要。承認ゲートの複数のバイパスも塞がれた。",
+  "en": "This version adds signed self-updating Windows and Linux installs, an encrypted secrets vault, WhatsApp, iMessage and Feishu channels, and a dashboard that edits code. /yolo and per-session Trust now take effect on several channels, so review approval-skipping settings. The Linux desktop app needs glibc 2.34 or newer. Several approval-gate bypasses were also closed."
+ },
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "The Linux desktop app needs glibc 2.34 or newer; on an older host use the one-line CLI install."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "provision a pinned interpreter into a user directory with `--managed-python`"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "deny-by-default with an explicit handle allowlist"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "`/yolo` and per-session Trust now actually take effect on Teams, Webex, WeCom, WeChat, and iMessage, where they were silently inert"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Secrets are stored encrypted and can be withheld from agents on a denylist"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "resolved from the vault at spawn time so the value never sits in on-disk config"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "deny-by-default and gateway-key authorized"
+  },
+  {
+   "ref_id": "e93",
+   "quote": "Several approval-gate and validator bypasses are closed"
+  },
+  {
+   "ref_id": "e95",
+   "quote": "`kirocrew update` refuses to discard local commits on a diverged checkout and tells you how to override it"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "A catalog app installs directly at its pinned revision"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows と Linux が正式なインストール対象になった。署名付き Windows インストーラー（アプリ内の自動更新付き、stable チャネル）、Linux の .deb と .rpm パッケージ（固定のインストール先、形式ごとのアプリ内更新）、Windows の UI Automation による Computer Use、Windows のエージェントツリーに対する Job オブジェクトのプロセス・メモリ上限が加わった。Windows では gh と glab の信頼を ACL の読み取りで確立するため、Issue Radar と Code Review Sage が動く。",
+     "en": "Windows and Linux become first-class installs: a signed Windows installer with in-app auto-updates on the stable channel, Linux .deb and .rpm packages with a fixed install path and per-format in-app updates, Computer Use on Windows through UI Automation, and a Job-object process and memory limit for the Windows agent tree. Issue Radar and Code Review Sage now work on Windows because gh and glab trust is established by reading ACLs."
+    },
+    "evidence_refs": [
+     "e11",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "インストーラーは --managed-python で固定したインタープリターをユーザーディレクトリに用意でき、システムの Python が古いホストでも動き、更新後もそのインタープリターを使い続ける。初回セットアップは Gemini CLI と Antigravity から MCP サーバーとワークスペースを含めて取り込める。kirocrew cloud logout で現在のサインインを終了し、別の人として入り直せる。",
+     "en": "The installer can provision a pinned interpreter into a user directory with --managed-python, which works on hosts whose system Python is too old and stays on that interpreter across updates. First-run setup imports from Gemini CLI and Antigravity, including MCP servers and workspaces. kirocrew cloud logout ends the current sign-in so a different account can sign in."
+    },
+    "evidence_refs": [
+     "e15",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャネルでは WhatsApp（QR コードで個人アカウントを連携、ツール承認は番号入力）、iMessage（macOS のローカルブリッジ経由、既定で拒否し明示的なハンドルの許可リストで許可）、Feishu が新規に加わった。Teams、Telegram、Webex は Slack と同等のコマンドと機能を得た。共通の修正により、/yolo とセッション単位の Trust が Teams、Webex、WeCom、WeChat、iMessage で実際に効くようになった（それまでは何も効果がなかった）。",
+     "en": "Channels: WhatsApp (personal account linked by QR code, tool approvals answered by typing a number), iMessage (via a local bridge on macOS, deny-by-default with an explicit handle allowlist) and Feishu are new. Teams, Telegram and Webex reach parity with Slack. Shared fixes mean /yolo and per-session Trust now take effect on Teams, Webex, WeCom, WeChat and iMessage, where they were silently inert."
+    },
+    "evidence_refs": [
+     "e20",
+     "e22",
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Discord にはスラッシュコマンド 9 個、モデルピッカー、実行時統計、一時的な返信、cron 配信が加わり、生成画像は実ファイルの添付になった。Markdown の表は各チャネルの書式に合わせて再描画される。",
+     "en": "Discord gains nine slash commands, a model picker, runtime stats, ephemeral replies and cron delivery, and agent-produced images upload as real attachments. Markdown tables are re-rendered to fit each channel's formatting."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "機密情報は設定ファイルの外に出た。暗号化された vault に保存され、拒否リストによりエージェントから隠せる。管理は新しい Settings の Secrets ページで、値はマスクされブラウザーには送られない。MCP サーバーの環境変数から秘密を名前で参照すると、起動時に vault から解決され、値がディスク上の設定に残らない。",
+     "en": "Secrets leave the config file. They are stored encrypted and can be withheld from agents on a denylist, managed from a new Settings Secrets page where values stay masked and are never sent to the browser. An MCP server environment can name a secret, which is resolved from the vault at spawn time so the value never sits in on-disk config."
+    },
+    "evidence_refs": [
+     "e26",
+     "e27",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "運用者は、セッションごとの ID を運ぶ環境変数キーを宣言でき、セッション単位の資格情報を使う MCP サーバーも再起動せずプールできる。kirocrew policy show は組み込みの拒否コマンドルールをカテゴリ別に表示する。",
+     "en": "An operator can declare which environment keys carry per-session identity, so MCP servers using per-session credentials can be pooled instead of relaunched. kirocrew policy show prints the built-in denied-command rules grouped by category."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ダッシュボードはコードを編集する場所になった。左右並びの差分、トランスクリプト内のファイル単位の編集、プロジェクトのファイルツリー、ツールによる編集の常時表示の差分カード、動画・音声・XLSX・ノートブックのインラインプレビュー、再帰検索と @ メンション、既定で有効なコマンドバー、アプリ全体のターミナルドック、推論のライブ表示、自動選択されたモデルの表示、使用するブラウザーの選択（デスクトップアプリのみ）が加わった。",
+     "en": "The dashboard becomes a place to edit code: side-by-side diffs, per-file editing in the transcript, a project file tree, always-visible diff cards for tool edits, inline previews of video, audio, XLSX and notebooks, recursive search and @-mentions, a command bar that ships on by default, an app-wide terminal dock, live reasoning, the footer naming which model auto picked, and a choice of browser (desktop app only)."
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッション面では、接続された全ゲートウェイをまたぐ検索、PR や Issue 番号による検索、履歴のスクロール読み込み、タグ・色・ピンによる整理、Reload（会話を保ったままエージェントプロセスを再起動し、追加した MCP サーバーや設定を反映）、ターンを消費しないノート、複数サブエージェントが 1 つのメモリ・プロセス上限を共有する仕組みが加わった。アプリは自分が作ったチャットフォルダーを作成・改名・親変更できるが、削除はできない。",
+     "en": "For sessions: search across all connected gateways, search by PR or issue number, loading older history on scroll, tag, colour and pin organization, a Reload that relaunches the agent process in place so new MCP servers and config take effect while the conversation survives, notes that cost no turn, and a single memory and process ceiling shared by concurrent subagents. Apps can create, rename and reparent chat folders they own, but deleting a folder stays with the user."
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッション間の引き継ぎはオプトインのダッシュボード MCP セットで行い、既定で拒否され、ゲートウェイキーで認可される。Task Runner には自動承認のチェックボックスと信頼状態のバッジが加わった。",
+     "en": "Hand-off between sessions uses an opt-in dashboard MCP set that is deny-by-default and gateway-key authorized. Task Runner gains an auto-approve checkbox and a badge naming the trust state before a run."
+    },
+    "evidence_refs": [
+     "e47",
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アプリでは、公式カタログのアプリが固定されたコミットのリビジョンで直接インストールされ、組織独自のレジストリを固定して owner-trusted にできる。Design Tweak、Kanban タスクボード、Auto-Triage Pipeline が新規で、Issue Radar は Azure DevOps に対応し依存関係の表示が加わった。Crew Mode には実験的のラベルが付いた。",
+     "en": "In apps, catalog apps install directly at their pinned revision and a deployment can pin its own registry and mark it owner-trusted. Design Tweak, a Kanban task board and an Auto-Triage Pipeline are new, and Issue Radar adds Azure DevOps and dependency views. Crew Mode is now labelled experimental."
+    },
+    "evidence_refs": [
+     "e54",
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP では、サーバーがプロセスを安全に共有できるかを Measure アクションで評価して判定を保持し、Online バッジは「ツールが使える」ことを意味して最終確認時刻を示す。Apply & Restart は新規サーバーを実際にマウントし、できなかった場合はそう報告する。Linear、Vercel、GitHub のように同名のツールを持つサーバーは、レジストリのエイリアスでどちらも使える。",
+     "en": "For MCP, a Measure action assesses whether a server can safely share a process and remembers the verdict. The Online badge means the tools are usable and says when it was last checked. Apply & Restart actually mounts a newly installed server and says so when it could not. Registry aliases keep same-named tools from servers such as Linear, Vercel and GitHub both reachable."
+    },
+    "evidence_refs": [
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記憶面では、レッスンを 1 つのリポジトリに限定でき（それまで効果のなかったスコープ指定が動く）、エピソード記憶の減衰はタグごとに設定できる。ナレッジ検索にはソースフィルターが、プロジェクト固有のスキルはディレクトリごとの同意を条件に読み込める。Hooks には regex と contains の一致モードと宣言的なスキル注入が加わり、5 つの Why 用の組み込みスキルがある。",
+     "en": "In memory, a lesson can be scoped to one repository (the scope option that did nothing now works) and episodic memory decay is configurable per tag. Knowledge search takes a source filter, and project-local skills load only with per-directory consent. Hooks gain regex and contains matcher modes and declarative skill injection, and a built-in skill walks a five-whys investigation."
+    },
+    "evidence_refs": [
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "音声面では、Apple Silicon でローカルに動く Parakeet プロバイダーが Whisper より速い、Escape で読み上げを止められる、OpenDyslexic フォントが選べる。",
+     "en": "For voice and accessibility, a Parakeet provider runs locally on Apple Silicon faster than Whisper, Escape stops the assistant speaking, and OpenDyslexic is a built-in font family."
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "性能として、起動時のメモリが約 875MB 減る、バイトコードキャッシュが無制限に増えなくなる（数十 GB に達していた）、サンドボックス起動が 1 回あたり約 1.45 秒速くなる、kirocrew コマンドの起動が 1.3 秒・112 MB から 0.5 秒・54 MB になる、と記載されている。数値は変更履歴の記載で、こちらでは測定していない。",
+     "en": "For performance the entry states that boot uses about 875MB less memory, the bytecode cache stops growing without bound (it had reached tens of gigabytes), each sandboxed spawn is about 1.45 s faster, and kirocrew startup drops from 1.3 s and 112 MB to 0.5 s and 54 MB. These are the changelog's statements and were not measured here."
+    },
+    "evidence_refs": [
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正では、遅いファイルシステムがゲートウェイ全体を止めていた問題が解消された。承認ゲートと検証の複数のバイパスが塞がれ（偽のフラグで git ref を作れた問題、資格情報ディレクトリの読み取りが自動承認される問題を含む）、スナップショットと復元はシンボリックリンクとハードリンクの攻撃に対して強化され、一部だけの復元は成功と報告されなくなった。cron ジョブのタイムアウトはキュー待ちではなく実行に課され、ジョブ削除は監査ログに記録される。",
+     "en": "Fixes: a slow filesystem no longer takes the whole gateway down. Several approval-gate and validator bypasses are closed (including a forged flag that could create a git ref and a credential-directory read that auto-approved itself), snapshot and restore are hardened against symlink and hardlink attacks, and a partial restore no longer reports success. A cron job's timeout is charged to its execution rather than queue time, and job deletion is recorded in the audit log."
+    },
+    "evidence_refs": [
+     "e93",
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "kirocrew update は、分岐したチェックアウトのローカルコミットを破棄しなくなり、上書きの方法を案内する。kirocrew doctor には保存済みデフォルトの表示、削除された virtualenv や移動したツールを指すエージェント仕様の検出（管理下のものは修復）、編集可能インストールが古いか誤ったブランチにあることの警告が加わった。",
+     "en": "kirocrew update refuses to discard local commits on a diverged checkout and tells you how to override it. kirocrew doctor gains a stored-defaults view, detection of agent specs pointing at removed virtualenvs or relocated tools (with repair for managed ones), and a warning when an editable-install checkout is stale or on the wrong branch."
+    },
+    "evidence_refs": [
+     "e95",
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "導入文は、Windows と Linux の署名付き自動更新インストーラー、Windows の Computer Use とリソース上限、すべてのチャネルの Slack 並みの機能、暗号化された vault、コード編集ができるダッシュボードを主な変更として挙げる。",
+     "en": "The introduction names signed self-updating installers for Windows and Linux, Windows desktop automation and a resource ceiling, Slack-level parity on every channel, an encrypted secrets vault, and a dashboard for editing code as the main changes."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "暗号化 vault と、MCP サーバーの環境変数での秘密の名前参照は、AWS の認証情報や API キーを設定ファイルに平文で置いている開発者が、それらをディスク上の設定の外に出す手段になる可能性がある。このエントリは AWS の認証情報を名指ししていない。",
+     "en": "The encrypted vault and name-based secret references in an MCP server's environment may let a developer who keeps AWS credentials or API keys as plain values in config move them out of on-disk config. The entry does not name AWS credentials."
+    },
+    "evidence_refs": [
+     "e26",
+     "e27"
+    ],
+    "basis": "Basis: the quoted lines state encrypted storage, a denylist for agents, and resolution at spawn time without writing values to config. Premise: the developer runs MCP servers that need AWS-related credentials or tokens in their environment. Reasoning: the mechanism is generic, so it can hold such values. Scope: secrets the vault accepts. Unverified: which secret types are supported and how AWS profiles interact with it.",
+    "basis_i18n": {
+     "ja": "根拠：引用箇所は、暗号化保存、エージェント向け拒否リスト、設定に値を書かず起動時に解決することを述べる。前提：開発者が AWS 関連の認証情報やトークンを環境に必要とする MCP サーバーを使っている。推論：仕組みは汎用なので、そのような値も保持できる可能性がある。適用範囲：vault が受け付ける秘密。未確認：対応する秘密の種類と、AWS プロファイルとの関係。",
+     "en": "Basis: the quoted lines state encrypted storage, a denylist for agents, and resolution at spawn time without writing values to config. Premise: the developer runs MCP servers that need AWS-related credentials or tokens in their environment. Reasoning: the mechanism is generic, so it can hold such values. Scope: secrets the vault accepts. Unverified: which secret types are supported and how AWS profiles interact with it."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "SECURITY",
+     "DEVELOPER_EXPERIENCE"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "汎用の秘密保管の仕組みなので、MCP サーバーが必要とする AWS 関連の値の置き場所になる可能性がある。",
+      "en": "The mechanism is generic, so it may serve as the place for AWS-related values an MCP server needs."
+     },
+     "assumed_aws_context": {
+      "ja": "AWS 関連のトークンや認証情報を環境変数で受け取る MCP サーバーを使う開発環境を想定する。",
+      "en": "A setup with MCP servers that receive AWS-related tokens or credentials through environment variables."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "vault が当該の秘密を保存できる場合に限る。",
+       "en": "Only if the vault can store the secret in question."
+      },
+      {
+       "ja": "MCP サーバーの環境が秘密を名前で参照する形式を使う場合に限る。",
+       "en": "Only when the MCP server environment uses the name-reference form."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "対応する秘密の種類、AWS プロファイルとの関係。",
+       "en": "Supported secret types and the relationship to AWS profiles."
+      },
+      {
+       "ja": "AWS 環境での動作確認は行っていない。",
+       "en": "Nothing was run or checked in an AWS environment."
+      }
+     ]
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリには AWS サービスや AWS 関連の用語を直接述べた変更はなく、それ以上の AWS への影響は判断できない。",
+     "en": "The entry states no change that names an AWS service or AWS term directly, so further AWS impact cannot be determined."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "複数のチャネルやセッションにまたがる作業を 1 つのゲートウェイで検索・整理したい場合や、チームで固定したレジストリからアプリを配布したい組織で、検索、Reload、固定リビジョンのインストールが役に立つ可能性がある。",
+     "en": "Cross-gateway search, Reload and pinned-revision app installs may help people who run several gateways or an organization that wants to distribute apps from its own pinned registry."
+    },
+    "evidence_refs": [
+     "r6",
+     "e54"
+    ],
+    "basis": "Basis: the cited lines describe search across all connected gateways, in-place reload, and installing catalog apps at a pinned revision from a pinned registry. Premise: the user runs several gateways or manages a deployment. Reasoning: these features address those workflows. Scope: as described. Unverified: behavior at scale.",
+    "basis_i18n": {
+     "ja": "根拠：引用箇所は、接続された全ゲートウェイの検索、その場での Reload、固定リビジョンでのカタログアプリのインストールと固定レジストリを述べる。前提：利用者が複数のゲートウェイを運用するか、デプロイを管理している。推論：これらの機能はその作業に対応する。適用範囲：記載どおり。未確認：大規模での挙動。",
+     "en": "Basis: the cited lines describe search across all connected gateways, in-place reload, and installing catalog apps at a pinned revision from a pinned registry. Premise: the user runs several gateways or manages a deployment. Reasoning: these features address those workflows. Scope: as described. Unverified: behavior at scale."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】Linux のデスクトップアプリには glibc 2.34 以上が必要。古いホストでは 1 行の CLI インストールを使う。",
+     "en": "[Official] The Linux desktop app needs glibc 2.34 or newer; on an older host use the one-line CLI install."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】システムの Python が古いホストでは、インストーラーの --managed-python で固定インタープリターを用意できる。",
+     "en": "[Official] On a host whose system Python is too old, the installer's --managed-python provisions a pinned interpreter."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】拒否コマンドのルールは kirocrew policy show で確認できる。",
+     "en": "[Official] Review the denied-command rules with kirocrew policy show."
+    },
+    "evidence_refs": [
+     "r4"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "【公式】iMessage チャネルは既定で拒否で、明示的なハンドルの許可リストに載せた相手だけが使える。",
+     "en": "[Official] The iMessage channel is deny-by-default; only handles on the explicit allowlist can use it."
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "【方法は未確認】分岐したチェックアウトで kirocrew update が拒否された場合は、案内される上書き方法に従う前に、失われるローカルコミットを確認する。上書きの具体的な方法はこのエントリには書かれていない。",
+     "en": "[Method unconfirmed] If kirocrew update refuses on a diverged checkout, review the local commits that would be lost before following the override it prints. The entry does not state the override method."
+    },
+    "evidence_refs": [
+     "e95"
+    ],
+    "basis": "Basis: the quoted line says update refuses to discard local commits and tells you how to override it. Premise: the checkout has local commits. Reasoning: an override discards work, so checking first avoids loss. Scope: diverged checkouts. Unverified: what the override command is.",
+    "basis_i18n": {
+     "ja": "根拠：引用行は、update がローカルコミットの破棄を拒否し、上書きの方法を案内すると述べる。前提：チェックアウトにローカルコミットがある。推論：上書きは作業を失わせるので、事前の確認で損失を避けられる。適用範囲：分岐したチェックアウト。未確認：上書きのコマンド。",
+     "en": "Basis: the quoted line says update refuses to discard local commits and tells you how to override it. Premise: the checkout has local commits. Reasoning: an override discards work, so checking first avoids loss. Scope: diverged checkouts. Unverified: what the override command is."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Linux デスクトップアプリは glibc 2.34 以上のホストが対象で、古いホストは CLI インストールを使う。ブラウザー選択はデスクトップアプリのみ。Apple Silicon でのみ Parakeet が使える。",
+     "en": "The Linux desktop app targets hosts with glibc 2.34 or newer, with the CLI install for older hosts. The browser choice applies to the desktop app only, and Parakeet runs on Apple Silicon."
+    },
+    "evidence_refs": [
+     "e11",
+     "r5",
+     "r10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッション間の引き継ぎはオプトインのダッシュボード MCP セットを有効にした場合に限られ、プロジェクト固有のスキルはディレクトリごとの同意が前提である。",
+     "en": "Session hand-off applies only when the opt-in dashboard MCP set is enabled, and project-local skills require per-directory consent."
+    },
+    "evidence_refs": [
+     "e47",
+     "r9"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "iMessage は macOS のローカルブリッジ経由のみ。セッション間の引き継ぎとアプリのフォルダー操作には制限があり、アプリはフォルダーを削除できない。",
+     "en": "iMessage works only through a local bridge on macOS. Session hand-off is deny-by-default and apps cannot delete folders."
+    },
+    "evidence_refs": [
+     "e20",
+     "e47",
+     "r6"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/yolo とセッション単位の Trust が Teams、Webex、WeCom、WeChat、iMessage で実際に効くようになった。以前は無効だった設定が有効になるので、既存の設定を見直す価値がある。",
+     "en": "/yolo and per-session Trust now take effect on Teams, Webex, WeCom, WeChat and iMessage. Settings that were silently inert before now apply, so existing configuration is worth reviewing."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッケージ名の変更後も設定が黙ってリセットされなくなり、コマンドバーは既定で有効になった。",
+     "en": "Settings survive the package rename instead of silently resetting, and the command bar ships on by default."
+    },
+    "evidence_refs": [
+     "r12",
+     "r5"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "機密情報は暗号化 vault に移り、エージェントから隠せる。承認ゲートと検証の複数のバイパス、スナップショットのシンボリックリンク／ハードリンク攻撃、一部のみの復元が成功と報告される問題が修正された。",
+     "en": "Secrets move to an encrypted vault and can be withheld from agents. Several approval-gate and validator bypasses, symlink and hardlink attacks against snapshots, and partial restores reported as success were fixed."
+    },
+    "evidence_refs": [
+     "e26",
+     "e93",
+     "r12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/yolo やセッション単位の Trust が効くようになった結果、これらを使うチャネルでは、承認を省略する設定が実際に有効になる。承認の範囲を広げる設定なので、使う前に影響を確認する。",
+     "en": "Because /yolo and per-session Trust now take effect, on those channels settings that skip approvals become genuinely active. They widen approval scope, so check the effect before using them."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Windows の Job オブジェクト上限や Linux の cgroup 制御の具体的な既定値は、このエントリからは判断できない。",
+     "en": "The concrete default values of the Windows Job-object limit and the Linux cgroup control cannot be determined from this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "kirocrew update が分岐したチェックアウトで案内する上書き方法は、このエントリには書かれていない。",
+     "en": "The override method that kirocrew update prints on a diverged checkout is not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "各チャンクを順に分析し、最後に変更点と条件を統合した。",
+    "en": "Each chunk was analyzed in turn and the changes and conditions were merged in a final pass."
+   }
+  }
+ },
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 5,
+   "last_line": 11,
+   "range_sha256": "bcd86bb3439a5d6250e9bb270470edc2c32e62f1e7de2b7bfa22f84a9ceca22b"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 13,
+   "last_line": 22,
+   "range_sha256": "a1f0ae31b63296f3a8d986cdbb0202ba570e44d19a37af0cd497b7a7f9550aa4"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 24,
+   "last_line": 31,
+   "range_sha256": "907a19de950d18da4bde36141fe975df5e5c5ef22e76c44cb7fba0e5f3766ae2"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 33,
+   "last_line": 38,
+   "range_sha256": "d77c3c74bc908c66ad420d0c09bdb5ccae7e089e037f1203e9e9f03d22751118"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 40,
+   "last_line": 50,
+   "range_sha256": "1f31147cf390946ec85cf83e93ed7dc0a2398884868bb5ca6c9afbc1f236f41b"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 52,
+   "last_line": 65,
+   "range_sha256": "8e71e539e17214dc6303089430888eb18653e8c63cf10f37ee2fb2e60808d17a"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 67,
+   "last_line": 77,
+   "range_sha256": "17d35d4a035f3a1aa8c0858d0a7fdc7536cc9ece369a1396779f126d641ca86a"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 79,
+   "last_line": 84,
+   "range_sha256": "e7a5c91c21ef5fa15528b6610de538cfc2372801a67b3cd62109d1ddc49040fb"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 86,
+   "last_line": 93,
+   "range_sha256": "f190ffb1fddcc52accfcca6d0c2bf3defe40a611b3035171b4b9c06a42647f34"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 95,
+   "last_line": 99,
+   "range_sha256": "cd13d9acc27615f26e4c0406fbd8f292aded6f379d671b43ead46b4fd326dca5"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 101,
+   "last_line": 109,
+   "range_sha256": "e31f7a3f29d945c662a283970f6c3dec10385230921cb75ec2db29e7f6518ff6"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 111,
+   "last_line": 129,
+   "range_sha256": "9bf78134d9be7e1f651276fda1e64c6bb5391552ab1469f06efeb455d22748b2"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Windows と Linux が署名付き・自動更新の正式インストールになった。Linux のデスクトップアプリは glibc 2.34 以上が必要で、古いホストは CLI インストールを使う。",
+    "en": "Windows and Linux get signed, self-updating installs. The Linux desktop app needs glibc 2.34 or newer; older hosts use the CLI install."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "機密情報は暗号化 vault に移り、MCP サーバーの環境から名前で参照できる。",
+    "en": "Secrets move to an encrypted vault and can be referenced by name from an MCP server environment."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "/yolo とセッション単位の Trust が Teams、Webex、WeCom、WeChat、iMessage で実際に効くようになった。承認を省略する設定の影響を確認する。",
+    "en": "/yolo and per-session Trust now take effect on Teams, Webex, WeCom, WeChat and iMessage; check what approval-skipping settings now do."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "security-considerations-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "承認ゲートと検証の複数のバイパスが塞がれ、スナップショットと復元が強化された。",
+    "en": "Several approval-gate and validator bypasses were closed and snapshot and restore were hardened."
+   },
+   "claim_ids": [
+    "specific-changes-16"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "WhatsApp、iMessage、Feishu の各チャネルが加わり、ダッシュボードにコード編集の機能が加わった。",
+    "en": "WhatsApp, iMessage and Feishu channels were added, and the dashboard gained code-editing features."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "kirocrew update は分岐したチェックアウトのローカルコミットを破棄しない。上書き方法は書かれていない。",
+    "en": "kirocrew update refuses to discard local commits on a diverged checkout; the override method is not stated."
+   },
+   "claim_ids": [
+    "specific-changes-17",
+    "unknowns-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ]
+}

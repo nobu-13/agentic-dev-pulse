@@ -1,0 +1,573 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-5",
+ "input_sha256": "22ccde780f59c2c7d1cb1d9748564597d0f8167ea0189b5c1dda715116111325",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-83926d7014ef-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.5.11: Remote SSH, Dev Containers and cloud sessions open in their own IDE windows",
+  "ja": "Kiro IDE 1.5.11: Remote SSH、Dev Containers、クラウドセッションを IDE の専用ウィンドウで利用可能に"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.5.11 lets a Kiro window connect to your own Linux machine over SSH, open a project in its Dev Container with Docker, and open a cloud session in its own window. The entry also lists later patches (1.5.37, 1.5.44 and 1.5.49) that harden MCP install links, MCP sign-in, remote host trust and extension registry handling.",
+  "ja": "Kiro IDE 1.5.11 では、Kiro のウィンドウから自分の Linux マシンへ SSH で接続し、Docker を使ってプロジェクトを Dev Container で開き、クラウドセッションを専用ウィンドウで開ける。エントリには後続のパッチ(1.5.37、1.5.44、1.5.49)も含まれ、MCP インストールリンク、MCP サインイン、リモートホストの信頼確認、拡張機能レジストリの扱いが改善されている。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Kiro IDE can now attach a window to your own Linux machine over SSH, open a project in its dev container with Docker, and open a cloud session in its own window.",
+    "ja": "Kiro IDE のウィンドウを、自分の Linux マシンへ SSH で接続し、Docker で dev container 内のプロジェクトを開き、クラウドセッションを専用ウィンドウで開けるようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 1.5.49 shows every MCP install-link setting before approval, and patch 1.5.37 keeps every connection closed after Don't Connect.",
+    "ja": "パッチ 1.5.49 は MCP インストールリンクのすべての設定を承認前に表示し、パッチ 1.5.37 は Don't Connect の後にすべての接続を閉じたままにする。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-7"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Review comments on a Markdown file that is not a spec now get an answer in chat instead of edits to the file.",
+    "ja": "仕様でない Markdown ファイルへのレビューコメントには、ファイルの編集ではなくチャットで回答する。"
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e14",
+   "quote": "with **Connect to Host**. The editor stays on your computer, while files, terminals, and the agent run on the remote machine"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "builds the repository's dev container with Docker and opens your project inside it"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "opens an editor on the cloud session in a new Kiro window"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "opens that file's changes in its own diff editor"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "a refused renewal now waits for it instead of signing you out"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "A prompt that fails before the agent answers now ends the turn."
+  },
+  {
+   "ref_id": "e34",
+   "quote": "now get an answer in chat instead of edits to the file"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Permission cards in cloud sessions now keep their full context."
+  },
+  {
+   "ref_id": "e36",
+   "quote": "SubagentStop hooks now run when a dispatched subagent stops."
+  },
+  {
+   "ref_id": "e37",
+   "quote": "can now finish authorization"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "now closes, and notes waiting for delivery are kept until they arrive"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "When the dialog can't show it all, Kiro opens the configuration in a read-only editor with every value in full."
+  },
+  {
+   "ref_id": "e45",
+   "quote": "now give a line and column, and no longer show the file's contents"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "allows only the `/oauth/callback` redirect path can now finish sign-in"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "keeps every connection to that host closed"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "work with a private registry whose `ExtensionGalleryServiceUrl` policy URL is only a host"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Connect to Host connects a Kiro window to your own Linux machine over SSH. The editor stays on your computer while files, terminals and the agent run on the remote machine, so the agent can keep working after you disconnect.",
+     "ja": "Connect to Host により、Kiro のウィンドウを自分の Linux マシンへ SSH で接続できる。エディターは手元のコンピューターに残り、ファイル、ターミナル、エージェントはリモートマシン上で動くため、切断後もエージェントは作業を続けられる。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Reopen in Container builds the repository's dev container with Docker and opens the project inside it, on your computer or on an SSH host, so the repository's tools and dependencies need not be installed locally.",
+     "ja": "Reopen in Container は、リポジトリの dev container を Docker でビルドし、その中でプロジェクトを開く。手元のコンピューターでも SSH ホスト上でも使え、リポジトリが定義するツールと依存関係をローカルにインストールする必要がない。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Open in IDE opens an editor on a cloud session in a new Kiro window, with chat attached to the agent already running there, so a cloud session's work can be reviewed and continued without copying the repository to your computer.",
+     "ja": "Open in IDE は、クラウドセッションを新しい Kiro ウィンドウのエディターで開き、そこで既に動作しているエージェントにチャットを接続する。リポジトリを手元にコピーせずに、クラウドセッションの作業を確認し継続できる。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Selecting a file in a turn's review card opens that file's changes in its own diff editor.",
+     "ja": "ターンのレビューカードでファイルを選ぶと、そのファイルの変更が専用の差分エディターで開く。"
+    },
+    "evidence_refs": [
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In patch 1.5.49, installing an MCP server from a link shows every setting before approval. When the dialog cannot show it all, Kiro opens the configuration in a read-only editor with every value in full.",
+     "ja": "パッチ 1.5.49 では、リンクから MCP サーバーをインストールするとき、承認前にすべての設定が表示される。ダイアログで表示しきれない場合は、すべての値を省略せずに読み取り専用エディターで設定を開く。"
+    },
+    "evidence_refs": [
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In patch 1.5.44, MCP servers whose identity provider allows only the `/oauth/callback` redirect path can now finish sign-in.",
+     "ja": "パッチ 1.5.44 では、ID プロバイダーが `/oauth/callback` のリダイレクトパスのみを許可している MCP サーバーでも、サインインを完了できるようになった。"
+    },
+    "evidence_refs": [
+     "e47"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In patch 1.5.37, choosing Don't Connect when Kiro asks whether you trust a remote host keeps every connection to that host closed.",
+     "ja": "パッチ 1.5.37 では、リモートホストを信頼するか確認されたときに Don't Connect を選ぶと、そのホストへのすべての接続が閉じたままになる。"
+    },
+    "evidence_refs": [
+     "e49"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In patch 1.5.37, extension search and version checks work with a private registry whose `ExtensionGalleryServiceUrl` policy URL is only a host.",
+     "ja": "パッチ 1.5.37 では、`ExtensionGalleryServiceUrl` ポリシーの URL がホスト名のみのプライベートレジストリでも、拡張機能の検索とバージョン確認が動作する。"
+    },
+    "evidence_refs": [
+     "e50"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes in the main release include: a refused sign-in renewal waits for another Kiro window that is already renewing it instead of signing you out, a prompt that fails before the agent answers ends the turn, and an MCP server that asks for more access during sign-in can finish authorization.",
+     "ja": "本体リリースの修正: 別の Kiro ウィンドウがすでにサインインを更新中のとき、更新が拒否されてもサインアウトせずその完了を待つ。エージェントの応答前に失敗したプロンプトはターンを終了する。サインイン中に追加のアクセスを要求する MCP サーバーも認可を完了できる。"
+    },
+    "evidence_refs": [
+     "e31",
+     "e33",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "More fixes: review comments on a Markdown file that is not a spec get an answer in chat instead of edits to the file; SubagentStop hooks run when a dispatched subagent stops; permission cards in cloud sessions keep their full context; a cloud session whose first turn lost its connection closes and queued notes are kept until delivered.",
+     "ja": "その他の修正: 仕様でない Markdown ファイルへのレビューコメントには、ファイルの編集ではなくチャットで回答する。SubagentStop フックは、起動したサブエージェントの停止時に実行される。クラウドセッションの権限カードは完全な文脈を保つ。最初のターンで接続が切れたクラウドセッションは閉じられ、配信待ちのノートは到着まで保持される。"
+    },
+    "evidence_refs": [
+     "e34",
+     "e36",
+     "e35",
+     "e38"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP JSON syntax errors now give a line and column and no longer show the file's contents (patch 1.5.49).",
+     "ja": "MCP の JSON 構文エラーに行と列が示されるようになり、ファイルの内容は表示されなくなった(パッチ 1.5.49)。"
+    },
+    "evidence_refs": [
+     "e45"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Remote SSH, Dev Containers and cloud sessions may let a developer use Kiro IDE against a Linux host that is part of an AWS account. The entry itself names no AWS service.",
+     "ja": "Remote SSH、Dev Containers、クラウドセッションにより、AWS アカウント内で動く Linux ホストに対して Kiro IDE から作業できる可能性がある。エントリ自体は AWS サービス名を挙げていない。"
+    },
+    "evidence_refs": [
+     "e14",
+     "e19"
+    ],
+    "basis": "Basis: the cited lines say Kiro connects to your own Linux machine over SSH and opens dev containers there or locally. Premise: the Linux machine is an instance in an AWS account. Reasoning: an SSH-reachable Linux machine includes cloud-hosted ones. Scope: developers who have such a host. Unverified: no AWS environment was used and the entry names no AWS service.",
+    "basis_i18n": {
+     "en": "Basis: the cited lines say Kiro connects to your own Linux machine over SSH and opens dev containers there or locally. Premise: the Linux machine is an instance in an AWS account. Reasoning: an SSH-reachable Linux machine includes cloud-hosted ones. Scope: developers who have such a host. Unverified: no AWS environment was used and the entry names no AWS service.",
+     "ja": "根拠: 引用行は、Kiro が自分の Linux マシンへ SSH で接続し、そこまたはローカルで dev container を開くと述べている。前提: その Linux マシンが AWS アカウント内のインスタンスである。推論: SSH で到達できる Linux マシンにはクラウド上のものも含まれる。範囲: そのようなホストを持つ開発者。未検証: AWS 環境は使用しておらず、エントリは AWS サービス名を挙げていない。"
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "contextual": {
+     "reasoning": {
+      "en": "A remote Linux host used for development may be a cloud instance, so SSH and dev container support can apply to that workflow.",
+      "ja": "開発に使うリモートの Linux ホストがクラウド上のインスタンスである場合、SSH と dev container の対応がそのワークフローに適用できる。"
+     },
+     "assumed_aws_context": {
+      "en": "The developer owns a Linux machine that runs in an AWS account and is reachable over SSH.",
+      "ja": "開発者が AWS アカウント内で動作し SSH で到達できる Linux マシンを所有している。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "The host is a Linux machine reachable over SSH.",
+       "ja": "ホストが SSH で到達できる Linux マシンである。"
+      },
+      {
+       "en": "Docker is available for Dev Container use.",
+       "ja": "Dev Container の利用には Docker が使える。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "Whether specific AWS hosts, networks or credentials are supported by this feature is not stated.",
+       "ja": "特定の AWS ホスト、ネットワーク、認証情報でこの機能が動くかは記載されていない。"
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Work on a repository that defines its own tools and dependencies can happen inside its dev container without installing them locally.",
+     "ja": "独自のツールと依存関係を定義しているリポジトリの作業を、ローカルにインストールせずに dev container 内で行える。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A cloud session's work can be reviewed and continued in the IDE without copying the repository to your computer.",
+     "ja": "クラウドセッションの作業を、リポジトリを手元にコピーせずに IDE で確認し継続できる。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: use Connect to Host to attach a Kiro window to your own Linux machine over SSH.",
+     "ja": "公式の手順: Connect to Host を使って、Kiro のウィンドウを自分の Linux マシンに SSH で接続する。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: use Reopen in Container to open a project inside its dev container, and Open in IDE to open a cloud session in a new Kiro window.",
+     "ja": "公式の手順: Reopen in Container でプロジェクトを dev container 内で開き、Open in IDE でクラウドセッションを新しい Kiro ウィンドウで開く。"
+    },
+    "evidence_refs": [
+     "e19",
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Conditional action: when Kiro asks whether you trust a remote host, choose Don't Connect if you do not trust it, which keeps every connection to that host closed.",
+     "ja": "条件付きの手順: リモートホストを信頼するか Kiro に確認されたとき、信頼しない場合は Don't Connect を選ぶと、そのホストへのすべての接続が閉じたままになる。"
+    },
+    "evidence_refs": [
+     "e49"
+    ],
+    "basis": "Basis: the cited line states what Don't Connect does. Premise: the reader does not trust the host. Reasoning: a closed connection avoids using an untrusted host. Scope: the trust prompt for remote hosts in patch 1.5.37 and later. Unverified: the entry does not say how to change the choice later.",
+    "basis_i18n": {
+     "en": "Basis: the cited line states what Don't Connect does. Premise: the reader does not trust the host. Reasoning: a closed connection avoids using an untrusted host. Scope: the trust prompt for remote hosts in patch 1.5.37 and later. Unverified: the entry does not say how to change the choice later.",
+     "ja": "根拠: 引用行は Don't Connect の動作を述べている。前提: 読者がそのホストを信頼していない。推論: 接続が閉じたままなら、信頼できないホストを使わずに済む。範囲: パッチ 1.5.37 以降のリモートホストの信頼確認。未検証: 選択を後から変更する方法はエントリに書かれていない。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "Method unconfirmed: the entry text does not give the steps to add an SSH host or to prepare a repository's dev container; it points to separate documentation that is not in the checked sources.",
+     "ja": "方法は未確認: SSH ホストの追加手順やリポジトリの dev container の準備手順はエントリ本文になく、別の文書を参照している。その文書は確認した情報源に含まれない。"
+    },
+    "unknown_reason": "OUT_OF_SCOPE",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Dev Containers need Docker to build the repository's dev container, and the project can be opened on your computer or on an SSH host.",
+     "ja": "Dev Containers ではリポジトリの dev container のビルドに Docker を使い、プロジェクトは手元のコンピューターまたは SSH ホスト上で開ける。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Connect to Host targets your own Linux machine.",
+     "ja": "Connect to Host の対象は自分の Linux マシンである。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The extension registry fix in patch 1.5.37 covers a private registry whose `ExtensionGalleryServiceUrl` policy URL is only a host. The MCP sign-in fix in patch 1.5.44 covers providers that allow only the `/oauth/callback` redirect path.",
+     "ja": "パッチ 1.5.37 の拡張機能レジストリの修正の対象は、`ExtensionGalleryServiceUrl` ポリシーの URL がホスト名のみのプライベートレジストリである。パッチ 1.5.44 の MCP サインインの修正の対象は、`/oauth/callback` のリダイレクトパスのみを許可するプロバイダーである。"
+    },
+    "evidence_refs": [
+     "e50",
+     "e47"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Review comments on a Markdown file that is not a spec now get an answer in chat instead of edits to the file, which changes what happens to such comments.",
+     "ja": "仕様でない Markdown ファイルへのレビューコメントには、ファイルの編集ではなくチャットで回答するため、このコメントの扱いが変わる。"
+    },
+    "evidence_refs": [
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP install links show every setting before approval, and a read-only editor shows the full configuration when the dialog cannot (patch 1.5.49).",
+     "ja": "MCP インストールリンクは承認前にすべての設定を表示し、ダイアログで表示しきれない場合は読み取り専用エディターに完全な設定を表示する(パッチ 1.5.49)。"
+    },
+    "evidence_refs": [
+     "e42"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP JSON syntax errors no longer show the file's contents, and Don't Connect keeps every connection to an untrusted remote host closed.",
+     "ja": "MCP の JSON 構文エラーはファイルの内容を表示しなくなり、Don't Connect を選ぶと信頼しないリモートホストへのすべての接続が閉じたままになる。"
+    },
+    "evidence_refs": [
+     "e45",
+     "e49"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Because a dev container is built from the repository's own definition, treating the repository as trusted before opening it in a container may be prudent.",
+     "ja": "dev container はリポジトリ自身の定義からビルドされるため、コンテナーで開く前にそのリポジトリを信頼できるものとして扱うことが望ましい場合がある。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "basis": "Basis: the cited line says Reopen in Container builds the repository's dev container with Docker. Premise: the repository content may come from a third party. Reasoning: the definition decides what is built. Scope: Dev Container use. Unverified: the entry states no trust requirement for dev containers.",
+    "basis_i18n": {
+     "en": "Basis: the cited line says Reopen in Container builds the repository's dev container with Docker. Premise: the repository content may come from a third party. Reasoning: the definition decides what is built. Scope: Dev Container use. Unverified: the entry states no trust requirement for dev containers.",
+     "ja": "根拠: 引用行は、Reopen in Container がリポジトリの dev container を Docker でビルドすると述べている。前提: リポジトリの内容が第三者由来の場合がある。推論: 何がビルドされるかは定義で決まる。範囲: Dev Container の利用。未検証: エントリは dev container に信頼要件を示していない。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state supported Linux distributions, minimum Docker versions or whether Dev Containers work without Docker.",
+     "ja": "対応する Linux ディストリビューション、Docker の最小バージョン、Docker なしで Dev Containers が使えるかは、エントリに書かれていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry gives no per-patch detail of the reason that a patch 1.5.44 or 1.5.49 change was needed beyond the one-line description.",
+     "ja": "パッチ 1.5.44 と 1.5.49 の各変更が必要になった理由は、1行の説明以上にはエントリに書かれていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Page metadata line (product, version, release date or canonical link). It describes the entry and changes no behavior.",
+    "ja": "ページのメタデータ行(製品名、バージョン、公開日、正規リンクなど)。エントリの説明であり、動作の変更ではない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Metadata line naming the latest patch and its date; the patches themselves are analyzed from their own sections.",
+    "ja": "最新パッチとその日付を示すメタデータ行。各パッチの内容はそれぞれのセクションで分析している。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview paragraph that restates the three remote-environment sections analyzed below it.",
+    "ja": "以下で分析している3つのリモート環境のセクションを要約しただけの概要段落である。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9",
+    "u10",
+    "u11",
+    "u14",
+    "u15",
+    "u16",
+    "u19",
+    "u20",
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video links and their transcripts, which describe the same steps as the text of each section (Connect to Host, Reopen in Container, Open in IDE) and add no separate change.",
+    "ja": "動画へのリンクとその文字起こし。各セクション(Connect to Host、Reopen in Container、Open in IDE)の本文と同じ手順を説明しており、独立した変更を含まない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u24",
+    "u26",
+    "u28",
+    "u30",
+    "u42"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Interface placement and display fixes: one Powers section in Kiro Settings, Tab focus order from an embedded view, Agent Focus badges and title bar button, What's New window size, and which editor opens a file linked in chat. None changes data, permissions or commands.",
+    "ja": "画面配置と表示の修正: Kiro Settings の Powers セクションの統合、埋め込みビューからの Tab フォーカス順、Agent Focus のバッジとタイトルバーボタン、What's New ウィンドウのサイズ、チャットのリンクから開くエディター。データ、権限、コマンドには影響しない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

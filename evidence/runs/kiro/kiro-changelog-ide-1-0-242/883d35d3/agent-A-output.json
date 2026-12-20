@@ -1,0 +1,504 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-242",
+ "input_sha256": "003661af5950d2971eb37e6fdcc12165c4487282cf7f04d5e45896f3bfce514e",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.242: Editor context menu actions, Code OSS 1.108.2 upgrade and tighter command trust patterns",
+  "ja": "Kiro IDE 1.0.242: エディターのコンテキストメニュー操作、Code OSS 1.108.2 への更新、より厳密なコマンド信頼パターン"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.242 (released 2026-07-28) adds a Kiro submenu in the editor context menu, an Ask Kiro to Fix quick fix on errors and warnings, a guided Create a hook form, and replies in the IDE display language. It moves to Code OSS v1.108.2, which turns Terminal IntelliSense on by default. Always allow patterns for commands that begin with an environment variable assignment now anchor on the program, commands run through env are saved as exact matches only, and commands that only call sleep no longer ask for approval.",
+  "ja": "Kiro IDE 1.0.242(2026-07-28 リリース)では、エディターのコンテキストメニューに Kiro のサブメニューが加わり、エラーと警告に Ask Kiro to Fix のクイックフィックスが出て、フックを作る Create a hook のガイド付きフォームが使え、IDE の表示言語で応答する。Code OSS v1.108.2 へ更新され、Terminal IntelliSense が既定で有効になった。環境変数の代入で始まるコマンドの Always allow パターンはプログラムを基準にし、env 経由のコマンドは完全一致でのみ保存され、sleep だけを呼ぶコマンドは承認を求めなくなった。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Customize any of the prompts with the `kiroAgent.editorActions.prompts` setting"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "The lightbulb on any error or warning now offers `Ask Kiro to Fix`"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "The + button in the Agent Hooks view opens a Create a hook form"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Kiro reads your VS Code display language and replies in it"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Kiro moves from Code OSS v1.107.1 to v1.108.2"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "the saved pattern now anchors on the program being run instead of the assignment"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "now use the current editor contents instead of what is saved on disk"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Commands that only call `sleep` no longer pause a session to ask for approval"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "`web_fetch` no longer retries a page that returns a client error"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "it now honors that wait instead of guessing"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "A read-only Agent Settings page lists the steering, MCP servers, hooks, skills, and Powers"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "newer than 2.8.1"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Fixed chat failing to start, with no response from the agent"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "unexpected sign-outs when two IDE windows saved the stored token at the same time"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "an \"Always Allow\" rule that never matched (Windows only)"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "a follow-up message sent while a tool approval was still pending"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "Supervised mode losing the `Review changes` panel"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "granting `Always Allow` for a file outside the workspace failing"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "MCP server that requires OAuth failing with an abort error"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "raw HTML such as `<script>` or `<iframe>`"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "spec format problems going uncorrected"
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "環境変数の代入で始まるコマンドの Always allow パターンはプログラムを基準にし、env 経由のコマンドは完全一致でのみ保存され、sleep だけのコマンドは承認を求めなくなった。",
+    "en": "Always allow patterns for commands that begin with an environment variable assignment now anchor on the program, commands run through env are saved as exact matches only, and sleep-only commands no longer ask for approval."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "保存済みの Always allow ルールが今も使うコマンドに一致するか確かめ、プロンプトなしで実行される範囲を見直す。ルールの確認方法は記載がない。",
+    "en": "Check that saved Always allow rules still match your commands and review what now runs without a prompt. How to inspect rules is not stated."
+   },
+   "claim_ids": [
+    "how-to-use-2",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "エディターのコンテキストメニューの Kiro サブメニュー、エラーと警告の Ask Kiro to Fix、Create a hook フォームが新機能。",
+    "en": "A Kiro submenu in the editor context menu, Ask Kiro to Fix on errors and warnings, and a Create a hook form are new."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro は Code OSS v1.108.2 へ更新され、Terminal IntelliSense が既定で有効になった。",
+    "en": "Kiro moves to Code OSS v1.108.2 and Terminal IntelliSense is on by default."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "compatibility-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro は IDE の表示言語で応答し、web_fetch はクライアントエラーを再試行しなくなった。",
+    "en": "Kiro replies in the IDE display language, and web_fetch no longer retries client errors."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "コマンドの信頼パターンがより厳密になった。GIT_PAGER=cat git diff のように環境変数の代入で始まるコマンドで always allow を選ぶと、代入ではなく実行するプログラムを基準にしたパターンが保存される。env 経由で実行したコマンドは完全一致でのみ保存される。sleep だけを呼ぶコマンドは、セッションを止めて承認を求めなくなった。",
+     "en": "Command trust patterns are more precise. When a command begins with an environment variable assignment, such as GIT_PAGER=cat git diff, an always allow choice now saves a pattern anchored on the program being run instead of on the assignment. Commands run through env are saved as exact matches only. Commands that only call sleep no longer pause a session for approval."
+    },
+    "evidence_refs": [
+     "e16",
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エディターのコンテキストメニュー:選択範囲を右クリックすると Kiro のサブメニューが開く。Ask Kiro は選択範囲を添付した新しいサイドバーのセッションを開き、Fix Grammar / Spelling や Optimize this Code などはワンクリックで実行できる。プロンプトは kiroAgent.editorActions.prompts の設定で変更できる。エラーと警告の電球には Ask Kiro to Fix が加わった。",
+     "en": "Editor context menu: right-click a selection to open the Kiro submenu. Ask Kiro opens a new sidebar session with the selection attached, and single-click actions such as Fix Grammar / Spelling and Optimize this Code are available. The prompts can be customized with the kiroAgent.editorActions.prompts setting. The lightbulb on errors and warnings now offers Ask Kiro to Fix."
+    },
+    "evidence_refs": [
+     "e10",
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ガイド付きのフック作成:Agent Hooks ビューの + ボタンで Create a hook フォームが開き、元のファイルを別の場所で編集すると、開いているフォームが更新される。",
+     "en": "Guided hook creation: the + button in the Agent Hooks view opens a Create a hook form, and edits made to the underlying file elsewhere refresh the open form."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は Code OSS v1.107.1 から v1.108.2 へ更新された。Terminal IntelliSense(terminal.integrated.suggest.enabled)は、上流の既定に合わせて既定で有効になった。",
+     "en": "Kiro moves from Code OSS v1.107.1 to v1.108.2. Terminal IntelliSense (terminal.integrated.suggest.enabled) is now on by default, matching the upstream default."
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は VS Code の表示言語を読み取り、その言語で応答する。コード、API 名、ファイルパス、コマンドの出力は翻訳されない。#File の参照とエディターから送る選択範囲は、保存前の編集を含む現在のエディターの内容を使う。",
+     "en": "Kiro reads the VS Code display language and replies in it, while code, API names, file paths and command output stay untranslated. #File references and selections sent from the editor now use the current editor contents, including unsaved edits."
+    },
+    "evidence_refs": [
+     "e13",
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ネットワークの挙動:web_fetch はクライアントエラーを返したページを再試行しなくなり、無効なリンクは約 30 秒で正常に失敗する。サービスから再試行前の待機を求められたときは、その待機に従う。",
+     "en": "Network behavior: web_fetch no longer retries a page that returns a client error, so a dead link fails gracefully in about 30 seconds. When the service asks Kiro to wait before retrying, Kiro now honors that wait."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Agent Focus Mode に、プロジェクトに適用されるステアリング、MCP サーバー、フック、スキル、Powers を一覧にする読み取り専用の Agent Settings ページが加わった。2.8.1 より新しい Kiro CLI がインストールされている場合は、Add Project からフォルダーを Kiro CLI に渡せる。",
+     "en": "Agent Focus Mode gains a read-only Agent Settings page that lists the steering, MCP servers, hooks, skills and Powers applying to a project. Add Project can hand a folder to Kiro CLI when a Kiro CLI newer than 2.8.1 is installed."
+    },
+    "evidence_refs": [
+     "e24",
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正:一部の拡張機能が入っているとチャットが開始できない問題、2 つの IDE ウィンドウが同時に保存済みトークンを書くと予期せずサインアウトされる問題、ツール承認の保留中に送ったフォローアップのメッセージで会話の記憶が失われる問題、保留中のセッションを再度開くと監督モードで Review changes パネルがなくなる問題が直った。",
+     "en": "Fixes: chat failing to start with some extensions installed, unexpected sign-outs when two IDE windows saved the stored token at once, a follow-up message sent during a pending tool approval losing the conversation memory, and supervised mode losing the Review changes panel after a paused session was reopened."
+    },
+    "evidence_refs": [
+     "e27",
+     "e28",
+     "e32",
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "承認と表示に関する修正:Windows で 2>&1 を含む cmd コマンドの信頼ダイアログが、一致しない Always Allow ルールを保存していた問題、ワークスペース外のファイルへの Always Allow の付与が失敗する問題、OAuth が必要な MCP サーバーがサインイン直後に失敗する問題が直った。script や iframe のような生の HTML を含むメッセージは、空の吹き出しではなくそのままの文字として表示される。",
+     "en": "Fixes touching approvals and content: the trust dialog on Windows saved an Always Allow rule that never matched for cmd commands containing 2>&1, granting Always Allow for a file outside the workspace no longer fails, an MCP server that requires OAuth no longer fails right after sign-in, and a message with raw HTML such as script or iframe now shows as literal text instead of an empty bubble."
+    },
+    "evidence_refs": [
+     "e29",
+     "e38",
+     "e39",
+     "e42"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブエージェントの終了後に spec のワークフローが診断を確認できず、spec の形式の問題が修正されないままになる不具合が直った。",
+     "en": "Spec format problems that went uncorrected because the spec workflow could not check diagnostics after a subagent finished are fixed."
+    },
+    "evidence_refs": [
+     "e44"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この記載に AWS のサービス名はなく、AWS との関係は根拠づけられない。",
+     "en": "The entry names no AWS service, so no AWS link can be supported."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "エディターの操作は、docstring の作成やその場でのエラー修正といった小さな作業を速める可能性があり、表示言語での応答は英語以外で作業するチームに役立つ可能性がある。",
+     "en": "The editor actions may speed up small tasks such as writing a docstring or fixing an error in place, and the display language reply may help teams that work in a language other than English."
+    },
+    "evidence_refs": [
+     "e10",
+     "e13"
+    ],
+    "basis": "Follows from the descriptions of single-click editor actions and replies in the display language. Premise: the team does such small tasks or works in another language. Scope: general use. Unverified: actual speed or quality effects.",
+    "basis_i18n": {
+     "en": "Follows from the descriptions of single-click editor actions and replies in the display language. Premise: the team does such small tasks or works in another language. Scope: general use. Unverified: actual speed or quality effects.",
+     "ja": "ワンクリックのエディター操作と、表示言語での応答の説明から導いた。前提:そのような小さな作業をする、または英語以外で作業する。範囲:一般的な利用。未確認:速度や品質への実際の効果。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エディターの操作を変えるには、kiroAgent.editorActions.prompts の設定のプロンプトを編集する。Terminal IntelliSense を確認または無効にするには、この記載にある terminal.integrated.suggest.enabled の設定を使う。",
+     "en": "To change the editor actions, edit the prompts in the kiroAgent.editorActions.prompts setting. To check or turn off Terminal IntelliSense, use the terminal.integrated.suggest.enabled setting named in the entry."
+    },
+    "evidence_refs": [
+     "e10",
+     "e14"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "環境変数の代入で始まるコマンドの保存済み Always allow ルールに頼っている場合は、使っているコマンドが今も一致するかを確かめ、更新後に新しく選び直して保存するとよい。保存済みルールの確認や編集の方法はこの記載になく、方法は未確認である。",
+     "en": "If you rely on saved Always allow rules for commands that start with an environment variable assignment, test that the commands you use still match, and prefer saving new choices after updating. The entry does not say how to inspect or edit saved rules, so that method is not confirmed."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Conditional recommendation derived from the statement that the saved pattern now anchors on the program instead of the assignment. Premise: rules were saved earlier with the assignment. Scope: Always allow rules for commands with a leading assignment. Unverified: how earlier rules behave and how to inspect rules.",
+    "basis_i18n": {
+     "en": "Conditional recommendation derived from the statement that the saved pattern now anchors on the program instead of the assignment. Premise: rules were saved earlier with the assignment. Scope: Always allow rules for commands with a leading assignment. Unverified: how earlier rules behave and how to inspect rules.",
+     "ja": "保存されるパターンが代入ではなくプログラムを基準にするようになったという記述から導いた条件付き推奨。前提:以前に代入を含むルールを保存している。範囲:先頭に代入のあるコマンドの Always allow ルール。未確認:以前のルールの挙動とルールの確認方法。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼パターンの変更は、環境変数の代入で始まるコマンドと env 経由のコマンドが対象である。Windows の信頼ダイアログの修正は Windows に限られる。Open with Kiro CLI のオプションは、2.8.1 より新しい Kiro CLI がインストールされている場合にだけ表示される。",
+     "en": "The trust pattern change applies to commands that begin with an environment variable assignment or run through env. The Windows trust dialog fix applies to Windows only. The Open with Kiro CLI option appears only when a Kiro CLI newer than 2.8.1 is installed."
+    },
+    "evidence_refs": [
+     "e16",
+     "e29",
+     "e25"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このリリースより前に保存された、環境変数の代入で始まるコマンドの Always allow ルールが書き換えられるのか、従来どおり一致し続けるのかは、この記載にない。",
+     "en": "The entry does not say whether Always allow rules saved before this release for commands with a leading environment variable assignment are rewritten or keep matching as before."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Code OSS の更新により Terminal IntelliSense が既定で有効になるため、設定を変えなくても端末の候補が表示され得る。環境変数の代入で始まるコマンドの Always allow パターンは、代入ではなくプログラムを基準に保存される。",
+     "en": "The Code OSS upgrade turns Terminal IntelliSense on by default, so terminal suggestions can appear without a setting change. Always allow patterns for commands with a leading environment variable assignment are now saved against the program instead of the assignment."
+    },
+    "evidence_refs": [
+     "e14",
+     "e16"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "sleep だけを呼ぶコマンドは承認で止まらずに実行されるようになり、先頭に代入のあるコマンドの Always allow パターンは実行するプログラムを基準にする。どちらも、プロンプトなしで承認される範囲に関わるため、自分の承認の方針に照らして見直すこと。",
+     "en": "Commands that only call sleep now run without an approval pause, and Always allow patterns for commands with a leading assignment follow the program being run. Both change what is approved without a prompt, so review them against your own approval expectations."
+    },
+    "evidence_refs": [
+     "e21",
+     "e16"
+    ],
+    "basis": "Follows from the statements that sleep-only commands no longer ask for approval and that saved patterns anchor on the program. Premise: the user cares about which commands run without a prompt. Scope: command approval. Unverified: how the program-anchored pattern treats arguments.",
+    "basis_i18n": {
+     "en": "Follows from the statements that sleep-only commands no longer ask for approval and that saved patterns anchor on the program. Premise: the user cares about which commands run without a prompt. Scope: command approval. Unverified: how the program-anchored pattern treats arguments.",
+     "ja": "sleep だけのコマンドが承認を求めなくなったこと、保存されるパターンがプログラムを基準にすることから導いた。前提:プロンプトなしで実行されるコマンドの範囲を気にしている。範囲:コマンド承認。未確認:プログラム基準のパターンが引数をどう扱うか。"
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "script や iframe のような生の HTML を含むメッセージはそのままの文字として表示され、2 つのウィンドウが同時に保存済みトークンを書くことによる予期せぬサインアウトは修正された。",
+     "en": "A message containing raw HTML such as script or iframe now renders as literal text, and unexpected sign-outs caused by two windows saving the stored token at once are fixed."
+    },
+    "evidence_refs": [
+     "e42",
+     "e28"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "プログラム基準のパターンがコマンドの引数をどう扱うか、また env 経由のコマンドがなぜ完全一致でのみ保存されるかは、この記載にない。",
+     "en": "The entry does not say how the program-anchored pattern treats the arguments of a command, or why commands run through env are saved as exact matches only."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリース見出しの情報と、下の節を繰り返すだけの概要文であり、新しい変更を含まない。",
+    "en": "These lines are release header metadata and an overview sentence that repeats the sections below."
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u16",
+    "u17",
+    "u18"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "プレーンテキストの貼り付け、Powers のカード見出し、書き出しダイアログが前回のフォルダーを記憶すること、フルパスのツールチップという小さな操作性の向上で、利用者の対応は不要。",
+    "en": "These are small interface conveniences (Shift+paste for plain text, Powers card titles, the export dialog remembering its folder, a full-path tooltip) that need no user action."
+   }
+  },
+  {
+   "unit_ids": [
+    "u28",
+    "u29",
+    "u32",
+    "u33",
+    "u34",
+    "u35",
+    "u38",
+    "u39",
+    "u41"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ピッカーメニューでの Tab、URL の貼り付け、レビューバーのファイルリンク、Agent Focus の質問とピッカーの表示、診断メッセージ、長いコマンドの折り返し、spec 形式の問題への Ask Kiro のクイックフィックスなど、期待どおりの画面の動きに戻す修正で、利用者の対応は不要。",
+    "en": "These fixes restore expected interface behavior (Tab in picker menus, URL paste, review bar file links, Agent Focus question and picker display, diagnostics message, long command wrapping, Ask Kiro quick fix on spec format problems) and need no user action."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "All chunks were analyzed and merged into one analysis.",
+    "ja": "すべてのチャンクを分析し、1 つの分析に統合した。"
+   }
+  }
+ }
+}

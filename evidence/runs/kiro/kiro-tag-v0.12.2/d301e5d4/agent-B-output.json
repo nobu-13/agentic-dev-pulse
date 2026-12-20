@@ -1,0 +1,767 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.12.2",
+ "input_sha256": "6817669d967110d1aa4e14ace2d07e62266ca1769ab90801276886cd6ac99c02",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f14732fb611e-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew 0.12.2: Updates no longer restart the gateway, plus KAS permission handling, security fixes and a SageMaker option",
+  "ja": "Kiro Crew 0.12.2: 更新でゲートウェイを再起動しなくなり、KAS の権限処理・セキュリティ修正・SageMaker オプションを追加"
+ },
+ "summary": {
+  "ja": "0.12.2 は 0.12.1 の上に載る 0.12.0 の 2 回目のホットパッチで、タグのみで GitHub Release はありません。主な変更は、更新時に実行中のゲートウェイを再起動しないこと、承認とスケジュールの扱いの修正、KAS エンジンによる kiro-cli エージェント仕様の読み取りの拡大、Windows とダッシュボードの確認強化です。キャンセルされたステップはワークフローで失敗になり、Decisions モデルカードに SageMaker オプションが加わりました。移行手順の記載はありません。",
+  "en": "0.12.2 is a second hot patch for 0.12.0 on top of 0.12.1, tag only with no GitHub Release. The main changes are that updates no longer restart the running gateway, fixes to approvals and schedules, a KAS engine that reads more of a kiro-cli agent spec, and tighter checks on Windows and in the dashboard. A cancelled step now fails in workflows, and the Decisions model card gains a SageMaker option. No migration steps are given."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "更新ではゲートウェイが再起動されません。Update のクリックは次回起動用の印を付けるだけで、デスクトップアプリは終了時にインストールします。",
+    "en": "Updates no longer restart the running gateway: clicking Update only marks it, and the desktop app installs on quit."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-5",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "古い承認の返答が後のツールを承認せず、スケジュールの承認モード auto はアプリトークン由来の場合に拒否されます。",
+    "en": "An old approval answer does not approve a later tool, and a scheduled approval mode of auto is refused when it comes from an app token."
+   },
+   "claim_ids": [
+    "security-considerations-1",
+    "applicability-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "KAS エンジンは `allowedCommands`、`allowedPaths`、`trustedAgents`、`mcp.json` の `tools` 許可リストなど kiro-cli エージェント仕様をより多く読みます。",
+    "en": "The KAS engine reads more of a kiro-cli agent spec: `allowedCommands`, `allowedPaths`, `trustedAgents` and the `tools` allowlist in `mcp.json`."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Windows とダッシュボードの確認が厳しくなり、`localhost:3000` を暗黙には信頼せず、`boot.allow_terminal` はターミナルを拒否します。",
+    "en": "Checks are tighter on Windows and in the dashboard, `localhost:3000` is no longer trusted implicitly, and `boot.allow_terminal` refuses the dashboard terminal."
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ホストポリシーのないアカウントへのクラウド起動は拒否され、IAM ポリシーが案内されます。",
+    "en": "A cloud launch into an account without a host policy is refused and the IAM policy is pointed to."
+   },
+   "claim_ids": [
+    "specific-changes-11",
+    "applicability-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "キャンセルされたステップは、ワークフローとタスクランナーの並列グループで失敗になります。",
+    "en": "A cancelled step fails in workflows and in task runner parallel groups."
+   },
+   "claim_ids": [
+    "compatibility-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Decisions モデルカードに、エンドポイント名とリージョンを指定する SageMaker エンドポイントのオプションが加わりました。",
+    "en": "The Decisions model card gains a SageMaker endpoint option with an endpoint name and region."
+   },
+   "claim_ids": [
+    "specific-changes-15",
+    "applicability-4"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e6",
+   "quote": "Kiro Crew never restarts a running gateway to install an update."
+  },
+  {
+   "ref_id": "e8",
+   "quote": "An old approval answer no longer approves a later tool"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "`trustedAgents` allows apply after every deny"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "a scheduled approval mode of auto is refused when it comes from an app token"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "`boot.allow_terminal` refuses the dashboard terminal"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "a denied launch names the action and points to the IAM policy"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "a Bedrock knowledge base counts each id once toward its cap"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "The Decisions model card offers a SageMaker endpoint option with an endpoint name and region"
+  }
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 11,
+   "last_line": 11,
+   "range_sha256": "f1c5804cf0d300e890f9ad4037d5dd652efa9c605d242dca9f3db8b421b2bebe"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 15,
+   "last_line": 15,
+   "range_sha256": "266305fb8d7d9a482e4458a92d747be474e04695f220b38c3ea9f0d900982500"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 17,
+   "last_line": 17,
+   "range_sha256": "06856707cf7f3333064398b4f40b3f6f47bdcbd4ea607e554ce0b54c36ce148f"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 19,
+   "last_line": 19,
+   "range_sha256": "47fe42382194befc05861284cfb3e2fd9142896be4e84dee8df3218c25f02280"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 21,
+   "last_line": 21,
+   "range_sha256": "ca2ff335f41aa743a126c7a296f3c2a51bc77fb1b81d2f0b4fe7425672914c5d"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 23,
+   "last_line": 23,
+   "range_sha256": "58c0c664cb5b5b1642cb2d5019004fc6be90b6a306be220d014f8dbc4fa0c173"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 25,
+   "last_line": 25,
+   "range_sha256": "22a16daa539ad342f90d180ec45c3180d46a24731a99b03079ef26354f84af6b"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 27,
+   "last_line": 27,
+   "range_sha256": "62e1dcd365b9f24736f5e3c9729eb114b1631292bfbff35c707c6f9c770d1fda"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 29,
+   "range_sha256": "dc394031ef09376868898797cb0fa78b29a45712c73b8bfe69a6364cc1fddb8c"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 31,
+   "last_line": 31,
+   "range_sha256": "00bfd5ce170bd49fc379132d62c769ff5129a35187fb8baaf3b2fc0296279779"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 33,
+   "last_line": 33,
+   "range_sha256": "13b449ca84d8b3d84f354eed207bcda68e5c29becda8c73cf024b99f1a357130"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 35,
+   "last_line": 35,
+   "range_sha256": "3f0c1480aaf82bf55b98ed9953c70e56c0ca1a7113179ec4e7f3c258fb81fa65"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 37,
+   "last_line": 37,
+   "range_sha256": "15d6b91eda94e6759077b424af45bd36406a9b8857ae2facb86adeab33ebe69b"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 41,
+   "last_line": 41,
+   "range_sha256": "e18c26d043e03bba09675880c3f86ef7680c5be23854cb0c25717b33bc84c6d8"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 39,
+   "last_line": 39,
+   "range_sha256": "da27de89b125f5e5712efca9f9555a26547d507563c04a9b3991e18b8417d57d"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 7,
+   "range_sha256": "89af6be2c16450cc18695af6d2b96aeea8ef14aec26dcdb88ca549564197e52b"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "更新: Kiro Crew は、実行中のゲートウェイを更新のために再起動しません。新バージョンはバックグラウンドでダウンロードされ、Update をクリックしても次回起動用の印が付くだけで、デスクトップアプリは終了時にインストールします。中断されたインストールは、次のアプリ起動時、ゲートウェイの起動前に完了します。更新を有効にする記録をエージェントが書き込むことはできません。",
+     "en": "Updates: Kiro Crew never restarts a running gateway to install an update. A new version downloads in the background, clicking Update only marks it for the next start, and the desktop app installs it on quit. An interrupted install finishes at the next app start, before the gateway starts, and the agent cannot write the record that arms an update."
+    },
+    "evidence_refs": [
+     "e6",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットとセッション: 古い承認の返答が後のツールを承認することはなくなり、停止に失敗しても承認カードは応答可能なままで、送信が遅れて失敗してもストリーミング中のターンは続行します。閉じたタブは遅い保存が届いても閉じたままで、再キューされたメッセージは重複せず自分の行で実行され、再開は起動中のエージェントに合流し、コンパクション前にストリームされた返信は保持されます。",
+     "en": "Chat and sessions: an old approval answer no longer approves a later tool, approval cards stay answerable when a stop fails, and a streaming turn keeps running when its send fails late. A closed tab stays closed when a late save lands, a requeued message runs on its own row instead of a duplicate, a resume joins the agent already starting, and the reply streamed before a compaction is kept."
+    },
+    "evidence_refs": [
+     "e8",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS エンジンの権限処理: kiro-cli エージェントの `allowedCommands` パターン(`\\d`、`\\s`、`\\w`、`{n,m}` と Rust 形式の式)と読み取り `allowedPaths` が Crew のゲートで尊重されます。組み込みルールを固定するポリシーでもシェル許可リストの付与は残り、`trustedAgents` の許可はすべての拒否の後に適用されます。`mcp.json` の `tools` 許可リストと `useLegacyMcpJson` が読まれ、プロジェクトのエージェントファイルはユーザーレベルの MCP サーバーをオフにできます。",
+     "en": "KAS engine permission handling: a kiro-cli agent's `allowedCommands` patterns (`\\d`, `\\s`, `\\w`, `{n,m}` and Rust style expressions) and read `allowedPaths` are honoured at Crew's gate. Shell allowlist grants survive a policy that pins built-in rules, and `trustedAgents` allows apply after every deny. The `tools` allowlist in `mcp.json` and `useLegacyMcpJson` are read, and a project agent file can switch a user-level MCP server off."
+    },
+    "evidence_refs": [
+     "e9",
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS エンジンのその他の変更: KAS のモデル一覧にないモデル固定は拒否されます。glibc が古すぎるホストはインストール開始前に拒否されます。kiro-cli が残した壊れたエンジンコピーは一度だけ脇へ移されます。自動で含まれうるステアリングファイルはツリー全体ではなくパスで送られ、空のツリー走査をランタイム開始が待つことはなく、spec フックのコンテキストはコンパクション後に再送され、Crew の MCP サーバーはエージェント自身のものより先に接続します。",
+     "en": "Other KAS engine changes: a model pin the KAS model list does not offer is refused, a host with a too-old glibc is refused before the install begins, and a broken engine copy left behind by kiro-cli is moved aside only once. Steering files eligible for auto-inclusion are sent by path instead of as the whole tree, a runtime start does not wait on an empty tree scan, spec hook context is sent again after a compaction, and Crew's MCP servers connect before the agent's own."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Claude などのハーネス: すぐに終了する起動は実際の終了ステータスを報告します。`--auth-method` を拒否する Kiro CLI には一度だけ更新が案内され、KAS の利用者はアカウントのポップアップから Kiro のサインインに到達できます。自動承認を求める Claude セッションは、外部の設定ファイルがあっても Crew のツールを保持し、ゲートウェイが読めない場合でも `cli.json` は全体が保持されます。",
+     "en": "Claude and other harnesses: a start that dies at once reports the real exit status. A Kiro CLI that rejects `--auth-method` is told once to update, and KAS users reach the Kiro sign-in from the account popup. A Claude session that asks for auto approval keeps Crew's tools beside a foreign settings file, and `cli.json` is kept whole when the gateway cannot read it."
+    },
+    "evidence_refs": [
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバー: 名前にコロンを含むユーザー MCP サーバーは既定のエージェント仕様に残り、コピーされたゲートウェイエントリーは出所の記録を落とします。KAS の MCP サインインは KAS のチャットが読む場所に保存され、リモートサーバーのサインイン設定は常にエンジンに届き、KAS は自前のクライアントでサーバーにサインインできないときにそう伝えます。conductor には、ワーカーのどの MCP サーバーが失敗したかが伝えられます。",
+     "en": "MCP servers: a user MCP server whose name contains a colon stays in the default agent spec, and a copied gateway entry drops its provenance records. A KAS MCP sign-in is saved where KAS chats read it, a remote server's sign-in settings always reach the engine, and KAS says when it cannot sign in to a server with its own client. A conductor is told which of its worker's MCP servers failed."
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bot・Crew・作業台帳: メモリデータベースを削除した Bot が再び開け、バイトオーダーマークで始まる `.kirobot` ファイルがインポートできます。新しいチャットは Bot のホームフォルダーを提案せず、Bot の名前に似た名前のフォルダーエージェントは書き換えられる代わりに確認されます。作業台帳は、取り消しが書き込みを取り除いたことを示します。",
+     "en": "Bots, crews and the work ledger: a Bot whose memory database was deleted reopens, and a `.kirobot` file that starts with a byte-order mark imports. A new chat never proposes a Bot's home folder, and a folder agent named like a Bot is asked about instead of rewritten. The work ledger says when an undo removed a write."
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スケジュール: 認証情報の失敗はジョブの自動一時停止のカウントに含まれなくなりました。状態を持たない実行はセッション検索から外れ、再起動で中断された実行はそのように報告されます。深くネストした `crons.json` の値で保存が全部止まることはなく、アプリトークン由来の承認モード auto のスケジュールは拒否されます。バイトオーダーマーク付きの `HEARTBEAT.md` も読め、一時停止中のジョブの中断された実行は次回実行を約束しません。",
+     "en": "Schedules: failures caused by credentials are excluded from a job's automatic-pause count, stateless runs are kept out of the session search window, and a run interrupted by a restart is labelled as such. Deeply nested values in `crons.json` no longer block saving, an auto approval mode on a schedule is rejected if an app token supplied it, a `HEARTBEAT.md` with a byte-order mark is read normally, and a paused job's interrupted run does not promise a next run."
+    },
+    "evidence_refs": [
+     "e13",
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セキュリティ: Windows とダッシュボードで、ジャンクション、途中のリンクフォルダー、固定のツール検索、ファイル検索の範囲、ファイル読み取りの確認、チャネルメンバーの確認などが厳しくなりました。データホームが設定されていても `localhost:3000` を信頼せず、`boot.allow_terminal` はダッシュボードのターミナルを拒否し、長い機能メッセージ内の認証情報はマスクされます。Outlook 自身のリンクはリンクガードを通り、`oauth_endpoints.json` のエントリーで保留されていたクライアント ID を解除でき、シェル呼び出しの復元コマンドはポリシーのコマンドの下で判定されます。",
+     "en": "Security: file, link and permission checks are stricter on Windows and in the dashboard (junctions, middle link folders, fixed tool lookups, file search scope, a file read check and a channel member check). Setting a data home no longer makes the dashboard trust `localhost:3000`, the `boot.allow_terminal` setting makes the dashboard terminal refuse, and long capability messages mask credentials. Links from Outlook pass the link guard, an `oauth_endpoints.json` entry can release a client id that had been withheld, and the command recovered from a shell call is judged against the policy commands."
+    },
+    "evidence_refs": [
+     "e14",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャネル: Slack は投稿や承認に失敗してもレビュー下書きを保持し、承認のクリックは質問したチャットに留まります。Teams と Telegram は先行ターンが終了しても後のターンの返信を保持し、Discord は再開ホストに届かないと新しいセッションを始め、閉じた後に新しい接続を開かず、引用されたディレクティブ行はチャネルの返信から除かれます。Slack の整形メッセージはベルで読め、リンクされた Slack スレッドのターンは Slack ランタイムで動き、チャネルのチャレンジプロンプトはスレッドに反響しません。",
+     "en": "Channels: Slack retains a review draft if posting or approving it fails and keeps an approval click on the originating chat. Teams and Telegram retain a later turn's reply when an earlier turn ends. Discord begins a new session if its resume host remains unreachable and opens no further connection once closed. A quoted directive line is removed from channel replies. Slack formatted messages read correctly in the bell, turns of a linked Slack thread run on the Slack runtime, and a channel's challenge prompt is not echoed into its thread."
+    },
+    "evidence_refs": [
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウド・ポッド・リモート Crew: ホストポリシーのないアカウントへのクラウド起動は拒否され、拒否された起動はアクションを示して IAM ポリシーを案内します。yes/no プロンプトでの入力終了は no として扱われます。カーソルメニューは 9 番目以降を番号で選べ、再開可能で見つかったスタックだけが提示され、事前選択されません。SSM Crew の無応答やオリジン拒否は不正な認証情報としてではなく説明され、リモート Crew は全ペインのポートを転送し、Windows ゲートウェイでは SSH トンネルは未対応と表示されます。ポッドは systemctl や journalctl のタイムアウトを報告し、末尾に改行を含む名前を拒否します。",
+     "en": "Cloud, pods and remote crews: a cloud launch into an account without a host policy is refused, and a denied launch names the action and points to the IAM policy. End of input at a yes/no prompt counts as no. The cursor menu picks items past nine by number, and only resumable found stacks are offered, never preselected. A silent SSM crew or an origin refusal is explained instead of reported as a bad credential, remote crews forward every pane port, and the SSH tunnel is marked unsupported on a Windows gateway. A pod reports a systemctl or journalctl timeout and refuses a name with a trailing newline."
+    },
+    "evidence_refs": [
+     "e16",
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ゲートウェイ・更新チェック・デスクトップアプリ: 更新チェックは取得を最後まで待ち、取り消し後に後始末し、離れたチャネルからの提供を拒否します。安定版リリースは insider のインデックスとイメージにも届き、停止時に 1 つの後始末が失敗しても残りが飛ばされず、systemd の停止が拒否されると成功ではなく拒否が報告されます。デスクトップアプリはゲートウェイの起動ログを制限して回転し、Windows のインストールを短いファイル保持の間リトライし、同梱の KAS ルートで node を要求しません。",
+     "en": "Gateway, update checks and desktop app: an update check lets its fetch finish, cleans up after a cancel and refuses an offer from a channel you left. A stable release now reaches the insider index and image, one failing cleanup step no longer skips the rest when the gateway stops, and a refused systemd stop is reported instead of success. The desktop app bounds and rotates its gateway launch log, retries Windows installs through a brief file hold, and setup no longer asks for node on the bundled KAS route."
+    },
+    "evidence_refs": [
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリ・ナレッジ・スキル: スキャンで見えなかったファイルをナレッジフォルダーが保持し、埋め込みのレート制限は 1 トークンにつき 1 待機者を通し、Bedrock のナレッジベースは上限に対して各 ID を 1 回だけ数えます。Office に保持されたファイルはビューアで開け、メモリのロックは保持されます。ロールのないトランスクリプト行でコンテキストの読み取りが止まることはありません。",
+     "en": "Memory, knowledge and skills: a knowledge folder retains a file its scan missed, the embedding rate limit admits one waiter per token, and a Bedrock knowledge base counts each id only once toward its cap. Office-held files open in the viewer and memory locks are retained. A transcript row without a role no longer halts context reading."
+    },
+    "evidence_refs": [
+     "e18",
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "監視とワークフロー: 100 件を超える成功チェックのある GitHub プルリクエストはレビュー準備完了と数えられ、レート制限は再試行可能のままで、GitLab のマージリクエストは他のブロッカーの後ろで競合と報告されます。Azure DevOps は各チェックの最新のステータスだけを数えます。ワークフローとタスクランナーの並列グループでは、キャンセルされたステップが失敗になり、タスクランナーがオフの間は保存されたタスク計画が拒否されます。",
+     "en": "Monitoring and workflows: a GitHub pull request with more than 100 passing checks is counted as review ready, a rate limit remains retryable, and a GitLab merge request is reported as conflicting when another blocker precedes it. Azure DevOps counts only the newest status of each check. In workflows and task runner parallel groups a cancelled step is a failure, and saved task plans are rejected while the task runner is off."
+    },
+    "evidence_refs": [
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Decisions モデル: Decisions のモデルカードに、エンドポイント名とリージョンを指定する SageMaker エンドポイントのオプションが加わりました。組織の上限が拒否するホスト型オプションは非表示になり、拒否された設定済みエンドポイントは「No model」(モデルなし)と表示され、拒否されたホストへの同意をオンにする操作は拒否されます。",
+     "en": "Decisions model: the Decisions model card gains a SageMaker endpoint option with an endpoint name and region. Hosted options the organization's ceiling refuses are hidden, a refused configured endpoint reads as No model, and turning on consent for a refused host is refused."
+    },
+    "evidence_refs": [
+     "e21",
+     "r14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ダッシュボードとキーボード: 削除、ナレッジ、Capabilities、メモリ、issue radar の各ボタンは処理中もキーボードフォーカスを保ちます。ディクテーションのプレビューは改行を保ち、`/connections` のリダイレクトはクエリを保ちます。ドライブレター付きのデスクトップのファイルリンクが開き、worktree の作成が git に拒否されたときは git の理由が示されます。",
+     "en": "Dashboard and keyboard: the delete, knowledge, Capabilities, Memory and issue radar buttons keep keyboard focus while they work. The dictation preview keeps its line breaks and the `/connections` redirect keeps its query. Desktop file links with a drive letter open, and creating a worktree names git's reason when git refuses."
+    },
+    "evidence_refs": [
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ホストポリシーのないアカウントへのクラウド起動は拒否され、拒否された起動は拒否されたアクションを示して IAM ポリシーを案内します。",
+     "en": "A cloud launch into an account without a host policy is refused, and a denied launch names the action and points to the IAM policy."
+    },
+    "evidence_refs": [
+     "e16",
+     "r10"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY",
+     "IAC"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bedrock のナレッジベースは、上限に対して各 ID を 1 回だけ数えます。",
+     "en": "A Bedrock knowledge base counts each id only once toward its cap."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Decisions のモデルカードに SageMaker エンドポイントのオプションが加わり、エンドポイント名とリージョンを指定します。",
+     "en": "The Decisions model card gains a SageMaker endpoint option with an endpoint name and region."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "長時間動くゲートウェイや、複数人が共有するゲートウェイを運用するチームは、更新でゲートウェイが再起動しないことで、実行中の作業が中断されにくくなる可能性があります。",
+     "en": "Teams that run a long-lived or shared gateway may see fewer interrupted jobs now that an update no longer restarts the running gateway."
+    },
+    "evidence_refs": [
+     "e6"
+    ],
+    "basis": "Follows from the update lines. Premises: updates were previously a cause of gateway restarts that interrupted work. Scope: updates installed through Kiro Crew's own update flow. Unverified: how often interruptions occurred and whether other restarts remain.",
+    "basis_i18n": {
+     "en": "Follows from the update lines. Premises: updates were previously a cause of gateway restarts that interrupted work. Scope: updates installed through Kiro Crew's own update flow. Unverified: how often interruptions occurred and whether other restarts remain.",
+     "ja": "更新に関する記述に基づく。前提: 以前は更新がゲートウェイ再起動の原因で、作業を中断していたこと。適用範囲: Kiro Crew 自身の更新フローによるインストール。未検証: 中断の頻度と、他の再起動が残るか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] 更新を適用するには、Update をクリックして印を付け、デスクトップアプリを終了するとインストールされます。",
+     "en": "[Official] To apply an update, click Update to mark it, then quit the desktop app, which installs it."
+    },
+    "evidence_refs": [
+     "r1"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] `--auth-method` を拒否する Kiro CLI を使っている場合は、一度だけ更新が案内されます。",
+     "en": "[Official] If your Kiro CLI rejects `--auth-method`, you are told once to update it."
+    },
+    "evidence_refs": [
+     "r4"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] キャンセルされたステップの結果に依存する自動化がある場合は、更新後にステップの扱いが変わっていないか確認してください。",
+     "en": "[Conditional] If an automation depends on how a cancelled step is reported, check after updating that its step handling still works."
+    },
+    "evidence_refs": [
+     "r13"
+    ],
+    "basis": "Follows from the line saying a cancelled step fails in workflows and task runner parallel groups. Premises: an automation reads that status. Scope: workflows and task runner parallel groups. Unverified: what the earlier status was.",
+    "basis_i18n": {
+     "en": "Follows from the line saying a cancelled step fails in workflows and task runner parallel groups. Premises: an automation reads that status. Scope: workflows and task runner parallel groups. Unverified: what the earlier status was.",
+     "ja": "キャンセルされたステップが失敗になるという記述に基づく。前提: 自動化がそのステータスを参照すること。適用範囲: ワークフローとタスクランナーの並列グループ。未検証: 以前のステータス。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "SageMaker エンドポイントの作成方法や必要な権限、IAM ポリシーの具体的な内容は、CHANGELOG の節に書かれていません。方法は未確認です。",
+     "en": "How to create a SageMaker endpoint, which permissions are needed and what the IAM policy contains are unknown: the section does not say. The method is not confirmed."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "権限処理、MCP サインイン、モデル固定の拒否、glibc の確認などの KAS エンジンの変更は、KAS エンジンを使うチャットとホストが対象です。",
+     "en": "The KAS engine changes (permission handling, MCP sign-in, model pin refusal, the glibc check) apply to chats and hosts that use the KAS engine."
+    },
+    "evidence_refs": [
+     "r3",
+     "r5"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スケジュールされた承認モード auto が拒否されるのは、それがアプリトークンから来る場合です。",
+     "en": "A scheduled approval mode of auto is refused when it comes from an app token."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ホストポリシーのないアカウントへのクラウド起動が拒否されます。拒否された起動はアクションを示して IAM ポリシーを案内します。",
+     "en": "A cloud launch into an account without a host policy is refused, and a denied launch points to the IAM policy."
+    },
+    "evidence_refs": [
+     "e16",
+     "r10"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "SageMaker のオプションは Decisions モデルカードにあり、組織の上限が拒否するホスト型オプションは非表示になります。",
+     "en": "The SageMaker option is on the Decisions model card, and hosted options that the organization's ceiling refuses are hidden."
+    },
+    "evidence_refs": [
+     "e21",
+     "r14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "更新の新しい動作は、すべての更新が対象です。Update のクリックは次回起動用の印を付けるだけです。",
+     "en": "The new update behavior covers every update: clicking Update only marks it for the next start."
+    },
+    "evidence_refs": [
+     "e6",
+     "r1"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Update をクリックしても、実行中のゲートウェイはその場で更新のために再起動されません。デスクトップアプリは終了時にインストールします。",
+     "en": "Clicking Update does not restart the running gateway on the spot; the desktop app installs the update when you quit."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "SSH トンネルは Windows ゲートウェイでは未対応と表示されます。",
+     "en": "The SSH tunnel is marked unsupported on a Windows gateway."
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このバージョンは 0.12.1 の上に載る 0.12.0 の 2 回目のホットパッチと記載されています。破壊的変更の一覧は CHANGELOG の節にありません。",
+     "en": "The section describes this version as a second hot patch for 0.12.0, on top of 0.12.1. The section has no list of breaking changes."
+    },
+    "evidence_refs": [
+     "r16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフローとタスクランナーの並列グループでは、キャンセルされたステップが失敗になります。この結果に依存する自動化では、ステップの扱いが変わる場合があります。",
+     "en": "A cancelled step fails in workflows and in task runner parallel groups, which can change the outcome that automation relying on the step status sees."
+    },
+    "evidence_refs": [
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このタグには GitHub Release がなく、分類は TAG_ONLY です。CHANGELOG 見出しの日付 2026-11-11 は Release 日や公開日ではありません。",
+     "en": "This tag has no GitHub Release and its classification is TAG_ONLY. The CHANGELOG heading date 2026-11-11 is not a Release or publication date."
+    },
+    "evidence_refs": [
+     "r16"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "古い承認の返答は後のツールを承認せず、更新を有効にする記録をエージェントは書き込めません。アプリトークン由来のスケジュール承認モード auto は拒否されます。",
+     "en": "An old approval answer does not approve a later tool, the agent cannot write the record that arms an update, and a scheduled approval mode of auto from an app token is refused."
+    },
+    "evidence_refs": [
+     "e8",
+     "e13",
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ダッシュボードは、データホームが設定されていても `localhost:3000` を信頼せず、`boot.allow_terminal` はダッシュボードのターミナルを拒否し、長い機能メッセージ内の認証情報はマスクされます。Windows では、ジャンクションやリンクフォルダー、ファイル検索の範囲などの確認が厳しくなりました。",
+     "en": "The dashboard no longer trusts `localhost:3000` just because a data home is set, `boot.allow_terminal` refuses the dashboard terminal, and credentials are masked in long capability messages. On Windows the junction, link folder and file search scope checks are tightened."
+    },
+    "evidence_refs": [
+     "e14",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`trustedAgents` の許可はすべての拒否の後に適用されます。シェル呼び出しの復元コマンドはポリシーのコマンドの下で判定されます。個々の拒否ルールの実際の適用結果は CHANGELOG の節からは分かりません。",
+     "en": "`trustedAgents` allows apply after every deny, and a shell call's recovered command is judged under the policy commands. How individual deny rules play out in practice is not shown in the CHANGELOG section."
+    },
+    "evidence_refs": [
+     "e9",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "個々の KAS 権限パターンの動作や、セキュリティ強化の具体的な拒否範囲は、CHANGELOG の節からは判断できません。",
+     "en": "The behavior of individual KAS permission patterns and the exact refusal scope of the security tightening cannot be determined from the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "0.12.0 や 0.12.1 からの更新時に必要な移行手順は、CHANGELOG の節に記載がありません。",
+     "en": "Migration steps needed when updating from 0.12.0 or 0.12.1 are not described in the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "note": {
+    "ja": "チャンク c1 から c3 を順に分析し、1 回の統合で合わせました。各ユニットは主張が引用するか、change_coverage に記載しています。",
+    "en": "Chunks c1 to c3 were analyzed in order and merged in one pass. Each unit is cited by a claim or listed under change_coverage."
+   }
+  }
+ }
+}

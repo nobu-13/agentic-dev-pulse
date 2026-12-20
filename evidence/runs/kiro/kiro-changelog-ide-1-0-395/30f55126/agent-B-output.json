@@ -1,0 +1,327 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-395",
+ "input_sha256": "8bb79b9edea05c02709685ee3c537195055138143e8a0857ae266ca6dbde18f7",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-767ee013d6cf-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.395: Third-party extension compatibility and stricter, more reliable MCP OAuth sign-in",
+  "ja": "Kiro IDE 1.0.395: サードパーティ拡張機能との互換性と、より厳密で確実な MCP OAuth サインイン"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.395 lets third-party extensions such as Vue (Volar) and the AWS Toolkit reach built-in editor APIs, adds MCP protocol revision 2026-07-28 support, and now requires the authorization-server metadata `issuer` to match exactly as RFC 8414 requires, so a trailing-slash difference can stop an MCP server from connecting until its metadata is corrected. It adds `oauth.clientMetadataUrl` for enterprises and reduces extension host crashes.",
+  "ja": "Kiro IDE 1.0.395 では、Vue(Volar)や AWS Toolkit などのサードパーティ拡張機能が組み込みのエディター API を利用でき、MCP プロトコルのリビジョン 2026-07-28 に対応し、RFC 8414 の要件どおりに認可サーバーのメタデータの `issuer` の完全一致を求めるため、末尾のスラッシュの違いがあるとメタデータが修正されるまで MCP サーバーが接続できない場合がある。企業向けの `oauth.clientMetadataUrl` が加わり、拡張機能ホストのクラッシュも減った。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The `issuer` of OAuth-protected MCP servers must now match the advertised authorization-server URL exactly (RFC 8414); a trailing-slash difference can block the connection until the metadata is corrected.",
+    "ja": "OAuth で保護された MCP サーバーの `issuer` は、公開された認可サーバー URL と完全に一致する必要がある(RFC 8414)。末尾のスラッシュの違いがあるとメタデータが修正されるまで接続できない場合がある。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Third-party extensions such as the AWS Toolkit can reach built-in editor APIs alongside Kiro.",
+    "ja": "AWS Toolkit などのサードパーティ拡張機能が、Kiro と併用して組み込みのエディター API を利用できる。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP protocol revision 2026-07-28 is supported and `oauth.clientMetadataUrl` allows enterprise sign-in without Dynamic Client Registration.",
+    "ja": "MCP プロトコルのリビジョン 2026-07-28 に対応し、`oauth.clientMetadataUrl` で企業は Dynamic Client Registration なしにサインインできる。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Extension host crashes are reduced and agent turns retry dropped connections.",
+    "ja": "拡張機能ホストのクラッシュが減り、エージェントのターンは切れた接続を再試行する。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "AWS Toolkit"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "RFC 8414"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "oauth.clientMetadataUrl"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Reduced extension host"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Agent turns now recover from"
+  },
+  {
+   "ref_id": "e8",
+   "quote": "This version lets third-party"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Vue(Volar)や AWS Toolkit などのサードパーティ拡張機能が、Git API のような組み込みのエディター API を利用できる。Kiro は専用の拡張機能ホストで動作するため、他の拡張機能はそれらの API へのフルアクセスを保つ。",
+     "en": "Third-party extensions such as Vue (Volar) and the AWS Toolkit can reach built-in editor APIs like the Git API, because Kiro runs in a dedicated extension host and other extensions keep full access to those APIs."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は MCP プロトコルのリビジョン 2026-07-28 に対応し、MCP のサインインと接続の複数の失敗を修正した。OAuth や企業レジストリ経由で配布される認証情報を使うサーバーが確実に接続でき、遅い、または到達できないサーバーがセッションの開始を妨げなくなる。",
+     "en": "Kiro adds support for MCP protocol revision 2026-07-28 and fixes several MCP sign-in and connection failures, so servers that use OAuth or credentials delivered through an enterprise registry connect reliably, and a slow or unreachable server no longer holds up session startup."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、OAuth で保護された MCP サーバーが公開する認可サーバーの URL と、認可サーバーのメタデータの `issuer` が完全に一致することを、RFC 8414 の要件どおりに検証するようになった。末尾のスラッシュの違いがあると、サーバーまたは ID プロバイダーのメタデータが修正されるまで接続できない場合がある。",
+     "en": "Kiro now validates that the authorization-server metadata `issuer` exactly matches the authorization-server URL advertised by an OAuth-protected MCP server, as RFC 8414 requires. A trailing-slash difference can prevent the server from connecting until its server or identity-provider metadata is corrected."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "企業向けに、MCP サーバーが `oauth.clientMetadataUrl` でホストされたクライアントメタデータドキュメントを指すことで、Dynamic Client Registration なしに認証できる。認可サーバーがコールバックを受け付けるよう、固定した `oauth.redirectUri` と組み合わせる。",
+     "en": "For enterprises, an MCP server can point to a hosted client metadata document with `oauth.clientMetadataUrl` to authenticate without Dynamic Client Registration, paired with a pinned `oauth.redirectUri` so the authorization server accepts the callback."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "大きなエージェント応答の間に起きて、セッションを中断し作業中の内容を失わせうる拡張機能ホストのクラッシュが減った。エージェントのターンは、短時間のネットワーク切断の後、切れた TLS と keep-alive 接続を再試行し、ターンを終了しなくなった。",
+     "en": "Extension host crashes during large agent responses, which could interrupt a session and lose in-progress work, are reduced. Agent turns now retry dropped TLS and keep-alive connections after brief network drops instead of ending the turn."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "概要は、サードパーティ拡張機能との互換性、最新の MCP プロトコルリビジョンとより確実なサインイン、拡張機能ホストのクラッシュの減少、短時間のネットワーク切断に耐えるターンをまとめている。",
+     "en": "The overview summarizes third-party extension compatibility, the latest MCP protocol revision with more reliable sign-in, fewer extension host crashes and turns that survive brief network drops."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エントリは、Kiro と併用するサードパーティ拡張機能の例として AWS Toolkit を挙げており、Git API のような組み込みのエディター API を利用できる。",
+     "en": "The entry names the AWS Toolkit among third-party extensions that can reach built-in editor APIs such as the Git API alongside Kiro."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "AWS Toolkit などの拡張機能を Kiro と併用する開発者は、それらの拡張機能が必要なエディター API を利用できると期待できる可能性がある。Dynamic Client Registration を使わずに MCP サーバーへサインインする企業は、`oauth.clientMetadataUrl` を使える可能性がある。",
+     "en": "Developers who use the AWS Toolkit or other extensions together with Kiro may expect those extensions to find the editor APIs they need; enterprises that sign in to MCP servers without Dynamic Client Registration may use `oauth.clientMetadataUrl`."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ],
+    "basis": "Basis: the entry says other extensions keep access to built-in editor APIs and describes `oauth.clientMetadataUrl`. Premises: the extensions use those APIs and the authorization server supports the described flow. Reasoning: shared API access and a metadata-document flow fit these cases. Scope: users of such extensions; enterprise MCP deployments. Unverified: which specific extension features work, which servers accept the flow, and any AWS environment behavior.",
+    "basis_i18n": {
+     "en": "Basis: the entry says other extensions keep access to built-in editor APIs and describes `oauth.clientMetadataUrl`. Premises: the extensions use those APIs and the authorization server supports the described flow. Reasoning: shared API access and a metadata-document flow fit these cases. Scope: users of such extensions; enterprise MCP deployments. Unverified: which specific extension features work, which servers accept the flow, and any AWS environment behavior.",
+     "ja": "根拠: エントリは、他の拡張機能が組み込みのエディター API へのアクセスを保つことと、`oauth.clientMetadataUrl` を説明している。前提: 拡張機能がそれらの API を使い、認可サーバーが記載のフローに対応している。推論: API アクセスの共有とメタデータドキュメントによるフローが、これらのケースに合う。適用範囲: そうした拡張機能の利用者と、企業の MCP 環境。未検証: 具体的にどの拡張機能の機能が動くか、どのサーバーがそのフローを受け付けるか、AWS 環境での動作。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この変更の後に OAuth で保護された MCP サーバーが接続できなくなった場合、`issuer` と公開された認可サーバー URL の末尾のスラッシュの違いが原因である可能性があり、サーバーまたは ID プロバイダーのメタデータを修正する必要がある、とエントリは述べている。",
+     "en": "If an OAuth-protected MCP server stops connecting after this change, the entry says a trailing-slash difference between the `issuer` and the advertised authorization-server URL can be the cause and that the server or identity-provider metadata has to be corrected."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Dynamic Client Registration なしで MCP サーバーを認証するには、ホストされたクライアントメタデータドキュメントを `oauth.clientMetadataUrl` で指定し、固定した `oauth.redirectUri` と組み合わせる。",
+     "en": "To authenticate an MCP server without Dynamic Client Registration, point it at a hosted client metadata document with `oauth.clientMetadataUrl` and pair it with a pinned `oauth.redirectUri`."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、サーバーまたは ID プロバイダーのメタデータをどう修正するかを述べておらず、方法はここでは確認できていない。",
+     "en": "The entry does not say how to correct the server or identity-provider metadata; the method is not confirmed here."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`issuer` の厳密な検証は OAuth で保護された MCP サーバーに適用される。`oauth.clientMetadataUrl` のオプションは企業での利用向けとして説明されている。",
+     "en": "The strict `issuer` check applies to OAuth-protected MCP servers. The `oauth.clientMetadataUrl` option is described for enterprise use."
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`issuer` と公開された認可サーバー URL の間の末尾のスラッシュの違いにより、サーバーまたは ID プロバイダーのメタデータが修正されるまで MCP サーバーが接続できない場合がある。",
+     "en": "A trailing-slash difference between the `issuer` and the advertised authorization-server URL can prevent the MCP server from connecting until its server or identity-provider metadata is corrected."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "RFC 8414 が求める `issuer` の完全一致により、メタデータが末尾のスラッシュのみ異なる MCP サーバーへの接続が失敗する可能性がある。既存の OAuth で保護されたサーバーに影響しうる互換性に関わる変更である。",
+     "en": "The exact `issuer` match required by RFC 8414 can break connections to MCP servers whose metadata differs only by a trailing slash; this is a compatibility-relevant change for existing OAuth-protected servers."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、認可サーバーのメタデータの `issuer` が公開された認可サーバー URL と完全に一致することを、RFC 8414 の要件どおりに確認するようになった。検証が厳しくなり、これが不一致のサーバーが接続できなくなる理由である。",
+     "en": "Kiro now checks that the authorization-server metadata `issuer` exactly matches the advertised authorization-server URL, as required by RFC 8414. This is stricter validation, and it is the reason a mismatched server can stop connecting."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは、修正した接続失敗の影響を受けた MCP サーバーや、回避された拡張機能ホストのクラッシュの数を述べていない。",
+     "en": "The entry does not say which MCP servers were affected by the connection failures it fixes, or how many extension host crashes were avoided."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "references": [],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These lines are release metadata (product, version, date, canonical address) that repeat the title and need no user action.",
+    "ja": "これらはリリースのメタデータ(製品、バージョン、日付、正規のアドレス)でタイトルの繰り返しであり、利用者の対応は不要である。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

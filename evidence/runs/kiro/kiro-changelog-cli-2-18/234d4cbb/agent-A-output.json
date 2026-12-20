@@ -1,0 +1,411 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-18",
+ "input_sha256": "c7a3c811dc33cb74f50f42eaa53f37117d405e0c3b642f4ac18e175992a6bb0d",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.18.0: /voice dictation with on-device Whisper, opt-in cloud sessions and nested AGENTS.md steering",
+  "ja": "Kiro CLI 2.18.0: オンデバイス Whisper による /voice 音声入力、オプトイン方式のクラウドセッション、ネストした AGENTS.md"
+ },
+ "summary": {
+  "ja": "バージョン 2.18.0 では、既定でお使いのマシン上の Whisper で文字起こしする `/voice` 音声入力が追加され、V3 のクラウドセッションがオプトイン方式になりました。管理者が Kiro コンソールで Cloud Sessions を有効にしない限り無効で、トグルを一度も設定していない組織はオプトインするまで利用できません。V3 では AGENTS.md がワークスペースツリーのどこからでも読み込まれ、`Ctrl+X` で spec レビュー画面が開きます。パッチ 2.18.1 では、`tar` を信頼していても `tar --use-compress-program` と `tar --to-command` に承認が必要になりました。",
+  "en": "Version 2.18.0 adds `/voice` dictation that transcribes on your own machine with Whisper by default, and makes cloud sessions opt-in in V3: they are disabled unless an administrator turns on Cloud Sessions in the Kiro console, so organizations that never set the toggle lose access until they opt in. In V3, AGENTS.md files now load from anywhere in the workspace tree and Ctrl+X opens a spec review screen. Patch 2.18.1 requires approval for `tar --use-compress-program` and `tar --to-command` even when `tar` is trusted."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "クラウドセッションは、管理者が Kiro コンソールで Cloud Sessions を明示的に有効にしない限り無効です。トグルを一度も設定していない組織は、オプトインするまで利用できません。",
+    "en": "Cloud sessions are now disabled unless an administrator explicitly turns on Cloud Sessions in the Kiro console; organizations that never set the toggle lose access until they opt in."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/voice` は既定で音声をお使いのマシン上の Whisper で文字起こしするため、音声はマシンの外へ出ません。",
+    "en": "`/voice` transcribes speech on your own machine with Whisper by default, so no audio leaves your computer."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 では、AGENTS.md ファイルがワークスペースツリーのどこにあってもステアリングコンテキストとして読み込まれます。",
+    "en": "In V3, AGENTS.md files load as steering context from anywhere in the workspace tree."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 2.18.1 以降、`tar` を信頼していても `tar --use-compress-program` と `tar --to-command` は承認が必要です。",
+    "en": "Since patch 2.18.1, `tar --use-compress-program` and `tar --to-command` need approval even when `tar` is trusted."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Windows の V3 のシェルコマンドは `cmd.exe` ではなく PowerShell で実行されるようになりました。",
+    "en": "V3 shell commands on Windows now run in PowerShell instead of `cmd.exe`."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "cloud sessions are now opt-in"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "no audio leaves your computer and no cloud API key is required"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Cloud sessions are now disabled unless an administrator explicitly turns on Cloud Sessions in the Kiro console"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Press `Ctrl+X` at a spec phase checkpoint to read the phase document in place and stage line comments"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "AGENTS.md files now load as steering context from anywhere in your workspace tree"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Extended thinking now works when your model is set to Auto"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "by running them in PowerShell rather than `cmd.exe`"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "V3 remote sessions and cloud config now respect `HTTP_PROXY` environment settings"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Fixed a failed V3 MCP server orphaning its process each time it is reconnected"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Fixed V3 skill file watching exhausting the available file descriptors when a skill vendors its own `node_modules`"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "lets you send the current document's comments as a revision request"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "`tar --use-compress-program` and `tar --to-command` now require approval, even when the base `tar` command is trusted"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "V2 subagents honor configured per-stage model overrides"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "`/goal --max N <description>` now applies the requested iteration limit"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 ではクラウドセッションがオプトイン方式になりました。管理者が Kiro コンソールで Cloud Sessions を明示的に有効にしない限り無効です。未設定のトグルは無効として扱われるため、一度も設定していない組織では、管理者がオプトインするまでクラウドセッションは利用できません。",
+     "en": "Cloud sessions are now opt-in in V3: they are disabled unless an administrator explicitly turns on Cloud Sessions in the Kiro console. An unset toggle now resolves to disabled, so organizations that never configured it will find cloud sessions unavailable until an admin opts in."
+    },
+    "evidence_refs": [
+     "e9",
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/voice` でプロンプトを音声入力できます。`/voice` または `Space` の長押しで録音を開始し、`Enter` を押すか無音で自動停止するまで、途中のテキストがプロンプトに流れ込みます。既定では音声は Whisper によりお使いのマシン上で文字起こしされ、モデルは初回の使用時に明示的な確認を経て一度だけダウンロードされます。",
+     "en": "`/voice` dictates prompts: start a recording with `/voice` or by holding `Space`, and partial text streams into the prompt until you press `Enter` or it auto-stops on silence. By default speech is transcribed on your own machine with Whisper, and the model downloads once, behind an explicit confirmation, on first use."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、spec のフェーズのチェックポイントで `Ctrl+X` を押すとレビュー画面が開き、フェーズのドキュメントをその場で読み、行コメントをステージできます。チェックポイントの質問に答えると、ステージしたコメントすべてが1つの修正依頼としてエージェントに送られます。",
+     "en": "In V3, `Ctrl+X` at a spec phase checkpoint opens a review screen where you read the phase document in place and stage line comments. When you answer the checkpoint question, every staged comment goes to the agent as one revision request."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、AGENTS.md ファイルがワークスペースのルートと `~/.kiro/steering/` だけでなく、ワークスペースツリーのどこにあってもステアリングコンテキストとして読み込まれるため、説明するコードの隣に AGENTS.md を置けます。",
+     "en": "In V3, AGENTS.md files now load as steering context from anywhere in your workspace tree, not just the workspace root and `~/.kiro/steering/`, so an AGENTS.md can sit next to the code it describes."
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "モデルが Auto に設定されていても拡張思考が動作するようになりました。会話が続くあいだ推論が再生されるためです。Windows の V3 のシェルコマンドは `cmd.exe` ではなく PowerShell で実行されるようになり、`echo was unexpected at this time` のような構文エラーが解消されました。",
+     "en": "Extended thinking now works when the model is set to Auto, because reasoning is replayed as the conversation continues. V3 shell commands on Windows now run in PowerShell rather than `cmd.exe`, which fixes syntax errors such as `echo was unexpected at this time`."
+    },
+    "evidence_refs": [
+     "e19",
+     "e26"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の修正: リモートセッションとクラウド設定が `HTTP_PROXY` の環境設定を尊重するようになり、失敗した MCP サーバーが再接続のたびにプロセスを残すことがなくなり、スキルが自前の `node_modules` を含む場合にスキルのファイル監視がファイルディスクリプターを使い果たす問題(`git` などのコマンドが失敗する原因になり得ました)が解消されました。",
+     "en": "V3 fixes: remote sessions and cloud config now respect `HTTP_PROXY` environment settings, a failed MCP server no longer orphans its process on each reconnect, and skill file watching no longer exhausts file descriptors when a skill vendors its own `node_modules`, which could make `git` and other commands fail."
+    },
+    "evidence_refs": [
+     "e27",
+     "e28",
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.18.1 では、`/goal --max N <description>` が指定した反復回数の上限を適用し(オプションを説明の一部として扱わなくなりました)、V2 のサブエージェントが設定済みのステージごとのモデル上書きに従い、V3 では `/spec view` から現在のドキュメントのコメントを修正依頼として送れます。",
+     "en": "Patch 2.18.1 makes `/goal --max N <description>` apply the requested iteration limit instead of treating the option as part of the description, makes V2 subagents honor configured per-stage model overrides, and in V3 lets you send the current document's comments from `/spec view` as a revision request."
+    },
+    "evidence_refs": [
+     "e39",
+     "e37",
+     "e32"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このリリースのエントリには AWS サービスへの言及がなく、AWS 固有の影響は判断できません。",
+     "en": "The entry names no AWS service in this release, so an AWS-specific effect cannot be determined from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "音声入力と spec レビュー画面は、プロンプトの作成や spec のフェーズのドキュメントのレビュー時に、入力の手間や画面の切り替えを減らせる可能性があります。",
+     "en": "Voice dictation and the spec review screen may reduce typing and context switching when you write prompts or review spec phase documents."
+    },
+    "evidence_refs": [
+     "e11",
+     "e15"
+    ],
+    "basis": "The entry describes dictation instead of typing and reading plus commenting in one screen. The size of the effect was not measured.",
+    "basis_i18n": {
+     "ja": "エントリは、入力の代わりの音声入力と、読む作業とコメントを1つの画面で行えることを説明しています。効果の大きさは測定されていません。",
+     "en": "The entry describes dictation instead of typing and reading plus commenting in one screen. The size of the effect was not measured."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションを引き続き使うには、管理者が Kiro コンソールで Cloud Sessions を有効にします。",
+     "en": "To keep using cloud sessions, an administrator turns on Cloud Sessions in the Kiro console."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プロンプトを音声入力するには、`/voice` を開始するか `Space` を長押しし、`Enter` を押すか無音による自動停止を待ちます。",
+     "en": "To dictate a prompt, start `/voice` or hold `Space`, then press `Enter` to send or wait for the silence auto-stop."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "オプトインの変更は、エンタープライズの管理者と Cloud Sessions のトグルを一度も設定していない組織(現在は無効として扱われます)に関係します。ネストした AGENTS.md の読み込み、spec レビュー画面、クラウドセッションは V3 の項目です。",
+     "en": "The opt-in change matters to enterprise administrators and to organizations that never set the Cloud Sessions toggle, which now resolves to disabled. Nested AGENTS.md loading, the spec review screen and cloud sessions are V3 items."
+    },
+    "evidence_refs": [
+     "e9",
+     "e13",
+     "e17",
+     "e15"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "AGENTS.md が階層内のどこからでも読み込まれるようになったため、サブディレクトリの AGENTS.md が V3 のセッションで想定していなかったステアリングを加える可能性があります。",
+     "en": "Because AGENTS.md files now load from anywhere in the tree, an AGENTS.md in a subdirectory may add steering you did not expect in V3 sessions."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "basis": "The entry says AGENTS.md files load from anywhere in the workspace tree alongside other steering files. Whether a nested file applies only to work near it is not stated, so the effect on existing repositories is an expectation.",
+    "basis_i18n": {
+     "ja": "エントリは、AGENTS.md がワークスペースツリーのどこにあっても他のステアリングファイルと並んで読み込まれると述べています。入れ子のファイルがその近くの作業にのみ適用されるかは記載されておらず、既存のリポジトリへの影響は見込みです。",
+     "en": "The entry says AGENTS.md files load from anywhere in the workspace tree alongside other steering files. Whether a nested file applies only to work near it is not stated, so the effect on existing repositories is an expectation."
+    }
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "以前の動作に頼っていた組織では、明示的な設定なしで使えていたクラウドセッションが、管理者がオプトインするまで使えなくなります。",
+     "en": "For organizations that relied on the previous behavior, cloud sessions that were available without an explicit setting become unavailable until an administrator opts in."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.18.1 以降、`tar --use-compress-program` と `tar --to-command` は、基本の `tar` コマンドを信頼していても承認が必要です。",
+     "en": "Since patch 2.18.1, `tar --use-compress-program` and `tar --to-command` require approval even when the base `tar` command is trusted."
+    },
+    "evidence_refs": [
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/voice` の既定では音声は Whisper によりお使いのマシン上で文字起こしされ、音声はマシンの外へ出ず、クラウドの API キーも不要です。既定以外の選択肢はエントリに記載されていません。",
+     "en": "The `/voice` default transcribes speech on your own machine with Whisper, so no audio leaves your computer and no cloud API key is required. The entry does not describe the non-default option."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "未設定だった Cloud Sessions のトグルが無効として扱われるようになったことを管理者がどう知るか、利用者に通知されるかは、エントリに記載がありません。",
+     "en": "The entry does not say how an administrator finds out that a previously unset Cloud Sessions toggle now resolves to disabled, or whether users are notified."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These header lines only state the product, version number, release date, latest patch date and canonical address of the entry. They carry no behavior change for users.",
+    "ja": "これらのヘッダー行は製品名、バージョン番号、公開日、最新パッチの日付、エントリの正規アドレスを示すだけで、利用者の挙動に関わる変更を含みません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u19",
+    "u21",
+    "u22",
+    "u23"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These items concern V3 sessions listed per workspace folder, tool names shown in sub-agent rows, a network dispatch-failure error after a long tool call, disabled registry MCP servers staying visible in `/mcp`, and a design-phase sub-agent that failed without explanation. They correct listing and error display with no setting or migration step.",
+    "ja": "これらの項目は、ワークスペースフォルダーごとの V3 セッション一覧、サブエージェント行へのツール名の表示、長いツール呼び出しの後のネットワークの dispatch failure エラー、`/mcp` で無効化されたレジストリの MCP サーバーの表示維持、説明なしに失敗した設計フェーズのサブエージェントに関するものです。一覧とエラー表示の補正で、設定や移行手順はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u32",
+    "u33",
+    "u34",
+    "u36",
+    "u38"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These patch 2.18.1 items add a `[done]` marker to the activity tray, change the thinking indicator color, stop Enter from toggling a row twice in Display Settings, keep `/context` entries when config files change, and show the MCP OAuth authorization URL as selectable text when clipboard copy fails. They are display and interaction fixes with no setting or migration step.",
+    "ja": "パッチ 2.18.1 のこれらの項目は、アクティビティトレイへの `[done]` 表示、思考インジケーターの色、Display Settings で Enter が行を二重に切り替える問題、設定ファイル変更時の `/context` エントリの保持、クリップボードへのコピーに失敗した場合の MCP OAuth の認可 URL の選択可能な表示に関するものです。表示と操作の修正で、設定や移行手順はありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

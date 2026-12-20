@@ -1,0 +1,480 @@
+{
+  "title": {
+    "ja": "Kiro IDE 1.4.51: IAM Identity Center / AWS Builder ID のセッション切れをワンクリックで再接続、未解析のシェルコマンドはブロック",
+    "en": "Kiro IDE 1.4.51: One-click reconnect after an IAM Identity Center or AWS Builder ID session expires, and unverifiable shell commands blocked"
+  },
+  "summary": {
+    "ja": "1.4.51 では、IAM Identity Center または AWS Builder ID のセッションが切れたとき、サインイン方法や Start URL を入力し直さずに「Reconnect」で再接続できます。ブラウザでのサインインは引き続き必要です。権限ルールで確認できない bash / PowerShell コマンドは承認を求めずブロックされ、エージェントに書き直しを求めます。ファイル編集が保存されなかった場合は失敗として報告されます。Markdown Review のキーボード操作、複数フォルダのワークスペースでの扱い、コミットメッセージ生成も改善されています。",
+    "en": "Version 1.4.51 lets you reconnect with \"Reconnect\" when an IAM Identity Center or AWS Builder ID session expires, without choosing a sign-in method or re-entering your Start URL. You still complete the sign-in in your browser. Kiro now blocks bash and PowerShell commands it cannot check against your permission rules, asks the agent to rewrite them, and reports a file edit that was never saved as a failure. Markdown Review keyboard use, multi-folder workspaces and commit message generation also improve."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "IAM Identity Center または AWS Builder ID のセッションが切れたら、「Reconnect」でサインインし直せます。サインイン方法や Start URL、AWS リージョンの再入力は不要で、ブラウザでのサインインは必要です。",
+        "en": "When an IAM Identity Center or AWS Builder ID session expires, \"Reconnect\" signs you in again without choosing a sign-in method or re-entering your Start URL and AWS Region. You still complete sign-in in your browser."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "constraints-1",
+        "aws-developer-impact-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "権限ルールで確認できない bash / PowerShell コマンドは、承認を求める代わりにブロックされ、エージェントに書き直しを求めます。",
+        "en": "A bash or PowerShell command Kiro cannot check against your permission rules is now blocked and the agent is asked to rewrite it, instead of asking you to approve it."
+      },
+      "claim_ids": [
+        "specific-changes-8",
+        "security-considerations-1"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "ファイル編集が保存されなかった場合、成功と報告せず失敗として報告されます。",
+        "en": "A file edit that was never saved is now reported as a failure instead of a success."
+      },
+      "claim_ids": [
+        "specific-changes-7"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "複数フォルダのワークスペースでは、Try Power、Create Initial Steering、Refine Steering のセッションがすべてのフォルダを含みます。",
+        "en": "In a workspace with several folders, sessions started by Try Power, Create Initial Steering or Refine Steering include every folder."
+      },
+      "claim_ids": [
+        "specific-changes-4",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Markdown Review では、選択したテキストをコピーでき、キーボードだけでコメントの保存と送信ができます。",
+        "en": "In Markdown Review you can copy selected text and save and send comments from the keyboard."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "コマンドのブロックにより、これまで手動承認で通せていた一部の自動化が止まる可能性があります。",
+        "en": "The command blocking may stop some automation that used to get through by manual approval."
+      },
+      "claim_ids": [
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "IAM Identity Center または AWS Builder ID のセッションが切れたとき、「Reconnect」を選ぶと、サインイン方法の選択や Start URL と AWS リージョンの再入力なしでサインインし直せます。",
+          "en": "When an IAM Identity Center or AWS Builder ID session expires, selecting \"Reconnect\" signs you in again without choosing a sign-in method or re-entering your Start URL and AWS Region."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Markdown Review で、テキストを選択するとコメント用の「Comment」プロンプトが出るようになり、コメント欄を開かずに `Cmd/Ctrl+C` で選択範囲をコピーできます。そのプロンプトの選択、`Cmd+Option+M`(Windows と Linux は `Ctrl+Alt+M`)、または入力開始でコメントを追加します。",
+          "en": "In Markdown Review, selecting text now shows a \"Comment\" prompt instead of a comment box, so you can copy the selection with `Cmd/Ctrl+C`. Select the prompt, press `Cmd+Option+M` (`Ctrl+Alt+M` on Windows and Linux), or start typing to add a comment."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Markdown Review で、`Enter` でコメントを保存、`Shift+Enter` で改行、`Cmd/Ctrl+Enter` で入力中のものを含めてすべてのコメントを Kiro に送れます。「Comments」パネルの開閉状態も記憶されます。",
+          "en": "In Markdown Review, `Enter` saves a comment, `Shift+Enter` starts a new line, and `Cmd/Ctrl+Enter` sends all comments to Kiro, including the one being written. The open or closed state of the \"Comments\" panel is also remembered."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Try Power、Create Initial Steering、Refine Steering で始めたセッションは、複数フォルダのワークスペースですべてのフォルダを含みます。他のフォルダのファイルを編集しても、セッション外として権限を求められなくなりました。",
+          "en": "Sessions started by Try Power, Create Initial Steering or Refine Steering now include every folder in a workspace with several folders, and editing files in the other folders no longer asks for permission as if they were outside the session."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Generate Commit Message は、ターミナルでステージしたばかりの変更を含めるようになりました。また、無視ルールで除外されたファイルがあっても、残りの追跡中の変更がファイル名だけに縮約されなくなりました。",
+          "en": "Generate Commit Message now includes changes you just staged in a terminal. A file excluded by your ignore rules no longer reduces the rest of your tracked changes to file names only."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "複数のワークスペースフォルダがあるウィンドウでは、「Always allow」と「Always deny」の「Apply to」の選択肢に、ルールの保存先として「This workspace folder (フォルダ名)」と表示されます。",
+          "en": "In a window with several workspace folders, the \"Apply to\" choice for \"Always allow\" and \"Always deny\" now reads \"This workspace folder (folder-name)\" to show where the rule is saved."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ファイル編集が保存されていないのに成功と報告していた不具合を修正し、失敗として報告するようになりました。",
+          "en": "Fixed Kiro reporting a file edit as successful when the change was never saved. Kiro now reports the failure."
+        },
+        "evidence_refs": [
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "権限ルールと照合できない bash / PowerShell コマンドについて承認を求めていた動作を修正しました。そのようなコマンドはブロックされ、エージェントに書き直しを求めます。",
+          "en": "Fixed Kiro asking you to approve bash or PowerShell commands it could not check against your permission rules. Kiro now blocks those commands and asks the agent to rewrite them."
+        },
+        "evidence_refs": [
+          "e19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "そのほか、メモリのバッジに説明が出て脳アイコンが1つに統一されたこと、長いワークフロープランで許可・拒否ボタンが画面外に出る問題、セッション再読み込み後にチャット入力の上矢印でユーザーが入力していないワークフローメッセージが出る問題、ワークスペース外のファイルでの Windows の diff と revert の失敗が修正されています。",
+          "en": "Also changed: Memory badges now explain themselves and use one brain icon, and fixes cover Allow and Deny buttons pushed off screen by long workflow plans, the Up arrow recalling workflow messages you did not type after a session reload, and diff and revert failing on Windows for files outside your workspace folders."
+        },
+        "evidence_refs": [
+          "e16",
+          "e20",
+          "e21",
+          "e22"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "text": {
+          "ja": "IAM Identity Center または AWS Builder ID でサインインしている場合、セッション切れ後は「Reconnect」で、Start URL と AWS リージョンを入力し直さずに再サインインできます。公式は、サインイン後に使える AWS リソースや権限の変更には触れていません。",
+          "en": "If you sign in with IAM Identity Center or AWS Builder ID, \"Reconnect\" lets you sign in again after the session expires without re-entering your Start URL and AWS Region. The entry says nothing about a change to the AWS resources or permissions available after sign-in."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "IAM Identity Center の有効期限が短い環境で長時間作業する開発者は、作業を中断せずサインインし直せます。",
+          "en": "A developer working long hours where the IAM Identity Center session is short can sign in again without stopping work."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "basis": "This follows from the shorter reconnect path described. The entry does not state any session length.",
+        "basis_i18n": {
+          "ja": "再接続の手順が短くなるという記載からの推論です。セッション期間の長さは公式に記載がありません。",
+          "en": "This follows from the shorter reconnect path described. The entry does not state any session length."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "IAM Identity Center または AWS Builder ID のセッションが切れたら、「Reconnect」を選び、ブラウザでサインインを完了します。",
+          "en": "When an IAM Identity Center or AWS Builder ID session expires, select \"Reconnect\" and complete the sign-in in your browser."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Markdown Review では、`Cmd+Option+M`(Windows と Linux は `Ctrl+Alt+M`)でコメントを開始し、`Cmd/Ctrl+Enter` で全コメントを Kiro に送れます。",
+          "en": "In Markdown Review, `Cmd+Option+M` (`Ctrl+Alt+M` on Windows and Linux) starts a comment and `Cmd/Ctrl+Enter` sends all comments to Kiro."
+        },
+        "evidence_refs": [
+          "e11",
+          "e12"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ブロックされたコマンドは、エージェントが書き直すのを待ちます。公式は、ブロックを回避する方法を示していません。",
+          "en": "Wait for the agent to rewrite a blocked command. The entry gives no way around the block."
+        },
+        "evidence_refs": [
+          "e19"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "複数フォルダの扱いの変更は、複数のワークスペースフォルダを開いている場合にだけ関係します。",
+          "en": "The multi-folder changes matter only when several workspace folders are open."
+        },
+        "evidence_refs": [
+          "e13",
+          "e15"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Reconnect は IAM Identity Center または AWS Builder ID のセッションが切れた場合の動作として記載されています。",
+          "en": "Reconnect is described for an expired IAM Identity Center or AWS Builder ID session."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Reconnect を使っても、ブラウザでのサインインは自分で完了する必要があります。",
+          "en": "Reconnect does not remove the browser step: you still complete the sign-in yourself."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "他のサインイン方法(外部 IdP など)で Reconnect が使えるかは、公式に記載がありません。",
+          "en": "The entry does not say whether Reconnect applies to other sign-in methods."
+        },
+        "evidence_refs": [
+          "e10"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "権限ルールで確認できないコマンドは承認で通すことができなくなるため、そうしたコマンドを承認して使っていた手順は、エージェントが書き直したコマンドで動く場合にだけ続けられる可能性があります。",
+          "en": "Commands that cannot be checked against permission rules can no longer be passed by approval, so a routine that approved such commands may keep working only if the rewritten command succeeds."
+        },
+        "evidence_refs": [
+          "e19"
+        ],
+        "basis": "This follows from the change from asking for approval to blocking and requesting a rewrite. The entry does not say whether rewrites succeed.",
+        "basis_i18n": {
+          "ja": "以前は承認を求めていたが、今回はブロックして書き直しを求める、という記載から読み取れる推論です。書き直しの成否は記載がありません。",
+          "en": "This follows from the change from asking for approval to blocking and requesting a rewrite. The entry does not say whether rewrites succeed."
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "権限ルールで確認できない bash / PowerShell コマンドは、承認を求められずブロックされます。確認できないコマンドを、承認で通せなくなります。",
+          "en": "Bash and PowerShell commands that cannot be checked against permission rules are now blocked and no longer offered for approval, so an unverifiable command cannot be passed by approving it."
+        },
+        "evidence_refs": [
+          "e19"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "複数フォルダのワークスペースでは、セッションに含まれる他のフォルダの編集で権限確認が出なくなります。保護の範囲が、セッションに含まれるフォルダ全体に広がる可能性があります。",
+          "en": "In a multi-folder workspace, edits in the other included folders no longer trigger the outside-session permission prompt, so the effective scope of that session now covers every included folder."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "basis": "This reads the stated removal of the outside-session prompt as a change in what is prompted. It is limited to the three session types named in the entry.",
+        "basis_i18n": {
+          "ja": "「セッション外として権限を求められなくなった」という記載から、権限確認の対象が変わったと読み取る推論です。対象のセッション種別は記載の3つに限られます。",
+          "en": "This reads the stated removal of the outside-session prompt as a change in what is prompted. It is limited to the three session types named in the entry."
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "どの種類のコマンドが「権限ルールで確認できない」と判断されるか(構文の範囲)は、この項目には記載がありません。公式の参照先文書の内容は取得した範囲に含まれません。",
+          "en": "This entry does not say which kinds of commands count as unable to be checked against permission rules. The referenced documentation page is not part of the fetched text."
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-ide-1-4-51",
+  "input_sha256": "38a2d78d0cc5053c7d35a9909a364bf288af675d4414d69874b2b3617fa216b8",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-83926d7014ef-a",
+    "role": "A"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "evidence": [
+    {
+      "ref_id": "e10",
+      "quote": "When an IAM Identity Center or AWS Builder ID session expires"
+    },
+    {
+      "ref_id": "e11",
+      "quote": "Selecting text now shows a **Comment** prompt"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "Press `Cmd/Ctrl+Enter` to send all your comments to Kiro"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "now include every folder in a workspace with several folders"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "now includes changes you just staged in a terminal"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "reads **This workspace folder (_folder-name_)**"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "Memory also uses one brain icon"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "Kiro now reports the failure"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "Kiro now blocks those commands and asks the agent to rewrite them"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "off screen"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "recalling workflow messages you did not type"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "diff and revert failing on Windows"
+    }
+  ],
+  "references": [],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "リリース情報の行(製品、バージョン、公開日、正規URL)であり、利用者の挙動を変える内容ではないため。",
+        "en": "These lines carry release metadata (product, version, date, canonical address) and describe no behavior a user would act on."
+      }
+    },
+    {
+      "unit_ids": [
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "冒頭の要約文で、後続の各項目を言い換えて並べただけで、別の変更を含まないため。",
+        "en": "The opening sentence only paraphrases the items listed below it and adds no separate change."
+      }
+    },
+    {
+      "unit_ids": [
+        "u21"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "「What's New」を開いたときにタイトルのフォーカス枠線が出るという見た目だけの修正で、操作や結果に影響しないため。",
+        "en": "This only removes a focus outline around the What's New title when it opens. It changes no operation or result."
+      }
+    },
+    {
+      "unit_ids": [
+        "u22"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "設定「Kiro Agent: Model Selection」の説明文の言い換えだけで、設定の動作は変わらないため。",
+        "en": "This rewrites the description text of the Kiro Agent: Model Selection setting. The setting's behavior is not changed."
+      }
+    }
+  ],
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  }
+}

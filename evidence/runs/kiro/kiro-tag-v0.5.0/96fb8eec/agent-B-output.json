@@ -1,0 +1,1622 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.5.0",
+ "input_sha256": "5feb9c91cc0dd6ef5820491e582d1123db05375eb1a16ecb163893088751e570",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e29698f9a2a2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "summary": {
+  "en": "Kiro Crew v0.5.0 adds the AWS Control app (accounts and a per-account console over a private S3 bucket), a centrally published security policy that every host fetches, session tabs, bulk or single approvals, in-process local dictation, agent-to-agent session control and atomic self-update. Before upgrading: snapshot-to-S3 options are removed (`--to` with an S3 location, `--aws-profile`), dictation providers fold into `local`, app trust is bound to the consented repository, some commands now ask first, and misspelled `sandbox` policy keys fail validation. The method for moving cloud backup is not given. This version is a git tag only (release classification TAG_ONLY); the heading date is a CHANGELOG date, not a Release date.",
+  "ja": "Kiro Crew v0.5.0 は、AWS Control アプリ(アカウントと、非公開の S3 バケット上のアカウントごとのコンソール)、全ホストが取得する中央公開のセキュリティポリシー、セッションタブ、一括または個別の承認、プロセス内のローカル音声入力、エージェント間のセッション制御、原子的な自己更新を追加する。アップグレード前の注意: S3 へのスナップショットのオプション(S3 の場所を指定する `--to`、`--aws-profile`)は削除され、音声のプロバイダーは `local` に統合され、アプリの信頼は同意したリポジトリに結び付けられ、一部のコマンドは先に確認を求め、綴りの誤った `sandbox` ポリシーキーは検証エラーになる。クラウドバックアップの移行手順は示されていない。このバージョンは git タグのみ(リリース分類 TAG_ONLY)で、見出しの日付は CHANGELOG 上の日付であり Release の公開日ではない。"
+ },
+ "evidence": [],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Dictation providers consolidate into one in-process `local` provider: the `whisper`, `mlx`, `parakeet` and `faster` providers are retired and a saved setting falls back to `local`, which downloads its own model on first use. The default model is `base` (a 148 MB download); a stored `turbo` still resolves but pulls 1.6 GB; live streaming text is on by default for new installs.",
+     "ja": "音声入力のプロバイダーはプロセス内の `local` 1 つに統合された。`whisper`、`mlx`、`parakeet`、`faster` は廃止され、保存済みの設定は `local` にフォールバックし、初回利用時に自前でモデルをダウンロードする。既定のモデルは `base`(148 MB のダウンロード)で、保存済みの `turbo` は引き続き解決されるが 1.6 GB を取得する。新規インストールではライブのストリーミングテキストが既定で有効である。"
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Snapshot-to-S3 is retired: `kirocrew snapshot --to` with an S3 location, `--aws-profile` and the S3 fetch path are gone and cloud backup moves to the AWS Control app; snapshots instead gain restore into live state (replace or merge, per component, with a rollback ledger).",
+     "ja": "S3 へのスナップショットは廃止された。S3 の場所を指定する `kirocrew snapshot --to`、`--aws-profile`、S3 の取得経路はなくなり、クラウドバックアップは AWS Control アプリへ移る。代わりにスナップショットはライブ状態への復元(置換またはマージ、コンポーネントごと、ロールバック台帳付き)を備える。"
+    },
+    "evidence_refs": [
+     "r2",
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "App execution trust is bound to the code consented to: a grant records its repository, an app whose name later resolves to different code is refused, a legacy grant that cannot be tied to a repository asks for one-time re-consent, and installed app checkouts are write-protected against agent edits.",
+     "ja": "アプリの実行信頼は同意したコードに結び付けられる。付与はリポジトリを記録し、後に名前が別のコードに解決されるアプリは拒否され、リポジトリに結び付けられない従来の付与は 1 回の再同意を求め、インストール済みアプリのチェックアウトはエージェントの編集から書き込み保護される。"
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Some commands that ran silently now ask first: looking like a help or version probe no longer counts as approval, a command name that resolves to something other than the trusted system program falls back to a prompt, and durable always-allow grants no longer cover structured non-shell tools. An always-allow for a shell command is also re-checked on every auto-approve path, headless runs included.",
+     "ja": "黙って実行されていた一部のコマンドが、先に確認を求めるようになった。ヘルプやバージョン確認に見えることはもう承認にならず、信頼されたシステムプログラム以外に解決されるコマンド名はプロンプトにフォールバックし、永続的な常時許可は構造化された非シェルツールには及ばない。シェルコマンドの常時許可は、ヘッドレス実行を含むすべての自動承認経路で再検証される。"
+    },
+    "evidence_refs": [
+     "r4",
+     "r30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro Crew reaches kiro-cli through its published relay: it no longer probes the internal bundle layout or mints access tokens itself, and two bundle-path environment overrides are removed.",
+     "ja": "Kiro Crew は公開されたリレー経由で kiro-cli に接続する。内部のバンドル構成を調べたりアクセストークンを自前で発行したりせず、バンドルパスの環境変数による上書き 2 つは削除された。"
+    },
+    "evidence_refs": [
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A misspelled security-policy `sandbox` key now fails validation instead of leaving the sandbox floor ungoverned, and a malformed `publish` section now denies publishing; a release can declare a minimum supported version, below which the update prompt cannot be snoozed, skipped or dismissed.",
+     "ja": "セキュリティポリシーの `sandbox` キーの綴り誤りは、サンドボックスの下限が統制されないまま残るのではなく検証エラーになり、不正な `publish` セクションは公開を拒否する。リリースは最小サポートバージョンを宣言でき、それを下回るインストールの更新プロンプトは、先送り、スキップ、閉じることができない。"
+    },
+    "evidence_refs": [
+     "r6",
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Knowledge moves into the Knowledge & instructions tab of Agent Capabilities (old `/knowledge` links redirect), the standalone Auto-Triage Pipeline app is retired into Issue Radar as a fourth board, and Disconnect now also revokes the locally stored OAuth grant unless another agent or scope still shares the endpoint or the survey cannot be read.",
+     "ja": "ナレッジは Agent Capabilities の Knowledge & instructions タブへ移り(旧 `/knowledge` のリンクはリダイレクト)、単独の Auto-Triage Pipeline アプリは廃止されて Issue Radar の 4 つ目のボードになり、Disconnect はローカルに保存された OAuth の付与も失効させる。ただし別のエージェントやスコープがまだそのエンドポイントを共有している場合や、調査結果を読めない場合は付与を残す。"
+    },
+    "evidence_refs": [
+     "r8",
+     "r9",
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Malformed agent specs fail loudly: an oversized file, a symlink into a sensitive location or a non-object spec is refused with a clear error, and `kirocrew gateway --no-tunnel` makes a gateway refuse to publish a tunnel for its whole lifetime regardless of `tunnel.enabled`.",
+     "ja": "不正なエージェント定義は明確にエラーになる。サイズ超過のファイル、機密性の高い場所へのシンボリックリンク、オブジェクトでない定義は、明確なエラーで拒否される。`kirocrew gateway --no-tunnel` は、`tunnel.enabled` の設定に関係なく、ゲートウェイが起動中ずっとトンネルを公開しないようにする。"
+    },
+    "evidence_refs": [
+     "r11",
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "AWS Control is a new built-in app that puts AWS accounts on one surface: an Accounts page with a health light and reconnect guidance, and a per-account console (Library, Drive, Backup, Bill, Access) over a private, versioned, owner-only S3 bucket, consent-gated with audited mutations. The Drive page lets you browse, create and delete folders and see the share ledger.",
+     "ja": "AWS Control は、AWS アカウントを 1 つの画面にまとめる新しい組み込みアプリである。ヘルス表示と再接続の案内を持つ Accounts ページと、非公開でバージョン管理され所有者のみがアクセスできる S3 バケット上のアカウントごとのコンソール(Library、Drive、Backup、Bill、Access)を備え、同意が必要で変更は監査される。Drive ページではフォルダの閲覧、作成、削除と共有台帳の確認ができる。"
+    },
+    "evidence_refs": [
+     "r13",
+     "r14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "An administrator can publish one `security_policy.json` at a URL and every host fetches, caches and periodically refreshes it; a change binds fleet-wide with no restart, an unreachable source serves the cached copy and a bad document is rejected instead of lowering the running ceiling. Enterprise MCP controls (including a version pin) take effect on an enterprise Kiro account with an admin-configured MCP registry, and the tamper-evident audit chain stays verifiable when two processes write at once.",
+     "ja": "管理者は `security_policy.json` を URL で 1 つ公開でき、各ホストがそれを取得、キャッシュし、定期的に更新する。変更は再起動なしで全体に適用され、取得元に到達できない場合はキャッシュを使い、不正な文書は実行中の上限を下げずに拒否される。エンタープライズ MCP の制御(バージョン固定を含む)は、管理者が MCP レジストリを設定したエンタープライズの Kiro アカウントで有効になり、改ざん検知可能な監査チェーンは 2 つのプロセスが同時に書き込んでも検証できる。"
+    },
+    "evidence_refs": [
+     "r16",
+     "r17",
+     "r18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Dictation works with no install: one whisper.cpp model stays resident in the gateway, a short utterance transcribes in tens of milliseconds with live text, silence hallucinations and caption boilerplate are filtered out, speech settings that need a gateway restart offer the restart inline, and in-flight words fade in as they stabilize.",
+     "ja": "音声入力はインストール不要で動く。1 つの whisper.cpp モデルがゲートウェイに常駐し、短い発話は数十ミリ秒で文字起こしされてライブでテキストが表示され、無音時の幻覚出力や字幕の定型文は除外され、ゲートウェイの再起動が必要な音声設定はその場に再起動ボタンを出し、変換中の語は安定するにつれて表示される。"
+    },
+    "evidence_refs": [
+     "r19",
+     "r20",
+     "r21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Sessions become tabs: several sessions stay open as tabs with live status, sessions idle past a chosen threshold fold behind a Dormant sessions expander (pinned, running and unread rows stay visible), Settings pages have real URLs, project tabs gain a file tree with search, markdown notes can go full width, Ephemeral submenu offers Incognito (reads memory, writes none) and Temporary (neither) sessions, and an agent's `session_color` tints its sessions.",
+     "ja": "セッションがタブになる。複数のセッションをライブ状態付きのタブとして開いておけ、選択したしきい値より長く放置されたセッションは Dormant sessions の折りたたみにまとまり(固定、実行中、未読の行は常に表示)、Settings のページは実際の URL を持ち、プロジェクトタブは検索付きのファイルツリーを備え、Markdown ノートは全幅に広げられ、Ephemeral サブメニューでは Incognito(メモリを読み書きしない側は書き込まない)と Temporary(どちらもしない)のセッションを作れ、エージェントの `session_color` がそのセッションを着色する。"
+    },
+    "evidence_refs": [
+     "r22",
+     "r23",
+     "r24",
+     "r25",
+     "r26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Approvals become steerable: one click approves or rejects all waiting tool calls and the confirmation lists every command, a single call can be rejected while the rest still ask, long shell calls show a readable digest, `kirocrew chat` shows and answers tool permission prompts, and the approval bar points at the approval-mode picker (Reads, Trust, YOLO). `slack.trusted_bot_ids` lets named bots through the bot filter with a per-thread turn limit.",
+     "ja": "承認を操作しやすくなった。待機中のツール呼び出しをすべてワンクリックで承認または拒否でき、確認画面は対象のコマンドをすべて列挙し、1 つだけ拒否して残りには確認を続けることもでき、長いシェル呼び出しは読みやすい要約を表示し、`kirocrew chat` はツール権限のプロンプトを表示して応答でき、承認バーは承認モードの選択(Reads、Trust、YOLO)を案内する。`slack.trusted_bot_ids` は指定したボットをボットフィルタ通過させ、スレッドごとのターン制限を持つ。"
+    },
+    "evidence_refs": [
+     "r27",
+     "r28",
+     "r29",
+     "r31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agents can drive other agents: `session_send` delivers a message into another session as its next turn, a built-in conductor agent decomposes a goal into per-item sessions and checks acceptance on a monitoring loop, workflows can be promoted into a durable library and invoked with `/workflow`, pull-request watches wake on human comments and reviews, and wave digests name the model that actually served each member.",
+     "ja": "エージェントが他のエージェントを動かせる。`session_send` は別のセッションの次のターンとしてメッセージを届け、組み込みの conductor エージェントは目標を項目ごとのセッションに分解して監視ループで受け入れ確認を行い、ワークフローは永続ライブラリに昇格して `/workflow` で呼び出せ、プルリクエストの監視は人のコメントやレビューで起動し、ウェーブの要約は各メンバーを実際に処理したモデルを示す。"
+    },
+    "evidence_refs": [
+     "r32",
+     "r33",
+     "r34",
+     "r35",
+     "r36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Updates: `kirocrew update` installs the new version into a fresh, signature-verified tree and switches atomically, so a script-installed Kiro Crew updates itself; Windows updates install in place; About shows the last and next update checks and your real OS and architecture; running ahead of the channel no longer offers an older build.",
+     "ja": "更新: `kirocrew update` は署名検証済みの新しいツリーに新バージョンをインストールして原子的に切り替えるため、スクリプトでインストールした Kiro Crew も自己更新できる。Windows の更新はその場でインストールされ、About は最後と次の更新確認と実際の OS とアーキテクチャを示し、チャネルより新しいビルドを使っていても古いビルドへの更新は提案されない。"
+    },
+    "evidence_refs": [
+     "r37",
+     "r38",
+     "r39",
+     "r40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`kirocrew secrets import` moves plaintext credentials out of `.env` into the encrypted vault and leaves a secret reference; it is dry-run by default and `--apply` commits. Credentials near a truncation boundary are redacted before truncation, and Windows `config.json` writes and pod or restore secrets are owner-only from the first byte.",
+     "ja": "`kirocrew secrets import` は `.env` の平文の認証情報を暗号化保管庫へ移し、secret の参照を残す。既定はドライランで、`--apply` で確定する。切り詰めの境界付近の認証情報は切り詰め前にマスキングされ、Windows の `config.json` の書き込みと、pod のセットアップや復元で書かれるシークレットは最初のバイトから所有者のみに制限される。"
+    },
+    "evidence_refs": [
+     "r41",
+     "r42",
+     "r43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Phone and touch: a single Set up and show QR action enables trust, restarts the gateway, publishes over Tailscale and shows a sign-in QR, phone sessions survive gateway restarts, a signed-in device can mint a one-time sign-in link, videos up to 512 MB can be attached, and touch controls and terminal Select and Copy soft keys are improved.",
+     "ja": "スマートフォンとタッチ: Set up & show QR の 1 操作で、信頼設定、ゲートウェイの再起動、Tailscale での公開、サインイン用 QR の表示が行われ、スマートフォンのセッションはゲートウェイの再起動後も維持され、サインイン済みの端末はワンタイムのサインインリンクを発行でき、512 MB までの動画を添付でき、タッチ操作とターミナルの Select と Copy のソフトキーが改善された。"
+    },
+    "evidence_refs": [
+     "r44",
+     "r45",
+     "r46",
+     "r47",
+     "r48",
+     "r49"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Apps and store: App Store splits into Discover and Library with an Updates tab and Update All, every built-in app gets artwork and use-case guidance in 12 languages, a Crew Members roster gives each member a pinned DM thread, apps can set a cron job's timezone and skipped dates, app backends that die are reported as down and recover, and app art falls back to local bytes when the registry CDN is unreachable.",
+     "ja": "アプリとストア: App Store は Discover と Library に分かれ、Updates タブと Update All を持ち、すべての組み込みアプリに 12 言語の画像とユースケースの案内が付き、Crew Members の名簿は各メンバーに固定の DM スレッドを与え、アプリは cron ジョブのタイムゾーンとスキップ日を設定でき、停止したアプリのバックエンドは停止として報告されて復旧し、レジストリの CDN に到達できないときはアプリの画像がローカルのデータにフォールバックする。"
+    },
+    "evidence_refs": [
+     "r50",
+     "r51",
+     "r52",
+     "r53",
+     "r54",
+     "r55",
+     "r56"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP servers stop degrading silently: a consecutive-failure count with a reset is shown, remote OAuth servers can be signed in from the MCP Servers tab, a server caught behaving per client gets a private backend per connection until fixed, and a broker restart reconnects sessions.",
+     "ja": "MCP サーバーが黙って劣化しなくなる。連続失敗回数がリセット操作付きで表示され、リモートの OAuth サーバーは MCP Servers タブからサインインでき、クライアントごとに挙動が変わるサーバーは修正されるまで接続ごとに専用のバックエンドが与えられ、ブローカーの再起動後はセッションが再接続される。"
+    },
+    "evidence_refs": [
+     "r57",
+     "r58",
+     "r59"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Meetings translate the transcript line by line into a chosen language on a bounded queue (a failed line keeps its original text and nothing leaves the configured model session), and opening a meeting waits until agents finish initializing. Issue Radar's fourth board follows the selected repository, Dev Fleet pods show memory, CPU, task and disk gauges, closed-PR worktrees (0.7 to 2.2 GB each) can be reclaimed manually, and `dashboard.browser_view_port` pins the live-preview port.",
+     "ja": "Meetings は文字起こしを選択した言語へ 1 行ずつ、上限付きのキューで翻訳する(失敗した行は原文を保持し、設定されたモデルセッションの外には何も出ない)。会議を開くとエージェントの初期化完了まで待つ。Issue Radar の 4 つ目のボードは選択したリポジトリに追従し、Dev Fleet の pod はメモリ、CPU、タスク、ディスクのゲージを表示し、クローズ済み PR の worktree(各 0.7〜2.2 GB)は手動で回収でき、`dashboard.browser_view_port` でライブプレビューのポートを固定できる。"
+    },
+    "evidence_refs": [
+     "r60",
+     "r61",
+     "r62",
+     "r63",
+     "r64",
+     "r65"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Performance: the sidebar no longer re-renders on every streaming token, transcripts load a page at a time, large-PDF ingestion and local embedding use far less memory, log writes no longer stall the gateway on a slow disk, the Windows sub-agent limit derives from free memory instead of being pinned at three, and a 200-session sidebar stays quick.",
+     "ja": "性能: サイドバーはストリーミングのトークンごとに再描画されなくなり、履歴は 1 ページずつ読み込まれ、大きな PDF の取り込みとローカルの埋め込み生成は使用メモリが大幅に減り、遅いディスクでもログ書き込みがゲートウェイを止めなくなり、Windows のサブエージェント数の上限は 3 固定ではなく空きメモリから決まり、200 セッションのサイドバーも軽快に動く。"
+    },
+    "evidence_refs": [
+     "r66",
+     "r67",
+     "r68",
+     "r69",
+     "r70",
+     "r71"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The notable fixes are grouped by area (chat and transcript, sessions and search, voice, approvals and security, subagents and automation, Windows and desktop, channels, localization, fixes since the last insider build, and costs and language), including that a turn ending with the model writing a tool call as text now shows a visible notice instead of a silently stalled monitor loop.",
+     "ja": "主な修正は領域別に整理されている(チャットと履歴、セッションと検索、音声、承認とセキュリティ、サブエージェントと自動化、Windows とデスクトップ、チャネル、ローカライズ、直前の insider ビルド以降の修正、コストと言語)。その中には、モデルがツール呼び出しをテキストとして書いて終了したターンで、監視ループが黙って止まる代わりに通知が表示される修正も含まれる。"
+    },
+    "evidence_refs": [
+     "r72",
+     "r73",
+     "r74",
+     "r75",
+     "r76",
+     "r77",
+     "r78",
+     "r79",
+     "r80",
+     "r81"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The release intro presents 0.5.0 as: an AWS control room, one centrally published security policy for the fleet, session tabs, bulk or one-at-a-time approvals, dictation that needs no install, agents that seed other agents' sessions, and atomic self-update of a script-installed Kiro Crew.",
+     "ja": "リリース冒頭は 0.5.0 を次のように説明している。AWS のコントロールルーム、フリート全体に対する中央公開のセキュリティポリシー 1 つ、セッションタブ、一括または 1 件ずつの承認、インストール不要の音声入力、他のエージェントのセッションを起こせるエージェント、スクリプトでインストールした Kiro Crew の原子的な自己更新。"
+    },
+    "evidence_refs": [
+     "r0"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "AWS Control is a new built-in app for AWS accounts: an Accounts page with health and reconnect guidance, and a per-account console over a private, versioned, owner-only S3 bucket, consent-gated and with audited mutations.",
+     "ja": "AWS Control は AWS アカウント向けの新しい組み込みアプリで、ヘルス表示と再接続の案内を持つ Accounts ページと、非公開でバージョン管理され所有者のみがアクセスできる S3 バケット上のアカウントごとのコンソールを備え、同意が必要で変更は監査される。"
+    },
+    "evidence_refs": [
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE",
+     "SECURITY"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Snapshot-to-S3 is retired: `kirocrew snapshot --to` with an S3 location, `--aws-profile` and the S3 fetch path are gone, and cloud backup moves to the AWS Control app.",
+     "ja": "S3 へのスナップショットは廃止された。S3 の場所を指定する `kirocrew snapshot --to`、`--aws-profile`、S3 の取得経路はなくなり、クラウドバックアップは AWS Control アプリへ移る。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "OPS_AUTOMATION",
+     "REPRODUCIBILITY"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A centrally published security policy that binds fleet-wide, rejects bad documents instead of lowering the ceiling and serves a cached copy when unreachable may suit teams that want one reviewed baseline across developer machines used for AWS development. The entry names no AWS service for this item.",
+     "ja": "フリート全体に適用され、不正な文書は上限を下げずに拒否し、到達できない場合はキャッシュを使う、中央公開のセキュリティポリシーは、AWS を扱う開発者のマシン全体に、レビュー済みの基準を 1 つ適用したいチームに向く可能性がある。この項目でエントリは AWS サービス名を挙げていない。"
+    },
+    "evidence_refs": [
+     "r16"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "basis": "Follows the lines on a policy fetched from a URL, cached, refreshed and validated; the link to AWS development machines is the AI's reading.",
+    "basis_i18n": {
+     "en": "Follows the lines on a policy fetched from a URL, cached, refreshed and validated; the link to AWS development machines is the AI's reading.",
+     "ja": "URL から取得、キャッシュ、更新、検証されるポリシーに関する行から導いた。AWS 開発用マシンとの結び付けは AI の解釈である。"
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "contextual": {
+     "reasoning": {
+      "en": "A single policy source that hosts refresh periodically can keep sandbox and publishing rules aligned across a team.",
+      "ja": "ホストが定期的に更新する単一のポリシー供給元は、チーム全体でサンドボックスと公開のルールを揃える助けになる。"
+     },
+     "assumed_aws_context": {
+      "en": "A team runs Kiro Crew on several machines that handle AWS credentials or deployments.",
+      "ja": "チームが、AWS の認証情報やデプロイを扱う複数のマシンで Kiro Crew を動かしている。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "Applies where an administrator publishes `security_policy.json` and hosts are set to fetch it.",
+       "ja": "管理者が `security_policy.json` を公開し、ホストが取得するよう設定されている場合に適用される。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "How hosts are pointed at the URL is not described.",
+       "ja": "ホストを URL に向ける方法は記載がない。"
+      },
+      {
+       "en": "Not tested in any AWS environment.",
+       "ja": "AWS 環境では検証していない。"
+      }
+     ]
+    },
+    "perspectives": [
+     "SECURITY",
+     "HUMAN_GATE",
+     "REPRODUCIBILITY"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "`kirocrew secrets import` moves plaintext credentials out of `.env` into the vault, which may help teams that keep cloud access keys in `.env` files; the entry says only plaintext credentials and names no AWS key.",
+     "ja": "`kirocrew secrets import` は `.env` の平文の認証情報を保管庫へ移すため、クラウドのアクセスキーを `.env` に置いているチームの助けになる可能性がある。エントリが述べるのは平文の認証情報のみで、AWS のキーには触れていない。"
+    },
+    "evidence_refs": [
+     "r41"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "basis": "Follows the line on moving plaintext credentials from `.env` into the encrypted vault; the link to cloud access keys is the AI's reading.",
+    "basis_i18n": {
+     "en": "Follows the line on moving plaintext credentials from `.env` into the encrypted vault; the link to cloud access keys is the AI's reading.",
+     "ja": "`.env` の平文の認証情報を暗号化保管庫へ移す行から導いた。クラウドのアクセスキーとの結び付けは AI の解釈である。"
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "contextual": {
+     "reasoning": {
+      "en": "A secret reference in place of a value keeps the value out of the file.",
+      "ja": "値の代わりに secret の参照を置くことで、値がファイルに残らない。"
+     },
+     "assumed_aws_context": {
+      "en": "Developers keep AWS credentials in `.env` files used with Kiro Crew.",
+      "ja": "開発者が Kiro Crew と組み合わせる `.env` ファイルに AWS の認証情報を置いている。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "The command is dry-run by default; `--apply` is needed to change files.",
+       "ja": "コマンドは既定でドライランで、ファイルを変更するには `--apply` が必要である。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "Which credential formats are recognized is not stated.",
+       "ja": "どの形式の認証情報が認識されるかは記載がない。"
+      },
+      {
+       "en": "Not tested in any AWS environment.",
+       "ja": "AWS 環境では検証していない。"
+      }
+     ]
+    },
+    "perspectives": [
+     "SECURITY",
+     "DEVELOPER_EXPERIENCE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Back up and restore configuration through the new restore-into-live-state path: replace or merge a snapshot per component and undo it with the rollback ledger.",
+     "ja": "新しいライブ状態への復元で設定をバックアップ、復元する。スナップショットをコンポーネントごとに置換またはマージし、ロールバック台帳で元に戻せる。"
+    },
+    "evidence_refs": [
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Let a coordinator agent split a large goal into per-item sessions and steer peer sessions with `session_send`.",
+     "ja": "大きな目標を conductor エージェントで項目ごとのセッションに分け、`session_send` で他のセッションを誘導する。"
+    },
+    "evidence_refs": [
+     "r32",
+     "r33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Use a phone for the dashboard through one Set up and show QR action, with the session surviving gateway restarts.",
+     "ja": "Set up & show QR の 1 操作でスマートフォンからダッシュボードを使い、ゲートウェイを再起動してもセッションは維持される。"
+    },
+    "evidence_refs": [
+     "r44"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: if you used `kirocrew snapshot --to` with an S3 location or `--aws-profile`, stop; cloud backup now lives in the AWS Control app, and the entry gives no migration steps.",
+     "ja": "公式: S3 の場所を指定する `kirocrew snapshot --to` や `--aws-profile` を使っていた場合は使用をやめる。クラウドバックアップは AWS Control アプリに移っており、エントリは移行手順を示していない。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: run `kirocrew doctor` to see stored defaults that an earlier build materialized, then decide which to adopt.",
+     "ja": "公式: `kirocrew doctor` を実行して、以前のビルドが保存した既定値を確認し、どれを採用するか決める。"
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: check security-policy files for a misspelled `sandbox` key and a malformed `publish` section, because the first now fails validation and the second now denies publishing.",
+     "ja": "公式: セキュリティポリシーのファイルで `sandbox` キーの綴り誤りと不正な `publish` セクションを確認する。前者は検証エラーになり、後者は公開を拒否するようになったためである。"
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: a legacy app grant that cannot be tied to a repository asks for one-time re-consent; expect that prompt after upgrading.",
+     "ja": "公式: リポジトリに結び付けられない従来のアプリ付与は 1 回の再同意を求める。アップグレード後にこのプロンプトが出ることを想定する。"
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: run `kirocrew secrets import` to preview moving `.env` credentials into the vault, then add `--apply` to commit.",
+     "ja": "公式: `kirocrew secrets import` で `.env` の認証情報の保管庫への移動を確認し、確定するには `--apply` を付ける。"
+    },
+    "evidence_refs": [
+     "r41"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: start a gateway with `kirocrew gateway --no-tunnel` when it must never publish a tunnel; this holds regardless of `tunnel.enabled`.",
+     "ja": "公式: トンネルを公開させたくない場合は `kirocrew gateway --no-tunnel` でゲートウェイを起動する。`tunnel.enabled` の設定に関係なく有効である。"
+    },
+    "evidence_refs": [
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Method unconfirmed: to make hosts fetch a central `security_policy.json`, the entry says an administrator publishes it at a URL but does not say how hosts are configured to use it.",
+     "ja": "方法は未確認: 中央の `security_policy.json` をホストに取得させるには、管理者が URL で公開するとエントリは述べるが、ホストにそれを使わせる設定方法は述べていない。"
+    },
+    "evidence_refs": [
+     "r16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official: use `kirocrew update` on a script-installed Kiro Crew; it switches to a signature-verified new tree atomically, so the installer need not be re-run.",
+     "ja": "公式: スクリプトでインストールした Kiro Crew には `kirocrew update` を使う。署名検証済みの新しいツリーへ原子的に切り替わるため、インストーラーを再実行する必要はない。"
+    },
+    "evidence_refs": [
+     "r37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Enterprise MCP controls take effect only on an enterprise Kiro account with an admin-configured MCP registry; personal accounts are unaffected.",
+     "ja": "エンタープライズの MCP 制御は、管理者が MCP レジストリを設定したエンタープライズの Kiro アカウントでのみ有効で、個人アカウントには影響しない。"
+    },
+    "evidence_refs": [
+     "r17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The minimum-supported-version prompt applies only when a release declares one and the install is below it.",
+     "ja": "最小サポートバージョンのプロンプトは、リリースがそれを宣言し、インストールがそれを下回る場合にのみ適用される。"
+    },
+    "evidence_refs": [
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Snapshot-to-S3 changes affect anyone who used the S3 snapshot options or the S3 fetch path.",
+     "ja": "S3 へのスナップショットに関する変更は、S3 のスナップショットオプションや S3 の取得経路を使っていた人に影響する。"
+    },
+    "evidence_refs": [
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`--no-tunnel` is passed by Dev Fleet pods only when the target checkout understands the flag; an older checkout keeps its previous behavior.",
+     "ja": "Dev Fleet の pod が `--no-tunnel` を渡すのは、対象のチェックアウトがそのフラグを理解する場合のみで、古いチェックアウトは従来の動作を保つ。"
+    },
+    "evidence_refs": [
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Disconnect keeps the OAuth grant, and says why, when another agent or scope still shares the endpoint or when the survey cannot be read.",
+     "ja": "別のエージェントやスコープがまだそのエンドポイントを共有している場合や、調査結果を読めない場合、Disconnect は OAuth の付与を残し、その理由を示す。"
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Automatic reclamation of worktrees still touches only merged ones; the closed-PR group is a manual cleanup with dirty-tree refusal and unmerged-commit warnings.",
+     "ja": "worktree の自動回収は引き続きマージ済みのものだけが対象で、クローズ済み PR のグループは、未コミットの変更がある場合の拒否と未マージコミットの警告を伴う手動のクリーンアップである。"
+    },
+    "evidence_refs": [
+     "r64"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A phone video attachment is limited to 512 MB; the Ephemeral Incognito session reads memory but writes none.",
+     "ja": "スマートフォンから添付できる動画は 512 MB までで、Ephemeral の Incognito セッションはメモリを読むが書き込まない。"
+    },
+    "evidence_refs": [
+     "r46",
+     "r25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Breaking for some setups: the `whisper`, `mlx`, `parakeet` and `faster` providers are retired (a saved setting falls back to `local`), the S3 snapshot options are removed, two bundle-path environment overrides are gone, and the standalone Knowledge page and Auto-Triage Pipeline app no longer exist.",
+     "ja": "一部の環境で互換性に影響する変更: `whisper`、`mlx`、`parakeet`、`faster` のプロバイダーは廃止され(保存済みの設定は `local` へフォールバック)、S3 のスナップショットオプションは削除され、バンドルパスの環境変数による上書き 2 つはなくなり、単独の Knowledge ページと Auto-Triage Pipeline アプリは存在しなくなった。"
+    },
+    "evidence_refs": [
+     "r1",
+     "r2",
+     "r5",
+     "r8",
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Stricter validation now refuses input that earlier builds skipped or half-applied: misspelled policy keys, oversized or symlinked agent specs, and non-object specs.",
+     "ja": "以前のビルドが読み飛ばしたり一部だけ適用したりしていた入力が、より厳密な検証で拒否される。綴りの誤ったポリシーキー、サイズ超過やシンボリックリンクのエージェント定義、オブジェクトでない定義である。"
+    },
+    "evidence_refs": [
+     "r6",
+     "r11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A stored `turbo` dictation model still resolves but downloads 1.6 GB, and live streaming text is on by default for new installs only.",
+     "ja": "保存済みの `turbo` 音声モデルは引き続き解決されるが 1.6 GB をダウンロードし、ライブのストリーミングテキストが既定で有効になるのは新規インストールのみである。"
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "App trust is bound to the consented repository, installed app checkouts are write-protected against agent edits, and a name that later resolves to different code is refused.",
+     "ja": "アプリの信頼は同意したリポジトリに結び付けられ、インストール済みアプリのチェックアウトはエージェントの編集から書き込み保護され、後に別のコードに解決される名前は拒否される。"
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Command approval is stricter: help or version lookalikes are no longer auto-approved, a program name is re-resolved on every auto-approve path including headless runs, and shadowed or agent-writable resolutions fall back to the prompt or the headless deny.",
+     "ja": "コマンドの承認が厳格になった。ヘルプやバージョン確認に見えるだけでは自動承認されず、プログラム名はヘッドレス実行を含むすべての自動承認経路で再解決され、置き換えられた解決先やエージェントが書き込める解決先はプロンプトまたはヘッドレスの拒否にフォールバックする。"
+    },
+    "evidence_refs": [
+     "r4",
+     "r30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A bad policy document is rejected rather than lowering the running ceiling, and a misspelled `sandbox` key now fails validation instead of leaving the sandbox floor ungoverned.",
+     "ja": "不正なポリシー文書は実行中の上限を下げずに拒否され、`sandbox` キーの綴り誤りは、サンドボックスの下限が統制されないまま残るのではなく検証エラーになる。"
+    },
+    "evidence_refs": [
+     "r16",
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Redaction now happens before truncation so partial secrets stop leaking into audit rows, logs and dashboard payloads, hook output is redacted too, and a batch file read that hides a credential path in an array argument is caught by the sensitive-path gate.",
+     "ja": "マスキングは切り詰めの前に行われるようになり、部分的なシークレットが監査行、ログ、ダッシュボードのペイロードへ漏れなくなり、フックの出力もマスキングされ、配列の引数に認証情報のパスを入れたバッチのファイル読み取りは機密パスのゲートで検出される。"
+    },
+    "evidence_refs": [
+     "r42",
+     "r75"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The sandbox refuses to run when a credential-hiding mount fails, a crafted deny-list regex can no longer freeze the security gate, and Kiro Crew no longer mints kiro-cli access tokens itself.",
+     "ja": "資格情報を隠すマウントが失敗するとサンドボックスは実行を拒否し、細工された拒否リストの正規表現でセキュリティゲートが固まることはなくなり、Kiro Crew は kiro-cli のアクセストークンを自前で発行しなくなった。"
+    },
+    "evidence_refs": [
+     "r75",
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not name the two removed bundle-path environment overrides, the steps to move cloud backup to the AWS Control app, or how hosts are configured to fetch the published policy.",
+     "ja": "エントリは、削除された 2 つのバンドルパスの環境変数、クラウドバックアップを AWS Control アプリへ移す手順、公開ポリシーをホストに取得させる設定方法を示していない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry gives no IAM permissions, bucket naming or region details for AWS Control, so the AWS account requirements are not determinable.",
+     "ja": "エントリは AWS Control の IAM 権限、バケット名、リージョンに関する詳細を示しておらず、AWS アカウントの要件は判断できない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The contributor list and the speed or size figures are the entry's own statements; no test conditions are given.",
+     "ja": "コントリビューター一覧や速度、サイズの数値はエントリ自身の記述で、測定条件は示されていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files"
+ ],
+ "title": {
+  "en": "Kiro Crew v0.5.0: AWS Control app, a centrally published security policy and in-process local dictation",
+  "ja": "Kiro Crew v0.5.0: AWS Control アプリ、中央公開のセキュリティポリシー、プロセス内ローカル音声入力を追加"
+ },
+ "references": [
+  {
+   "ref_id": "r0",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 12,
+   "range_sha256": "6a7ea4c0a90b3e53ed369306c0d97e7ac1f2c4e73c2feb148382bf4888c7d0c3",
+   "note": "Release intro."
+  },
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 16,
+   "last_line": 23,
+   "range_sha256": "019bc54f843578da690709b2aa2814d8680d06d78ed2025175680e5b4806a8e2",
+   "note": "Dictation providers consolidate into local."
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 24,
+   "last_line": 27,
+   "range_sha256": "7ddaa9d7c3da13c67e98d2abee546f39af73fadd24ff3859f6a2fc8ea770d84e",
+   "note": "Snapshot-to-S3 retired."
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 28,
+   "last_line": 32,
+   "range_sha256": "ce80149d21a24f8876bd3202fa4cddc652298f421871dff4bb5d99129770fceb",
+   "note": "App execution trust bound to repository."
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 33,
+   "last_line": 36,
+   "range_sha256": "6ce773d346015706eeb3a034c9393de899379d1cd661056d409945ed8797977d",
+   "note": "Commands that now ask first."
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 37,
+   "last_line": 39,
+   "range_sha256": "6dd2d2b890bd59b81243a59851d4c0e2cbd2ba0ef1a45ca62c7ff9afa78ec4f8",
+   "note": "kiro-cli reached through its relay."
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 40,
+   "last_line": 42,
+   "range_sha256": "af33f5662e124e203273a358b75728529e7aae86d44841a1b0c101e6bace6998",
+   "note": "Security-policy key validation."
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 43,
+   "last_line": 44,
+   "range_sha256": "75d4f0356812301112bf5a52a694160855947c8c0e89cd050f2320579030c627",
+   "note": "Minimum supported version."
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 46,
+   "last_line": 48,
+   "range_sha256": "2970f7a9985903fcac37a752ec9141f60eae12e92ca2de322f4db79f46c48a6b",
+   "note": "Knowledge page moved."
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 49,
+   "last_line": 51,
+   "range_sha256": "4dc55ed9135c8b8c622a952305c04ed8e28b62e2fe4e50b9ce6bdcba393e0e49",
+   "note": "Auto-Triage app retired."
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 52,
+   "last_line": 55,
+   "range_sha256": "96ada2723ab70d726c700dda26c98a6e92457c7298358ada7b2c3e3787b6d306",
+   "note": "Disconnect revokes OAuth grant."
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 56,
+   "last_line": 59,
+   "range_sha256": "7b03426bd0e839fa5e60792c9530cf1ff5582348d828e8f5ebfae3ff91732da4",
+   "note": "Malformed agent specs fail."
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 60,
+   "last_line": 64,
+   "range_sha256": "ad92b4811c62594869c8228e1908a915f5252aa2b959b4970718777f8a86d659",
+   "note": "gateway --no-tunnel."
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 68,
+   "last_line": 72,
+   "range_sha256": "d92ab7264304598c1c1a0aed9a52edb6b2cb54e57e37730d3cbc4b6b36056360",
+   "note": "AWS Control app."
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 73,
+   "last_line": 75,
+   "range_sha256": "cb2fa5173bd544a6c0eac87c3616160d40b0d5414fa61b51f860cd04ce6b5d70",
+   "note": "Cloud drive page."
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 76,
+   "last_line": 77,
+   "range_sha256": "0e30e549b91f8d4fa8e4bdf54334067e4f72ebcfc86a115f54ef31eefaf4541f",
+   "note": "Restore snapshot into live state."
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 81,
+   "last_line": 85,
+   "range_sha256": "f0765e4ef8363620cd2caa6a8ce847caceec64b31bc94328c6356a5766372a15",
+   "note": "Centrally published security policy."
+  },
+  {
+   "ref_id": "r17",
+   "source": "changelog",
+   "first_line": 86,
+   "last_line": 88,
+   "range_sha256": "b8f140e6466748f7bb30570c92367a40cf3e92eb8c0889db600413b798d2bbc1",
+   "note": "Enterprise MCP governance."
+  },
+  {
+   "ref_id": "r18",
+   "source": "changelog",
+   "first_line": 89,
+   "last_line": 90,
+   "range_sha256": "e0c92e218456aedfab3cc244764d76582c6570136b1f72c6c18ee3aec2a1aacb",
+   "note": "Audit log under concurrency."
+  },
+  {
+   "ref_id": "r19",
+   "source": "changelog",
+   "first_line": 94,
+   "last_line": 96,
+   "range_sha256": "396338b45c53dd1b7f89f93f010179ff8cf6bf86833c76aa2d5adb8a83e7dfaa",
+   "note": "No-install local dictation."
+  },
+  {
+   "ref_id": "r20",
+   "source": "changelog",
+   "first_line": 97,
+   "last_line": 100,
+   "range_sha256": "0855d140cd3141e7b7510cbd61da4fad8e2956ef6b5b1c3c17b34b8fdc964684",
+   "note": "Silence filter; inline restart."
+  },
+  {
+   "ref_id": "r21",
+   "source": "changelog",
+   "first_line": 102,
+   "last_line": 104,
+   "range_sha256": "39c86a0311407913ac42829a4ff365119354ac232860d2e3ac1ab85555be4c81",
+   "note": "Watch words settle."
+  },
+  {
+   "ref_id": "r22",
+   "source": "changelog",
+   "first_line": 108,
+   "last_line": 113,
+   "range_sha256": "68fee88fa826c01eef431610fed9db0ec92b3036988f0e622cfb25819347e77a",
+   "note": "Session tabs; dormant sessions."
+  },
+  {
+   "ref_id": "r23",
+   "source": "changelog",
+   "first_line": 114,
+   "last_line": 119,
+   "range_sha256": "234d5d661c62a3c655e37d638444d2ef65be4a690f7a3311a50a962a7116df47",
+   "note": "Deep-linkable settings; project file tree."
+  },
+  {
+   "ref_id": "r24",
+   "source": "changelog",
+   "first_line": 120,
+   "last_line": 121,
+   "range_sha256": "0a5a75b60df4df9b48d78201fa256ddbdce500e5618956acaf2a8bf382c448a7",
+   "note": "Wide notes."
+  },
+  {
+   "ref_id": "r25",
+   "source": "changelog",
+   "first_line": 123,
+   "last_line": 125,
+   "range_sha256": "b0f5cde56b390f8bae81fc8f4ac538fb7c59e096677eef280d2a0c13d729ac25",
+   "note": "Ephemeral chats."
+  },
+  {
+   "ref_id": "r26",
+   "source": "changelog",
+   "first_line": 126,
+   "last_line": 128,
+   "range_sha256": "8a1cba5c11f79748042424c5ac180c2fde712721b77f18ee3769152120da7725",
+   "note": "Agent session colors."
+  },
+  {
+   "ref_id": "r27",
+   "source": "changelog",
+   "first_line": 132,
+   "last_line": 136,
+   "range_sha256": "e82199a63f3ed007997c4ebdf2d736b5ba10a045bbbb2c160801b1942f61af16",
+   "note": "Bulk approve or reject; reject once."
+  },
+  {
+   "ref_id": "r28",
+   "source": "changelog",
+   "first_line": 137,
+   "last_line": 142,
+   "range_sha256": "1c8a4c60588eafef61ec530af563fbd601263008bd7d1ea8c2422349234ea9c1",
+   "note": "Readable commands; CLI approvals."
+  },
+  {
+   "ref_id": "r29",
+   "source": "changelog",
+   "first_line": 143,
+   "last_line": 145,
+   "range_sha256": "c50a7b8cd61216a1ce63f0f5da2c9dd1acf68da538a77bbee3927107f534214f",
+   "note": "Approval bar modes."
+  },
+  {
+   "ref_id": "r30",
+   "source": "changelog",
+   "first_line": 147,
+   "last_line": 151,
+   "range_sha256": "1c33dbc7b0aa0b29abd22ee04356c1384643408a085d17cb0ba665b9b43d492e",
+   "note": "Name-grants verify identity."
+  },
+  {
+   "ref_id": "r31",
+   "source": "changelog",
+   "first_line": 152,
+   "last_line": 154,
+   "range_sha256": "4ca257e615bb9021833944dbb8c7126556fcbadda4e46659ae08b7f0d362a1a2",
+   "note": "Trusted Slack bots."
+  },
+  {
+   "ref_id": "r32",
+   "source": "changelog",
+   "first_line": 158,
+   "last_line": 160,
+   "range_sha256": "d052b1444e25d23587e77bfa751a556eb1194d8eef5865131dbcc3b01cd5561c",
+   "note": "session_send."
+  },
+  {
+   "ref_id": "r33",
+   "source": "changelog",
+   "first_line": 161,
+   "last_line": 164,
+   "range_sha256": "9eaaddea7608beed880192d69cb3a9847ab12bfd3f7c8cc648396fd86e37f4ef",
+   "note": "Conductor agent."
+  },
+  {
+   "ref_id": "r34",
+   "source": "changelog",
+   "first_line": 165,
+   "last_line": 168,
+   "range_sha256": "95eaffce2bf9fb3ee8f619ebfd52bef4a30f8b40fe8a3e87ebf9bcd53867ef36",
+   "note": "Workflow library."
+  },
+  {
+   "ref_id": "r35",
+   "source": "changelog",
+   "first_line": 169,
+   "last_line": 172,
+   "range_sha256": "78c050b491d674bc329c713434a0ec2f93c61dddab62cd9b674043fab72eb2ea",
+   "note": "Wake-on-change watches."
+  },
+  {
+   "ref_id": "r36",
+   "source": "changelog",
+   "first_line": 173,
+   "last_line": 175,
+   "range_sha256": "fdd2e0fe055e40082bab2dcda0911a09ae1f3cd56d10bb5dcad71e986e3cd057",
+   "note": "Auditable fan-outs."
+  },
+  {
+   "ref_id": "r37",
+   "source": "changelog",
+   "first_line": 179,
+   "last_line": 181,
+   "range_sha256": "e5d206c29aeaba4cff6dee26eb4e39013bc09f724eb95c5d43446fe19f578fe0",
+   "note": "Atomic self-update."
+  },
+  {
+   "ref_id": "r38",
+   "source": "changelog",
+   "first_line": 182,
+   "last_line": 185,
+   "range_sha256": "d49287c7670faf3532e6aeb6aa69b94a633a3324ed3383020bb9e93798a63c08",
+   "note": "Windows in-place updates."
+  },
+  {
+   "ref_id": "r39",
+   "source": "changelog",
+   "first_line": 186,
+   "last_line": 189,
+   "range_sha256": "a4c1caf9e0df70f04ed66bd4c34aed789049e97d784ba85b5637a006934ca7e1",
+   "note": "About page."
+  },
+  {
+   "ref_id": "r40",
+   "source": "changelog",
+   "first_line": 190,
+   "last_line": 193,
+   "range_sha256": "a86f04d47a50f6988f6a6c1d0a22707cd4610fa855d2b85fe86732ff01dbcb07",
+   "note": "No downgrade nags."
+  },
+  {
+   "ref_id": "r41",
+   "source": "changelog",
+   "first_line": 197,
+   "last_line": 199,
+   "range_sha256": "2bd3c8c2b7f9a08f05105f26a1d0ec4cedbcc7d71e68956678d98e350994c0b5",
+   "note": "secrets import."
+  },
+  {
+   "ref_id": "r42",
+   "source": "changelog",
+   "first_line": 200,
+   "last_line": 203,
+   "range_sha256": "aac585140a2e56be85e816b16ca63fee27ab19da87236ad3eeda344e7e8465eb",
+   "note": "Redaction before truncation."
+  },
+  {
+   "ref_id": "r43",
+   "source": "changelog",
+   "first_line": 204,
+   "last_line": 207,
+   "range_sha256": "884acff0500228993185128d38a33b303573751a8f7cb1f7bb23af68e3e3761c",
+   "note": "Owner-only writes."
+  },
+  {
+   "ref_id": "r44",
+   "source": "changelog",
+   "first_line": 211,
+   "last_line": 214,
+   "range_sha256": "37d5b9a38b602d921081838d62ab006dbdba5bbbdcbff2bf151dc0f85338d7ec",
+   "note": "Phone access."
+  },
+  {
+   "ref_id": "r45",
+   "source": "changelog",
+   "first_line": 215,
+   "last_line": 217,
+   "range_sha256": "4f91d0f75ee593774f38eb63999cfafb1cb5e0a1c9c5587f7dd454193f919876",
+   "note": "Sign-in link."
+  },
+  {
+   "ref_id": "r46",
+   "source": "changelog",
+   "first_line": 218,
+   "last_line": 219,
+   "range_sha256": "4f377ba13db4de3c7323de20700e980a4090d54c9fe9cbadf8389490fa14afd7",
+   "note": "Video in composer."
+  },
+  {
+   "ref_id": "r47",
+   "source": "changelog",
+   "first_line": 220,
+   "last_line": 223,
+   "range_sha256": "1a4d07fc91505782580074e1a5ec11aa58fd6d4c2a488fbf90eba994c8fdd6c3",
+   "note": "Touch behavior."
+  },
+  {
+   "ref_id": "r48",
+   "source": "changelog",
+   "first_line": 225,
+   "last_line": 228,
+   "range_sha256": "eb1278ef53ad5360b17d705c6b85abb0d1f4b5be0a8a381d630093255e03c177",
+   "note": "Copy from touch terminal."
+  },
+  {
+   "ref_id": "r49",
+   "source": "changelog",
+   "first_line": 229,
+   "last_line": 231,
+   "range_sha256": "980d8e18d9d697d6a9282a65d2bbc48059022b6d6a75c274e11cf6853b48f09a",
+   "note": "Rotation."
+  },
+  {
+   "ref_id": "r50",
+   "source": "changelog",
+   "first_line": 235,
+   "last_line": 237,
+   "range_sha256": "feb70ad2466d5d32480568d1e957aa5ae664eb05d9d4ac588ede74826c6e53fa",
+   "note": "Discover and Library."
+  },
+  {
+   "ref_id": "r51",
+   "source": "changelog",
+   "first_line": 238,
+   "last_line": 240,
+   "range_sha256": "d71599714473afa58486dbc9e4f662ab5e6767ea05383a5ec93770a6c70f52f9",
+   "note": "Artwork."
+  },
+  {
+   "ref_id": "r52",
+   "source": "changelog",
+   "first_line": 241,
+   "last_line": 242,
+   "range_sha256": "56f14200a279b6fac9cf3e3d465e9e2692aedaa88e127859dd0835b1155d0be4",
+   "note": "Crew Members."
+  },
+  {
+   "ref_id": "r53",
+   "source": "changelog",
+   "first_line": 243,
+   "last_line": 245,
+   "range_sha256": "8206457fde842ee6add7b39998dec628e1055762de944e283bdd72ab60ecfc33",
+   "note": "Timezone scheduling."
+  },
+  {
+   "ref_id": "r54",
+   "source": "changelog",
+   "first_line": 246,
+   "last_line": 249,
+   "range_sha256": "c8e81b0d293232faaa98888f60a28c671bd6ad43f33b504dfbd33345c6e0001c",
+   "note": "App backends."
+  },
+  {
+   "ref_id": "r55",
+   "source": "changelog",
+   "first_line": 251,
+   "last_line": 254,
+   "range_sha256": "7d5bd35816a1cbb90b7131640573fa5dc2d4bbc58fba19d2efae7adf6a242113",
+   "note": "Offline art."
+  },
+  {
+   "ref_id": "r56",
+   "source": "changelog",
+   "first_line": 255,
+   "last_line": 257,
+   "range_sha256": "8755e9f201037abc93d55716a0dd898f891667df132ee8b7b04f0c9a78b6492e",
+   "note": "Unread marks."
+  },
+  {
+   "ref_id": "r57",
+   "source": "changelog",
+   "first_line": 261,
+   "last_line": 263,
+   "range_sha256": "eea2547dfb3a2b1c8746a7b8478a4616bce8abe16dec31f60bbd388513a61e93",
+   "note": "MCP failure count."
+  },
+  {
+   "ref_id": "r58",
+   "source": "changelog",
+   "first_line": 264,
+   "last_line": 266,
+   "range_sha256": "68e2b0f1fc64cb9a6cb5192283404a521713f0150529ac79a1009effceb02adc",
+   "note": "OAuth sign-in."
+  },
+  {
+   "ref_id": "r59",
+   "source": "changelog",
+   "first_line": 267,
+   "last_line": 270,
+   "range_sha256": "4516ba67ef9c4c946ca25011aff7f4585090b6d3f9c136701a45931f46fb5565",
+   "note": "Isolation of misbehaving servers."
+  },
+  {
+   "ref_id": "r60",
+   "source": "changelog",
+   "first_line": 274,
+   "last_line": 277,
+   "range_sha256": "7bc047bb607460d081d248f203cfe374f6f004f544c07fa7bfba1e2343e76e1a",
+   "note": "Transcript translation."
+  },
+  {
+   "ref_id": "r61",
+   "source": "changelog",
+   "first_line": 278,
+   "last_line": 280,
+   "range_sha256": "8d9fb21b1272f1efffdcaf013b1913db757c59f3c5da590869f86ea921b486dd",
+   "note": "Meeting init."
+  },
+  {
+   "ref_id": "r62",
+   "source": "changelog",
+   "first_line": 284,
+   "last_line": 286,
+   "range_sha256": "77900d5f2009794fcf9e33676835e9e23fa25644abf47577b21472673757bc0f",
+   "note": "Triage board."
+  },
+  {
+   "ref_id": "r63",
+   "source": "changelog",
+   "first_line": 287,
+   "last_line": 289,
+   "range_sha256": "2dd26b3cdeedabb3a27e39b6dbc45710404636f6f31cab2063f2c232d3a2612f",
+   "note": "Pod gauges."
+  },
+  {
+   "ref_id": "r64",
+   "source": "changelog",
+   "first_line": 290,
+   "last_line": 292,
+   "range_sha256": "645ffcced680a3ae78f5245397da5d1540d10c3ebca5c8f6cd65569439765acd",
+   "note": "Closed-PR worktrees."
+  },
+  {
+   "ref_id": "r65",
+   "source": "changelog",
+   "first_line": 293,
+   "last_line": 295,
+   "range_sha256": "2829c44a049cc036ba59921083f471216b2fd2109cef55d02f25e13c90811ad9",
+   "note": "Preview port."
+  },
+  {
+   "ref_id": "r66",
+   "source": "changelog",
+   "first_line": 299,
+   "last_line": 301,
+   "range_sha256": "07eef2939e7029e3b1bce6172e7c6f5ef2053422ce10d7cf0e0e5fee89be2192",
+   "note": "Chat smoothness."
+  },
+  {
+   "ref_id": "r67",
+   "source": "changelog",
+   "first_line": 302,
+   "last_line": 304,
+   "range_sha256": "7b460d8772fb41d8bb234d6a7d11be95ddd2080ca6ce61fa5ae43a56c8300736",
+   "note": "Paged transcripts."
+  },
+  {
+   "ref_id": "r68",
+   "source": "changelog",
+   "first_line": 305,
+   "last_line": 307,
+   "range_sha256": "53f20ef21b220a444cc89a4aeaba16fe1cab37f21bd7e1327f81cbef86199ea9",
+   "note": "Big inputs."
+  },
+  {
+   "ref_id": "r69",
+   "source": "changelog",
+   "first_line": 308,
+   "last_line": 309,
+   "range_sha256": "8935b0f1c0c0e8a4af476d81a1dfa9b0e4f489d89096e7805b88d1e7d08a8bec",
+   "note": "Windows sub-agent limit."
+  },
+  {
+   "ref_id": "r70",
+   "source": "changelog",
+   "first_line": 311,
+   "last_line": 313,
+   "range_sha256": "8a6eceed6c7d4c75c627d2e2bfd6c4fd2118f81d04e4f8a568554bac61a6dad8",
+   "note": "Long answers."
+  },
+  {
+   "ref_id": "r71",
+   "source": "changelog",
+   "first_line": 314,
+   "last_line": 316,
+   "range_sha256": "7ce5d2d53f177e14746208a361a3e1b6717aee97ed37a6bb2e1ae42833e6c415",
+   "note": "Sidebar speed."
+  },
+  {
+   "ref_id": "r72",
+   "source": "changelog",
+   "first_line": 322,
+   "last_line": 329,
+   "range_sha256": "656420c658f6a6798635d82bc3c5ef6001deac75a9621452e2adb5a20b7ae124",
+   "note": "Chat fixes."
+  },
+  {
+   "ref_id": "r73",
+   "source": "changelog",
+   "first_line": 331,
+   "last_line": 337,
+   "range_sha256": "d25ad896aa4290f3466d412b8b28cd1dff7d39cd404ee1a19cc3bab1b9c9d2b6",
+   "note": "Session fixes."
+  },
+  {
+   "ref_id": "r74",
+   "source": "changelog",
+   "first_line": 339,
+   "last_line": 342,
+   "range_sha256": "d385d80e6a0e7ae657979112391fe57eb6d6648db5ec2322db18eadd1adc0520",
+   "note": "Voice fixes."
+  },
+  {
+   "ref_id": "r75",
+   "source": "changelog",
+   "first_line": 344,
+   "last_line": 350,
+   "range_sha256": "818b70afeb8a3409b742fc5335cced8a0a3ec5d65d0dcf45d92dd8c08049c982",
+   "note": "Approvals and security fixes."
+  },
+  {
+   "ref_id": "r76",
+   "source": "changelog",
+   "first_line": 352,
+   "last_line": 358,
+   "range_sha256": "ec95b792e50e8bfc4b16a758d690e16770560360bfe69ab2760fe85e6367fbe1",
+   "note": "Subagent fixes."
+  },
+  {
+   "ref_id": "r77",
+   "source": "changelog",
+   "first_line": 360,
+   "last_line": 366,
+   "range_sha256": "fd6aa0bd92e454fb0c57f8cb5bc9390bf121e43df599e7deb66fe591fd528031",
+   "note": "Windows fixes."
+  },
+  {
+   "ref_id": "r78",
+   "source": "changelog",
+   "first_line": 368,
+   "last_line": 373,
+   "range_sha256": "5e6c3f5db78cf19831d7918eab7e534e2ba20c9f075164d706c2e05397938481",
+   "note": "Channel fixes."
+  },
+  {
+   "ref_id": "r79",
+   "source": "changelog",
+   "first_line": 375,
+   "last_line": 378,
+   "range_sha256": "14485568afe171984f525ffb3632506016f389e67f339f6c1389390543b0b300",
+   "note": "Localization."
+  },
+  {
+   "ref_id": "r80",
+   "source": "changelog",
+   "first_line": 380,
+   "last_line": 389,
+   "range_sha256": "da4dd95302b2753a22152a6a20a71181f5074fa863ecf50770c27f3ea3cf7369",
+   "note": "Since the last insider build."
+  },
+  {
+   "ref_id": "r81",
+   "source": "changelog",
+   "first_line": 391,
+   "last_line": 395,
+   "range_sha256": "d3f613c277e99081bf59383c5015c4f8ec1f0cf8076511ac5dfaed223908ee0f",
+   "note": "Costs and language."
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Snapshot-to-S3 is retired: `kirocrew snapshot --to` with an S3 location, `--aws-profile` and the S3 fetch path are gone and cloud backup moves to the AWS Control app.",
+    "ja": "S3 へのスナップショットは廃止された。S3 の場所を指定する `kirocrew snapshot --to`、`--aws-profile`、S3 の取得経路はなくなり、クラウドバックアップは AWS Control アプリへ移る。"
+   },
+   "claim_ids": [
+    "aws-developer-impact-2",
+    "specific-changes-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "AWS Control is a new built-in app over a private, owner-only S3 bucket, consent-gated with audited mutations.",
+    "ja": "AWS Control は、非公開で所有者のみがアクセスできる S3 バケット上の新しい組み込みアプリで、同意が必要で変更は監査される。"
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "specific-changes-9"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Upgrade checks: dictation providers fold into `local`, stricter validation of policy keys and agent specs, legacy app grants ask for re-consent, and some commands now ask first.",
+    "ja": "アップグレード時の確認: 音声のプロバイダーは `local` に統合され、ポリシーのキーとエージェント定義の検証が厳格になり、従来のアプリ付与は再同意を求め、一部のコマンドは先に確認を求める。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-3",
+    "specific-changes-4",
+    "specific-changes-6"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "An administrator can publish one `security_policy.json` at a URL that every host fetches and refreshes; a bad document is rejected.",
+    "ja": "管理者は `security_policy.json` を URL で 1 つ公開でき、各ホストが取得、更新する。不正な文書は拒否される。"
+   },
+   "claim_ids": [
+    "specific-changes-11",
+    "security-considerations-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`kirocrew update` switches atomically to a signature-verified tree, so script-installed Kiro Crew updates itself.",
+    "ja": "`kirocrew update` は署名検証済みのツリーへ原子的に切り替わるため、スクリプトでインストールした Kiro Crew も自己更新できる。"
+   },
+   "claim_ids": [
+    "specific-changes-17",
+    "how-to-use-8"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Redaction happens before truncation, and `kirocrew secrets import` is dry-run by default with `--apply` to commit.",
+    "ja": "マスキングは切り詰めの前に行われ、`kirocrew secrets import` は既定でドライラン、確定には `--apply` を使う。"
+   },
+   "claim_ids": [
+    "specific-changes-18",
+    "security-considerations-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u100"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "This line is only an introduction to the fix paragraphs and states no change itself.",
+    "ja": "この行は修正の段落への導入文にすぎず、それ自体は変更を述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u167",
+    "u168",
+    "u169",
+    "u170",
+    "u171",
+    "u172",
+    "u173",
+    "u174"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The Contributors block only lists GitHub handles of contributors and describes no behavior change.",
+    "ja": "Contributors の欄はコントリビューターの GitHub ハンドル名を並べただけで、動作の変更を述べていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ],
+   "note": {
+    "en": "Five chunks were analyzed in order and merged into one analysis.",
+    "ja": "5 つのチャンクを順に分析し、1 つの分析に統合した。"
+   }
+  }
+ }
+}

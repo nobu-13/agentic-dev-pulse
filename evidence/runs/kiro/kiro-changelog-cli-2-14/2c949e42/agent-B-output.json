@@ -1,0 +1,398 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-14",
+ "input_sha256": "d160518fe42c2933696ab3c958f902b0c3b05a186f32bf4a8d5ab6a4a5c24710",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.14.0: /upgrade-agent converts V2 custom agent configs to a universal format for V2 and V3",
+  "ja": "Kiro CLI 2.14.0: /upgrade-agent がV2のカスタムエージェント設定をV2・V3共通形式に変換"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.14.0 adds `/upgrade-agent` (V3 mode, `kiro-cli --v3`), which converts V2 custom agent configuration files in place to a universal format that works with both V2 and V3. V3 also retries model responses that arrive empty or truncated mid-stream. Patch 2.14.1 makes `/model` and `/effort` selections session-only and adds `/effort set-current-as-default`, and fixes MCP tool calls that failed when a server returned `structuredContent`. Patch 2.14.2 routes telemetry for EU users to a region-local endpoint and makes refusal messages suggest specific commands.",
+  "ja": "Kiro CLI 2.14.0 は、V2 のカスタムエージェント設定ファイルを V2 と V3 の両方で動く共通形式にその場で変換する `/upgrade-agent`(V3 モード、`kiro-cli --v3`)を追加します。V3 では、空または途中で途切れたモデル応答が自動で再試行されます。パッチ 2.14.1 は `/model` と `/effort` の選択をセッション限りにし、`/effort set-current-as-default` を追加し、サーバーが `structuredContent` を返すと失敗していた MCP ツール呼び出しを修正します。パッチ 2.14.2 は EU ユーザーのテレメトリをリージョン内のエンドポイントに送り、拒否メッセージが具体的なコマンドを案内するようにします。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`/upgrade-agent` converts V2 custom agent configs in place to a universal format for V2 and V3 (V3 mode).",
+    "ja": "`/upgrade-agent` は V2 のカスタムエージェント設定をその場で V2・V3 共通形式に変換します(V3 モード)。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 retries empty or truncated model responses automatically.",
+    "ja": "V3 は空または途切れたモデル応答を自動的に再試行します。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.14.1 makes `/model` and `/effort` session-only; use `set-current-as-default` to keep a default.",
+    "ja": "パッチ 2.14.1 で `/model` と `/effort` はセッション限りになりました。既定を保持するには `set-current-as-default` を使います。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP tool calls with `structuredContent` results no longer fail with `Improperly formed request`.",
+    "ja": "`structuredContent` を返す MCP ツール呼び出しが `Improperly formed request` で失敗しなくなりました。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.14.2 routes EU telemetry to a region-local endpoint.",
+    "ja": "パッチ 2.14.2 は EU のテレメトリをリージョン内のエンドポイントに送ります。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Run `/upgrade-agent` inside a V3 session to convert your existing custom agent configs in place"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Model responses that arrive empty or get truncated mid-stream are now retried automatically"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Confirmation messages now show how to disable auto-save behavior"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Model refusal messages now suggest specific commands (`/model`, `/rewind`, `/chat new`)"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "Telemetry data is now routed to a region-local endpoint for EU users"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "`/effort set-current-as-default` to save the current effort level as the default for the current model"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "`/model` and `/effort` selections are now session-only"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Fixed MCP tool calls failing with `Improperly formed request` when the server returns `structuredContent`"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Suspending with `Ctrl+Z` no longer garbles control keys in the parent shell"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "`web_fetch` no longer retries twice on transient failures"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/upgrade-agent`, available in V3 mode, reads V2 custom agent config files and converts them in place to a universal format that works with both V2 and V3.",
+     "ja": "V3 モードで使える `/upgrade-agent` は、V2 のカスタムエージェント設定ファイルを読み取り、V2 と V3 の両方で動く共通形式にその場で変換します。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "V3 now retries model responses that arrive empty or are truncated mid-stream automatically.",
+     "ja": "V3 では、空で届いた、または途中で途切れたモデル応答が自動的に再試行されます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.14.1 makes `/model` and `/effort` selections session-only, and adds `/effort set-current-as-default` to save the current effort level as the default for the current model. Confirmation messages in 2.14.0 show how to disable the auto-save behavior.",
+     "ja": "パッチ 2.14.1 は `/model` と `/effort` の選択をセッション限りにし、現在の effort レベルを現在のモデルの既定として保存する `/effort set-current-as-default` を追加します。2.14.0 の確認メッセージには、自動保存を無効にする方法が表示されます。"
+    },
+    "evidence_refs": [
+     "e31",
+     "e33",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.14.1 fixes MCP tool calls that failed with `Improperly formed request` when the server returns `structuredContent`.",
+     "ja": "パッチ 2.14.1 は、サーバーが `structuredContent` を返すと `Improperly formed request` で失敗していた MCP ツール呼び出しを修正します。"
+    },
+    "evidence_refs": [
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.14.2 routes telemetry data to a region-local endpoint for EU users, and model refusal messages now suggest `/model`, `/rewind` and `/chat new`.",
+     "ja": "パッチ 2.14.2 は EU ユーザーのテレメトリデータをリージョン内のエンドポイントに送信し、モデル拒否メッセージは `/model`、`/rewind`、`/chat new` を案内します。"
+    },
+    "evidence_refs": [
+     "e26",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Other fixes include `Ctrl+Z` no longer garbling control keys in the parent shell and `web_fetch` collapsing a double retry on transient failures into a single retry in V3.",
+     "ja": "その他の修正として、`Ctrl+Z` で中断しても親シェルの制御キーが乱れなくなり、V3 の `web_fetch` が一時的な失敗で2回再試行していたのを1回に統合しました。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service, resource or deployment effect. The EU telemetry endpoint is described without naming a cloud provider, so no AWS impact is claimed.",
+     "ja": "エントリは AWS のサービス、リソース、デプロイへの影響を述べていません。EU のテレメトリエンドポイントもクラウド事業者の名前なしで記述されているため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Teams that keep V2 custom agent configs and want to try V3 can convert them once and keep one file that works in both modes.",
+     "ja": "V2 のカスタムエージェント設定を持ち、V3 を試したいチームは、一度変換すれば両方のモードで使える1つのファイルを維持できます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Basis: the /upgrade-agent line. Premises: the conversion works as described. Reasoning: a format that loads in both modes avoids maintaining two files. Scope: V2 custom agent configs. Unverified: which config fields convert cleanly is not described.",
+    "basis_i18n": {
+     "en": "Basis: the /upgrade-agent line. Premises: the conversion works as described. Reasoning: a format that loads in both modes avoids maintaining two files. Scope: V2 custom agent configs. Unverified: which config fields convert cleanly is not described.",
+     "ja": "根拠: /upgrade-agent の記述。前提: 変換が記載どおりに動作すること。推論: 両モードで読み込める形式なら、2つのファイルを維持する必要がありません。範囲: V2 のカスタムエージェント設定。未確認: どのフィールドが問題なく変換されるかは記載がありません。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Inside a V3 session started with `kiro-cli --v3`, run `/upgrade-agent` to convert V2 agent configs. Because it converts in place, keep your own copy of the original file before running it if you need one.",
+     "ja": "`kiro-cli --v3` で起動した V3 セッション内で `/upgrade-agent` を実行すると、V2 のエージェント設定が変換されます。その場で変換されるため、元のファイルが必要なら実行前に各自でコピーを保管してください。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To keep a model or effort choice across sessions after patch 2.14.1, use the `set-current-as-default` command; the entry names `/effort set-current-as-default`.",
+     "ja": "パッチ 2.14.1 以降、モデルや effort の選択を複数セッションで保持するには、`set-current-as-default` コマンドを使います。エントリは `/effort set-current-as-default` を挙げています。"
+    },
+    "evidence_refs": [
+     "e31",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/upgrade-agent` and the automatic stream retries are stated for V3 mode. The session-only behavior of `/model` and `/effort` and the `set-current-as-default` forms apply from patch 2.14.1, and the EU telemetry routing applies to EU users from patch 2.14.2.",
+     "ja": "`/upgrade-agent` と自動ストリーム再試行は V3 モードについての記述です。`/model` と `/effort` のセッション限りの動作と `set-current-as-default` はパッチ 2.14.1 以降、EU のテレメトリ経路はパッチ 2.14.2 以降に EU ユーザーへ適用されます。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13",
+     "e31",
+     "e33",
+     "e27"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry states that `/upgrade-agent` converts configs in place and does not describe a dry-run or backup option.",
+     "ja": "エントリは `/upgrade-agent` が設定をその場で変換すると述べており、ドライランやバックアップのオプションには触れていません。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The converted universal format works with both V2 and V3, so V2 sessions can keep using the converted files. Patch 2.14.1 changes `/model` and `/effort` to session-only, so workflows that relied on selections carrying over to new sessions need `set-current-as-default`.",
+     "ja": "変換後の共通形式は V2 と V3 の両方で動くため、V2 セッションでも変換後のファイルを使い続けられます。パッチ 2.14.1 で `/model` と `/effort` がセッション限りになったため、選択が新規セッションに引き継がれることに依存していた運用では `set-current-as-default` が必要です。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The EU telemetry change keeps telemetry data in a region-local endpoint for EU users. The entry names no vulnerability and does not say what the telemetry contains.",
+     "ja": "EU の変更は、EU ユーザーのテレメトリデータをリージョン内のエンドポイントに留めます。エントリは脆弱性を挙げておらず、テレメトリの内容にも触れていません。"
+    },
+    "evidence_refs": [
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry's 2.14.0 improvement says confirmation messages show how to disable auto-save, while patch 2.14.1 says selections are session-only. It does not explain how these two statements fit together.",
+     "ja": "2.14.0 の改善では確認メッセージに自動保存の無効化方法が表示されるとされ、パッチ 2.14.1 では選択がセッション限りになるとされています。エントリはこの2つの記述の関係を説明していません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata or an illustrative video or image link. These lines carry no behavior change for a user, so no claim is needed.",
+    "ja": "エントリの見出しメタデータ、または説明用の動画・画像リンクです。利用者にとっての動作変更を含まないため、個別の主張は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory paragraph that restates the sections below it; the changes it names are analyzed through the claims on those sections.",
+    "ja": "見出し直後の導入段落で、以下の各節の内容を要約したものです。挙げられた変更は各節に対する主張で分析しています。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u12"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The feature tip under the thinking indicator is a display addition with no setting or migration impact.",
+    "ja": "思考インジケーター下の機能ヒントは表示上の追加で、設定や移行への影響はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u17",
+    "u18",
+    "u19",
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Narrow V3 fixes (model and effort option refresh, `/plan` deadlock with several questions, agent list, supervised approvals, tool input errors) restore expected behavior with no configuration or migration impact.",
+    "ja": "V3 の限定的な修正(モデルと effort の選択肢の更新、複数質問時の `/plan` のデッドロック、エージェント一覧、監視モードの承認、ツール入力エラー)で、期待動作を戻すだけのため設定や移行への影響はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u26",
+    "u27",
+    "u30",
+    "u33"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Terminal color codes, kitty protocol terminal state, the startup spinner and terminal mode restoration on exit are cosmetic or terminal-state fixes with no user action.",
+    "ja": "色コード、kitty プロトコル端末の状態、起動スピナー、終了時の端末モード復元は、見た目や端末状態の修正で、利用者の対応は不要です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

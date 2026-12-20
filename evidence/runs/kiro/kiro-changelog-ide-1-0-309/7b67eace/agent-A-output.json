@@ -1,0 +1,452 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0-309",
+ "input_sha256": "09ad7bb078cf349a9621199b22602744d56ef6d2ac41bd179308de28cb9aa637",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e29698f9a2a2-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro IDE 1.0.309: ディレクトリ単位の入れ子 AGENTS.md と、長いセッション向けのアイドル負荷・コンテキスト効率の改善",
+  "en": "Kiro IDE 1.0.309: Nested AGENTS.md files scoped per directory, plus lower idle load and more efficient context in long sessions"
+ },
+ "summary": {
+  "ja": "IDE 1.0.309 は、サブディレクトリに置いた `AGENTS.md` を、そのディレクトリツリーに限った指示として読み込む。探索は Git と Kiro の無視ルールに従う。アイドル時の CPU 使用の低減、変更のないファイルを会話に繰り返し追加しないこと、スキルの依存ディレクトリによる負荷の軽減、クラウドセッションへの設定同期の回復性も改善する。MCP、フック、ステアリング、macOS の設定ディレクトリの検出に関する不具合も修正する。公式の記載に移行手順はない。",
+  "en": "IDE 1.0.309 reads `AGENTS.md` files placed in subdirectories as instructions scoped to that directory tree, and discovery follows Git and Kiro ignore rules. It also lowers idle CPU use, stops adding unchanged files to the conversation repeatedly, reduces load from skill dependency directories, and makes configuration sync to Cloud Sessions recover from temporary failures. Bugs in MCP, hooks, steering and macOS configuration directory detection are fixed. The entry gives no migration steps."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "Add `AGENTS.md` files throughout your workspace to give Kiro instructions scoped to each directory tree"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Place `AGENTS.md` files in subdirectories to give Kiro guidance scoped to that part of your workspace. Discovery respects Git and Kiro ignore rules."
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Kiro uses less idle CPU as your session history grows"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Unchanged files are not repeatedly added to the conversation"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Skills with dependency directories no longer use excessive system resources"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Steering, custom agents, skills, Powers, and hooks synced to Cloud Sessions now recover from temporary failures"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Fixed chats containing certain Go code blocks freezing or failing to reopen"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Fixed global hooks in `~/.kiro/hooks/` opening with empty fields in the Agent Hooks editor. Failed loads no longer risk overwriting an existing hook."
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Fixed newly created configuration directories occasionally being missed on macOS"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Fixed enterprise MCP registries returning HTTP 403 behind CDN or firewall rules that require a `User-Agent` header"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Fixed MCP Retry failing to refresh server status or clean up after unsuccessful connection attempts"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Fixed same-size edits to file-matched steering files not being detected during the same session"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Fixed active older `.kiro.hook` files appearing disabled"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Fixed the agent using unsupported regular-expression syntax for file searches"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`AGENTS.md` をワークスペース内のサブディレクトリに置くと、そのディレクトリツリーに限った指示として Kiro に渡せる。探索は Git と Kiro の無視ルールに従う。",
+     "en": "`AGENTS.md` files placed in workspace subdirectories give Kiro instructions scoped to that directory tree. Discovery follows Git and Kiro ignore rules."
+    },
+    "evidence_refs": [
+     "e10",
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アイドル時の CPU 使用が、セッション履歴が増えても低く保たれる。",
+     "en": "Idle CPU use stays lower as the session history grows."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "変更のないファイルが会話に繰り返し追加されなくなり、長いセッションで使えるコンテキストが増える。",
+     "en": "Unchanged files are not added to the conversation repeatedly, which leaves more context available in longer sessions."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "依存ディレクトリを持つスキルが過剰なシステム資源を使わなくなり、Git、リンター、エディタ拡張への妨げが減る。",
+     "en": "Skills with dependency directories stop using excessive system resources, which reduces disruption to Git, linters and editor extensions."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションに同期するステアリング、カスタムエージェント、スキル、Powers、フックが、一時的な障害から回復し、整合した状態を保つ。",
+     "en": "Steering, custom agents, skills, Powers and hooks synced to Cloud Sessions now recover from temporary failures and stay consistent."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`~/.kiro/hooks/` のグローバルフックが Agent Hooks エディタで空の欄で開く不具合が修正された。読み込みに失敗しても既存のフックを上書きする危険がなくなった。",
+     "en": "Global hooks in `~/.kiro/hooks/` no longer open with empty fields in the Agent Hooks editor, and a failed load no longer risks overwriting an existing hook."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS で新しく作った設定ディレクトリが検出されない場合がある不具合が修正された。これは、ステアリング、カスタムエージェント、Powers、MCP 設定の更新を遅らせることがあった。",
+     "en": "On macOS, newly created configuration directories are no longer occasionally missed, which sometimes delayed updates to steering, custom agents, Powers and MCP settings."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`User-Agent` ヘッダーを必要とする CDN やファイアウォールの背後で、企業の MCP レジストリが HTTP 403 を返す不具合が修正された。MCP の再試行がサーバー状態を更新せず後始末もしない不具合も修正された。",
+     "en": "Enterprise MCP registries behind CDN or firewall rules that require a `User-Agent` header no longer return HTTP 403. MCP Retry also now refreshes server status and cleans up after failed connection attempts."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "同じ大きさの編集がファイルマッチのステアリングで同じセッション中に検出されない不具合と、以前の `.kiro.hook` ファイルが無効に見える不具合が修正された。",
+     "en": "Same-size edits to file-matched steering files are now detected in the same session, and active older `.kiro.hook` files no longer show as disabled; enable and disable controls for auto-triggered hooks were restored."
+    },
+    "evidence_refs": [
+     "e24",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントがファイル検索に未対応の正規表現構文を使い、結果が返らない場合がある不具合と、特定の Go コードブロックを含むチャットが固まる不具合が修正された。",
+     "en": "Fixes cover the agent using unsupported regular-expression syntax for file searches, and chats with certain Go code blocks freezing or failing to reopen."
+    },
+    "evidence_refs": [
+     "e26",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "エントリは AWS サービスに触れておらず、AWS 開発との具体的な関係は記載がない。",
+     "en": "The entry names no AWS service, so a concrete link to AWS development is not stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "モノレポのように、ディレクトリごとに規約や手順が異なるワークスペースで、各ディレクトリに合わせた指示を `AGENTS.md` で分けて渡す用途と考えられる。",
+     "en": "In a workspace such as a monorepo where each directory has its own conventions or procedures, nested `AGENTS.md` files may be used to give each directory its own instructions."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Line e10 says a subdirectory `AGENTS.md` gives guidance scoped to that part of the workspace. The monorepo example is an inference, and the premise is a layout that needs different instructions per directory. The scope is limited to that scoping statement. How it interacts with parent instructions is unverified.",
+    "basis_i18n": {
+     "ja": "e10 は、サブディレクトリの `AGENTS.md` がその範囲に限った指示になると述べる。モノレポという例は推論であり、前提は、ディレクトリごとに異なる指示が必要な構成であること。範囲は読み込み範囲の記述に限る。親ディレクトリの指示との優先関係は未確認である。",
+     "en": "Line e10 says a subdirectory `AGENTS.md` gives guidance scoped to that part of the workspace. The monorepo example is an inference, and the premise is a layout that needs different instructions per directory. The scope is limited to that scoping statement. How it interacts with parent instructions is unverified."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式: 範囲を絞った指示を渡したいディレクトリに `AGENTS.md` を置く。探索は Git と Kiro の無視ルールに従うため、無視対象のパスに置いたファイルは対象にならない。",
+     "en": "Official: place an `AGENTS.md` file in the directory whose part of the workspace needs scoped instructions. Discovery follows Git and Kiro ignore rules."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付き: 無視ルールの対象のディレクトリに置いた `AGENTS.md` が効かない場合は、無視ルールを確認する。",
+     "en": "Conditional: if an `AGENTS.md` placed in a directory covered by ignore rules has no effect, check the ignore rules."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Line e10 says discovery follows Git and Kiro ignore rules. The premise is a reading that files in ignored paths are not discovered; the entry only states that discovery follows the rules. The entry gives no checking method, so the method is unconfirmed.",
+    "basis_i18n": {
+     "ja": "e10 は探索が Git と Kiro の無視ルールに従うと述べる。前提は、無視対象のパスに置いたファイルは探索されないという読み方であり、エントリが明言しているのは探索が無視ルールに従うことまでである。確認の具体的な方法はエントリにないため、方法は未確認である。",
+     "en": "Line e10 says discovery follows Git and Kiro ignore rules. The premise is a reading that files in ignored paths are not discovered; the entry only states that discovery follows the rules. The entry gives no checking method, so the method is unconfirmed."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "入れ子の `AGENTS.md` は、サブディレクトリにファイルを置いた場合に、そのディレクトリツリーにのみ適用される。",
+     "en": "A nested `AGENTS.md` applies only to the directory tree where it is placed."
+    },
+    "evidence_refs": [
+     "e10",
+     "e8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "HTTP 403 の修正は、`User-Agent` ヘッダーを必要とする CDN またはファイアウォールの背後にある企業向け MCP レジストリが対象である。MCP の再試行の修正は、接続に失敗した後が対象である。",
+     "en": "The HTTP 403 fix applies to enterprise MCP registries behind a CDN or firewall that requires a `User-Agent` header. The MCP Retry fix applies after unsuccessful connection attempts."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "設定ディレクトリの検出の修正は macOS が対象である。",
+     "en": "The configuration directory detection fix applies to macOS."
+    },
+    "evidence_refs": [
+     "e20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`~/.kiro/hooks/` のフックの修正は、グローバルフックが対象である。",
+     "en": "The hook editor fix applies to global hooks in `~/.kiro/hooks/`."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "入れ子の `AGENTS.md` の探索は、Git と Kiro の無視ルールに従う。",
+     "en": "Discovery of nested `AGENTS.md` files respects Git and Kiro ignore rules."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "入れ子の `AGENTS.md` とワークスペース直下の指示との優先関係や、既存のステアリングとの競合は、エントリに記載がない。",
+     "en": "How a nested `AGENTS.md` ranks against instructions at the workspace root, or conflicts with existing steering, is not stated in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "グローバルフックの読み込みに失敗しても、既存のフックを上書きされる危険は生じない。",
+     "en": "A failed load of a global hook no longer risks overwriting an existing hook."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "アイドル時の CPU 使用の低減とコンテキストの効率化について、効果の大きさはエントリに記載がない。",
+     "en": "The size of the idle CPU reduction and of the context savings is not stated in the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-ide-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、版数、公開日、正規 URL を示すメタデータ行で、利用者に影響する変更ではない。",
+    "en": "These lines give the product, version, release date and canonical address. They are metadata, not changes that affect a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u16",
+    "u19"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "チャットタブのタイトル表示、ファイルリンクの開き先、チャットの自動スクロールに関する小さな表示と操作上の修正で、設定や運用には影響しない。",
+    "en": "These are small display and interaction fixes (chat tab titles, file link targets, chat auto-scroll) that do not affect configuration or operations."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サブディレクトリの `AGENTS.md` が、そのディレクトリツリーに限った指示として使える。探索は Git と Kiro の無視ルールに従う。",
+    "en": "Nested `AGENTS.md` files in subdirectories give instructions scoped to that directory tree, and discovery follows Git and Kiro ignore rules."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "アイドル時の CPU 使用が下がり、変更のないファイルが会話に繰り返し追加されなくなる。",
+    "en": "Idle CPU use drops, and unchanged files are not added to the conversation repeatedly."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "スキルの依存ディレクトリによる負荷が減り、クラウドセッションへの設定同期が一時的な障害から回復する。",
+    "en": "Load from skill dependency directories is reduced, and configuration sync to Cloud Sessions recovers from temporary failures."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "グローバルフックの読み込み失敗で既存のフックが上書きされる危険は生じない。",
+    "en": "A failed load of a global hook no longer risks overwriting an existing hook."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`User-Agent` を必要とする CDN やファイアウォールの背後の企業 MCP レジストリで HTTP 403 を返す不具合が修正された。",
+    "en": "Enterprise MCP registries behind a CDN or firewall that requires `User-Agent` no longer return HTTP 403."
+   },
+   "claim_ids": [
+    "specific-changes-8",
+    "applicability-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

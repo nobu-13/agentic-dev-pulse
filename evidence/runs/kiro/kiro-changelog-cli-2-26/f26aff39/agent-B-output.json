@@ -1,0 +1,383 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-26",
+ "input_sha256": "80f9494763118ec134aae6b2501f8b78e668c52bff061e9b56cd235c53cb4cba",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-14513963285c-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.26.0: Opt-in V3 Workflows, Classic deprecation notice and stricter V3 approval checks",
+  "ja": "Kiro CLI 2.26.0: V3 の Workflows(任意)、Classic の非推奨通知、V3 の承認チェックの強化"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.26.0 は、V3 の Workflows(任意)を追加します(/settings の Features で Workflows を有効にして Kiro CLI を再起動)。Classic セッションには、Classic を起動したフラグ、環境変数、保存済み設定を示す非推奨の通知が表示されます。V3 の承認チェックも強化され、Hook と LSP の書き込みはファイルごとに承認を求め、信頼されていないワークスペースでは MCP ツールの呼び出しごとに承認を求め、保存済みまたは広い許可があっても信頼されていないワークスペースではシェル コマンドの開始ごとに確認し、ツールの実行直前に各承認を再確認します。パッチ 2.26.1 では、V3 が既定で OS の証明書ストアを信頼するようになります。",
+  "en": "Kiro CLI 2.26.0 adds opt-in Workflows in V3 (enable Workflows under /settings Features and restart Kiro CLI), shows a deprecation notice in Classic sessions that identifies the flag, environment variable or saved setting that launched Classic, and tightens V3 approval checks: per-file approval for Hook and LSP writes, approval on every MCP tool call in untrusted workspaces, an ask on each shell command start in untrusted workspaces even with a saved or broad allowance, and a recheck of each approval just before a tool runs. Patch 2.26.1 changes V3 to trust the OS certificate store by default."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 に Workflows(任意)が加わります。/settings の Features で有効にして Kiro CLI を再起動します。",
+    "en": "V3 gains opt-in Workflows: enable them under /settings Features and restart Kiro CLI."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の承認チェックが強化されます。Hook と LSP の書き込みはファイルごとに確認し、信頼されていないワークスペースでは MCP 呼び出しごとと各シェルの開始時に(保存済みまたは広い許可があっても)確認し、ツールの実行直前に承認を再確認します。",
+    "en": "V3 approval checks are stricter: Hook and LSP writes ask per file, untrusted workspaces ask on every MCP call and each shell start (even with a saved or broad allowance), and approvals are rechecked just before a tool runs."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Classic セッションに、Classic を起動した要因を示し、ターミナル UI への案内を示す非推奨の通知が表示されます。",
+    "en": "Classic sessions now show a deprecation notice that identifies what launched Classic and points to guidance for the terminal UI."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 2.26.1 では V3 が既定で OS の証明書ストアを信頼し、0 を含め NODE_USE_SYSTEM_CA に明示した値が優先されます。",
+    "en": "Patch 2.26.1 makes V3 trust the OS certificate store by default; an explicit NODE_USE_SYSTEM_CA value, including 0, takes precedence."
+   },
+   "claim_ids": [
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "open `/settings`, choose **Features**, and enable **Workflows**, then restart Kiro CLI to apply the change"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Classic sessions now show a deprecation notice. If a flag, environment variable, or saved setting launched Classic, the notice identifies it"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "V3 Hook and LSP edits ask for approval before writing a Hook file and before changing each file in a rename or format operation"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "V3 MCP tools in untrusted workspaces ask for approval on every call and retry, and every MCP call confirms that its approval is still current before it runs"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "V3 shell commands in untrusted workspaces ask on each start, even when a saved or broad allowance exists"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "V3 tool execution rechecks each approval immediately before the action runs, so an approval that changed or was cancelled while waiting is not applied"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "On macOS and Linux, V3 file permission rules apply when the same file is reached through a symlink or another spelling of its path"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "V3 trusts the OS certificate store by default; an explicit `NODE_USE_SYSTEM_CA` value, including `0`, takes precedence"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "When a turn's final response is content-filtered, Kiro returns `stopReason: refusal` instead of `end_turn`"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "pressing `Enter` starts OAuth authentication for the selected server only when it is enabled, configured, and has a pending OAuth URL"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "Kiro no longer starts a replacement conversation when `--resume-id` doesn't match a local session"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "`--model` now applies to V2 `--no-interactive` runs"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 に、再利用できる複数ステップのタスク向けの Workflows(任意)が加わります。有効にすると、望む結果から Workflow を作るよう Kiro に依頼したり、/workflow run でレシピを起動したり、/workflow の各コマンドで実行を確認・管理したりできます。",
+     "en": "V3 gains opt-in Workflows for reusable, multi-step tasks. After enabling Workflows, you can ask Kiro to create one from the outcome you want, launch a recipe with /workflow run, and use /workflow commands to inspect and manage runs."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Classic セッションに非推奨の通知が表示されます。フラグ、環境変数、保存済み設定のいずれかで Classic が起動された場合は、通知がそれを示し、ターミナル UI への切り替えの案内が示されます。",
+     "en": "Classic sessions now show a deprecation notice. If a flag, environment variable or saved setting launched Classic, the notice identifies it and points to guidance for switching to the terminal UI."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の Hook と LSP による編集は、Hook ファイルを書き込む前と、名前変更や整形の操作で各ファイルを変更する前に承認を求めます。",
+     "en": "V3 Hook and LSP edits ask for approval before writing a Hook file and before changing each file in a rename or format operation."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "信頼されていないワークスペースでは、V3 の MCP ツールは呼び出しと再試行のたびに承認を求め、各 MCP 呼び出しは実行前に承認が現在も有効であることを確認します。V3 のシェル コマンドは、保存済みまたは広い許可があっても、開始のたびに確認します。",
+     "en": "In untrusted workspaces, V3 MCP tools ask for approval on every call and retry, and each MCP call confirms that its approval is still current before it runs. V3 shell commands in untrusted workspaces ask on each start, even when a saved or broad allowance exists."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 は、ツールの動作を実行する直前に各承認を再確認するため、待機中に変更または取り消された承認は適用されません。",
+     "en": "V3 rechecks each approval immediately before a tool action runs, so an approval that changed or was cancelled while waiting is not applied."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS と Linux では、同じファイルにシンボリック リンクや別の表記のパスでアクセスした場合にも、V3 のファイル権限ルールが適用されます。",
+     "en": "On macOS and Linux, V3 file permission rules now apply when the same file is reached through a symlink or another spelling of its path."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.26.1 では、V3 が既定で OS の証明書ストアを信頼するようになり、企業のプロキシの証明書がそこにインストールされていれば、TLS インスペクション中に No model available と表示される問題が解消されます。0 を含め、NODE_USE_SYSTEM_CA に明示した値が優先されます。",
+     "en": "Patch 2.26.1 makes V3 trust the OS certificate store by default, so a corporate proxy's certificate installed there no longer causes a No model available message during TLS inspection. An explicit NODE_USE_SYSTEM_CA value, including 0, takes precedence."
+    },
+    "evidence_refs": [
+     "e27"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.26.1 ではさらに、ターンの最終応答がコンテンツ フィルターにかかった場合に V2 の ACP クライアントへ stopReason の refusal を返し、/mcp の Enter は有効で設定済みかつ OAuth の URL が保留中のサーバーに限って OAuth を開始し、--resume-id がローカル セッションと一致しない場合に新しい会話を始めず、--model を V2 の --no-interactive 実行にも適用します。",
+     "en": "Patch 2.26.1 also returns stopReason refusal to V2 ACP clients when a turn's final response is content-filtered, restricts Enter in /mcp to start OAuth only for an enabled, configured server with a pending OAuth URL, stops starting a replacement conversation when --resume-id matches no local session, and applies --model to V2 --no-interactive runs."
+    },
+    "evidence_refs": [
+     "e29",
+     "e30",
+     "e31",
+     "e32"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴の項目には AWS のサービスや AWS 固有の動作が書かれておらず、AWS 開発への影響はこの情報だけでは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior, so an effect on AWS development cannot be established from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "信頼度の異なるコードをチェックアウトして Kiro CLI を自動化で実行するチームは、信頼されていないワークスペースで承認の確認が増え、無人実行の動作が変わる可能性があります。",
+     "en": "Teams that run Kiro CLI in automation against checked-out code of mixed trust may find that approvals now appear more often in untrusted workspaces, which can change unattended runs."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20"
+    ],
+    "basis": "Follows from e19 and e20, which state that approvals are asked on every MCP call and each shell start in untrusted workspaces. Premise: an unattended run cannot answer prompts. Scope: V3 in untrusted workspaces. Unverified: how a non-interactive run behaves when it meets these prompts.",
+    "basis_i18n": {
+     "ja": "信頼されていないワークスペースでは MCP 呼び出しごと、シェル開始ごとに承認を求めると述べる e19 と e20 から導きました。前提は、無人実行では確認に答えられないことです。適用範囲は信頼されていないワークスペースの V3 です。未検証は、非対話実行がこれらの確認に遭遇した場合の動作です。",
+     "en": "Follows from e19 and e20, which state that approvals are asked on every MCP call and each shell start in untrusted workspaces. Premise: an unattended run cannot answer prompts. Scope: V3 in untrusted workspaces. Unverified: how a non-interactive run behaves when it meets these prompts."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows を試すには、V3 セッションで /settings を開き、Features で Workflows を有効にして Kiro CLI を再起動し、その後 Kiro に Workflow の作成を依頼するか /workflow run を実行します。",
+     "en": "To try Workflows, open /settings in a V3 session, choose Features, enable Workflows and restart Kiro CLI, then ask Kiro to create a Workflow or run /workflow run."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Classic セッションで非推奨の通知が表示されたら、通知が示すフラグ、環境変数、保存済み設定を確認し、ターミナル UI への移行の案内に従います。",
+     "en": "If a Classic session shows the deprecation notice, read the identified flag, environment variable or saved setting and follow the linked guidance for moving to the terminal UI."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "強化された承認チェックは V3 が対象です。MCP の呼び出しごとの承認とシェルの開始ごとの確認は信頼されていないワークスペースが対象で、シンボリック リンクのルールは macOS と Linux が対象です。",
+     "en": "The stricter approval checks apply to V3. The per-call MCP approval and the per-start shell approval apply to untrusted workspaces, and the symlink rule applies on macOS and Linux."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20",
+     "e23"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Workflows は任意の機能で、/settings の Features で Workflows を有効にして Kiro CLI を再起動して初めて有効になります。/mcp の Enter による OAuth の開始は、有効で設定済みかつ OAuth の URL が保留中のサーバーに限られます。",
+     "en": "Workflows are opt-in: they take effect only after Workflows is enabled under /settings Features and Kiro CLI is restarted. The /mcp Enter action starts OAuth only for a server that is enabled, configured and has a pending OAuth URL."
+    },
+    "evidence_refs": [
+     "e12",
+     "e30"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Classic のセッションには、ターミナル UI への切り替えを案内する通知が表示されるようになりました。Classic が動作しなくなるとは書かれていません。V3 では、信頼されていないワークスペースで、保存済みまたは広い許可があってもシェル コマンドの開始ごとの確認が省略されなくなります。",
+     "en": "Classic is now deprecated in the sense that its sessions show a notice that points to switching to the terminal UI. The entry does not say Classic stops working. In V3, saved or broad shell allowances no longer skip the per-start check in untrusted workspaces."
+    },
+    "evidence_refs": [
+     "e15",
+     "e20"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 は、Hook と LSP の書き込みをファイルごとに確認し、信頼されていないワークスペースでは MCP 呼び出しごとと各シェルの開始時に確認し、動作の直前に承認を再確認し、macOS と Linux ではシンボリック リンクや別表記のパスを通してもファイル権限ルールを適用します。",
+     "en": "V3 now asks per file for Hook and LSP writes, asks on each MCP call and each shell start in untrusted workspaces, rechecks approvals just before an action runs, and applies file permission rules through symlinks and alternate path spellings on macOS and Linux."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "e20",
+     "e21",
+     "e23"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "ワークスペースを信頼する、しないをどう判定するかや、無人で実行中の Workflows が承認をどう扱うかは記載されていません。",
+     "en": "The entry does not say how a workspace is judged trusted or untrusted, or what Workflows do with approvals while a run is unattended."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u11",
+    "u14"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata, an overview sentence or a documentation pointer. It states no change of its own beyond the sections that are analyzed.",
+    "ja": "リリースのメタデータ、概要文、またはドキュメントへの案内です。個別に分析した各節以上の変更は述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u22",
+    "u26",
+    "u31"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual fixes for restored images and for V1, V2 and V3 behavior, and a Herdr restore note, that change no documented setting, command or migration step.",
+    "ja": "復元される画像、V1、V2、V3 の動作、Herdr の復元に関する個別の修正で、ドキュメント化された設定、コマンド、移行手順は変わりません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

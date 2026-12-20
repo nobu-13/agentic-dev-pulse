@@ -1,0 +1,430 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-29",
+ "input_sha256": "b328d1e47c515dbf3a3bb18d825e92ea6af7e296d7a647f96040126c65942a40",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-14513963285c-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.29.0: Memory for local V3 sessions with read and write controls and trust-aware access",
+  "ja": "Kiro CLI 2.29.0: ローカル V3 セッションの Memory と、読み書きの制御、信頼状態に応じたアクセス"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.29.0 は、ローカル V3 セッション向けの Memory を導入し、Kiro が作業から有用な文脈を学び、後のセッションで思い出せるようにします。/memories の config で read & write、read only、off を選べ(アクセスの変更は次のセッションから適用)、Automatic memory updates は即時に反映され、信頼していないワークスペースでは、Kiro はメモリを読めますが追加、変更、削除はできません。管理者はプロファイルごとにデバイス フローのサインインをオフにでき、agent upgrade に --dry-run と --no-backup が加わり、V3 の MCP サーバーの起動と環境の継承が変わり、Classic の fs_write がシンボリック リンクで allowedPaths の外へ向けられた書き込みを自動承認する問題も修正されます。",
+  "en": "Kiro CLI 2.29.0 introduces Memory for local V3 sessions: Kiro can learn useful context from your work and recall it in later sessions. In /memories, config sets read & write, read only or off (access changes apply in the next session), Automatic memory updates applies immediately, and in an untrusted workspace Kiro can read memories but cannot add, change or delete them. The release also lets administrators turn off device flow sign-in per profile, adds agent upgrade --dry-run and --no-backup, changes V3 MCP server startup and environment inheritance, and fixes Classic fs_write auto-approving a write that a symlink redirects outside allowedPaths."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ローカル V3 セッションに Memory が導入され、Kiro は作業から有用な文脈を学び後で思い出せます。config では read & write、read only、off を選べます。",
+    "en": "Memory is introduced for local V3 sessions: Kiro can learn useful context from your work and recall it later, with config choices of read & write, read only or off."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "信頼していないワークスペースでは、Kiro はメモリを読めますが追加、変更、削除はできず、アクセスの変更は次のセッションから適用されます。",
+    "en": "In a workspace you have not trusted, Kiro can read memories but cannot add, change or delete them, and access changes apply in the next session."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の MCP の動作が変わりました。カスタム エージェントはツール設定が許可する mcp.json のサーバーだけを起動し、stdio の MCP サーバーはエージェントの環境全体を継承します。",
+    "en": "V3 MCP behavior changed: custom agents start only the mcp.json servers their tool settings allow, and stdio MCP servers inherit the full agent environment."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "管理者はプロファイルごとにデバイス フローのサインインをオフにでき、kiro-cli agent upgrade <dir> に --dry-run と --no-backup が加わります。",
+    "en": "Administrators can turn off device flow sign-in per profile, and kiro-cli agent upgrade <dir> gains --dry-run and --no-backup."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Classic の fs_write は、シンボリック リンクで allowedPaths の外へ向けられた書き込みを自動承認しなくなります。",
+    "en": "Classic fs_write no longer auto-approves a write that a symlink redirects outside allowedPaths."
+   },
+   "claim_ids": [
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "When Kiro uses a memory, the chat shows a **Memory** entry with `command=get` and the memory's title"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "In a workspace you have not trusted, Kiro can read memories but cannot add, change, or delete them."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "The list is read-only; to fix or delete a memory, ask Kiro in the chat."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Administrators can turn off device flow sign-in for each Kiro profile"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Use `--dry-run` to preview changes without writing, or `--no-backup` to skip the default backups"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Hook matchers such as `read` now cover every tool in that group, so a blocking `preToolUse` Hook can stop any tool in the group"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "`kiro-cli acp` now uses your Kiro CLI login by default. Pass `--auth-method=client` when the connecting client should handle sign-in"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Custom agents now start only `mcp.json` servers allowed by their tool settings"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "`stdio` MCP servers now inherit the full agent environment"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Classic `fs_write` no longer auto-approves a write when a symlink redirects it outside `allowedPaths`"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "V2 and V3 now show the MCP OAuth authorization URL, so you can open it from SSH or tmux sessions"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "V3 non-interactive runs respect `telemetry.enabled` and `KIRO_DISABLE_TELEMETRY`"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "V3 `/upgrade-agent` rewrites legacy Hook matchers such as `fs_read` so they fire, and warns when a rewrite widens the match"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "V3 `KIRO_API_KEY` keys minted outside `us-east-1` now authenticate in their home region"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "MCP OAuth sign-in in Classic and V2 now works with servers that require an issuer"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカルの V3 セッションで、Kiro は作業から有用な文脈を学び、後のセッションで必要になったときに思い出せます。Kiro がメモリを使うと、作業中にチャットへ command=get とメモリのタイトルを示す Memory エントリが表示されます。",
+     "en": "In local V3 sessions Kiro can learn useful context from your work and recall it when a later session needs it. When Kiro uses a memory, the chat shows a Memory entry with command=get and the memory's title while Kiro is still working."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/memories の config では read & write、read only、off を選びます。read & write では Automatic memory updates により、Kiro はセッション終了後を含めてメモリを作成、改善でき、list では保存済みのメモリを検索、プレビュー、読み取り専用で開けます。",
+     "en": "In /memories, config chooses read & write, read only or off. With read & write, Automatic memory updates lets Kiro create and refine memories, including after a session ends, and list lets you search, preview and open stored memories read-only."
+    },
+    "evidence_refs": [
+     "e13",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "管理者は Kiro のプロファイルごとにデバイス フローのサインインをオフにできます。その場合、CLI はデバイス フローのログインとプロファイルの切り替えでそれらのプロファイルを隠し、ブラウザーでのサインインは引き続き使えます。",
+     "en": "Administrators can turn off device flow sign-in for each Kiro profile. The CLI then hides those profiles during device flow login and profile switching, while browser sign-in remains available."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "kiro-cli agent upgrade <dir> は、トップレベルのエージェント JSON ファイルを V2 と V3 の両方が読み込める形式へアップグレードします。--dry-run は書き込まずに変更をプレビューし、--no-backup は既定のバックアップを省略します。",
+     "en": "kiro-cli agent upgrade <dir> upgrades top-level agent JSON files to the format both V2 and V3 load. --dry-run previews changes without writing, and --no-backup skips the default backups."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 TUI の Hook マッチャー(read など)は、そのグループのすべてのツールを対象にするため、ブロックする preToolUse Hook はグループ内のどのツールも止められます。V3 の /upgrade-agent は fs_read のような従来の Hook マッチャーを動作するように書き換え、書き換えで一致範囲が広がる場合は警告します。",
+     "en": "V2 TUI Hook matchers such as read now cover every tool in that group, so a blocking preToolUse Hook can stop any tool in the group. V3 /upgrade-agent rewrites legacy Hook matchers such as fs_read so they fire and warns when a rewrite widens the match."
+    },
+    "evidence_refs": [
+     "e19",
+     "e29"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、kiro-cli acp は既定で Kiro CLI のログインを使い、--auth-method=client を渡すと接続するクライアントがサインインを処理します。カスタム エージェントはツール設定が許可する mcp.json のサーバーだけを起動し、stdio の MCP サーバーはエージェントの環境全体を継承します。",
+     "en": "In V3, kiro-cli acp uses your Kiro CLI login by default and --auth-method=client lets the connecting client handle sign-in. Custom agents start only the mcp.json servers their tool settings allow, and stdio MCP servers inherit the full agent environment."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Classic の fs_write は、シンボリック リンクで allowedPaths の外へ向けられた書き込みを自動承認しなくなります。V3 の非対話実行は telemetry.enabled と KIRO_DISABLE_TELEMETRY を尊重します。us-east-1 以外で発行された V3 の KIRO_API_KEY は、そのホーム リージョンで認証されます。",
+     "en": "Classic fs_write no longer auto-approves a write when a symlink redirects it outside allowedPaths. V3 non-interactive runs respect telemetry.enabled and KIRO_DISABLE_TELEMETRY. V3 KIRO_API_KEY keys minted outside us-east-1 now authenticate in their home region."
+    },
+    "evidence_refs": [
+     "e25",
+     "e28",
+     "e35"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 と V3 は MCP OAuth の認可 URL を表示するため、SSH や tmux のセッションからも開けます。パッチ 2.29.1 では、Classic と V2 の MCP OAuth サインインが、issuer を要求するサーバーでも動作します。",
+     "en": "V2 and V3 now show the MCP OAuth authorization URL, so it can be opened from SSH or tmux sessions, and patch 2.29.1 makes MCP OAuth sign-in in Classic and V2 work with servers that require an issuer."
+    },
+    "evidence_refs": [
+     "e27",
+     "e43"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴の項目には AWS のサービスや AWS 固有の動作が書かれておらず、AWS 開発への影響はこの情報だけでは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior, so an effect on AWS development cannot be established from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "統合テストの前にローカル データベースへ初期データを投入するなど、同じリポジトリの準備を繰り返すチームは、Kiro がその文脈を Memory に保持すれば時間を節約でき、read only で Kiro が思い出す内容を固定できる可能性があります。",
+     "en": "Teams that repeat the same repository setup, such as seeding a local database before integration tests, may save time if Kiro keeps that context in Memory, and may use read only to freeze what Kiro recalls."
+    },
+    "evidence_refs": [
+     "e12",
+     "e13"
+    ],
+    "basis": "Follows from e12, which gives the integration-test database example, and e13, which defines read only. Premise: the same context is needed in many sessions. Scope: local V3 sessions. Unverified: how accurately Kiro learns such context and how stale memories are handled.",
+    "basis_i18n": {
+     "ja": "統合テストのデータベースの例を挙げる e12 と、read only を定義する e13 から導きました。前提は、同じ文脈が多くのセッションで必要になることです。適用範囲はローカルの V3 セッションです。未検証は、Kiro がそうした文脈をどの程度正確に学ぶか、古くなったメモリをどう扱うかです。",
+     "en": "Follows from e12, which gives the integration-test database example, and e13, which defines read only. Premise: the same context is needed in many sessions. Scope: local V3 sessions. Unverified: how accurately Kiro learns such context and how stale memories are handled."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリを制御するには、ローカルの V3 セッションで /memories と入力し、config を選んで read & write、read only、off を選びます。list を選ぶと保存済みのメモリを検索、プレビュー、開くことができます。",
+     "en": "To control memory, type /memories in a local V3 session and select config to choose read & write, read only or off. Select list to search, preview and open stored memories."
+    },
+    "evidence_refs": [
+     "e13",
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エージェントのアップグレードを事前に確認するには、kiro-cli agent upgrade <dir> に --dry-run を付けて実行します。既定のバックアップを省略したい場合にのみ --no-backup を追加します。接続するクライアントに ACP のサインインを処理させるには、--auth-method=client を渡します。",
+     "en": "To preview an agent upgrade, run kiro-cli agent upgrade <dir> with --dry-run, and add --no-backup only if you want to skip the default backups. To let the connecting client handle ACP sign-in, pass --auth-method=client."
+    },
+    "evidence_refs": [
+     "e18",
+     "e21"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Memory はローカルの V3 セッション向けです。信頼していないワークスペースでは、Kiro はメモリを読めますが、追加、変更、削除はできません。",
+     "en": "Memory is for local V3 sessions. In a workspace you have not trusted, Kiro can read memories but cannot add, change or delete them."
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリの一覧は読み取り専用で、メモリを修正または削除するには、チャットで Kiro に依頼します。config で行ったアクセスの変更は次のセッションから適用され、Automatic memory updates の設定は即時に適用されます。",
+     "en": "The memory list is read-only: to fix or delete a memory, ask Kiro in the chat. Access changes made in config apply in your next session, while the Automatic memory updates setting applies immediately."
+    },
+    "evidence_refs": [
+     "e14",
+     "e13"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の MCP 構成で動作が変わりました。カスタム エージェントはツール設定が許可する mcp.json のサーバーだけを起動し、stdio の MCP サーバーはエージェントの環境全体を継承します。mcp.json のすべてのサーバーの起動や、より限定されたサーバー環境に依存していたエージェントは、再確認してください。",
+     "en": "Behavior changed for V3 MCP setups: custom agents now start only the mcp.json servers allowed by their tool settings, and stdio MCP servers now inherit the full agent environment. An agent that depended on starting every mcp.json server, or on a narrower server environment, should be rechecked."
+    },
+    "evidence_refs": [
+     "e22",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Classic の fs_write は、シンボリック リンクで allowedPaths の外へ向けられた書き込みを自動承認しなくなります。信頼していないワークスペースでは Kiro はメモリの追加、変更、削除ができず、メモリを off にすると Kiro はメモリを使うことも変更することもなくなります。",
+     "en": "Classic fs_write no longer auto-approves a write that a symlink redirects outside allowedPaths. In a workspace you have not trusted, Kiro cannot add, change or delete memories, and setting memory to off stops Kiro from using or changing memories."
+    },
+    "evidence_refs": [
+     "e25",
+     "e13"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "保存されたメモリは作業から学んだ文脈を後のセッションへ持ち込むため、誤った内容や機微な内容を記録したメモリは、後で再び現れる可能性があります。list でメモリを確認し、修正や削除はチャットで Kiro に依頼してください。",
+     "en": "Stored memories carry context learned from your work into later sessions, so a memory that records an incorrect or sensitive detail may reappear later. Review memories through the list and ask Kiro in the chat to fix or delete one."
+    },
+    "evidence_refs": [
+     "e14",
+     "e12"
+    ],
+    "basis": "Follows from e12 (memories are recalled in later sessions) and e14 (the list is read-only and fixes or deletions go through chat). Premise: a memory can contain a mistaken or sensitive detail. Scope: local V3 sessions with Memory access on. Unverified: what the entry stores and where it is stored.",
+    "basis_i18n": {
+     "ja": "メモリが後のセッションで思い出される e12 と、一覧は読み取り専用で修正や削除はチャット経由とする e14 から導きました。前提は、メモリに誤りや機微な内容が含まれうることです。適用範囲は Memory のアクセスが有効なローカルの V3 セッションです。未検証は、メモリに何が保存され、どこに保存されるかです。",
+     "en": "Follows from e12 (memories are recalled in later sessions) and e14 (the list is read-only and fixes or deletions go through chat). Premise: a memory can contain a mistaken or sensitive detail. Scope: local V3 sessions with Memory access on. Unverified: what the entry stores and where it is stored."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "メモリがどこに保存されるか、ワークスペース間で共有されるかは記載されておらず、データの範囲は判断できません。",
+     "en": "The entry does not say where memories are stored or whether they are shared across workspaces, so their data scope cannot be judged."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u13"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata, an overview sentence or a documentation pointer. It states no change of its own beyond the sections that are analyzed.",
+    "ja": "リリースのメタデータ、概要文、またはドキュメントへの案内です。個別に分析した各節以上の変更は述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u24",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u32",
+    "u34",
+    "u35",
+    "u36",
+    "u37",
+    "u38"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual fixes for sessions, agent selection, images, retry messages and steering that change no documented setting, command or migration step beyond the analyzed claims.",
+    "ja": "セッション、エージェントの選択、画像、再試行メッセージ、steering に関する個別の修正で、分析した主張以外にドキュメント化された設定、コマンド、移行手順は変わりません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

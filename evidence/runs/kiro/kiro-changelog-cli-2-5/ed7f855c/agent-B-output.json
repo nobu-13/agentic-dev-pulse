@@ -1,0 +1,480 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-5",
+ "input_sha256": "06cc8a10d0f31c836a2269b9847dc5588963e7ea7692519a47c56486228701f0",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.5.0: Thinking display on by default, subagent review loops, and display controls",
+  "ja": "Kiro CLI 2.5.0: 思考表示が既定でオン、サブエージェントのレビューループ、表示の制御"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.5.0 は、モデルの推論をリアルタイムでストリーミング表示し、既定で有効にします。サブエージェントのパイプラインは、レビューループで作業を差し戻して修正できます。/settings display で表示を制御できます。上下キーのプロンプト履歴は既定でセッション単位になり、再開したセッションは直近 10 ターンだけを再生し、ツールを信頼すると同じバッチ内の同じツールの保留中の呼び出しも承認されます。シェル出力のリダイレクトは対象パスを検証します。パッチ 2.5.1 では API エンドポイントが kiro.dev 配下のホストへ移行したため、外向き通信を制限するネットワークでは許可リストが必要です。",
+  "en": "Kiro CLI 2.5.0 streams the model's reasoning in real time and enables it by default, lets subagent pipelines send work back for revision in review loops, and adds /settings display controls. Up/Down prompt history is now scoped to the session by default, resumed sessions replay only the last 10 turns, and trusting a tool approves other pending calls of the same tool in the batch. Shell output redirection now validates target paths. Patch 2.5.1 moved API endpoints to hosts under kiro.dev, so networks that restrict outbound traffic need an allowlist."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "思考表示はモデルの推論をリアルタイムで表示し、既定でオンです。/settings > Display > Show thinking で切り替え、次のチャットセッションから有効になります。",
+    "en": "Thinking display streams the model's reasoning in real time and is on by default; toggle it under /settings > Display > Show thinking, effective from the next chat session."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "サブエージェントのパイプラインは、結果が返る前に、レビュー段階と実装段階の間で作業を繰り返せます。",
+    "en": "Subagent pipelines can loop work between a reviewer stage and an implementer stage before results return."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "プロンプト履歴は既定でセッション単位になり、一時停止には Ctrl+Z の二度押しが必要で、ツールを信頼するとバッチ内のそのツールの保留中の呼び出しがすべて承認されます。",
+    "en": "Prompt history is per session by default, suspending needs a double Ctrl+Z, and trusting a tool approves all pending invocations of that tool in the batch."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "シェルコマンドの出力リダイレクトが対象パスを検証し、/spawn と web_fetch は黙ってハングしなくなりました。",
+    "en": "Shell command output redirection now validates target paths, and /spawn and web_fetch no longer hang silently."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 2.5.1 で API エンドポイントが kiro.dev 配下のホストへ移行しました。外向き通信を制限するネットワークでは、許可リストについてドキュメントを参照してください。",
+    "en": "Patch 2.5.1 moved API endpoints to hosts under kiro.dev; networks that restrict outbound traffic should consult the documentation for the allowlist."
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "how-to-use-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "再開したセッションは直近 10 ターンのみを再生します。",
+    "en": "Resumed sessions replay only the last 10 turns."
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "It's enabled by default. Toggle it from `/settings` > `Display` > `Show thinking` - the change applies to your next chat session."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "A reviewer stage can send a task back to the implementer for changes and loop until the work meets the bar"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Changes take effect immediately, with no restart required."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "Up/Down arrow history is now scoped to the current session by default."
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Suspending now requires a double `Ctrl+Z`"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Trusting a tool now automatically approves all other pending invocations of the same tool in the current batch"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "`/spawn` background sessions now surface permission dialogs and recover from startup failures instead of hanging silently"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "OAuth authentication now completes successfully for registry-type MCP servers"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "Shell command output redirection now validates target paths, preventing writes outside allowed directories"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "Resumed sessions now replay only the last 10 turns, eliminating typing lag on long conversations"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "The `web_fetch` tool now recovers gracefully from malformed HTML instead of hanging permanently"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Settings changes in one session no longer leak into other concurrent sessions"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "API endpoints migrated to \\*.kiro.dev. If your network restricts outbound traffic"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "思考表示は、モデルの推論をリアルタイムでストリーミング表示し、既定で有効です。/settings > Display > Show thinking で切り替えられ、変更は次のチャットセッションから適用されます。",
+     "en": "Thinking display streams the model's reasoning in real time and is enabled by default. You can toggle it from /settings > Display > Show thinking, and the change applies to your next chat session."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "サブエージェントのパイプラインが自分の作業を修正できるようになりました。レビュー段階が、タスクを実装段階へ差し戻して変更を求め、基準を満たすまで繰り返し、その後に結果があなたへ返ります。",
+     "en": "Subagent pipelines can now revise their own work: a reviewer stage can send a task back to the implementer for changes and loop until the work meets the bar, before results return to you."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "/settings display で、ストリーミングのアニメーション、装飾的な ASCII アート、アイコンとテキストのみの表示を制御でき、変更は再起動なしですぐに反映されます。",
+     "en": "/settings display controls streaming animations, decorative ASCII art and icons versus text-only indicators, and changes take effect immediately with no restart."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "入力と承認の変更: 上下キーの履歴は既定で現在のセッションに限定され、一時停止には Ctrl+Z の二度押しが必要になり、ツールを信頼すると、現在のバッチ内の同じツールの保留中の呼び出しがすべて自動で承認されます。",
+     "en": "Input and approval changes: Up/Down history is scoped to the current session by default, suspending requires a double Ctrl+Z, and trusting a tool approves all other pending invocations of the same tool in the current batch."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17",
+     "e22",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "安全性と堅牢性の修正: シェルコマンドの出力リダイレクトが対象パスを検証し、許可されたディレクトリの外への書き込みを防ぎます。/spawn のバックグラウンドセッションは権限ダイアログを表示し、起動失敗から復旧します。レジストリ型の MCP サーバーで OAuth 認証が完了し、web_fetch は不正な HTML でハングせずに復旧します。",
+     "en": "Safety and robustness fixes: shell command output redirection validates target paths and prevents writes outside allowed directories, /spawn background sessions surface permission dialogs and recover from startup failures, registry-type MCP servers complete OAuth authentication, and web_fetch recovers from malformed HTML instead of hanging."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e35",
+     "e28",
+     "e34",
+     "e39"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "再開したセッションは直近 10 ターンのみを再生するようになり、長い会話での入力の遅延がなくなります。1 つのセッションでの設定変更が、同時に動く他のセッションへ漏れなくなりました。",
+     "en": "Resumed sessions now replay only the last 10 turns, which removes typing lag on long conversations, and settings changes in one session no longer leak into other concurrent sessions."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e37",
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "パッチ 2.5.1 では、API エンドポイントが kiro.dev 配下のホストへ移行しました。外向き通信を制限しているネットワークでは、必要な許可リストのドメインを記載したドキュメントがエントリで案内されています。",
+     "en": "Patch 2.5.1 migrated API endpoints to hosts under kiro.dev. If your network restricts outbound traffic, the entry points to documentation listing the required allowlist domains."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "外向きの規則を制限したホスト、たとえば AWS のプライベートネットワーク内で Kiro CLI を動かしている場合、エンドポイントの移行に伴い許可リストの更新が必要になる可能性があります。エントリは AWS サービスを挙げていないため、これは考察にとどまります。",
+     "en": "For Kiro CLI running on a host with restricted outbound rules, such as a private network in AWS, the endpoint migration may require updating the allowlist. The entry names no AWS service, so this is a consideration only."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e43"
+    ],
+    "basis": "Basis: e43 (API endpoints migrated and restricted networks need an allowlist). The entry names no AWS service. Premise: Kiro CLI runs in a private AWS network with restricted egress. Reasoning: restricted egress would block new hosts until allowed. Scope: hosts running the version with the new endpoints. Unverified: the required domains and any AWS environment behavior.",
+    "basis_i18n": {
+     "ja": "根拠: e43(API エンドポイントが移行し、制限されたネットワークでは許可リストが必要)。エントリは AWS サービスを挙げていません。前提: Kiro CLI が外向き通信を制限した AWS のプライベートネットワーク内で動いていること。推論: 外向き通信の制限により、許可されるまで新しいホストが遮断される。適用範囲: 新しいエンドポイントを使うバージョンで動くホスト。未検証: 必要なドメインと、AWS 環境での動作。",
+     "en": "Basis: e43 (API endpoints migrated and restricted networks need an allowlist). The entry names no AWS service. Premise: Kiro CLI runs in a private AWS network with restricted egress. Reasoning: restricted egress would block new hosts until allowed. Scope: hosts running the version with the new endpoints. Unverified: the required domains and any AWS environment behavior."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "contextual": {
+     "reasoning": {
+      "en": "The entry says API endpoints moved to hosts under kiro.dev and that restricted networks need an allowlist. A CI runner or build host that limits outbound traffic would need that allowlist before Kiro CLI can reach its API.",
+      "ja": "エントリは、API エンドポイントが kiro.dev 配下のホストへ移行し、通信を制限するネットワークでは許可リストが必要だと述べています。外向き通信を制限する CI ランナーやビルドホストでは、Kiro CLI が API に到達するために、その許可リストが必要になります。"
+     },
+     "assumed_aws_context": {
+      "en": "Kiro CLI runs on a host in a private AWS network, such as a VPC, whose outbound rules are restricted.",
+      "ja": "Kiro CLI が、外向きの規則を制限した、VPC などの AWS のプライベートネットワーク内のホストで動いている。"
+     },
+     "applicability_conditions": [
+      {
+       "en": "Only when outbound traffic from that host is restricted and the host runs a version that uses the new endpoints.",
+       "ja": "そのホストからの外向き通信が制限されており、新しいエンドポイントを使うバージョンで動いている場合のみ。"
+      }
+     ],
+     "unverified_items": [
+      {
+       "en": "The entry names no AWS service. The required domains are in documentation that the bundle does not include.",
+       "ja": "エントリは AWS サービスを挙げていません。必要なドメインは、バンドルに含まれないドキュメントにあります。"
+      },
+      {
+       "en": "No behavior was checked in an AWS environment.",
+       "ja": "AWS 環境での動作は確認していません。"
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "エージェントの出力をレビューするチームは、サブエージェントのレビューループを使い、結果が返る前にレビュー段階が実装段階へ作業を差し戻せるようにできる可能性があります。",
+     "en": "Teams that review agent output may use subagent review loops so a reviewer stage can send work back to the implementer before results return."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Basis: e13. Premises: the team runs a multi-stage subagent pipeline. Reasoning: a reviewer stage can loop work back until it meets the bar. Scope: subagent pipelines. Unverified: how the bar is set and how many loops run.",
+    "basis_i18n": {
+     "ja": "根拠: e13。前提: チームが複数段階のサブエージェントのパイプラインを使うこと。推論: レビュー段階が基準を満たすまで作業を差し戻せる。適用範囲: サブエージェントのパイプライン。未検証: 基準の設定方法と繰り返しの回数。",
+     "en": "Basis: e13. Premises: the team runs a multi-stage subagent pipeline. Reasoning: a reviewer stage can loop work back until it meets the bar. Scope: subagent pipelines. Unverified: how the bar is set and how many loops run."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "公式に示された操作: 思考表示は /settings > Display > Show thinking で切り替え、アニメーション、ASCII アート、アイコンは /settings display で設定します。プロンプト履歴のセッション単位とグローバルの切り替えは、/settings の history で行います。",
+     "en": "Official action: toggle thinking display from /settings > Display > Show thinking, and use /settings display for animations, ASCII art and icons. Switch prompt history between session and global modes in /settings under history."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11",
+     "e15",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "公式に示された操作: 外向き通信を制限しているネットワークでは、必要な許可リストのドメインについて、エントリが案内するドキュメントを参照します。",
+     "en": "Official action: if your network restricts outbound traffic, see the documentation named in the entry for the required allowlist domains."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "バッチ承認に頼る前に、どのツールを信頼するかを見直してください。ツールを信頼すると、そのバッチ内の同じツールの保留中の呼び出しがすべて承認されるためです。信頼したツールの個別の呼び出しだけを承認する方法は、エントリに書かれていません(方法は未確認)。",
+     "en": "Before relying on batch approval, review which tools you trust, because trusting a tool now approves all pending invocations of that tool in the batch. The entry does not describe a way to approve a single invocation of a trusted tool (method unconfirmed)."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e25"
+    ],
+    "basis": "Basis: e25. Premises: several invocations of one tool are pending together. Reasoning: one trust decision now covers them all. Scope: the current batch. Unverified: whether finer control exists.",
+    "basis_i18n": {
+     "ja": "根拠: e25。前提: 同じツールの複数の呼び出しが同時に保留されていること。推論: 1 回の信頼の判断がそれらすべてに及ぶ。適用範囲: 現在のバッチ。未検証: より細かい制御があるかどうか。",
+     "en": "Basis: e25. Premises: several invocations of one tool are pending together. Reasoning: one trust decision now covers them all. Scope: the current batch. Unverified: whether finer control exists."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "エンドポイントの移行が関係するのは、外向き通信を制限しているネットワークです。思考表示はオフにしない限りオンで、設定は次のチャットセッションから適用されます。",
+     "en": "The endpoint migration matters to networks that restrict outbound traffic. Thinking display is on unless you turn it off, and the setting applies from the next chat session."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e43",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "一時停止には Ctrl+Z の二度押しが必要で、再開したセッションは直近 10 ターンのみを再生します。プロンプト履歴は既定でセッション単位で、/settings の history でセッション単位とグローバルを切り替えられます。",
+     "en": "Suspending now needs a double Ctrl+Z, and resumed sessions replay only the last 10 turns. Prompt history is per session by default and can be switched between session and global modes in /settings under history."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e22",
+     "e37",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "セッションをまたいで共有される上下キーの履歴、Ctrl+Z の一度押しによる一時停止、ツールが 1 回の呼び出しごとに承認されることに頼っていた場合は、挙動が変わります。新しい kiro.dev 配下のホストを遮断しているネットワークでは、Kiro CLI が API に到達できなくなります。",
+     "en": "Anyone who relied on a shared Up/Down history across sessions, on a single Ctrl+Z to suspend, or on tools being approved one invocation at a time will see different behavior. Networks that block the new kiro.dev hosts will stop Kiro CLI from reaching its API."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17",
+     "e22",
+     "e25",
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "シェルコマンドの出力リダイレクトが対象パスを検証し、許可されたディレクトリの外への書き込みを防ぎます。ツールを信頼すると、現在のバッチ内の同じツールの保留中の呼び出しがすべて自動で承認されます。",
+     "en": "Shell command output redirection now validates target paths, preventing writes outside allowed directories. Trusting a tool now approves all other pending invocations of the same tool in the current batch."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e35",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "レビュー段階が作業は基準を満たしたとどう判断するか、また何回までレビューループが回るかは、エントリに書かれていません。",
+     "en": "The entry does not say how a reviewer stage decides that the work meets the bar, or how many review loops can run."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that restates the sections below.",
+    "ja": "以下の各項目を言い換えた概要文です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u17",
+    "u18",
+    "u19",
+    "u21",
+    "u22"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Performance and display improvements (incremental streaming updates, shell output lag, notifications when the window is focused, full MCP parameter summaries, screen reader menu cursor, What's New popup contents). Each states its own change and carries no extra condition or compatibility effect.",
+    "ja": "ストリーミングの増分更新、シェル出力の遅延、ウィンドウにフォーカスがあるときの通知、MCP パラメーター全体の要約、スクリーンリーダー向けメニューのカーソル、What's New ポップアップの内容という性能と表示の改善です。いずれも変更内容のみで、追加の条件や互換性への影響は書かれていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u25",
+    "u27",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u34",
+    "u36"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual fixes (/rewind picker on small panes, NFS4 settings I/O, Ctrl+C on recalled history, truecolor detection, spinner CPU use, control characters in tmux, home-directory steering and skill duplication, clipboard and undo caps). Each states its own fix and carries no extra condition or compatibility effect.",
+    "ja": "小さなペインでの /rewind ピッカー、NFS4 での設定ファイル I/O、履歴から呼び出したテキストでの Ctrl+C、トゥルーカラーの検出、スピナーによる CPU 使用、tmux での制御文字、ホームディレクトリでのステアリングとスキルの重複、クリップボードと undo の上限という個別の修正です。いずれも修正内容のみで、追加の条件や互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

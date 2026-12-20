@@ -1,0 +1,370 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-23",
+ "input_sha256": "c02682111803a84806f8027e9e1f328ec524edbb299830bd320b36688452d002",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-14513963285c-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.23.0: Reasoning controls in /model and V3 cloud sessions that start before a repository is connected",
+  "ja": "Kiro CLI 2.23.0: /model で推論設定を管理でき、V3 のクラウド セッションをリポジトリ接続前に開始可能"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.23.0 は、モデルの thinking と effort の設定の主な場所を /model にし、V3 のクラウド セッションをリポジトリの接続前に開始できるようにします(後から /repo で接続)。V2 では引数なしの /effort は従来型のコマンドとなり、非推奨の警告を表示して /model の Effort 設定を開きますが、レベルを付けた /effort は引き続き使えます。V3 は、ツール呼び出しを拒否したときに入力したフィードバックをモデルへ送ります。パッチ 2.23.1 では、/sessions にメイン セッションのフィルターが加わり、環境変数の接頭辞が付いた許可済みコマンドが毎回確認を求める問題が修正されます。",
+  "en": "Kiro CLI 2.23.0 makes /model the primary place to set a model's thinking and effort, and lets V3 cloud sessions start before a repository is connected (run /repo to attach one later). In V2, bare /effort is now a legacy command that shows a deprecation warning and opens the Effort setting in /model, while /effort followed by a level keeps working. V3 sends feedback entered when denying a tool call to the model. Patch 2.23.1 adds a main-sessions filter to /sessions and stops allowed commands with environment-variable prefixes from prompting on every run."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "/model がモデルの thinking と effort の主な設定場所になりました。V2 の引数なしの /effort は非推奨で /model の Effort 設定を開き、レベルを付けた /effort は引き続き使えます。",
+    "en": "/model is now the primary place for a model's thinking and effort. In V2, bare /effort is deprecated and opens the Effort setting in /model; /effort with a level still works."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 のクラウド セッションは、リポジトリの接続前に開始でき、後から /repo で接続できます。",
+    "en": "V3 cloud sessions can start before a repository is connected; /repo attaches one later."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "修正により、システムの CA バンドルがない環境での起動や、非対話実行での失敗表示など、起動時とエラー時の動作が変わります。",
+    "en": "Fixes change error and startup behavior, including startup without a system CA bundle and clearer non-interactive failures."
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "パッチ 2.23.1 では、メイン セッションのフィルターが加わり、環境変数の接頭辞が付いた許可済みコマンドの繰り返し確認が解消されます。",
+    "en": "Patch 2.23.1 adds a main-sessions filter and stops repeated prompts for allowed commands with environment-variable prefixes."
+   },
+   "claim_ids": [
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "In V2, bare `/effort` is a legacy command: it shows a deprecation warning and opens the Effort setting in `/model`; `/effort <level>` remains supported"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "You can start a cloud session before connecting a repository. Run `/repo` when you're ready to attach one."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "With `chat.terminalTitle` enabled, an animated title-bar spinner reflects activity"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Kiro sends feedback you enter when denying a tool call to the model so it can adjust its next action"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Kiro keeps server-provided content separate from the model's own responses"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "Kiro CLI starts when a host does not provide a system CA certificate bundle"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "`/chat load` accepts an extension-less name and loads the `.json` file created by `/chat save`"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Non-interactive runs show the failure reason and error code instead of a generic internal error"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "V3 non-interactive runs honor `chat.defaultAgent` and report an error when the configured agent is stale"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "`/sessions` can filter to main sessions, hiding Tangent, rewind, subagent, and other derived child sessions"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "Allowed commands with environment-variable prefixes no longer prompt on every run"
+  },
+  {
+   "ref_id": "e46",
+   "quote": "Classic `--resume-id` reports an error for missing, unreadable, empty, or V2-only sessions and does not start a new conversation"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/model を開くと、モデルの切り替えと、選択したモデルの thinking と effort の設定を 1 か所で行えます。パネルにはそのモデルが対応するオプションだけが表示され、選択は今後のセッションに保存されます。",
+     "en": "Open /model to switch models and set the selected model's thinking and effort in one place. The panel shows only the options that model supports and saves the choices for future sessions."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 では引数なしの /effort は従来型のコマンドで、非推奨の警告を表示して /model の Effort 設定を開きます。レベルを付けた /effort は引き続き使えます。V3 では /effort は引き続き専用のピッカーを開きます。",
+     "en": "In V2, bare /effort is a legacy command. It shows a deprecation warning and opens the Effort setting in /model, and /effort with a level remains supported. In V3, /effort keeps opening its own picker."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 のクラウド セッションは、リポジトリを接続する前に開始できます。後から /repo を実行して接続します。ソース プロバイダーが未接続の場合は接続画面が開き、リポジトリは任意として示されます。",
+     "en": "A V3 cloud session can start before a repository is connected. Running /repo attaches one later, and when no source provider is connected Kiro opens the connection screen where the repository is marked optional."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、ツール呼び出しを拒否するときに入力したフィードバックがモデルへ送られ、次の動作を調整できます。サーバーが提供した内容は、モデル自身の応答とは分けて扱われます。",
+     "en": "In V3, feedback you enter when denying a tool call is sent to the model so it can adjust its next action, and server-provided content is kept separate from the model's own responses."
+    },
+    "evidence_refs": [
+     "e21",
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "chat.terminalTitle を有効にすると、アニメーション付きのタイトル バーのスピナーが動作状況を示します。端末には Kiro が実際に作業している時間も表示され、承認や回答を待つ間はタイマーが止まります。",
+     "en": "With chat.terminalTitle enabled, an animated title-bar spinner reflects activity. The terminal also shows how long Kiro has actively worked and pauses that timer while Kiro waits for your approval or an answer."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "いくつかの修正で起動時とエラー時の動作が変わります。ホストにシステムの CA 証明書バンドルがなくても Kiro CLI が起動し、非対話実行は失敗理由とエラー コードを表示し、V3 の非対話実行は chat.defaultAgent を尊重して指定エージェントが古い場合はエラーを報告し、/chat load は拡張子なしの名前を受け付けます。",
+     "en": "Several fixes change error and startup behavior: Kiro CLI starts when a host has no system CA certificate bundle, non-interactive runs show the failure reason and error code, V3 non-interactive runs honor chat.defaultAgent and report an error when that agent is stale, and /chat load accepts an extension-less name."
+    },
+    "evidence_refs": [
+     "e25",
+     "e30",
+     "e37",
+     "e27"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.23.1 では、/sessions でメイン セッションに絞り込み、Tangent、巻き戻し、サブエージェントなどの派生した子セッションを隠せます。環境変数の接頭辞が付いた許可済みコマンドが毎回確認を求める問題が解消され、従来方式の --resume-id は、存在しない、読み取れない、空、または V2 専用のセッションでは新しい会話を始めずにエラーを報告します。",
+     "en": "Patch 2.23.1 lets /sessions filter to main sessions and hide Tangent, rewind, subagent and other derived child sessions, stops allowed commands with environment-variable prefixes from prompting on every run, and makes classic --resume-id report an error for missing, unreadable, empty or V2-only sessions instead of starting a new conversation."
+    },
+    "evidence_refs": [
+     "e43",
+     "e44",
+     "e46"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴の項目には AWS のサービスや AWS 固有の動作が書かれておらず、AWS 開発への影響はこの情報だけでは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior, so an effect on AWS development cannot be established from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "モデルごとに thinking と effort を調整するチームは /model を管理の窓口にでき、リポジトリ接続前のクラウド セッションは、リポジトリを決める前の素早い調査に向く可能性があります。",
+     "en": "Teams that tune thinking and effort per model may find /model a single place to manage them, and a cloud session before repository connection may suit quick exploration before choosing a repository."
+    },
+    "evidence_refs": [
+     "e12",
+     "e14"
+    ],
+    "basis": "Follows from e12 (one place for thinking and effort) and e14 (cloud session before a repository). Premise: users tune reasoning per model or begin work before choosing a repository. Scope: V3 for the cloud case. Unverified: how the saved choices interact with agent-level model settings.",
+    "basis_i18n": {
+     "ja": "thinking と effort を 1 か所で扱える e12 と、リポジトリ接続前にクラウド セッションを始められる e14 から導きました。前提は、ユーザーがモデルごとに推論設定を調整するか、リポジトリを決める前に作業を始めることです。適用範囲はクラウドの場合 V3 です。未検証は、保存した選択がエージェント側のモデル設定とどう関係するかです。",
+     "en": "Follows from e12 (one place for thinking and effort) and e14 (cloud session before a repository). Premise: users tune reasoning per model or begin work before choosing a repository. Scope: V3 for the cloud case. Unverified: how the saved choices interact with agent-level model settings."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "推論設定を変更するには /model を開きます。リポジトリなしで V3 のクラウド セッションを始めるには、セッションを開始し、接続する準備ができたら /repo を実行します。",
+     "en": "To change reasoning settings, open /model. To start a V3 cloud session without a repository, start the session and run /repo when you are ready to attach one."
+    },
+    "evidence_refs": [
+     "e12",
+     "e14"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウド セッションの変更と、拒否したツールへのフィードバックは V3 のみが対象です。/effort の非推奨警告は、V2 の引数なしの /effort が対象で、レベルを付けた /effort や V3 は対象外です。",
+     "en": "The cloud-session change and the denied-tool feedback are V3 only. The /effort deprecation warning applies to bare /effort in V2, not to /effort with a level and not to V3."
+    },
+    "evidence_refs": [
+     "e12",
+     "e14",
+     "e21"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "タイトル バーのアニメーション付きスピナーは chat.terminalTitle を有効にした場合にのみ表示され、実作業時間のタイマーは、Kiro が承認や回答を待つ間は止まります。",
+     "en": "The animated title-bar spinner appears only when chat.terminalTitle is enabled, and the active-work timer pauses while Kiro waits for your approval or an answer."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 の引数なしの /effort は非推奨ですが引き続き動作し、警告とともに /model の Effort 設定を開きます。レベルを付けた /effort を使うスクリプトや習慣には影響しません。",
+     "en": "Bare /effort in V2 is deprecated but still works: it now opens the Effort setting in /model with a warning. Scripts or habits that use /effort with a level are unaffected."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この版にセキュリティ上の変更は書かれていません。拒否したツールへのフィードバックはモデルへ送られますが、そこに入力した内容へのフィルタリングは記載されていません。",
+     "en": "The entry states no security change for this version. Denied-tool feedback is sent to the model, but the entry does not describe any filtering of what a user types there."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "クラウド セッションの接続画面がどのサインインやソース プロバイダーを提示するか、リポジトリを接続する前にクラウド セッションで何ができるかは記載されていません。",
+     "en": "The entry does not say which sign-in or source providers the connection screen offers for cloud sessions, or what a cloud session can do before a repository is attached."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata, an overview sentence or a documentation pointer. It states no change of its own beyond the sections that are analyzed.",
+    "ja": "リリースのメタデータ、概要文、またはドキュメントへの案内です。個別に分析した各節以上の変更は述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u15",
+    "u16",
+    "u17",
+    "u18",
+    "u21",
+    "u24",
+    "u26",
+    "u27",
+    "u29",
+    "u30",
+    "u31",
+    "u32",
+    "u33",
+    "u34",
+    "u36",
+    "u37",
+    "u38",
+    "u43",
+    "u45"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual rendering, performance, terminal and session-replay fixes and small improvements that change no documented setting, command or migration step.",
+    "ja": "描画、性能、端末、セッション再現に関する個別の修正や小さな改善で、ドキュメント化された設定、コマンド、移行手順は変わりません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

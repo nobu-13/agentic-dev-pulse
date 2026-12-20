@@ -1,0 +1,516 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-5",
+ "input_sha256": "06cc8a10d0f31c836a2269b9847dc5588963e7ea7692519a47c56486228701f0",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.5.0: Thinking display, subagent review loops and display controls",
+  "ja": "Kiro CLI 2.5.0: 思考の表示、サブエージェントのレビューループ、表示設定"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.5.0 streams the model's reasoning in real time through thinking display, which is enabled by default and toggled from `/settings` > `Display` > `Show thinking`. Subagent pipelines can now send work back from a reviewer stage to the implementer, and `/settings display` controls animations, ASCII art and icons. Trusting a tool now approves other pending invocations of the same tool in the batch, and shell output redirection validates target paths. Patch 2.5.1 migrates API endpoints to `*.kiro.dev`, which matters if your network restricts outbound traffic.",
+  "ja": "Kiro CLI 2.5.0 は、思考表示でモデルの推論をリアルタイムにストリーミングします。この機能は既定で有効で、`/settings` > `Display` > `Show thinking` で切り替えます。サブエージェントのパイプラインでは、レビュアーのステージから実装担当へ作業を差し戻せるようになり、`/settings display` でアニメーション、ASCII アート、アイコンを制御できます。ツールを信頼すると、同じバッチ内の同じツールの他の保留中の呼び出しも承認され、シェル出力のリダイレクトは対象パスを検証します。パッチ 2.5.1 は API エンドポイントを `*.kiro.dev` へ移行するため、外向きの通信を制限しているネットワークでは影響があります。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Thinking display streams the model's reasoning in real time, is enabled by default and is toggled from `/settings` > `Display` > `Show thinking`.",
+    "ja": "思考表示はモデルの推論をリアルタイムにストリーミングし、既定で有効で、`/settings` > `Display` > `Show thinking` で切り替えます。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A subagent reviewer stage can send work back to the implementer and loop until the work meets the bar.",
+    "ja": "サブエージェントのレビュアーのステージは、作業を実装担当へ差し戻し、基準を満たすまでループできます。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Trusting a tool now approves all other pending invocations of the same tool in the current batch.",
+    "ja": "ツールを信頼すると、現在のバッチ内の同じツールの他の保留中の呼び出しもすべて承認されます。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Shell output redirection validates target paths and prevents writes outside allowed directories.",
+    "ja": "シェル出力のリダイレクトは対象パスを検証し、許可されたディレクトリ外への書き込みを防ぎます。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.5.1 migrates API endpoints to `*.kiro.dev`, which matters if your network restricts outbound traffic.",
+    "ja": "パッチ 2.5.1 は API エンドポイントを `*.kiro.dev` へ移行し、外向きの通信を制限しているネットワークでは影響します。"
+   },
+   "claim_ids": [
+    "specific-changes-11"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "It's enabled by default. Toggle it from `/settings` > `Display` > `Show thinking` - the change applies to your next chat session"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "A reviewer stage can send a task back to the implementer for changes"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Changes take effect immediately, with no restart required"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "scoped to the current session by default"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "automatically approves all other pending invocations of the same tool in the current batch"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "validates target paths, preventing writes outside allowed directories"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "show all parameters instead of truncating to the first four"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "requires a double `Ctrl+Z`"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "press `Ctrl+O` to reveal all changes"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "update incrementally during streaming"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "no longer cause increasing lag as their output grows"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "replay only the last 10 turns"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "capped, preventing memory growth during long sessions"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "surface permission dialogs"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "on NFS4 mounts without crashing"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "auto-detects capable terminals even when `COLORTERM` is unset"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "completes successfully for registry-type MCP servers"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "malformed HTML instead of hanging permanently"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "deduplicated when the working directory is your home directory"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Settings changes in one session no longer leak into other concurrent sessions"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "API endpoints migrated to \\*.kiro.dev. If your network restricts outbound traffic"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Thinking display streams the model's reasoning in real time. It is enabled by default and toggled from `/settings` > `Display` > `Show thinking`, and the change applies to your next chat session.",
+     "ja": "思考表示は、モデルの推論をリアルタイムにストリーミングします。既定で有効で、`/settings` > `Display` > `Show thinking` で切り替え、変更は次のチャットセッションから適用されます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Subagent pipelines can revise their own work: a reviewer stage can send a task back to the implementer for changes and loop until the work meets the bar, before results return to you.",
+     "ja": "サブエージェントのパイプラインが自分の作業を見直せるようになりました。レビュアーのステージが作業を実装担当へ差し戻して変更を求め、基準を満たすまでループし、その後に結果があなたへ返ります。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/settings display` toggles streaming animations, decorative ASCII art and icons versus text-only indicators, and changes take effect immediately with no restart required.",
+     "ja": "`/settings display` で、ストリーミングのアニメーション、装飾的な ASCII アート、アイコンとテキストのみの表示を切り替えられ、変更は再起動なしですぐに反映されます。"
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Up/Down arrow history is now scoped to the current session by default, and `/settings` → `history` switches between session and global modes.",
+     "ja": "上下矢印キーの履歴は、既定で現在のセッションに限定されるようになり、`/settings` → `history` でセッションとグローバルのモードを切り替えられます。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Trusting a tool now automatically approves all other pending invocations of the same tool in the current batch.",
+     "ja": "ツールを信頼すると、現在のバッチ内にある同じツールの他の保留中の呼び出しも自動的に承認されるようになりました。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Shell command output redirection now validates target paths, preventing writes outside allowed directories.",
+     "ja": "シェルコマンドの出力リダイレクトが対象パスを検証するようになり、許可されたディレクトリ外への書き込みを防ぎます。"
+    },
+    "evidence_refs": [
+     "e35"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Suspending now requires a double `Ctrl+Z`, MCP tool call summaries show all parameters instead of truncating to the first four, and the What's New popup shows only new features by default, with `Ctrl+O` revealing all changes.",
+     "ja": "サスペンドには `Ctrl+Z` の2回押しが必要になり、MCP ツール呼び出しの要約は最初の4つに切り詰めず、すべてのパラメーターを表示し、What's New ポップアップは既定で新機能だけを表示して `Ctrl+O` ですべての変更を表示します。"
+    },
+    "evidence_refs": [
+     "e21",
+     "e22",
+     "e24"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Streaming and session performance: messages update incrementally during streaming, long-running commands no longer cause increasing lag as their output grows, resumed sessions replay only the last 10 turns, and clipboard history and the undo stack are capped.",
+     "ja": "ストリーミングとセッションの性能です。ストリーミング中にメッセージが差分更新され、長時間実行するコマンドは出力が増えても遅延が増えず、再開したセッションは直近10ターンだけを再生し、クリップボード履歴と取り消しスタックには上限が設けられます。"
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "e37",
+     "e38"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixes: `/spawn` background sessions surface permission dialogs, settings file I/O works on NFS4 mounts without crashing, truecolor rendering auto-detects capable terminals even when `COLORTERM` is unset, OAuth completes for registry-type MCP servers, and `web_fetch` recovers from malformed HTML instead of hanging permanently.",
+     "ja": "修正です。`/spawn` のバックグラウンドセッションが権限ダイアログを表示し、NFS4 マウント上でも設定ファイルの入出力がクラッシュせず、`COLORTERM` が未設定でも truecolor 描画が対応端末を自動検出し、レジストリ型の MCP サーバーの OAuth 認証が完了し、`web_fetch` は不正な HTML でも永久にハングしません。"
+    },
+    "evidence_refs": [
+     "e28",
+     "e29",
+     "e31",
+     "e34",
+     "e39"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Steering files and skills are now deduplicated when the working directory is your home directory, which prevents double-injection into context, and settings changes in one session no longer leak into other concurrent sessions.",
+     "ja": "作業ディレクトリがホームディレクトリのときステアリングファイルとスキルの重複が除かれ、コンテキストへの二重注入が防がれ、あるセッションの設定変更が同時に動く他のセッションに漏れなくなりました。"
+    },
+    "evidence_refs": [
+     "e36",
+     "e40"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.5.1 migrates API endpoints to `*.kiro.dev`; if your network restricts outbound traffic, the entry points to the firewall documentation for the required allowlist domains.",
+     "ja": "パッチ 2.5.1 は API エンドポイントを `*.kiro.dev` へ移行します。外向きの通信を制限しているネットワークでは、必要な許可リストのドメインについてファイアウォールのドキュメントを参照するよう案内されています。"
+    },
+    "evidence_refs": [
+     "e43"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service and no AWS-specific behavior, so no AWS developer impact can be stated from it.",
+     "ja": "このエントリーはAWSのサービスもAWS固有の動作も挙げていないため、AWS開発者への影響はここからは述べられません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Subagent review loops suit multi-agent pipelines for code review and refactoring, where a reviewer stage can send work back before results return to you.",
+     "ja": "サブエージェントのレビューループは、コードレビューやリファクタリングのようなマルチエージェントのパイプラインに向き、結果があなたに返る前にレビュアーが作業を差し戻せます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: toggle thinking display from `/settings` > `Display` > `Show thinking`, and use `/settings display` for animations, ASCII art and icons.",
+     "ja": "公式に案内された操作: 思考表示は `/settings` > `Display` > `Show thinking` で切り替え、アニメーション、ASCII アート、アイコンは `/settings display` で設定します。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Official action: if your network restricts outbound traffic, see the firewall documentation that the entry references for the required allowlist domains.",
+     "ja": "公式に案内された操作: 外向きの通信を制限しているネットワークでは、エントリーが参照するファイアウォールのドキュメントで、必要な許可リストのドメインを確認します。"
+    },
+    "evidence_refs": [
+     "e43"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not list the allowlist domains itself and does not show how to configure the reviewer stage of a subagent pipeline, so those methods are unconfirmed here.",
+     "ja": "許可リストのドメインそのものも、サブエージェントのパイプラインでレビュアーのステージを設定する方法も、このエントリーには示されていないため、ここでは手順は未確認です。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Thinking display is enabled by default and a change to the setting applies to your next chat session only.",
+     "ja": "思考表示は既定で有効で、設定を変更しても反映されるのは次のチャットセッションからです。"
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The trust-and-batch approval applies to other pending invocations of the same tool in the current batch only.",
+     "ja": "信頼によるバッチ承認の対象は、現在のバッチ内にある同じツールの他の保留中の呼び出しに限られます。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The endpoint migration in patch 2.5.1 matters if your network restricts outbound traffic.",
+     "ja": "パッチ 2.5.1 のエンドポイント移行は、外向きの通信を制限しているネットワークで影響します。"
+    },
+    "evidence_refs": [
+     "e43"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Up/Down history is per session by default; the global mode must be chosen in `/settings` → `history`.",
+     "ja": "上下矢印の履歴は既定でセッション単位で、グローバルのモードにするには `/settings` → `history` で選びます。"
+    },
+    "evidence_refs": [
+     "e17"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Prompt history now defaults to the current session, double `Ctrl+Z` is needed to suspend, and API endpoints move to `*.kiro.dev`, which can affect firewall rules.",
+     "ja": "プロンプト履歴の既定が現在のセッションになり、サスペンドには `Ctrl+Z` の2回押しが必要になり、API エンドポイントが `*.kiro.dev` へ移るため、ファイアウォールのルールに影響し得ます。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e22",
+     "e43"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Trusting a tool now approves all other pending invocations of the same tool in the current batch, so a single trust choice covers every pending call of that tool in the batch.",
+     "ja": "ツールを信頼すると、現在のバッチ内にある同じツールの他の保留中の呼び出しもすべて承認されるため、1回の信頼の選択でバッチ内のそのツールのすべての保留中の呼び出しが対象になります。"
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Shell output redirection validates target paths and prevents writes outside allowed directories, and settings changes in one session no longer leak into other concurrent sessions.",
+     "ja": "シェル出力のリダイレクトは対象パスを検証して許可されたディレクトリ外への書き込みを防ぎ、あるセッションの設定変更は同時に動く他のセッションに漏れなくなりました。"
+    },
+    "evidence_refs": [
+     "e35",
+     "e40"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which pending invocations count as the same tool when an approval is batched, for example across different arguments.",
+     "ja": "承認がバッチ化されるとき、引数が異なる場合などに、どの保留中の呼び出しが同じツールと見なされるかは、このエントリーに書かれていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page link, latest patch label). They state no behavior change; the version and date are already in the record header.",
+    "ja": "リリースのメタデータ行(製品名、バージョン、公開日、正規ページのリンク、最新パッチ表記)です。動作の変更は述べておらず、バージョンと日付はレコードの見出しに既にあります。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "The intro paragraph only summarizes the thinking display, review loop and display settings sections that are analyzed one by one below it.",
+    "ja": "導入文は、以下で1件ずつ分析している思考表示、レビューループ、表示設定の各節を要約しただけです。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u18"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Terminal notifications are suppressed when the terminal window is already focused; this is a notification convenience with no setting or permission change.",
+    "ja": "端末ウィンドウが既にフォーカスされているときは端末通知が抑制されます。通知の利便性の変更で、設定や権限は変わりません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Screen reader menus now track the cursor on the selected item and `/model` marks the current model with [active]; this is a menu label and cursor detail.",
+    "ja": "メニューでカーソルが選択項目を追い、`/model` が現在のモデルを [active] で示します。メニューのラベルとカーソルの細部です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u25",
+    "u28",
+    "u30",
+    "u31"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Four display and input fixes: the `/rewind` picker fits small panes, `Ctrl+C` clears history-recalled text, the shell spinner no longer uses high CPU, and control characters no longer leak into tmux input; none changes a setting or permission.",
+    "ja": "表示と入力の修正4件です。`/rewind` のピッカーが小さなペインに収まり、`Ctrl+C` が履歴から呼び出した文字列を消し、シェルのスピナーが高い CPU 使用率を起こさず、tmux で制御文字が入力に漏れません。設定や権限は変わりません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

@@ -1,0 +1,627 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-5",
+ "input_sha256": "5f83759a711fff042cae70bf02393258aff7d4f2170e06ea4867c01957c22cf9",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 3.5.0: Amazon VPC 内のクラウドセッション、MCP サーバーの組織サインイン、ログインポータルの設定",
+  "en": "Kiro CLI 3.5.0: Cloud sessions in your Amazon VPC, one organization sign-in for MCP servers, custom login portal"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.5.0 は、Amazon VPC に接続したクラウドセッションの VPC 接続を表示します。この機能は US East (N. Virginia) の IAM Identity Center プロファイル向けに Enterprise プランでプレビュー提供されています。V3 セッションでは MCP サーバーの組織サインインを 1 回にでき、`auth.portalUrl` で `kiro-cli login` が開くポータルを設定できます。`/memories` 設定はアクセスレベルに戻り、MCP サインイン、ヘッドレス、Windows の更新の動作もいくつか変わりました。",
+  "en": "Kiro CLI 3.5.0 shows the VPC connection of a cloud session connected to an Amazon VPC, which is in preview on Enterprise plans for IAM Identity Center profiles in US East (N. Virginia). V3 sessions get one organization sign-in for MCP servers, and `auth.portalUrl` sets the portal `kiro-cli login` opens. `/memories` config returns to access levels, and several MCP sign-in, headless and Windows update behaviors changed."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "connects cloud sessions to its Amazon VPC"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "preview on Enterprise plans for IAM Identity Center profiles in US East (N. Virginia)"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "except when your organization's registry manages that server's OAuth"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "If Kiro cannot use that value, it falls back to the default portal"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "name the backend error type in `errorType`"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "in place of the four combined choices listed for the previous release"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "recovers a pull request the merge queue removed without merging"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "the agent no longer hangs when many `preToolUse` hooks run"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "a mode the session does not offer stops the run with exit code 4"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "deletes the cloud sandbox it created"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "sends that file to the sandbox"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "`/sessions rename` renames a cloud session"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "loads again after its sandbox restarts"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "an unavailable default is skipped with a warning"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "unless the source changed outside V3 since"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "warns, in the chat and as a `[warn]` line"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "can now connect"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "restarts after its previous process closes"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "follows a same-origin HTTP 307 or 308 redirect"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "only when it arrives on Kiro's own callback path"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "requires the bearer token it prints at startup"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "updates the task instead of answering in prose"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "run where `tasks.md` places them"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "applies only to feature specs"
+  },
+  {
+   "ref_id": "e41",
+   "quote": "fails only the prompt it was attached to"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "sends the current sign-in token on every retry"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "keeps applying after the conversation is summarized"
+  },
+  {
+   "ref_id": "e44",
+   "quote": "after the command timeout plus a 60-second grace period"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "prints administrator guidance and exits non-zero"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "`kiro-tui.log` is written under `$XDG_RUNTIME_DIR/kiro-log` first"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションは、組織の設定により Amazon VPC 内のプライベートリソースに接続できます。Kiro CLI 3.5.0 では、VPC に接続されたクラウドセッションは、入力欄の下の行と `/session-id` に接続名、VPC ID、リージョンを表示します。`--no-interactive --cloud` 実行は stderr に `[cloud] vpc <name> · <vpc-id> · <region>` の行を出力し、`--output-format stream-json` 実行は `vpcConnection` を含む `cloudSession` レコードを出力します。管理者は Kiro コンソールで接続を作成し、Controls でプロファイルの既定に設定します。",
+     "en": "Cloud sessions can connect to private resources in an Amazon VPC, as set up by the organization. In Kiro CLI 3.5.0 a cloud session connected to a VPC names the connection, the VPC ID and the Region on the row under the input and in `/session-id`. `--no-interactive --cloud` runs print a `[cloud] vpc <name> · <vpc-id> · <region>` line on stderr, and `--output-format stream-json` runs emit a `cloudSession` record with `vpcConnection`. Administrators create the connection in the Kiro console and set it as the profile default in Controls."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、組織サインインに設定したすべての MCP サーバーが、サーバーごとのブラウザフローではなく、組織の ID プロバイダー経由の 1 回のサインインを共有します。プロバイダーの issuer とクライアント ID を指定して `kiro-cli mcp idp setup` を実行し、`/mcp` を開いて `Enter` を押すと 1 回でサインインします。それまでそれらのサーバーは未接続のままです。所有者が Kiro にクライアント ID を発行した HTTP サーバーには、`kiro-cli mcp add` の `--oauth-client-id <client-id>` フラグを使います。ただし、組織のレジストリがそのサーバーの OAuth を管理している場合は除きます。",
+     "en": "In a V3 session, every MCP server set to organization sign-in shares one sign-in through the organization's identity provider instead of a separate browser flow per server. Run `kiro-cli mcp idp setup` with the provider's issuer and client ID, then open `/mcp` and press `Enter` to sign in once. Those servers stay disconnected until then. For an HTTP server whose owner issued Kiro a client ID, use the `--oauth-client-id <client-id>` flag on `kiro-cli mcp add`, except when the organization's registry manages that server's OAuth."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`auth.portalUrl` を設定すると、`kiro-cli login` は既定のポータルではなく、そのポータルをブラウザで開きます。管理者は `AuthPortalUrl` ポリシーまたは `managed-settings.json` の `auth_portal_url` で、利用者向けに設定できます。Kiro がその値を使えない場合は、既定のポータルにフォールバックします。",
+     "en": "Setting `auth.portalUrl` makes `kiro-cli login` open that portal in the browser instead of the default one. Administrators can set it for their users through the `AuthPortalUrl` policy or `auth_portal_url` in `managed-settings.json`. If Kiro cannot use the value, it falls back to the default portal."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の `--no-interactive` 実行の `stream-json` 出力にあるエラーレコードは、バックエンドのエラー種別を `errorType` と `retryErrorType` に含めます。",
+     "en": "Error records in a V3 `--no-interactive` run's `stream-json` output name the backend error type in `errorType` and `retryErrorType`."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションの `/memories` 設定は、`read & write`、`read only`、`off` のメモリアクセスレベルと別個の「Automatic memory updates」チェックボックスで設定し、前のリリースで挙げた 4 つの組み合わせ選択肢に代わります。",
+     "en": "`/memories` config in a V3 session sets a memory access level of `read & write`, `read only` or `off` with a separate Automatic memory updates checkbox, in place of the four combined choices listed for the previous release."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウドセッションの修正です。最初のプロンプトの前に拒否された V3 の `--no-interactive --cloud` 実行は、作成したクラウドサンドボックスを削除します。ローカルファイルをパスで指定したヘッドレスの `--cloud` プロンプトは、そのファイルをサンドボックスに送ります。`/sessions rename` はクラウドセッションの名前を変更し、サンドボックスの再起動後にクラウドセッションが再び読み込まれます。",
+     "en": "Cloud session fixes: a V3 `--no-interactive --cloud` run refused before its first prompt deletes the cloud sandbox it created, a headless `--cloud` prompt that names a local file by path sends that file to the sandbox, `/sessions rename` renames a cloud session, and a cloud session loads again after its sandbox restarts."
+    },
+    "evidence_refs": [
+     "e24",
+     "e25",
+     "e27",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッションとヘッドレスの修正です。`--mode` はエージェントを指定しない V3 の `--no-interactive` 実行に適用され、セッションが提供しないモードを指定すると終了コード 4 で停止します。V3 の `kiro-cli acp` セッションは `chat.defaultAgent` と `chat.defaultModel` で開始し、利用できない既定値は警告付きで無視されます。V2 または Classic の会話を id で再開すると、以前の V3 のコピーを開き、V3 で追加したターンを保持します。ただし、その後に V3 の外でソースが変更された場合は除きます。V2 の `toolsSettings` の deny に挙げたパスやコマンドを V3 の `permissions` の deny ルールがどれもブロックしない場合、V3 セッションはチャットと `--no-interactive` 出力の `[warn]` 行で警告します。長い待機後に再試行されるモデルリクエストは、再試行のたびに現在のサインイントークンを送ります。端末が停止を確認しないシェルコマンドは、コマンドのタイムアウトに 60 秒の猶予を加えた後にタイムアウトを報告します。",
+     "en": "Session and headless fixes: `--mode` applies to V3 `--no-interactive` runs that name no agent, and a mode the session does not offer stops the run with exit code 4. V3 `kiro-cli acp` sessions start with `chat.defaultAgent` and `chat.defaultModel`, and an unavailable default is skipped with a warning. Resuming a V2 or Classic conversation by id reopens its earlier V3 copy and keeps the turns added in V3, unless the source changed outside V3 since. A V3 session warns, in the chat and as a `[warn]` line in `--no-interactive` output, when a V2 `toolsSettings` deny entry has no matching V3 `permissions` deny rule. A model request retried after a long wait sends the current sign-in token on every retry. A shell command whose terminal never confirms it stopped reports the timeout after the command timeout plus a 60-second grace period."
+    },
+    "evidence_refs": [
+     "e23",
+     "e30",
+     "e31",
+     "e32",
+     "e42",
+     "e44"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP とサーバーの修正です。組織のレジストリからインストールしたコンテナベースの MCP サーバーが接続できるようになり、ポートやロックファイルを保持する編集済みの stdio MCP サーバーは、以前のプロセスが終了した後に再起動します。MCP サインインのトークン更新は、トークンエンドポイントからの同一オリジンの HTTP 307 または 308 リダイレクトに従います。リモート MCP サインインは、Kiro 自身のコールバックパスに届いた認可コードのみを受け付けます。`kiro-cli serve` は、起動時に表示するベアラートークンを、すべての接続で要求します。",
+     "en": "MCP and server fixes: a container-based MCP server installed from the organization's registry can now connect, and an edited stdio MCP server that holds a port or lock file restarts after its previous process closes. MCP sign-in token refresh follows a same-origin HTTP 307 or 308 redirect from the token endpoint. Remote MCP sign-in accepts an authorization code only when it arrives on Kiro's own callback path. `kiro-cli serve` requires the bearer token it prints at startup on every connection."
+    },
+    "evidence_refs": [
+     "e33",
+     "e34",
+     "e35",
+     "e36",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークフローと仕様の修正です。同梱の `publish-pr` ワークフローは、マージキューがマージせずに外したプルリクエストを復旧し、V2 セッションは並列のツール呼び出しで多数の `preToolUse` フックが動いても止まらなくなりました。`/spec` はタスクの完了や状態の変更を求められると、そのタスクを更新し、`/spec` のチェックポイントは `tasks.md` が置く場所で実行されます。機能仕様以外の仕様に対する要件分析は、機能仕様にのみ適用されるというエラーを返します。無効なファイル添付は、添付したプロンプトのみを失敗させ、モデルが読んだ power skill は会話の要約後も適用され続けます。",
+     "en": "Workflow and spec fixes: the bundled `publish-pr` workflow recovers a pull request the merge queue removed without merging, V2 sessions no longer hang when many `preToolUse` hooks run across parallel tool calls, `/spec` updates a task when asked to mark it done or change its status, `/spec` checkpoints run where `tasks.md` places them, requirements analysis on a non-feature spec returns an error saying it applies only to feature specs, an invalid file attachment fails only the prompt it was attached to, and a power skill the model read keeps applying after the conversation is summarized."
+    },
+    "evidence_refs": [
+     "e19",
+     "e22",
+     "e38",
+     "e39",
+     "e40",
+     "e41",
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Windows では、`kiro-cli update` は全ユーザー向けにインストールされた Kiro CLI の上に、隠れたユーザー単位のコピーをインストールしなくなり、マシン単位のインストールでは管理者向けの案内を表示して非ゼロで終了します。共有 Linux ホストでは、`kiro-tui.log` はまず `$XDG_RUNTIME_DIR/kiro-log` の下に書き込まれます。",
+     "en": "On Windows, `kiro-cli update` no longer installs a hidden per-user copy over a Kiro CLI installed for all users; for a per-machine install it prints administrator guidance and exits non-zero. On shared Linux hosts, `kiro-tui.log` is written under `$XDG_RUNTIME_DIR/kiro-log` first."
+    },
+    "evidence_refs": [
+     "e47",
+     "e48"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組織は Kiro のクラウドセッションを Amazon VPC 内のプライベートリソースに接続できます。VPC 接続は Enterprise プランで、US East (N. Virginia) の IAM Identity Center プロファイル向けにプレビュー提供されています。Kiro CLI 3.5.0 は、接続されたクラウドセッションの接続名、VPC ID、リージョンを表示します。",
+     "en": "Organizations can connect Kiro cloud sessions to private resources in an Amazon VPC. The VPC connections are in preview on Enterprise plans, for IAM Identity Center profiles in US East (N. Virginia). Kiro CLI 3.5.0 shows the connection, VPC ID and Region of a connected cloud session."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "`stream-json` 出力の `vpcConnection` を含む `cloudSession` レコードと stderr の `[cloud] vpc` 行により、呼び出し側のスクリプトや CI ジョブが、ヘッドレスのクラウド実行が使った VPC 接続を記録できる可能性があります。これらのフィールドをどう利用する想定かは、エントリには記載がありません。",
+     "en": "The `cloudSession` record with `vpcConnection` in `stream-json` output, and the `[cloud] vpc` line on stderr, may let a calling script or CI job record which VPC connection a headless cloud run used. The entry does not say how these fields are meant to be consumed."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Follows from the line that lists the stderr line and the `cloudSession` record with `vpcConnection` for headless runs.",
+    "basis_i18n": {
+     "ja": "ヘッドレス実行の stderr 行と `vpcConnection` を含む `cloudSession` レコードを挙げた行からの推論です。",
+     "en": "Follows from the line that lists the stderr line and the `cloudSession` record with `vpcConnection` for headless runs."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "CI_CD",
+     "OPS_AUTOMATION"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "ヘッドレス実行が使った VPC 接続を出力から読み取れれば、実行がどのネットワーク境界で動いたかを後から確認する材料になる可能性があります。",
+      "en": "If a headless run's output names the VPC connection it used, that may help a team check afterwards which network boundary the run worked in."
+     },
+     "assumed_aws_context": {
+      "ja": "組織が Amazon VPC への接続を設定済みで、CI やスクリプトからヘッドレスのクラウドセッションを実行する状況を想定しています。",
+      "en": "The organization has set up a connection to an Amazon VPC and runs headless cloud sessions from CI or scripts."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "組織が VPC 接続を作成してプロファイルの既定に設定していること。",
+       "en": "The organization has created the VPC connection and set it as the profile default."
+      },
+      {
+       "ja": "プレビュー対象の Enterprise プランで、US East (N. Virginia) の IAM Identity Center プロファイルであること。",
+       "en": "The profile is an IAM Identity Center profile in US East (N. Virginia) on an Enterprise plan covered by the preview."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "AWS 環境での動作は確認していません。レコードの全フィールドと、接続が失敗した場合の出力は不明です。",
+       "en": "Behavior in an AWS environment was not verified. The full set of record fields and the output when a connection fails are unknown."
+      }
+     ]
+    }
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "組織サインインにより、チームが 1 つの ID プロバイダー配下の複数の MCP サーバーを使うとき、繰り返しのブラウザサインインを減らせる可能性があります。ポータル設定は、`kiro-cli login` を特定のサインインページから始めたいチームに適する可能性があります。",
+     "en": "Organization sign-in for MCP servers may reduce repeated browser sign-ins when a team uses several MCP servers behind one identity provider. The portal setting may suit teams that need `kiro-cli login` to start at a specific sign-in page."
+    },
+    "evidence_refs": [
+     "e8",
+     "e12",
+     "e14"
+    ],
+    "basis": "Follows from the release summary and the two feature descriptions; premise: servers are set to organization sign-in; unverified: the actual reduction in sign-in steps.",
+    "basis_i18n": {
+     "ja": "リリース概要と 2 つの機能説明からの推論です。前提はサーバーが組織サインインに設定されていることで、実際にサインインの手順がどれだけ減るかは未確認です。",
+     "en": "Follows from the release summary and the two feature descriptions; premise: servers are set to organization sign-in; unverified: the actual reduction in sign-in steps."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションで MCP サーバーの組織サインインを使うには、プロバイダーの issuer とクライアント ID を指定して `kiro-cli mcp idp setup` を実行し、`/mcp` を開いて `Enter` を 1 回押します。`--oauth-client-id <client-id>` は、所有者が Kiro にクライアント ID を発行した HTTP サーバーの `kiro-cli mcp add` にのみ使います（公式に示された手順）。",
+     "en": "To use organization sign-in for MCP servers in a V3 session, run `kiro-cli mcp idp setup` with the provider's issuer and client ID, open `/mcp` and press `Enter` once. Use `--oauth-client-id <client-id>` on `kiro-cli mcp add` only for an HTTP server whose owner issued Kiro a client ID (official)."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "特定のサインインポータルを開くには `auth.portalUrl` を設定します。管理者は `AuthPortalUrl` ポリシーまたは `managed-settings.json` の `auth_portal_url` を使います（公式に示された手順）。",
+     "en": "To open a specific sign-in portal, set `auth.portalUrl`; administrators use the `AuthPortalUrl` policy or `auth_portal_url` in `managed-settings.json` (official)."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "Windows でマシン単位にインストールした Kiro CLI では、`kiro-cli update` が管理者向けの案内とともに非ゼロで終了するため、自動更新ジョブはその終了ステータスを扱う必要がある可能性があります（条件付きの推奨）。案内の正確な文言はエントリに記載がありません。",
+     "en": "On Windows, a per-machine install of Kiro CLI now makes `kiro-cli update` exit non-zero with administrator guidance, so an automated update job may need to handle that exit status (conditional recommendation). The entry does not give the exact guidance text."
+    },
+    "evidence_refs": [
+     "e47"
+    ],
+    "basis": "Follows from the line that says the update prints administrator guidance and exits non-zero for a per-machine install; premise: an automated job runs the update; unverified: how existing jobs react.",
+    "basis_i18n": {
+     "ja": "マシン単位のインストールで更新が管理者向けの案内を表示して非ゼロで終了するという行からの推論です。前提は自動ジョブが更新を実行することで、既存のジョブの反応は未確認です。",
+     "en": "Follows from the line that says the update prints administrator guidance and exits non-zero for a per-machine install; premise: an automated job runs the update; unverified: how existing jobs react."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "VPC 接続の表示は、クラウドセッションを Amazon VPC に接続した組織のクラウドセッションが対象で、US East (N. Virginia) の IAM Identity Center プロファイル向けに Enterprise プランでプレビュー提供されています。組織サインインは、V3 セッションで組織サインインを使うよう設定した MCP サーバーに適用されます。`--mode` の変更は、エージェントを指定しない V3 の `--no-interactive` 実行に適用され、`--agent` または `chat.defaultAgent` が引き続き優先されます。",
+     "en": "The VPC connection display applies to cloud sessions of organizations that connected cloud sessions to their Amazon VPC, which is in preview on Enterprise plans for IAM Identity Center profiles in US East (N. Virginia). Organization sign-in applies in V3 sessions to MCP servers set to use it. The `--mode` change applies to V3 `--no-interactive` runs that name no agent, and `--agent` or `chat.defaultAgent` still wins."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10",
+     "e12",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`--oauth-client-id` フラグは、組織のレジストリがサーバーの OAuth を管理している場合には適用されません。V2 または Classic の会話の再開は、その後に V3 の外でソースが変更された場合を除き、V3 のターンを保持します。要件分析は機能仕様にのみ適用され、種別が記録されていない仕様は機能仕様として分析されます。",
+     "en": "The `--oauth-client-id` flag does not apply when the organization's registry manages the server's OAuth. Resuming a V2 or Classic conversation keeps its V3 turns unless the source changed outside V3 since. Requirements analysis applies only to feature specs, and a spec with no recorded type is analyzed as a feature spec."
+    },
+    "evidence_refs": [
+     "e12",
+     "e31",
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の `/memories` 設定は、前のリリースで挙げた 4 つの組み合わせ選択肢に代わり、メモリアクセスレベル（`read & write`、`read only`、`off`）と別個の「Automatic memory updates」チェックボックスに戻ります。セッションが提供しないモードを `--mode` で指定すると、V3 の `--no-interactive` 実行は終了コード 4 で停止します。",
+     "en": "`/memories` config in V3 returns to a memory access level (`read & write`, `read only`, `off`) with a separate Automatic memory updates checkbox, in place of the four combined choices listed for the previous release. `--mode` with a mode the session does not offer stops a V3 `--no-interactive` run with exit code 4."
+    },
+    "evidence_refs": [
+     "e17",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リモート MCP サインインは、Kiro 自身のコールバックパスに届いた認可コードのみを受け付け、`kiro-cli serve` は起動時に表示するベアラートークンをすべての接続で要求します。これらが以前どう動作していたかは、エントリに記載がありません。",
+     "en": "Remote MCP sign-in accepts an authorization code only when it arrives on Kiro's own callback path, and `kiro-cli serve` requires the bearer token it prints at startup on every connection. The entry does not say how these behaved before."
+    },
+    "evidence_refs": [
+     "e36",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカルファイルをパスで指定したヘッドレスの `--cloud` プロンプトは、そのファイルをサンドボックスに送るため、ファイルはローカルマシンの外に出ます。V2 の `toolsSettings` の deny 項目に対応する V3 の `permissions` の deny ルールがない場合、V3 セッションは警告しますが、V3 ルールの書き方はエントリに記載がありません（方法未確認）。",
+     "en": "A headless `--cloud` prompt that names a local file by path sends that file to the sandbox, so the file leaves the local machine. A V3 session warns when a V2 `toolsSettings` deny entry has no matching V3 `permissions` deny rule, and the entry does not say how to write the V3 rule (method unconfirmed)."
+    },
+    "evidence_refs": [
+     "e25",
+     "e32"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、MCP サーバーを組織サインインに設定する方法や、Windows でマシン単位のインストールに対して `kiro-cli update` が拒否するときの案内の正確な文言を述べていません。",
+     "en": "The entry does not say how an MCP server is set to organization sign-in, or what the exact guidance text is when `kiro-cli update` refuses a per-machine install on Windows."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、VPC 接続のプレビューが US East (N. Virginia) 以外のどのリージョンを対象にするかを述べていません。",
+     "en": "The entry does not state which Regions other than US East (N. Virginia) the VPC connection preview will cover."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "クラウドセッションは Amazon VPC のプライベートリソースに接続でき、US East (N. Virginia) の IAM Identity Center プロファイル向けに Enterprise プランでプレビュー提供され、CLI 3.5.0 は接続の詳細を表示します。",
+    "en": "Cloud sessions can connect to private resources in an Amazon VPC, in preview on Enterprise plans for IAM Identity Center profiles in US East (N. Virginia), and CLI 3.5.0 shows the connection details."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 セッションの MCP サーバーは、`kiro-cli mcp idp setup` で設定し `/mcp` で完了する 1 回の組織サインインを共有できます。",
+    "en": "MCP servers in V3 sessions can share one organization sign-in set up with `kiro-cli mcp idp setup` and completed in `/mcp`."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`auth.portalUrl`、`AuthPortalUrl` ポリシー、または `managed-settings.json` の `auth_portal_url` で、`kiro-cli login` が開くポータルを選べます。",
+    "en": "`auth.portalUrl`, the `AuthPortalUrl` policy or `auth_portal_url` in `managed-settings.json` choose the portal that `kiro-cli login` opens."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "how-to-use-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/memories` 設定は、前のリリースの 4 つの組み合わせ選択肢に代わり、アクセスレベルと別個の自動メモリ更新チェックボックスに戻ります。",
+    "en": "`/memories` config returns to access levels with a separate Automatic memory updates checkbox, replacing the four combined choices of the previous release."
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "リモート MCP サインインは Kiro 自身のコールバックパスに届いた認可コードのみを受け付け、`kiro-cli serve` はすべての接続でベアラートークンを要求します。",
+    "en": "Remote MCP sign-in accepts an authorization code only on Kiro's own callback path, and `kiro-cli serve` requires its bearer token on every connection."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "Windows のマシン単位のインストールでは `kiro-cli update` が非ゼロで終了するため、自動更新ジョブはその扱いが必要な可能性があります。",
+    "en": "On Windows, a per-machine install makes `kiro-cli update` exit non-zero, so automated update jobs may need to handle it."
+   },
+   "claim_ids": [
+    "how-to-use-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, canonical address) carry no behavior change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u18",
+    "u24",
+    "u26",
+    "u43",
+    "u44"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "フォールバックモデルの案内、Windows のファイルプロパティ、利用できないエージェントの文言、モード切り替えの誤った警告、クラウドストレージのリンクによる停止、`/model` のキー動作は、小さな使い勝手の修正です。",
+    "en": "A fallback model hint, Windows file properties, wording of an unavailable agent message, a false mode switch warning, a cloud-storage link hang and a `/model` key behavior are small usability fixes."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "ja": "全チャンクを個別に分析した後、1 回の統合パスで重複と条件を整理しました。",
+    "en": "Each chunk was analyzed, then one integration pass merged the claims and kept their conditions."
+   }
+  }
+ }
+}

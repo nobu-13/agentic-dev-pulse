@@ -1,0 +1,465 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-3-11",
+ "input_sha256": "f2f9bf27f712961cbfe33ce28489e5045e8f431f2d09ef9e01047c66b697217e",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-2a437b6304a5-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.3.11: Markdown Review sends batched comments, plus fixes for terminal output and sign-in",
+  "ja": "Kiro IDE 1.3.11: Markdown Review でコメントを一括送信、ターミナル出力とサインインの不具合を修正"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.3.11 makes Markdown Review available to every user and adds an announcement list, status-row workflow notifications and commit messages drafted from unstaged changes. It fixes terminal output on bash 5.1 or newer with an array `PROMPT_COMMAND`, a denied permission request on workflow step tabs, silent IAM Identity Center sign-in and profile choice on enterprise accounts. The entry states no breaking change.",
+  "ja": "Kiro IDE 1.3.11 は、Markdown Review をすべてのユーザーに提供し、お知らせ一覧、ステータス行のワークフロー通知、未ステージの変更からのコミットメッセージ下書きを追加した。bash 5.1 以降で `PROMPT_COMMAND` が配列の場合のターミナル出力、ワークフローステップタブでの権限リクエスト拒否、IAM Identity Center サインインの無反応、エンタープライズアカウントのプロファイル選択を修正した。エントリに互換性を壊す変更の記載はない。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Markdown Review opens `.md` files in a review panel and sends your comments to Kiro in one batch. It is available to every Kiro IDE user.",
+    "ja": "Markdown Review は `.md` ファイルをレビューパネルで開き、コメントを 1 回にまとめて Kiro に送る。すべての Kiro IDE ユーザーが使える。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Agent terminal commands on bash 5.1 or newer with an array `PROMPT_COMMAND` of more than one entry now return the real output and exit status.",
+    "ja": "bash 5.1 以降で `PROMPT_COMMAND` が複数要素の配列である環境では、エージェントのターミナルコマンドが実際の出力と終了ステータスを返すようになった。"
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "applicability-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Opening a workflow step tab no longer denies the step's pending permission request.",
+    "ja": "ワークフローステップのタブを開いても、保留中の権限リクエストが拒否されなくなった。"
+   },
+   "claim_ids": [
+    "specific-changes-7",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Enterprise accounts with several profiles and no stored profile now get a prompt to choose one. IAM Identity Center sign-in shows a failure and allows a retry when the browser does not open.",
+    "ja": "保存済みプロファイルがない複数プロファイルのエンタープライズアカウントでは、選択を促す表示が出る。ブラウザーが開かない場合、IAM Identity Center のサインインは失敗を表示して再試行できる。"
+   },
+   "claim_ids": [
+    "specific-changes-9",
+    "specific-changes-8",
+    "applicability-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "This release brings Markdown Review to every Kiro IDE user"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Open a `.md` file in your workspace in a rendered review panel, comment on exact passages, and send your comments together."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "New installations don't show the entry, and it opens on its own only after an upgrade brings announcements you haven't seen"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Step messages in the parent chat now start as one status row (Info, Completed, Needs input, or Failed)."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "When nothing is staged, Kiro can now draft from working-tree changes, including untracked files that aren't ignored."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "arrow-key navigation stops at the last recipe instead of returning to the first"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "when `PROMPT_COMMAND` is an array with more than one entry, for example on Fedora 43"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "the step tab and the parent chat now answer the same request once"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Fixed IAM Identity Center sign-in waiting silently when the browser fails to open"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "Kiro still selects the only profile automatically"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Markdown Review is available to every Kiro IDE user. A `.md` file in the workspace opens in a rendered review panel where you comment on exact passages and send all comments to Kiro as one batch. The panel follows file changes and adds an outline, Mermaid controls and horizontal scrolling for wide tables.",
+     "ja": "Markdown Review がすべての Kiro IDE ユーザーで使えるようになった。ワークスペースの `.md` ファイルをレンダリング済みのレビューパネルで開き、特定の箇所にコメントして、まとめて 1 回で Kiro に送れる。パネルはファイルの変更に追従し、アウトライン、Mermaid の操作、幅の広い表の横スクロールが加わる。"
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The What's new entry in the status bar and the Agent Focus footer opens an announcement list. It shows an unread count, docs and changelog links per entry, and a link to request a feature.",
+     "ja": "ステータスバーと Agent Focus フッターの What's new 項目から、お知らせ一覧が開く。未読数、各項目のドキュメントと変更履歴へのリンク、機能リクエストへのリンクが表示される。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Step messages in the parent chat start as one status row (Info, Completed, Needs input or Failed). You expand a row to read the full message. When Kiro knows the session of the step, the row links to that step session.",
+     "ja": "親チャットのステップメッセージは、まず 1 行のステータス行(Info、Completed、Needs input、Failed)として表示される。行を展開すると全文を読める。ステップの実行セッションが分かる場合は、その行からステップセッションへリンクする。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Generate Commit Message now works from working-tree changes when nothing is staged, including untracked files that are not ignored. Kiro says when it used unstaged changes, explains why when a repository's changes cannot be read, and generation works before a chat is opened.",
+     "ja": "ステージ済みの変更がないとき、コミットメッセージ生成は作業ツリーの変更(無視されていない未追跡ファイルを含む)から下書きできるようになった。未ステージの変更を使った場合は Kiro がそれを知らせ、リポジトリの変更を読めない場合は理由を説明する。チャットを開く前でも生成できる。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `/workflow-run` command and its recipe render as one chip that lists every input as `key=value`. Arrow-key navigation stops at the last recipe, input fields drop the type label, and Kiro offers one workflow command per message.",
+     "ja": "`/workflow-run` コマンドとそのレシピは、すべての入力を `key=value` 形式で並べた 1 つのチップとして表示される。矢印キーの移動は最後のレシピで止まり、入力欄から型ラベルがなくなり、Kiro が 1 メッセージにつき提案するワークフローコマンドは 1 つになる。"
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: agent-run terminal commands returned only the next prompt line and a success exit code. Kiro now captures the real output and exit status of the command.",
+     "ja": "修正: エージェントが実行したターミナルコマンドが、次のプロンプト行と成功の終了コードだけを返していた。Kiro はコマンドの実際の出力と終了ステータスを取得するようになった。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: opening a workflow step's session tab denied the step's pending permission request. The step tab and the parent chat now answer the same request once.",
+     "ja": "修正: ワークフローステップのセッションタブを開くと、そのステップの保留中の権限リクエストが拒否されていた。ステップのタブと親チャットは、同じリクエストに 1 回だけ応答するようになった。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: IAM Identity Center sign-in waited silently when the browser failed to open. Kiro now shows the failure and lets you try again.",
+     "ja": "修正: ブラウザーを開けないとき、IAM Identity Center のサインインが何も表示せず待機していた。Kiro は失敗を表示し、再試行できるようにした。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: enterprise accounts with several Kiro profiles were assigned the first profile when no profile was stored. Kiro now shows \"Choose a Kiro profile to continue\" so you pick one.",
+     "ja": "修正: 保存済みのプロファイルがないとき、複数の Kiro プロファイルを持つエンタープライズアカウントに最初のプロファイルが割り当てられていた。Kiro は「Choose a Kiro profile to continue」を表示し、選択できるようにした。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "scope": "CHANGED_IN_VERSION",
+    "text": {
+     "en": "The sign-in fix concerns the IAM Identity Center flow in Kiro. The entry describes only sign-in behavior in Kiro and no effect on resources the user deploys.",
+     "ja": "サインインの修正は Kiro の IAM Identity Center の流れに関するものである。エントリが述べるのは Kiro のサインイン動作のみで、利用者がデプロイするリソースへの影響は述べていない。"
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "classification": "UNKNOWN",
+    "text": {
+     "en": "The entry names no other AWS service. An effect on AWS development beyond the sign-in fix is not stated.",
+     "ja": "このエントリは他の AWS サービスを挙げていない。サインインの修正以外に AWS 開発への影響があるかは述べられていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Teams that keep specs and design notes as Markdown can collect review comments in one batch and send them to Kiro together.",
+     "ja": "仕様や設計メモを Markdown で管理するチームは、レビューコメントを 1 回にまとめて Kiro に送れる。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Official] To review a Markdown file, open it in the review panel and comment on the passages you need, then send the comments together to Kiro.",
+     "ja": "[公式] Markdown ファイルをレビューするには、レビューパネルで開き、必要な箇所にコメントして、まとめて Kiro に送る。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Official] When no browser opens during IAM Identity Center sign-in, Kiro now shows the failure and lets you try again.",
+     "ja": "[公式] IAM Identity Center のサインインでブラウザーが開かない場合、Kiro は失敗を表示し、再試行できる。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Official] When you have several Kiro profiles on an enterprise account and none is stored, choose one when Kiro asks.",
+     "ja": "[公式] エンタープライズアカウントに複数の Kiro プロファイルがあり、保存済みのものがない場合は、Kiro の求めに応じて 1 つ選ぶ。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Markdown Review applies to every Kiro IDE user.",
+     "ja": "Markdown Review はすべての Kiro IDE ユーザーが対象である。"
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The What's new entry is not shown on new installations. It opens by itself only after an upgrade brings announcements you have not seen.",
+     "ja": "新規インストールでは What's new 項目は表示されない。見ていないお知らせが含まれるアップグレードの後にのみ、自動で開く。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Commit message drafting from working-tree changes applies when nothing is staged.",
+     "ja": "ステージ済みの変更がない場合に、作業ツリーの変更からのコミットメッセージ下書きが適用される。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The terminal fix applies only when the shell is bash 5.1 or newer and `PROMPT_COMMAND` is an array with more than one entry (the entry names Fedora 43 as an example).",
+     "ja": "ターミナルの修正は、シェルが bash 5.1 以降で、`PROMPT_COMMAND` が複数の要素を持つ配列である場合に適用される(例として Fedora 43 が挙げられている)。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The profile fix applies to enterprise accounts with several Kiro profiles and no stored profile. An account with only one profile still has it selected automatically.",
+     "ja": "プロファイルの修正は、複数の Kiro プロファイルを持ち、保存済みのプロファイルがないエンタープライズアカウントが対象である。プロファイルが 1 つだけのアカウントでは、従来どおり自動で選択される。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When a repository's changes cannot be read, commit message generation explains why instead of drafting a message.",
+     "ja": "リポジトリの変更を読めない場合、コミットメッセージ生成は下書きを作らず、その理由を説明する。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A new installation does not show the What's new entry in the status bar.",
+     "ja": "新規インストールでは、ステータスバーに What's new 項目は表示されない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry changes some interface behavior: `/workflow-run` chips, arrow-key navigation, input labels, and workflow step messages that start as a collapsed status row. It states no breaking change.",
+     "ja": "このエントリは一部の画面動作を変更する。`/workflow-run` のチップ表示、矢印キーの移動、入力欄のラベル、折りたたまれたステータス行で始まるワークフローステップのメッセージである。互換性を壊す変更の記載はない。"
+    },
+    "evidence_refs": [
+     "e13",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not state minimum supported versions, settings migration steps or a deprecation for any of these changes.",
+     "ja": "このエントリは、これらの変更について、最小対応バージョン、設定の移行手順、非推奨化を述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Opening a workflow step's session tab no longer denies that step's pending permission request. The step tab and the parent chat answer the same request once.",
+     "ja": "ワークフローステップのセッションタブを開いても、そのステップの保留中の権限リクエストは拒否されなくなった。ステップのタブと親チャットは、同じリクエストに 1 回だけ応答する。"
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not describe a security or permission-model change beyond this fix.",
+     "ja": "このエントリには、この修正以外のセキュリティや権限モデルの変更に関する記載はない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say in what form the batched Markdown comments reach Kiro or how many comments one batch can hold.",
+     "ja": "このエントリは、まとめた Markdown コメントがどのような形式で Kiro に届くか、1 回に送れる件数がいくつかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These four lines only repeat the entry's product, version, release date and canonical address. They describe no behavior a user must act on.",
+    "ja": "この 4 行は、エントリの製品名、バージョン、リリース日、正規 URL を繰り返しているだけで、利用者が対応すべき動作を述べていない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

@@ -1,0 +1,430 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-3",
+ "input_sha256": "1e243b7ee4248272eac36e317e4a474cbdd8cabcf88b8095e2d71b9c85571423",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-2a437b6304a5-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.3.0: Local command sandbox limits agent-run shell commands, and saved Workflows start from chat",
+  "ja": "Kiro IDE 1.3.0: ローカルコマンドサンドボックスでエージェント実行のシェルコマンドを制限、保存済み Workflow をチャットから開始"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.3.0 adds an opt-in local command sandbox that limits what agent-run shell commands and their child processes can access, with a choice of three outbound network settings. The agent, built-in file tools and remote MCP servers stay outside it, and complete isolation is not guaranteed. It also adds `/workflow-run` to start saved Workflows from chat, live status on editor tabs, model fallback notices and on-demand MCP tool loading.",
+  "ja": "Kiro IDE 1.3.0 は、エージェント実行のシェルコマンドとその子プロセスのアクセス範囲を制限する、任意で有効にするローカルコマンドサンドボックスを追加した。外向きネットワークは 3 つの設定から選べる。エージェント、組み込みファイルツール、リモート MCP サーバーはサンドボックスの外にあり、完全な隔離は保証されない。あわせて、保存済み Workflow をチャットから開始する `/workflow-run`、エディタータブのライブ状態、モデルのフォールバック通知、MCP ツールのオンデマンド読み込みが加わった。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The new local command sandbox limits what agent-run shell commands and their child processes can access, with three outbound network options. It is turned on by the user.",
+    "ja": "新しいローカルコマンドサンドボックスは、エージェント実行のシェルコマンドとその子プロセスのアクセス範囲を制限する。外向きネットワークには 3 つの選択肢がある。有効にするのは利用者である。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The sandbox does not cover the agent, built-in file tools or remote MCP servers, and it cannot guarantee complete isolation. Keep reviewing proposed commands.",
+    "ja": "サンドボックスはエージェント、組み込みファイルツール、リモート MCP サーバーを対象にせず、完全な隔離は保証されない。提案されたコマンドの確認は続ける。"
+   },
+   "claim_ids": [
+    "constraints-1",
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Saved Workflows start from chat with `/workflow-run`. Tabs show live working or needs-input status.",
+    "ja": "保存済みの Workflow は `/workflow-run` でチャットから開始できる。タブには作業中または入力待ちの状態が表示される。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP tool definitions load only when needed, and MCP tools on streamable HTTP servers survive a dropped session.",
+    "ja": "MCP ツール定義は必要なときにのみ読み込まれ、ストリーミング可能な HTTP サーバー上の MCP ツールはセッションが切断されても動作し続ける。"
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "lets you limit what agent-run shell commands can reach"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "Choose whether outbound network access is blocked, limited to common development hosts, or open."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "The sandbox reduces risk but cannot guarantee complete isolation, so keep reviewing proposed commands."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Type `/workflow-run`, choose a recipe, complete its inputs, and start the run."
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Chat and Workflow step tabs now show when Kiro is working or needs your input"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "the transcript now names the model that continues and whether it applies to one turn or the rest of the conversation"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Kiro now loads MCP tool definitions only when needed"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Profile, usage, and plan details no longer wait indefinitely when requests stall"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "MCP tools on streamable HTTP servers keep working after a server drops its session"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A local command sandbox is added. When you turn it on, it limits what agent-run shell commands and their child processes can access. Outbound network access can be blocked, limited to common development hosts, or open. Local stdio MCP servers can also run inside the same sandbox.",
+     "ja": "ローカルコマンドサンドボックスが追加された。有効にすると、エージェントが実行するシェルコマンドとその子プロセスがアクセスできる範囲を制限できる。外向きのネットワークアクセスは、ブロック、一般的な開発用ホストのみに制限、または開放から選べる。ローカルの stdio MCP サーバーも同じサンドボックス内で実行できる。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "You can start a saved Workflow from chat. Type `/workflow-run`, choose a recipe, complete its inputs and start the run. Kiro then opens Workflows on the new run.",
+     "ja": "保存済みの Workflow をチャットから開始できる。`/workflow-run` と入力し、レシピを選び、入力を埋めて実行を開始する。Kiro は新しい実行を表示した状態で Workflows を開く。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Chat tabs and Workflow step tabs now show when Kiro is working or needs your input, and return to the normal icon when the session is idle.",
+     "ja": "チャットタブとワークフローステップのタブに、Kiro が作業中または入力待ちであることが表示され、セッションがアイドルになると通常のアイコンに戻る。"
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "When a model declines or is unavailable, the transcript now names the model that continues and says whether the switch applies to one turn or to the rest of the conversation.",
+     "ja": "モデルが応答を断った、または利用できない場合、会話記録に代わりに続行するモデルが示され、切り替えが 1 ターンのみか会話の残り全体かも表示される。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Kiro now loads MCP tool definitions only when they are needed, which leaves more of the model context available for your work.",
+     "ja": "Kiro は MCP ツール定義を必要なときにのみ読み込むようになり、作業に使えるモデルのコンテキストが増える。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Fixed: MCP tools on streamable HTTP servers now keep working after a server drops its session. Profile, usage and plan details no longer wait indefinitely when requests stall.",
+     "ja": "修正: ストリーミング可能な HTTP サーバー上の MCP ツールは、サーバーがセッションを切断した後も動作し続ける。プロファイル、使用量、プランの詳細は、リクエストが停滞しても無期限には待たなくなった。"
+    },
+    "evidence_refs": [
+     "e24",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service and no AWS-specific behavior. An effect on AWS development is not stated.",
+     "ja": "このエントリは AWS のサービスも AWS 固有の動作も挙げていない。AWS 開発への影響は述べられていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Teams that let the agent run shell commands can limit what those commands reach and keep the agent's other tools outside the sandbox.",
+     "ja": "エージェントにシェルコマンドを実行させるチームは、そのコマンドの到達範囲を制限でき、エージェントのその他のツールはサンドボックスの外に置かれる。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Official] To use the sandbox, turn on the local command sandbox, choose the outbound network setting, and select Command sandbox in the status bar to confirm it is active.",
+     "ja": "[公式] サンドボックスを使うには、ローカルコマンドサンドボックスを有効にし、外向きネットワークの設定を選び、ステータスバーの Command sandbox を選択して有効であることを確認する。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Official] Keep reviewing the commands that Kiro proposes, even with the sandbox on.",
+     "ja": "[公式] サンドボックスを有効にしていても、Kiro が提案するコマンドの確認は続ける。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "[Conditional] If your shell environment holds credentials or deployment tooling, consider turning on the sandbox and choosing the blocked or common-hosts network option for agent-run commands.",
+     "ja": "[条件付き] シェル環境に認証情報やデプロイ用ツールがある場合は、サンドボックスを有効にし、エージェント実行のコマンドにはネットワークをブロックまたは一般的なホストのみにする設定を検討する。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "basis": "Basis: the entry says the sandbox limits what agent-run commands and child processes can access and that outbound network access can be blocked or limited. Premises: the shell environment holds credentials or deployment tooling, which the entry does not state. Reasoning: a narrower reach limits what a mistaken command can touch. Scope: IDE users who turn the sandbox on; the entry says isolation is not complete. Unverified: which files, environment variables or credentials the sandbox hides, and any behavior in a cloud environment.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、サンドボックスがエージェント実行のコマンドと子プロセスのアクセス範囲を制限し、外向きネットワークをブロックまたは限定できると述べている。前提: シェル環境に認証情報やデプロイ用ツールがある(エントリには記載がない)。推論: 到達範囲が狭いほど、誤ったコマンドが触れる対象が減る。適用範囲: サンドボックスを有効にする IDE ユーザー。エントリは隔離が完全ではないと述べている。未確認: サンドボックスがどのファイル、環境変数、認証情報を隠すか、およびクラウド環境での動作。",
+     "en": "Basis: the entry says the sandbox limits what agent-run commands and child processes can access and that outbound network access can be blocked or limited. Premises: the shell environment holds credentials or deployment tooling, which the entry does not state. Reasoning: a narrower reach limits what a mistaken command can touch. Scope: IDE users who turn the sandbox on; the entry says isolation is not complete. Unverified: which files, environment variables or credentials the sandbox hides, and any behavior in a cloud environment."
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "[Method unconfirmed] The entry does not say how to choose between the three network options for a given project, so no selection method is given here.",
+     "ja": "[方法未確認] エントリは、プロジェクトごとに 3 つのネットワーク設定からどれを選ぶかの方法を述べていないため、ここでは選択方法を示さない。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The sandbox is something you turn on. The entry names the Command sandbox item in the status bar as the place to open its settings and confirm that it is active.",
+     "ja": "サンドボックスは利用者が有効にするものである。設定を開き、有効になっていることを確認する場所として、ステータスバーの Command sandbox が挙げられている。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "`/workflow-run` applies when you have saved Workflow recipes to start from chat.",
+     "ja": "`/workflow-run` は、チャットから開始できる保存済みの Workflow レシピがある場合に使う。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The agent, the built-in file tools and remote MCP servers stay outside the sandbox. Permission rules still govern agent actions. The sandbox reduces risk but cannot guarantee complete isolation.",
+     "ja": "エージェント、組み込みのファイルツール、リモート MCP サーバーはサンドボックスの外に残る。権限ルールは引き続きエージェントの操作を制御する。サンドボックスはリスクを下げるが、完全な隔離を保証するものではない。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The sandbox limits agent-run shell commands, their child processes and local stdio MCP servers that you choose to run inside it. It does not limit the agent itself or remote MCP servers.",
+     "ja": "サンドボックスが制限するのは、エージェントが実行するシェルコマンドとその子プロセス、およびサンドボックス内で実行することを選んだローカルの stdio MCP サーバーである。エージェント自体やリモート MCP サーバーは制限されない。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry states no breaking change and no removal. The sandbox and on-demand MCP tool loading change how Kiro behaves when you use them.",
+     "ja": "このエントリは、互換性を壊す変更も削除も述べていない。サンドボックスと MCP ツールのオンデマンド読み込みは、利用時の Kiro の動作を変える。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say whether on-demand MCP tool loading can be turned off or whether it changes how existing MCP servers must be configured.",
+     "ja": "このエントリは、MCP ツールのオンデマンド読み込みを無効にできるか、既存の MCP サーバーの設定を変える必要があるかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The sandbox reduces risk but cannot guarantee complete isolation, and permission rules still govern agent actions. Remote MCP servers and the agent stay outside it.",
+     "ja": "サンドボックスはリスクを下げるが、完全な隔離を保証しない。権限ルールは引き続きエージェントの操作を制御する。リモート MCP サーバーとエージェントはサンドボックスの外にある。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say what the sandbox hides from commands, such as specific files, credentials or environment variables.",
+     "ja": "このエントリは、サンドボックスがコマンドからどのファイル、認証情報、環境変数などを隠すのかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which hosts count as common development hosts.",
+     "ja": "このエントリは、どのホストが一般的な開発用ホストに当たるかを述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how the sandbox behaves on each operating system.",
+     "ja": "このエントリは、オペレーティングシステムごとのサンドボックスの動作を述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These lines are the one-line tagline and the entry's product, version, release date and canonical address. They repeat information found elsewhere and describe no behavior to act on.",
+    "ja": "これらの行は、1 行のキャッチコピーと、エントリの製品名、バージョン、リリース日、正規 URL である。他の箇所と重複する情報で、対応すべき動作を述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u16",
+    "u19",
+    "u20",
+    "u21",
+    "u23",
+    "u25",
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "These are display fixes: empty view text, Workflow row ordering and age labels, expanded rows, WebP sharpness, list-number width and recipe table fit. None changes behavior a user has to act on.",
+    "ja": "これらは表示の修正である。空のビューの説明、Workflow 行の並び順と経過時間ラベル、展開した行、WebP の鮮明さ、リスト番号の幅、レシピ表の収まりが対象で、利用者が対応すべき動作は変わらない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

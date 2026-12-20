@@ -1,0 +1,387 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-36",
+ "input_sha256": "6019138d103677d5ea420dbebb0459623e9680af3e35a96062da5fd4ddf69b3d",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.36.0: Approve for me in V3, subcommand approval rules, and an ACP engine setting",
+  "ja": "Kiro CLI 2.36.0: V3 の Approve for me、サブコマンドの承認ルール、ACP のエンジン設定"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.36.0 では、対話型 V3 セッションで、利用可能な場合に Approve for me が使えます。deny、ask、allow のルールで決まらない操作だけを扱い、承認した操作に Approved for you と表示します。承認プロンプトに git stash * のようなルールの選択肢が加わり、V3 のルールが V2 で許可されていた操作をブロックする場合は警告されます。kiro-cli acp 向けの acp.agentEngine 設定が加わり、何も設定しなければ v2 で動きます。V2 では、git の設定を環境変数で変えるコマンドが承認確認の対象になります。",
+  "en": "Kiro CLI 2.36.0 adds Approve for me to interactive V3 sessions when it is available. It handles only actions that your deny, ask and allow rules leave unsettled, and marks each action it approves as Approved for you. The release also offers a git stash * style rule in the approval prompt, warns when V3 rules block what V2 allowed, adds the acp.agentEngine setting for kiro-cli acp (default v2 when nothing is set), and asks approval in V2 for git config environment variables."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "対話型 V3 セッションの Approve for me は、定型的な操作を承認し、危険な操作をブロックし、判断できない場合は確認します。deny、ask、allow のルールが先に判定され、承認には Approved for you と表示されます。",
+    "en": "Approve for me in interactive V3 sessions approves routine actions, blocks risky ones and asks when unsure. Deny, ask and allow rules decide first, and approvals are marked Approved for you."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "/permissions の Policies で、ページに表示されたときに有効にします。選択はワークスペースの権限ファイルにワークスペースごとに保存されます。",
+    "en": "Enable it under /permissions, Policies, when the page offers it. The choice is stored per workspace in the workspace permissions file."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "kiro-cli agent upgrade と V3 セッションは、アップグレード後のルールが V2 で許可されていた操作をブロックする場合に警告します。",
+    "en": "kiro-cli agent upgrade and V3 sessions now warn when upgraded rules block what V2 allowed."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "acp.agentEngine で kiro-cli acp のエンジンを v1、v2、v3 から選べ、--agent-engine が上書きし、どちらもなければ v2 で動きます。",
+    "en": "acp.agentEngine picks v1, v2 or v3 for kiro-cli acp, --agent-engine overrides it, and v2 runs when neither is set."
+   },
+   "claim_ids": [
+    "specific-changes-5",
+    "how-to-use-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V2 セッションでは、環境変数で git の設定を変えるシェルコマンドが承認を求めるようになりました。",
+    "en": "In V2 sessions, shell commands that set git configuration through an environment variable now ask for approval."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "security-considerations-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "Approve for me が定型的な操作と危険な操作をどう分類するかは書かれていません。",
+    "en": "How Approve for me classifies routine and risky actions is not stated."
+   },
+   "claim_ids": [
+    "unknowns-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "Existing deny, ask, and allow rules decide first; Approve for me handles only unsettled actions and marks each action it approves **Approved for you**."
+  },
+  {
+   "ref_id": "e10",
+   "quote": "The choice you make here is stored per workspace: Kiro adds the `approve-for-me` policy preset to the workspace permissions file"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "the rule picker now offers `git stash *` between the exact command and `git *`"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "`kiro-cli agent upgrade` warns when the upgraded rules deny, hide, or ask for something V2 allowed"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "The new `acp.agentEngine` setting picks `v1`, `v2`, or `v3` for ACP sessions. The `--agent-engine` flag overrides it; with neither set, `kiro-cli acp` runs `v2`."
+  },
+  {
+   "ref_id": "e15",
+   "quote": "In V2 sessions, a shell command that sets git configuration through an environment variable such as `GIT_CONFIG_GLOBAL` now asks for approval before it runs."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "対話型 V3 セッションに Approve for me が加わり、定型的な操作は承認し、危険な操作はブロックし、判断できない場合は確認します。既存の deny、ask、allow のルールが先に判定され、Approve for me は決まっていない操作のみを扱い、承認した操作に Approved for you と表示します。",
+     "en": "Interactive V3 sessions get Approve for me, which approves routine actions, blocks risky ones and asks when unsure. Existing deny, ask and allow rules decide first, and Approve for me handles only unsettled actions and marks each action it approves Approved for you."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "有効にするには、対話型 V3 セッションで /permissions を実行して Policies を選び、ページに表示されたときに approve for me を選びます。選択は、approve-for-me のポリシープリセットをワークスペースの権限ファイルに追加する形でワークスペースごとに保存されます。ページに利用できないと表示される場合、Kiro は引き続き確認します。",
+     "en": "To enable it, run /permissions in an interactive V3 session and choose Policies, then approve for me when the page offers it. The choice is stored per workspace by adding the approve-for-me policy preset to the workspace permissions file. When the page says it is unavailable in your session, Kiro keeps asking."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 セッションが git stash pop のようなシェルコマンドについて確認するとき、ルールの選択肢に、正確なコマンドと git * の間として git stash * が加わりました。",
+     "en": "When a V3 session asks about a shell command such as git stash pop, the rule picker now offers git stash * between the exact command and git *."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "kiro-cli agent upgrade は、アップグレード後のルールが V2 で許可されていた操作を拒否、非表示、または確認の対象にする場合に警告し、ファイルごとの警告数を表示します。V3 セッションも、V2 で許可されていた操作をルールがブロックするエージェントごとに、セッションあたり 1 回通知します。",
+     "en": "kiro-cli agent upgrade now warns when the upgraded rules deny, hide or ask for something V2 allowed and shows a warning count per file. A V3 session also shows a notice once per session for each agent whose rules block what V2 allowed."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "新しい acp.agentEngine 設定で、ACP セッションのエンジンを v1、v2、v3 から選べます。--agent-engine フラグがこれを上書きし、どちらも設定しなければ kiro-cli acp は v2 で動きます。",
+     "en": "The new acp.agentEngine setting picks v1, v2 or v3 for ACP sessions. The --agent-engine flag overrides it, and with neither set kiro-cli acp runs v2."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V2 セッションでは、GIT_CONFIG_GLOBAL のような環境変数で git の設定を変えるシェルコマンドが、実行前に承認を求めるようになりました。",
+     "en": "In V2 sessions, a shell command that sets git configuration through an environment variable such as GIT_CONFIG_GLOBAL now asks for approval before it runs."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "このエントリには AWS サービスも AWS 固有の挙動も書かれておらず、AWS 開発との具体的な結び付きは根拠をもって示せません。",
+     "en": "The entry names no AWS service and no AWS-specific behavior, so a concrete link to AWS development cannot be supported from it."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "定型的な承認プロンプトが長いセッションを中断すると感じる開発者は、頻繁に作業するリポジトリで Approve for me を有効にしつつ、機微な操作には明示的なルールを残す使い方ができる可能性があります。",
+     "en": "Developers who find routine approval prompts interrupting long sessions may enable Approve for me on a repository they work in often, while keeping explicit rules for sensitive actions."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "basis": "Basis: e8 and e10. Premises: the user sees many routine prompts. Reasoning: Approve for me handles unsettled actions and is stored per workspace. Scope: interactive V3 sessions where it is offered. Unverified: how many prompts it removes.",
+    "basis_i18n": {
+     "ja": "根拠: e8 と e10。前提: 利用者が多くの定型的なプロンプトを受けていること。推論: Approve for me は決まっていない操作を扱い、ワークスペースごとに保存される。適用範囲: 利用可能な対話型 V3 セッション。未検証: どれだけプロンプトが減るか。",
+     "en": "Basis: e8 and e10. Premises: the user sees many routine prompts. Reasoning: Approve for me handles unsettled actions and is stored per workspace. Scope: interactive V3 sessions where it is offered. Unverified: how many prompts it removes."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "公式に示された操作: 対話型 V3 セッションで /permissions を実行して Policies を選び、表示された場合に approve for me を選びます。ルールで扱われないすべての操作で確認に戻すには、ask for approval を選びます。",
+     "en": "Official action: in an interactive V3 session run /permissions, choose Policies, and pick approve for me when offered; choose ask for approval to go back to prompts for every action your rules do not cover."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "公式に示された操作: ACP セッションのエンジンは acp.agentEngine に v1、v2、v3 のいずれかを設定して選び、1 回の実行では --agent-engine で上書きします。",
+     "en": "Official action: set acp.agentEngine to v1, v2 or v3 for ACP sessions, or pass --agent-engine to override it for one run."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "決して実行させない操作や気軽に実行させない操作には、deny ルールや ask ルールを残してください。エントリによれば、既存のルールが Approve for me より先に判定されるためです。Approve for me が定型的な操作と危険な操作をどう分類するかは、エントリに書かれていません(方法は未確認)。",
+     "en": "Keep deny and ask rules for actions that must never or not casually run, because the entry says existing rules decide before Approve for me. The entry does not say how Approve for me classifies routine and risky actions (method unconfirmed)."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e8"
+    ],
+    "basis": "Basis: e8. Premises: some actions must never run unattended. Reasoning: deny, ask and allow rules decide first, so a rule is a stable control while the classifier is undocumented. Scope: interactive V3 sessions. Unverified: classifier behavior.",
+    "basis_i18n": {
+     "ja": "根拠: e8。前提: 無人で実行させたくない操作があること。推論: deny、ask、allow のルールが先に判定されるため、分類の仕組みが文書化されていない間は、ルールが確実な制御になる。適用範囲: 対話型 V3 セッション。未検証: 分類の挙動。",
+     "en": "Basis: e8. Premises: some actions must never run unattended. Reasoning: deny, ask and allow rules decide first, so a rule is a stable control while the classifier is undocumented. Scope: interactive V3 sessions. Unverified: classifier behavior."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "Approve for me の対象は対話型 V3 セッションで、/permissions の Policies ページに表示される場合のみです。git 設定の承認確認の対象は V2 セッションです。acp.agentEngine 設定の対象は kiro-cli acp です。",
+     "en": "Approve for me applies to interactive V3 sessions and only when the /permissions Policies page offers it. The git configuration approval applies to V2 sessions. The acp.agentEngine setting applies to kiro-cli acp."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8",
+     "e10",
+     "e14",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "Approve for me は、deny、ask、allow のルールで既に決まっている操作には関与しません。保存された選択は、ワークスペースの権限ファイルを通じてそのリポジトリに残り、他のワークスペースには引き継がれません。",
+     "en": "Approve for me stays out of actions that deny, ask or allow rules already settle. The saved choice stays with the repository through the workspace permissions file and does not follow you to other workspaces."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "アップグレード後の V3 のルールが、V2 で許可されていた操作を拒否、非表示、または確認の対象にすることがあり、新しい警告がその箇所を示します。acp.agentEngine も --agent-engine も設定されていない場合、kiro-cli acp は引き続き v2 で動きます。",
+     "en": "Upgraded V3 rules may deny, hide or ask for something that V2 allowed, and the new warnings show where. When neither acp.agentEngine nor --agent-engine is set, kiro-cli acp keeps running v2."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e13",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "GIT_CONFIG_GLOBAL のような環境変数で git の設定を変える V2 のシェルコマンドは、実行前に承認を求めるようになりました。",
+     "en": "V2 shell commands that set git configuration through an environment variable such as GIT_CONFIG_GLOBAL now ask for approval before running."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "Approve for me は、危険な操作をブロックし、判断できない場合は確認し、承認した操作に Approved for you と表示するため、代理で行われた承認が見える形で残ります。",
+     "en": "Approve for me blocks risky actions and asks when unsure, and it marks each action it approves as Approved for you, so approvals made on your behalf stay visible."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "Approve for me が、どの操作を定型的または危険と扱うか、またどのようなときにセッションで利用できないかは、エントリに定義されていません。",
+     "en": "The entry does not define which actions Approve for me treats as routine or risky, or when it is unavailable in a session."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u14",
+    "u15",
+    "u16",
+    "u17",
+    "u19",
+    "u20",
+    "u21"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Display and robustness changes (/spec progress count, shell card titles, Mermaid titles and notes, the fullscreen ghost animation, long path names in rule rows, non-ASCII MCP tool names in agent configs, indented lines in narrow terminals). Each states its own change and carries no extra condition or compatibility effect.",
+    "ja": "/spec の進捗数、シェルカードのタイトル、Mermaid のタイトルと注記、フルスクリーンのゴーストのアニメーション、ルール行の長いパス名、エージェント設定内の非 ASCII の MCP ツール名、狭い端末での字下げ行といった表示と堅牢性の変更です。いずれも変更内容のみで、追加の条件や互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

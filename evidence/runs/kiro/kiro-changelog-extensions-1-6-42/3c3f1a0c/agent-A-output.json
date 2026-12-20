@@ -1,0 +1,261 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-extensions-1-6-42",
+ "input_sha256": "2b43ab6b87538074258c50269575c8969340fe846e07e6824f376081264d1658",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-106b268bb22f-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Extensions 1.6.42: Cloud connections limited to Kiro HTTPS addresses, oversized MCP links rejected",
+  "ja": "Kiro Extensions 1.6.42: クラウド接続を Kiro の HTTPS アドレスに限定し、大きすぎる MCP リンクを拒否"
+ },
+ "summary": {
+  "en": "Kiro Extensions 1.6.42 limits cloud sessions and cloud configuration to Kiro addresses over HTTPS, rejects MCP install links whose configuration is too large to review, and stops a session restored in an untrusted workspace from applying its saved Approve for me setting. The entry does not say what applies instead for the restored session, what counts as too large, or whether custom cloud addresses were ever supported.",
+  "ja": "Kiro Extensions 1.6.42 は、クラウドセッションとクラウド設定の接続先を HTTPS の Kiro アドレスのみに限定し、設定が大きすぎて確認できない MCP インストールリンクを拒否します。また、信頼されていないワークスペースで復元したセッションには、保存されていた Approve for me の設定を適用しなくなりました。復元したセッションで代わりに何が適用されるか、何を大きすぎるとみなすか、独自のクラウドアドレスが以前使えたかどうかは、エントリに記載がありません。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Cloud sessions and cloud configuration now connect only to Kiro addresses over HTTPS.",
+    "ja": "クラウドセッションとクラウド設定は HTTPS の Kiro アドレスにのみ接続します。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A restored session in an untrusted workspace no longer applies its saved Approve for me setting.",
+    "ja": "信頼されていないワークスペースで復元したセッションには、保存された Approve for me の設定が適用されません。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP install links whose configuration is too large to review are rejected.",
+    "ja": "確認するには大きすぎる設定の MCP インストールリンクは拒否されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Cloud sessions and cloud configuration now connect only to Kiro addresses over HTTPS."
+  },
+  {
+   "ref_id": "e11",
+   "quote": "MCP install links whose configuration is too large to review are now rejected."
+  },
+  {
+   "ref_id": "e12",
+   "quote": "A session restored in an untrusted workspace no longer applies its saved Approve for me setting."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Cloud sessions and cloud configuration now connect only to Kiro addresses over HTTPS.",
+     "ja": "クラウドセッションとクラウド設定は、HTTPS の Kiro アドレスにのみ接続するようになりました。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP install links whose configuration is too large to review are now rejected.",
+     "ja": "設定が大きすぎて確認できない MCP インストールリンクは、拒否されるようになりました。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A session restored in an untrusted workspace no longer applies the Approve for me setting that was saved with it.",
+     "ja": "信頼されていないワークスペースで復元したセッションには、そのセッションに保存されていた Approve for me の設定が適用されなくなりました。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service. No AWS developer impact can be grounded in it.",
+     "ja": "エントリには AWS のサービス名がなく、AWS 開発者への影響をエントリの内容から根拠づけることはできません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A developer who opens a project from an untrusted source and restores a saved session there will not get the saved Approve for me setting applied automatically.",
+     "ja": "信頼できない出所のプロジェクトを開き、保存されたセッションを復元する開発者には、保存されていた Approve for me の設定が自動では適用されません。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Basis: the cited line says the saved setting is no longer applied in a restored session in an untrusted workspace. Premise: the workspace is not trusted by the editor. Reasoning: the setting is not carried over. Scope: restored sessions only. Unverified: which mode applies instead and how a user restores the setting.",
+    "basis_i18n": {
+     "en": "Basis: the cited line says the saved setting is no longer applied in a restored session in an untrusted workspace. Premise: the workspace is not trusted by the editor. Reasoning: the setting is not carried over. Scope: restored sessions only. Unverified: which mode applies instead and how a user restores the setting.",
+     "ja": "根拠: 引用した行は、信頼されていないワークスペースで復元したセッションでは保存された設定が適用されないと述べています。前提: そのワークスペースがエディタで信頼されていないこと。推論: 設定は引き継がれません。適用範囲: 復元したセッションのみ。未確認: 代わりにどのモードが適用されるか、設定をどう戻すか。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry states no required action. How to trust a workspace or choose a mode again after a session is restored is not confirmed by the entry, so no method is given here.",
+     "ja": "必須の対応はエントリに記載がありません。ワークスペースを信頼する方法や、セッション復元後にモードを選び直す方法はエントリで確認できないため、ここでは手順を示しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The Approve for me change applies only to a session that is restored in an untrusted workspace.",
+     "ja": "Approve for me の変更が適用されるのは、信頼されていないワークスペースで復元したセッションのみです。"
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how large an MCP install link configuration may be before it is rejected, or what Kiro shows when it rejects one.",
+     "ja": "MCP インストールリンクの設定がどの大きさを超えると拒否されるのか、拒否時に Kiro が何を表示するのかは、エントリに記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A setup that sent cloud sessions or cloud configuration to an address that is not a Kiro address, or to a plain non-HTTPS address, may stop connecting after this update.",
+     "ja": "Kiro アドレスではないアドレスや HTTPS ではないアドレスにクラウドセッションやクラウド設定を送っていた構成は、この更新後に接続できなくなる可能性があります。"
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "basis": "Basis: the cited line says connections go only to Kiro addresses over HTTPS. Premise: some environments, such as a proxy or a custom endpoint, used another address. Reasoning: an allowlist of this kind refuses any other address. Scope: cloud sessions and cloud configuration. Unverified: whether such addresses were ever supported and how a refused connection is reported.",
+    "basis_i18n": {
+     "en": "Basis: the cited line says connections go only to Kiro addresses over HTTPS. Premise: some environments, such as a proxy or a custom endpoint, used another address. Reasoning: an allowlist of this kind refuses any other address. Scope: cloud sessions and cloud configuration. Unverified: whether such addresses were ever supported and how a refused connection is reported.",
+     "ja": "根拠: 引用した行は、接続先が HTTPS の Kiro アドレスのみになったと述べています。前提: プロキシや独自エンドポイントなど、別のアドレスを使う環境があったこと。推論: この種の許可リストは、それ以外のアドレスを拒否します。適用範囲: クラウドセッションとクラウド設定。未確認: そのようなアドレスが以前サポートされていたか、拒否された接続がどう通知されるか。"
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Cloud connections are restricted to Kiro addresses over HTTPS, and a saved Approve for me setting is not carried into a session restored in an untrusted workspace.",
+     "ja": "クラウド接続は HTTPS の Kiro アドレスに制限され、保存された Approve for me の設定は、信頼されていないワークスペースで復元したセッションには引き継がれません。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which approval mode applies in a restored session in an untrusted workspace, or whether custom cloud addresses were supported before this release.",
+     "ja": "信頼されていないワークスペースの復元セッションで、どの承認モードが適用されるかは記載がありません。このリリース以前に独自のクラウドアドレスが使えたかどうかも記載がありません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Product, version, release date and canonical address lines are entry metadata, not changes.",
+    "ja": "製品名、バージョン、リリース日、正規 URL の各行はエントリのメタデータであり、変更内容ではありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that restates the cloud connection and MCP install link changes cited above.",
+    "ja": "上で引用したクラウド接続と MCP インストールリンクの変更を要約した概要文です。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ]
+}

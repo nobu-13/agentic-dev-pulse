@@ -1,0 +1,434 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-7-25",
+ "input_sha256": "c8515cfa56ceccb72fd0f316caf53efafd1984c1009fc0fdbb0f1a96f9c71071",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-e29698f9a2a2-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.7.25: Recursive-delete refusal, wider sandbox file protection and Approve for me reasons",
+  "ja": "Kiro IDE 1.7.25: 再帰削除の拒否、サンドボックスの保護範囲の拡大、Approve for me の理由表示"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.7.25 refuses shell commands that recursively delete the home or a root folder even when a rule allows them (and asks before deleting a folder holding the workspace), keeps sandboxed commands away from the Kiro CLI sign-in database, shows why Approve for me handed an action back, and adds a memory import review step plus a steering size warning. It also confines Power installs to the Power's folder and stops Hooks in Restricted Mode.",
+  "ja": "Kiro IDE 1.7.25 では、ホームまたはルートフォルダーを再帰的に削除するシェルコマンドが、ルールで許可されていても拒否されます (ワークスペースを含むフォルダーの削除前には確認します)。サンドボックス内のコマンドは Kiro CLI のサインインデータベースにアクセスできなくなり、Approve for me がアクションを戻した理由が表示されます。メモリーインポートの確認ステップと steering サイズの警告も追加されました。Power のインストールは Power のフォルダー内に限定され、制限モードではフックが実行されません。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "now open one form for bug reports, feature requests, and general feedback"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "Nothing is stored until you select Save import"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "warns when your always-included steering files are too large, and suggests shortening them or switching them to auto inclusion"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "the approval card says why in one line"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Kiro now refuses a shell command that recursively deletes your home folder or a root folder, even when a rule allows it. It asks you before a command deletes a folder that holds your workspace."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "With the sandbox on, shell commands can't read or change the Kiro CLI sign-in database"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "can send findings to the agent next to the tool result"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "starts on the parent's model, effort, and thinking settings"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "run in the order the model wrote them"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "writes files only inside the Power's folder"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "no longer turns into clickable command links"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "now installs instead of failing as invalid JSON"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "no longer save MCP servers to a configuration Kiro doesn't start them from"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "the agent is now told that no option was chosen and nothing was approved"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Kiro no longer denies tool calls when a permission rule has a long list of exclude patterns"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "no longer run twice"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Hooks no longer run in Restricted Mode."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro は、ホームフォルダーまたはルートフォルダーを再帰的に削除するシェルコマンドを、権限ルールで許可されていても拒否するようになりました。ワークスペースを含むフォルダーを削除するコマンドの前には確認を求めます。",
+     "en": "Kiro now refuses a shell command that recursively deletes your home folder or a root folder, even when a permission rule allows it. It asks you before a command deletes a folder that holds your workspace."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスが有効な場合、シェルコマンドは Kiro CLI のサインインデータベースを読み取ることも変更することもできなくなりました。macOS と Linux では、他のセッションの保存ファイルにもアクセスできません。",
+     "en": "With the sandbox on, shell commands can no longer read or change the Kiro CLI sign-in database. On macOS and Linux they also cannot reach other sessions' saved files."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Approve for me がアクションをユーザーに戻す場合、承認カードに理由が 1 行で表示されるようになりました (例: アクションが大きすぎてレビューできなかった)。",
+     "en": "When Approve for me hands an action back to you, the approval card now states the reason in one line, for example that the action was too large to review."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットのコンテキスト使用量インジケーターが、常時含める steering ファイルが大きすぎる場合に警告し、短くするか自動インクルードに切り替えることを提案します。",
+     "en": "The context usage indicator in chat warns when always-included steering files are too large, and suggests shortening them or switching them to auto inclusion."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリーのインポートに確認ステップが追加されました。ファイルを追加するか行を貼り付けた後、Next: review で、追加されるメモリーの一覧と Kiro が追加しない行が表示されます。Save import を選択するまで何も保存されません。",
+     "en": "Import memories has a review step. After you add your file or paste its lines, Next: review shows the Memories to add list and the lines Kiro won't add. Nothing is stored until you select Save import."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Help > Give Feedback とステータスバーの項目が、バグ報告、機能要望、一般的なフィードバックの 1 つのフォームを開きます。コマンドを実行する Post Tool Use フックは、ツール結果と並べてエージェントに所見を送り、フックカード上でユーザーへ別のメッセージを送れます。",
+     "en": "Help > Give Feedback and the status bar item open one form for bug reports, feature requests and general feedback. A Post Tool Use Hook that runs a command can send findings to the agent next to the tool result, and a separate message to you on the Hook card."
+    },
+    "evidence_refs": [
+     "e10",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "安全性に関わる修正: Power のインストールまたは更新は、その Power のフォルダー内にのみファイルを書き込みます。通知やエラーに表示されるファイル名、MCP サーバー、kiro ディープリンクのテキストが、クリック可能なコマンドリンクにならなくなりました。フックは制限モード (Restricted Mode) で実行されなくなり、実行しようとするとワークスペースを信頼するよう求めるメッセージが表示されます。選択肢を選ばずに質問カードを閉じると、エージェントに選択がなく何も承認されていないことが伝えられます。除外パターンの長い一覧を持つ権限ルールが原因でツール呼び出しが拒否される問題も解消しました。",
+     "en": "Safety-related fixes: installing or updating a Power writes files only inside that Power's folder; text from file names, MCP servers and kiro deep links in notifications and errors no longer becomes clickable command links; Hooks no longer run in Restricted Mode, where running one shows a message asking you to trust the workspace; closing a question card without an option now tells the agent that no option was chosen and nothing was approved; and a permission rule with a long list of exclude patterns no longer causes tool calls to be denied."
+    },
+    "evidence_refs": [
+     "e23",
+     "e24",
+     "e34",
+     "e30",
+     "e28"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP とワークフローの修正: 設定に `&` を含む MCP インストールリンクが、無効な JSON として失敗せずインストールされるようになりました。`kiro:mcp/install` などの VS Code MCP 形式のリンクは、Kiro がサーバーを起動しない設定に保存されず無視され、MCP サーバー追加用の kiro ディープリンクは引き続きサーバーをインストールします。1 回のモデル応答内のツール呼び出しはモデルが書いた順に実行され、フォークした会話は親のモデル、エフォート、思考設定で始まります。ホームフォルダーがワークスペースでシンボリックリンク経由の場合に `~/.kiro/hooks` のフックが二重実行される問題も修正されました。",
+     "en": "MCP and workflow fixes: an MCP install link whose configuration contains `&` now installs instead of failing as invalid JSON; VS Code MCP format links such as `kiro:mcp/install` are now ignored rather than saved to a configuration Kiro does not start servers from, while the kiro deep links for adding an MCP server still install servers; tool calls in one model response run in the order the model wrote them; a forked conversation starts on the parent's model, effort and thinking settings; and Hooks in `~/.kiro/hooks` no longer run twice when the home folder is the workspace and is reached through a symlink."
+    },
+    "evidence_refs": [
+     "e25",
+     "e26",
+     "e22",
+     "e21",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーには AWS のサービス名がありません。記載された保護や修正は AWS との関連なしに説明されており、エントリーから AWS への影響は判断できません。",
+     "en": "The entry names no AWS service. The protections and fixes it lists are described without an AWS link, so no AWS impact is determined from the entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "確認ステップは、別のソースからメモリーをインポートする際に、Kiro が記憶する内容になる前に各行を確認したい場合に適しています。",
+     "en": "The review step suits importing memories from another source when you want to check the lines before they become part of what Kiro remembers."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式に記載された操作: コンテキスト使用量インジケーターが常時含める steering ファイルの大きさを警告したら、ファイルを短くするか自動インクルードに切り替えます。",
+     "en": "Official action: when the context usage indicator warns about large always-included steering files, shorten them or switch them to auto inclusion."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式に記載された操作: インポートでは Next: review で追加されるメモリーの一覧と追加されない行を確認してから Save import を選択します。それまでは何も保存されません。",
+     "en": "Official action: review an import with Next: review, check the Memories to add list and the skipped lines, then select Save import. Nothing is stored before that."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "方法は未確認: このエントリーは、制限モードでフックを実行する方法について、ワークスペースを信頼するよう求めるメッセージ以外を述べていません。",
+     "en": "Method unconfirmed: this entry does not say how to run Hooks in Restricted Mode other than the message asking you to trust the workspace."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サンドボックスの保護はサンドボックスが有効な場合のみ適用され、他のセッションの保存ファイルの保護は macOS と Linux についてのみ記載されています。再帰削除の拒否はホームフォルダーまたはルートフォルダーを削除するシェルコマンドが対象で、確認はワークスペースを含むフォルダーを削除するコマンドが対象です。",
+     "en": "The sandbox protection applies only with the sandbox on, and the protection of other sessions' saved files is stated for macOS and Linux only. The refusal of recursive deletes applies to shell commands that delete the home folder or a root folder, and the confirmation applies to a command that deletes a folder holding the workspace."
+    },
+    "evidence_refs": [
+     "e17",
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エントリーが記載しているのは、ホームフォルダーとルートフォルダーの再帰削除の拒否と、ワークスペースを含むフォルダーの削除に対する確認です。それ以外の再帰削除がブロックされるとは記載されていません。",
+     "en": "The entry states the recursive-delete refusal for the home folder and root folders, and a confirmation for a folder holding the workspace. It does not state that other recursive deletes are blocked."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ホームフォルダーまたはルートフォルダーを再帰的に削除するシェルコマンドやスクリプトは、ルールで許可されていても拒否され、ワークスペースを含むフォルダーを削除するコマンドでは確認が表示されます。そのようなコマンドへの既存の許可ルールが従来どおりに動作しなくなる可能性があります。",
+     "en": "A shell command or script that recursively deletes the home folder or a root folder will now be refused even if a rule allowed it, and a command that deletes a folder holding the workspace will prompt. Existing allow rules for such commands may no longer behave as before."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Basis: the entry line on checks before recursive deletes. Premise: some users have allow rules or automation covering broad deletes. Reasoning: a refusal that applies even when a rule allows it overrides those rules. Scope: shell commands. Unverified: the exact command patterns that count as recursive deletes.",
+    "basis_i18n": {
+     "ja": "根拠: 再帰削除の前のチェックに関するエントリーの行。前提: 広範な削除を対象にする許可ルールや自動化を持つ利用者がいる。推論: ルールで許可されていても適用される拒否は、それらのルールより優先される。範囲: シェルコマンド。未確認: 再帰削除と見なされるコマンドの正確なパターン。",
+     "en": "Basis: the entry line on checks before recursive deletes. Premise: some users have allow rules or automation covering broad deletes. Reasoning: a refusal that applies even when a rule allows it overrides those rules. Scope: shell commands. Unverified: the exact command patterns that count as recursive deletes."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このエントリーで追加された保護: ホームとルートフォルダーの再帰削除の拒否、サンドボックスによる Kiro CLI サインインデータベースへのアクセス拒否、Power のインストールを Power のフォルダー内に限定、制限モードでのフック実行の停止。Approve for me の理由表示は透明性のためのもので、承認の対象を変更するとは記載されていません。",
+     "en": "The entry adds protections: refusal of recursive deletes of the home and root folders, sandbox denial of access to the Kiro CLI sign-in database, Power installs confined to the Power's folder, and no Hook execution in Restricted Mode. The entry gives Approve for me reasons for transparency and does not change what it approves."
+    },
+    "evidence_refs": [
+     "e16",
+     "e17",
+     "e23",
+     "e34",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーは、1.7.25 以外でこれらの変更がどの版から提供されるかも、steering ファイルやアクションの「大きすぎる」の判定基準も述べていません。",
+     "en": "The entry does not say which Kiro versions or editions first ship these changes beyond 1.7.25, nor how the \"too large\" size of steering files and actions is measured."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry",
+     "entry-metadata"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "リリースのヘッダー行 (製品、バージョン、公開日、正規アドレス) で、利用者の挙動を変える内容はありません。",
+    "en": "Release header lines (product, version, release date, canonical address) carry no behavior change for a user."
+   }
+  },
+  {
+   "unit_ids": [
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "概要の文は後続の節で詳しく説明される変更を言い換えたもので、新しい条件を追加していません。",
+    "en": "The overview sentence restates the changes that the following sections describe in detail and adds no new condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u17",
+    "u25",
+    "u29",
+    "u30",
+    "u31",
+    "u33"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "インターフェースとメッセージの修正 (セッション詳細ドロワーがタブ間で開いたままになる、dev container ウィンドウからの MCP サインイン、証明書エラーのメッセージ、`grep_search` の長い文脈行の短縮、Report Issue メニューの遷移、コンテンツ収集設定がウィンドウ再読み込みなしで反映される) で、権限や既定値は変わりません。",
+    "en": "Interface and message corrections (session details drawer staying open across tabs, MCP sign-in from a dev container window, a certificate error message, shorter `grep_search` context lines, Report Issue menu routing, content collection setting applying without a reload) change no permission or default."
+   }
+  }
+ ],
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Recursive deletes of the home or a root folder are refused even when a rule allows them; a folder holding the workspace prompts first.",
+    "ja": "ホームまたはルートフォルダーの再帰削除は、ルールで許可されていても拒否されます。ワークスペースを含むフォルダーの削除では先に確認が表示されます。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "With the sandbox on, shell commands cannot read or change the Kiro CLI sign-in database.",
+    "ja": "サンドボックスが有効な場合、シェルコマンドは Kiro CLI のサインインデータベースを読み取ることも変更することもできません。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Import memories shows a review step and stores nothing until Save import is selected.",
+    "ja": "メモリーのインポートに確認ステップが追加され、Save import を選ぶまで何も保存されません。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Hooks no longer run in Restricted Mode, and Power installs write only inside the Power's folder.",
+    "ja": "制限モードではフックが実行されなくなり、Power のインストールは Power のフォルダー内にのみ書き込みます。"
+   },
+   "claim_ids": [
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  }
+ ]
+}

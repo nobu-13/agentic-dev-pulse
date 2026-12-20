@@ -1,0 +1,299 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-general-real-time-telemetry-and-private-connectivity",
+ "input_sha256": "06d44ca0480a066c25a84592cf73f2044971c834ed1597b0f251f063ffca0ed3",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-424837be59d7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Enterprise real-time OpenTelemetry events and private connectivity through AWS PrivateLink or Amazon VPC Lattice",
+  "ja": "Kiro Enterprise がリアルタイム OpenTelemetry イベントと、AWS PrivateLink や Amazon VPC Lattice による閉域接続に対応"
+ },
+ "summary": {
+  "ja": "Kiro Enterprise の管理者は、LLM リクエストと完了したツール呼び出しを 1 件ずつリアルタイムの OpenTelemetry イベントとして送れ、配信にはパブリック配信、AWS PrivateLink、Amazon VPC Lattice を選べます。リアルタイムイベントと閉域接続は、米国東部 (バージニア北部) と欧州 (フランクフルト) のプロファイルで利用できます。日次の OpenTelemetry メトリクスは 2026 年 11 月 26 日に 00:30 UTC へ移り、CSV レポートは 02:00 UTC のままです。",
+  "en": "Kiro Enterprise administrators can stream each LLM request and completed tool call as a real-time OpenTelemetry event, and choose public delivery, AWS PrivateLink or Amazon VPC Lattice. Real-time events and private connectivity are available for profiles in US East (N. Virginia) and Europe (Frankfurt). Daily OpenTelemetry metrics move to 00:30 UTC on November 26, 2026, while the CSV report stays at 02:00 UTC."
+ },
+ "evidence": [
+  {
+   "ref_id": "e7",
+   "quote": "Stream each LLM request and completed tool call as a real-time OpenTelemetry event"
+  },
+  {
+   "ref_id": "e8",
+   "quote": "Kiro sends real-time events and daily metrics through the public internet, AWS PrivateLink, or Amazon VPC Lattice to an OTLP collector and dashboards."
+  },
+  {
+   "ref_id": "e9",
+   "quote": "Daily metrics move to 00:30 UTC on November 26, 2026. Until then, Dynatrace and Grafana Cloud reject them as too old. The CSV report stays at 02:00 UTC."
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Private connections never fall back to public delivery. Exports include usage data and user identifiers. They exclude prompts, responses, code, and files."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Enterprise の管理者は、LLM リクエストと完了したツール呼び出しを、それぞれリアルタイムの OpenTelemetry イベントとして送れるようになりました。調整済みの傾向を見るには、日次 CSV レポートと OpenTelemetry メトリクスを使います。",
+     "en": "Kiro Enterprise administrators can stream each LLM request and completed tool call as a real-time OpenTelemetry event. For reconciled trends, they use the daily CSV reports and OpenTelemetry metrics."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "追跡できる項目は、クレジット、モデル、会話、応答時間、ツールの結果、クライアントのバージョン、エージェントモードです。",
+     "en": "The tracked items are credits, models, conversations, response times, tool outcomes, client versions and agent modes."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "OpenTelemetry の配信方法として、パブリック配信、AWS PrivateLink、Amazon VPC Lattice を選べます。リアルタイムイベントと日次メトリクスが、OTLP コレクターとダッシュボードへ届きます。",
+     "en": "For OpenTelemetry, public delivery, AWS PrivateLink or Amazon VPC Lattice can be chosen. Real-time events and daily metrics reach an OTLP collector and dashboards."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "日次メトリクスは 2026 年 11 月 26 日に 00:30 UTC へ移ります。CSV レポートは 02:00 UTC のままです。",
+     "en": "Daily metrics move to 00:30 UTC on November 26, 2026. The CSV report stays at 02:00 UTC."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "OpenTelemetry の配信に、AWS PrivateLink と Amazon VPC Lattice を選べます。これにより Kiro のテレメトリを閉域経路で OTLP コレクターへ届けられます。",
+     "en": "AWS PrivateLink and Amazon VPC Lattice can be chosen for OpenTelemetry delivery, so Kiro telemetry can reach an OTLP collector over a private path."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "SECURITY",
+     "OPS_AUTOMATION"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro の利用データを可観測性ツールへ送り、クレジット、モデル、会話、応答時間、ツールの結果などを追跡する用途です。",
+     "en": "The use is to send Kiro activity data to observability tools and track credits, models, conversations, response times, tool outcomes and more."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式記載: Kiro コンソールで、エクスポートごとに有効化してテストします。",
+     "en": "Official: turn on and test each export in the Kiro console."
+    },
+    "evidence_refs": [
+     "e10"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "方法は未確認: PrivateLink や VPC Lattice の接続を作るための前提条件やネットワーク側の具体的な設定は、このエントリには記載がありません。",
+     "en": "Method unconfirmed: the prerequisites and the network-side settings for creating a PrivateLink or VPC Lattice connection are not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "リアルタイムイベントと閉域接続は、米国東部 (バージニア北部) と欧州 (フランクフルト) の Kiro プロファイルで利用できます。対象は Kiro Enterprise の管理者です。",
+     "en": "Real-time events and private connectivity are available for Kiro profiles in US East (N. Virginia) and Europe (Frankfurt). The audience is Kiro Enterprise administrators."
+    },
+    "evidence_refs": [
+     "e7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "2026 年 11 月 26 日に日次メトリクスが移るまで、Dynatrace と Grafana Cloud は、それらを古すぎるとして拒否します。",
+     "en": "Until the daily metrics move on November 26, 2026, Dynatrace and Grafana Cloud reject them as too old."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "閉域接続は、パブリック配信へフォールバックしません。",
+     "en": "Private connections never fall back to public delivery."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "日次メトリクスの到着時刻が 02:00 UTC 前後から 00:30 UTC へ移るため、到着時刻を前提にしたダッシュボードやアラートは、2026 年 11 月 26 日以降に調整が必要かもしれません。CSV レポートの時刻は変わりません。",
+     "en": "Because the daily metrics move to 00:30 UTC, dashboards or alerts that rely on the arrival time may need adjusting from November 26, 2026. The CSV report time does not change."
+    },
+    "evidence_refs": [
+     "e9"
+    ],
+    "basis": "Basis: The entry states the move of the daily metrics time and that the CSV report stays at 02:00 UTC. Premises: The receiving side has settings that rely on the arrival time. Reasoning: A change of arrival time can require a review of time-dependent settings. Scope: Only where daily metrics are used with time dependence. Unverified: The real receiving-side settings and ingestion behavior around the changeover date.",
+    "basis_i18n": {
+     "ja": "根拠: エントリは、日次メトリクスの時刻の移動と、CSV レポートが 02:00 UTC のままであることを述べています。 前提: 受信側に、到着時刻を前提にした設定がある場合です。 推論: 到着時刻が変わると、時刻に依存する設定の見直しが必要になる場合があります。 適用範囲: 日次メトリクスを時刻に依存して利用している場合に限ります。 未確認: 受信側の設定の実態と、日付が変わる前後での取り込みの挙動。",
+     "en": "Basis: The entry states the move of the daily metrics time and that the CSV report stays at 02:00 UTC. Premises: The receiving side has settings that rely on the arrival time. Reasoning: A change of arrival time can require a review of time-dependent settings. Scope: Only where daily metrics are used with time dependence. Unverified: The real receiving-side settings and ingestion behavior around the changeover date."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "エクスポートには利用データとユーザー識別子が含まれ、プロンプト、応答、コード、ファイルは含まれません。",
+     "en": "Exports include usage data and user identifiers. They exclude prompts, responses, code and files."
+    },
+    "evidence_refs": [
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "米国東部 (バージニア北部) と欧州 (フランクフルト) 以外のリージョンへの対応予定は、このエントリには記載がありません。",
+     "en": "Any plan to support Regions other than US East (N. Virginia) and Europe (Frankfurt) is not stated in this entry."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro Enterprise の管理者は、LLM リクエストと完了したツール呼び出しをリアルタイムの OpenTelemetry イベントとして送れます。配信はパブリック、AWS PrivateLink、Amazon VPC Lattice から選べます。",
+    "en": "Kiro Enterprise administrators can stream LLM requests and completed tool calls as real-time OpenTelemetry events, delivered publicly, through AWS PrivateLink or through Amazon VPC Lattice."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "リアルタイムイベントと閉域接続は、米国東部 (バージニア北部) と欧州 (フランクフルト) のプロファイルで利用できます。閉域接続はパブリック配信へフォールバックしません。",
+    "en": "Real-time events and private connectivity are available for profiles in US East (N. Virginia) and Europe (Frankfurt). Private connections never fall back to public delivery."
+   },
+   "claim_ids": [
+    "applicability-1",
+    "constraints-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "日次メトリクスは 2026 年 11 月 26 日に 00:30 UTC へ移ります。CSV レポートは 02:00 UTC のままです。",
+    "en": "Daily metrics move to 00:30 UTC on November 26, 2026. The CSV report stays at 02:00 UTC."
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "到着時刻を前提にした受信側の設定は、2026 年 11 月 26 日以降に調整が必要かもしれません。",
+    "en": "Receiving-side settings that rely on arrival time may need adjusting from November 26, 2026."
+   },
+   "claim_ids": [
+    "compatibility-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u9"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリのメタデータ行(製品名、公開日、正規 URL)や、動画・詳細ページへのリンクだけの行、見出し行で、利用者の技術判断に影響する変更内容を含まないため。",
+    "en": "These lines are entry metadata (product, date, canonical link), a video or documentation link only, or a heading, and carry no change that affects a technical decision."
+   }
+  }
+ ]
+}

@@ -1,0 +1,573 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-ide-1-0",
+ "input_sha256": "09299e87ca3d016688974bfb431311414d68723daac2c810fe9904cbeaa9cfab",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-5147dcdc84d3-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro IDE 1.0.0: Permissions replace Trusted Commands, custom agents and Agent Focus",
+  "ja": "Kiro IDE 1.0.0: Trusted Commands を置き換える権限システム、カスタムエージェント、Agent Focus"
+ },
+ "summary": {
+  "en": "Kiro IDE 1.0.0 adds a capability-based permissions system, custom agents defined in Markdown, agent switching within a session and the experimental Agent Focus layout. Breaking changes: permissions.yaml rules replace Trusted Commands and the Command Denylist, inline chat is retired in favor of Ask Kiro, and 0.x hooks need migration. Patch 1.0.411 fixed Kiro service connections in AWS GovCloud (US-East).",
+  "ja": "Kiro IDE 1.0.0 では、機能ベースの権限システム、Markdown で定義するカスタムエージェント、セッション内でのエージェントの切り替え、実験的な Agent Focus レイアウトが追加された。破壊的変更として、permissions.yaml のルールが Trusted Commands と Command Denylist に置き換わり、インラインチャットは廃止されて Ask Kiro に変わり、0.x のフックは移行が必要になった。パッチ 1.0.411 は AWS GovCloud(US-East)での Kiro サービス接続を修正した。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "IDE auto-updates are enabled again. Updates download automatically in the background"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Auto-updates are paused at this time and we are working on re-enabling them."
+  },
+  {
+   "ref_id": "e14",
+   "quote": "Launch sessions that work independently and in parallel, see status at a glance, and watch file changes appear as inline diffs."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "A capability-based permissions system evaluates every file read, command execution, and MCP call against your rules."
+  },
+  {
+   "ref_id": "e20",
+   "quote": "declare tool access with simple tags (`read`, `write`, `shell`, `web`), embed MCP servers and permission rules inline"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "Legacy hooks from 0.x can be migrated directly from the Agent Hooks panel. Manual hooks have been replaced by manual steering files."
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Right-click a chat tab and select **Open in Editor** to dock it."
+  },
+  {
+   "ref_id": "e29",
+   "quote": "Set a preferred default agent that persists across restarts"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "Fixed Kiro service connections in AWS GovCloud (US-East) (`us-gov-east-1`) that could leave the model picker empty"
+  },
+  {
+   "ref_id": "e48",
+   "quote": "Security and reliability improvements (Windows)"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "Fixed `The selected model is not available` error that blocked chat for some users"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "Fixed spec mode skipping the requirements review step and running analysis automatically on some models"
+  },
+  {
+   "ref_id": "e70",
+   "quote": "with `permissions.yaml` shell rules. To preserve your existing behavior, translate trusted command prefixes to `allow` rules and denylist entries to `deny` rules."
+  },
+  {
+   "ref_id": "e72",
+   "quote": "Inline chat is retired in IDE 1.0."
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Breaking change: Trusted Commands and the Command Denylist are replaced by shell rules in permissions.yaml. Without custom rules, read-only Git commands run automatically and other shell commands prompt for approval.",
+     "ja": "破壊的変更: Trusted Commands と Command Denylist は、permissions.yaml のシェルルールに置き換えられた。カスタムルールがない場合、読み取り専用の Git コマンドは自動で実行され、その他のシェルコマンドは承認を求められる。"
+    },
+    "evidence_refs": [
+     "e70"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A capability-based permissions system was added. It checks every file read, command execution and MCP call against the user's rules, prompts for consent on anything not pre-approved, and lets a user persist decisions as rules for a workspace or globally.",
+     "ja": "機能ベースの権限システムが追加された。ファイルの読み取り、コマンドの実行、MCP 呼び出しのすべてを利用者のルールに照らして評価し、事前承認のないものには承認を求め、判断をワークスペース単位またはグローバルのルールとして保存できる。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Breaking change: inline chat is retired in IDE 1.0 and replaced by the Ask Kiro workflow, which brings selected code into the current chat or a new session with Cmd+L or Ctrl+L, or Cmd+Shift+L or Ctrl+Shift+L.",
+     "ja": "破壊的変更: IDE 1.0 でインラインチャットは廃止され、Ask Kiro のワークフローに置き換えられた。選択したコードは、Cmd+L または Ctrl+L で現在のチャットに、Cmd+Shift+L または Ctrl+Shift+L で新しいセッションに取り込める。"
+    },
+    "evidence_refs": [
+     "e72"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Custom agents are written as a Markdown file that declares tool access with the tags read, write, shell and web and can embed MCP servers and permission rules inline. The file can be shared through version control.",
+     "ja": "カスタムエージェントは Markdown ファイルで書き、read、write、shell、web のタグでツールアクセスを宣言し、MCP サーバーと権限ルールを埋め込める。ファイルはバージョン管理で共有できる。"
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agents can be switched within a chat session without losing conversation history, and a preferred default agent persists across restarts.",
+     "ja": "チャットセッション内で会話履歴を失わずにエージェントを切り替えられ、優先する既定のエージェントは再起動後も保持される。"
+    },
+    "evidence_refs": [
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agent Focus is an experimental chat-first layout for directing several agents: sessions run independently and in parallel, and file changes appear as inline diffs.",
+     "ja": "Agent Focus は、複数のエージェントを指揮するための実験的なチャット中心のレイアウトで、セッションは独立して並列に動作し、ファイルの変更はインライン diff で表示される。"
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Hooks use a structured JSON format; legacy 0.x hooks can be migrated from the Agent Hooks panel, and manual hooks have been replaced by manual steering files.",
+     "ja": "フックは構造化された JSON 形式になった。0.x の従来のフックは Agent Hooks パネルから移行でき、手動フックは手動のステアリングファイルに置き換えられた。"
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A chat session can be opened as a full-width editor tab by right-clicking the chat tab and choosing Open in Editor.",
+     "ja": "チャットタブを右クリックして Open in Editor を選ぶと、チャットセッションを全幅のエディタータブとして開ける。"
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.0.411 fixed Kiro service connections in AWS GovCloud (US-East), where the model picker could be empty, chat prompts could fail to send and MCP could be reported as disabled by the organization.",
+     "ja": "パッチ 1.0.411 は AWS GovCloud(US-East)での Kiro サービス接続を修正した。この問題では、モデルピッカーが空になり、チャットプロンプトを送信できず、MCP が組織によって無効化されていると報告されることがあった。"
+    },
+    "evidence_refs": [
+     "e34"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Other patch fixes: the 'selected model is not available' error that blocked chat (1.0.212), spec mode skipping the requirements review step on some models (1.0.203), and Windows security and reliability improvements (1.0.228, not described further).",
+     "ja": "そのほかのパッチの修正: チャットを妨げた「選択したモデルは利用できません」エラー(1.0.212)、一部のモデルで spec モードが要件レビューの手順を飛ばす問題(1.0.203)、Windows のセキュリティと信頼性の改善(1.0.228、詳細は不明)。"
+    },
+    "evidence_refs": [
+     "e50",
+     "e52",
+     "e48"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry carries two statements on auto-updates: a note that they are paused and that 1.0.52 or later must be downloaded directly, and a dated update (August 18, 2026) saying they are enabled again.",
+     "ja": "エントリには自動更新に関する記述が2つある。一時停止中で 1.0.52 以降は直接ダウンロードする必要があるという注記と、2026年8月18日付で再び有効になったという更新である。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.0.411 fixed Kiro service connections in AWS GovCloud (US-East), the us-gov-east-1 region. The entry gives the symptoms, an empty model picker, prompts not sending and MCP shown as disabled, and no further detail on cause or on other regions.",
+     "ja": "パッチ 1.0.411 は、AWS GovCloud(US-East)、つまり us-gov-east-1 リージョンでの Kiro サービス接続を修正した。エントリは症状として、モデルピッカーが空になること、プロンプトを送信できないこと、MCP が無効と表示されることを挙げ、原因や他のリージョンについての詳細は示していない。"
+    },
+    "evidence_refs": [
+     "e34"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A team may use the permissions system together with custom agents that carry their own permission rules, to give a reviewer agent read-only tool access while a builder agent can write.",
+     "ja": "チームは、権限システムと、独自の権限ルールを持つカスタムエージェントを組み合わせ、レビュー用のエージェントには読み取り専用のツールアクセスを、実装用のエージェントには書き込みを与える使い方ができる可能性がある。"
+    },
+    "evidence_refs": [
+     "e17",
+     "e20"
+    ],
+    "basis": "Basis: e17 (permission rules for file reads, commands and MCP calls) and e20 (tool tags and inline permission rules in an agent file). Premise: the team wants different access per role. Reasoning: per-agent tool tags plus rules make the split possible. Scope: custom agents. Unverified: exact precedence between agent rules and workspace or global rules.",
+    "basis_i18n": {
+     "en": "Basis: e17 (permission rules for file reads, commands and MCP calls) and e20 (tool tags and inline permission rules in an agent file). Premise: the team wants different access per role. Reasoning: per-agent tool tags plus rules make the split possible. Scope: custom agents. Unverified: exact precedence between agent rules and workspace or global rules.",
+     "ja": "根拠: e17(ファイル読み取り、コマンド、MCP 呼び出しの権限ルール)と e20(エージェントファイル内のツールタグと権限ルール)。前提: チームが役割ごとに異なるアクセスを望む。推論: エージェントごとのツールタグとルールで分離が可能になる。適用範囲: カスタムエージェント。未確認: エージェントのルールとワークスペースやグローバルのルールの優先順位。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To keep the earlier trusted-command behavior after upgrading, translate each trusted command prefix to an allow rule and each denylist entry to a deny rule in permissions.yaml.",
+     "ja": "アップグレード後も従来の信頼コマンドの動作を保つには、信頼コマンドの各プレフィックスを allow ルールに、拒否リストの各エントリを deny ルールに、permissions.yaml 内で置き換える。"
+    },
+    "evidence_refs": [
+     "e70"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To keep 0.x hooks, migrate them from the Agent Hooks panel; to keep a manual hook, use a manual steering file, which replaces manual hooks.",
+     "ja": "0.x のフックを引き継ぐには Agent Hooks パネルから移行する。手動フックは手動のステアリングファイルに置き換えられている。"
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To replace inline chat, select code and use the Ask Kiro shortcuts (Cmd+L or Ctrl+L for the current chat, Cmd+Shift+L or Ctrl+Shift+L for a new session).",
+     "ja": "インラインチャットの代わりには、コードを選択して Ask Kiro のショートカット(現在のチャットは Cmd+L または Ctrl+L、新しいセッションは Cmd+Shift+L または Ctrl+Shift+L)を使う。"
+    },
+    "evidence_refs": [
+     "e72"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Because the entry states both that auto-updates are paused and that they are enabled again, a user who needs a specific 1.0.x build may check the installed version against the upgrade documentation the entry points to. Which statement is current is not confirmed.",
+     "ja": "エントリは自動更新が一時停止中であることと、再び有効になったことの両方を述べているため、特定の 1.0.x ビルドが必要な利用者は、インストール済みのバージョンを、エントリが示すアップグレードの文書と照らして確認するとよい。どちらの記述が現在のものかは未確認である。"
+    },
+    "evidence_refs": [
+     "e9",
+     "e10"
+    ],
+    "basis": "Basis: e9 and e10. Premise: the user needs a particular build. Reasoning: two dated statements conflict and the later update reads as current but is not labeled as replacing the note. Scope: update delivery. Unverified: the effective status per version.",
+    "basis_i18n": {
+     "en": "Basis: e9 and e10. Premise: the user needs a particular build. Reasoning: two dated statements conflict and the later update reads as current but is not labeled as replacing the note. Scope: update delivery. Unverified: the effective status per version.",
+     "ja": "根拠: e9 と e10。前提: 利用者が特定のビルドを必要とする。推論: 日付の異なる2つの記述が食い違い、後の更新が現在の状態に読めるが、注記を置き換えるとは明記されていない。適用範囲: 更新の配信。未確認: バージョンごとの実際の状態。"
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The permissions migration applies to users who relied on Trusted Commands or the Command Denylist; without custom rules, only read-only Git commands run automatically.",
+     "ja": "権限への移行は、Trusted Commands や Command Denylist に頼っていた利用者に関係する。カスタムルールがなければ、自動で実行されるのは読み取り専用の Git コマンドだけである。"
+    },
+    "evidence_refs": [
+     "e70"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The hook migration applies to legacy hooks from 0.x.",
+     "ja": "フックの移行は、0.x の従来のフックが対象である。"
+    },
+    "evidence_refs": [
+     "e23"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The GovCloud fix applies to Kiro service connections in AWS GovCloud (US-East) and is included from patch 1.0.411.",
+     "ja": "GovCloud の修正は、AWS GovCloud(US-East)での Kiro サービス接続に適用され、パッチ 1.0.411 に含まれる。"
+    },
+    "evidence_refs": [
+     "e34"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Agent Focus is experimental, so its behavior may change; the entry gives no stability guarantee.",
+     "ja": "Agent Focus は実験的な機能であり、動作が変わる可能性がある。エントリは安定性を保証していない。"
+    },
+    "evidence_refs": [
+     "e14"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Compatibility impact: IDE 1.0 lists breaking changes. Trusted Commands and the Command Denylist are replaced by permissions.yaml rules, inline chat is retired in favor of Ask Kiro, and 0.x hooks need migration with manual hooks replaced by manual steering files.",
+     "ja": "互換性への影響: IDE 1.0 は破壊的変更を挙げている。Trusted Commands と Command Denylist は permissions.yaml のルールに置き換わり、インラインチャットは廃止されて Ask Kiro に変わり、0.x のフックは移行が必要で、手動フックは手動のステアリングファイルに置き換わった。"
+    },
+    "evidence_refs": [
+     "e70",
+     "e72",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The permissions system evaluates every file read, command execution and MCP call against rules and asks for consent on what has no rule, so approval no longer depends on a trusted-command list alone.",
+     "ja": "権限システムは、ファイルの読み取り、コマンドの実行、MCP 呼び出しのすべてをルールに照らして評価し、ルールのないものには承認を求める。承認は信頼コマンドの一覧だけに依存しなくなった。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "A user who skips the translation loses their former trusted prefixes and denylist entries, so previously blocked commands are no longer covered by a deny rule. The entry names translation as the way to preserve behavior and describes no other safeguard; the deny rules should be carried over, not dropped.",
+     "ja": "移行を行わない利用者は、以前の信頼プレフィックスと拒否リストのエントリを失うため、これまで拒否されていたコマンドが deny ルールで守られなくなる。エントリは、動作を保つ方法として置き換えを挙げ、ほかの安全策は説明していない。deny ルールは破棄せず引き継ぐべきである。"
+    },
+    "evidence_refs": [
+     "e70"
+    ],
+    "basis": "Basis: e70. Premise: the user had denylist entries. Reasoning: the old list no longer applies, and without a deny rule the call falls to the default prompt or read-only Git behavior. Scope: shell commands. Unverified: whether the upgrade converts existing entries automatically (the entry says to translate them).",
+    "basis_i18n": {
+     "en": "Basis: e70. Premise: the user had denylist entries. Reasoning: the old list no longer applies, and without a deny rule the call falls to the default prompt or read-only Git behavior. Scope: shell commands. Unverified: whether the upgrade converts existing entries automatically (the entry says to translate them).",
+     "ja": "根拠: e70。前提: 利用者が拒否リストのエントリを持っている。推論: 古い一覧はもう適用されず、deny ルールがなければ、呼び出しは既定の承認要求や読み取り専用 Git の扱いになる。適用範囲: シェルコマンド。未確認: アップグレード時に既存のエントリが自動変換されるか(エントリは置き換えるよう述べている)。"
+    }
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 1.0.228 lists security and reliability improvements for Windows without describing them.",
+     "ja": "パッチ 1.0.228 は Windows のセキュリティと信頼性の改善を挙げているが、内容は説明していない。"
+    },
+    "evidence_refs": [
+     "e48"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say which of its two auto-update statements is current for each version, what the Windows security improvements in patch 1.0.228 changed, or how permissions rules are written beyond the permissions.yaml name.",
+     "ja": "エントリは、2つの自動更新に関する記述のうちバージョンごとにどちらが現在のものか、パッチ 1.0.228 の Windows のセキュリティ改善の内容、permissions.yaml という名前以外の権限ルールの書き方を述べていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release header lines (product, version, release date, latest patch, canonical page); they identify the entry and describe no behavior change.",
+    "ja": "リリース見出しの行(製品、バージョン、リリース日、最新パッチ、正規ページ)。エントリの識別情報で、動作の変更は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u9"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory sentence that restates the features analyzed individually from the sections below.",
+    "ja": "以降のセクションで個別に分析している機能を要約した導入文。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u11",
+    "u14",
+    "u17",
+    "u20",
+    "u23",
+    "u26"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Video links that illustrate features already analyzed from their text; the video content is not part of the bundle.",
+    "ja": "すでにテキストから分析した機能の動画リンク。動画の内容はバンドルに含まれない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u42",
+    "u44",
+    "u54",
+    "u59",
+    "u61"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Headline-only pointers to patch entries (1.0.288, 1.0.242, 1.0.182, 1.0.138, 1.0.116) that are analyzed in their own records.",
+    "ja": "パッチエントリ(1.0.288、1.0.242、1.0.182、1.0.138、1.0.116)への見出しのみの案内。それぞれ別の記録で分析している。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u56",
+    "u57",
+    "u52"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Performance and display fixes (slow turn start, incomplete search results, marketplace UI on vsix extensions); each repairs an expected behavior without a documented compatibility or security effect.",
+    "ja": "性能と表示の修正(ターン開始の遅延、検索結果の欠落、vsix 拡張機能での Marketplace UI の表示)。いずれも本来の動作を直すもので、互換性やセキュリティへの影響は記載されていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u30",
+    "u34",
+    "u36",
+    "u38",
+    "u40",
+    "u63",
+    "u65"
+   ],
+   "disposition": "NOT_ANALYZED",
+   "reason": {
+    "en": "Only a headline of the patch entry (1.0.437, 1.0.395, 1.0.337, 1.0.309, 1.0.293, 1.0.89, 1.0.52) appears here, and the linked entries are not part of this bundle, so their content was not read.",
+    "ja": "このエントリにはパッチ(1.0.437、1.0.395、1.0.337、1.0.309、1.0.293、1.0.89、1.0.52)の見出しだけがあり、リンク先のエントリはこのバンドルに含まれないため、内容は読んでいない。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2"
+   ],
+   "note": {
+    "en": "Analyzed each chunk, then merged the findings into one analysis.",
+    "ja": "各チャンクを分析したうえで、結果を1つの分析に統合した。"
+   }
+  }
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Breaking: Trusted Commands and the Command Denylist are replaced by permissions.yaml rules. Translate trusted prefixes to allow rules and denylist entries to deny rules to keep the old behavior.",
+    "ja": "破壊的変更: Trusted Commands と Command Denylist は permissions.yaml のルールに置き換わった。従来の動作を保つには、信頼プレフィックスを allow ルールに、拒否リストのエントリを deny ルールに置き換える。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Breaking: inline chat is retired in favor of the Ask Kiro workflow, and 0.x hooks need migration.",
+    "ja": "破壊的変更: インラインチャットは廃止されて Ask Kiro に置き換わり、0.x のフックは移行が必要である。"
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-7",
+    "how-to-use-2"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "A capability-based permissions system, custom agents defined in Markdown and agent switching within a session were added; Agent Focus is experimental.",
+    "ja": "機能ベースの権限システム、Markdown で定義するカスタムエージェント、セッション内でのエージェントの切り替えが追加された。Agent Focus は実験的である。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "specific-changes-4",
+    "specific-changes-5",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 1.0.411 fixed Kiro service connections in AWS GovCloud (US-East).",
+    "ja": "パッチ 1.0.411 は AWS GovCloud(US-East)での Kiro サービス接続を修正した。"
+   },
+   "claim_ids": [
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "The entry states both that auto-updates are paused and that they are enabled again; which is current is not confirmed.",
+    "ja": "エントリは自動更新が一時停止中であることと再び有効になったことの両方を述べており、どちらが現在のものかは未確認である。"
+   },
+   "claim_ids": [
+    "how-to-use-4"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ]
+}

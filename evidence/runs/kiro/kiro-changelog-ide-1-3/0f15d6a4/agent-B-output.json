@@ -1,0 +1,513 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-ide-1-3",
+  "input_sha256": "1e243b7ee4248272eac36e317e4a474cbdd8cabcf88b8095e2d71b9c85571423",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-2a437b6304a5-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro IDE 1.3.0: Local command sandbox limits agent shell access, and chat starts saved Workflows",
+    "ja": "Kiro IDE 1.3.0: エージェントのシェルコマンドを制限するローカルサンドボックスと、チャットからの保存済みワークフロー起動"
+  },
+  "summary": {
+    "en": "Kiro IDE 1.3.0 adds an opt-in local command sandbox that limits what agent-run shell commands and their child processes can reach, with three outbound network modes. It also lets you start saved Workflows with /workflow-run, shows live status on chat and Workflow tabs, names the fallback model, and loads MCP tool definitions on demand. The sandbox reduces risk but does not guarantee isolation, and permission rules still apply.",
+    "ja": "Kiro IDE 1.3.0 では、エージェントが実行するシェルコマンドとその子プロセスが到達できる範囲を制限する、任意で有効にするローカルコマンドサンドボックスが追加され、外向きネットワークは 3 つのモードから選べます。あわせて /workflow-run による保存済みワークフローの起動、チャットとワークフロー用タブのライブ状態表示、フォールバック先モデルの明示、MCP ツール定義のオンデマンド読み込みが入りました。サンドボックスはリスクを下げますが完全な分離は保証せず、権限ルールも引き続き適用されます。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e11",
+      "quote": "limited to common development hosts, or open"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "reduces risk but cannot guarantee complete isolation"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "Type `/workflow-run`, choose a recipe"
+    },
+    {
+      "ref_id": "e16",
+      "quote": "show when Kiro is working or needs your input"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "names the model that continues"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "explain what belongs there"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "loads MCP tool definitions only when needed"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "Active Workflow runs now stay above finished runs"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "Workflow age labels now update"
+    },
+    {
+      "ref_id": "e23",
+      "quote": "stopped runs no longer show as waiting"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "no longer wait indefinitely when requests stall"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "Text in animated WebP images now stays sharp"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "keep working after a server drops its session"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "list numbers now remain fully visible"
+    },
+    {
+      "ref_id": "e28",
+      "quote": "fit narrow Agent Focus windows"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エージェントが実行するシェルコマンドとその子プロセスがアクセスできる範囲を制限するローカルコマンドサンドボックスを有効にできます。外向きネットワークは、遮断、一般的な開発用ホストのみ許可、制限なしのいずれかを選べます。ローカルの stdio MCP サーバーも同じサンドボックス内で実行できます。",
+          "en": "A local command sandbox can be turned on to limit what agent-run shell commands and their child processes can access. Outbound network access can be blocked, limited to common development hosts, or left open. Local stdio MCP servers can also be run inside the same sandbox."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットで /workflow-run と入力するとレシピを選び、入力を埋めて実行を開始でき、開始後は新しい実行を表示した状態で Workflows ビューが開きます。",
+          "en": "Typing /workflow-run in chat lets you pick a recipe, fill in its inputs and start the run, after which Kiro opens the Workflows view on the new run."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットとワークフローのステップ用タブに、Kiro が作業中か入力待ちかが表示され、セッションがアイドルになると通常のアイコンに戻ります。",
+          "en": "Chat and Workflow step tabs show when Kiro is working or needs input, and return to the normal icon when the session is idle."
+        },
+        "evidence_refs": [
+          "e16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "モデルが応答を断った場合や利用できない場合、トランスクリプトに引き継ぐモデル名と、その切り替えが 1 ターンのみか会話の残りすべてに及ぶかが表示されます。",
+          "en": "When a model declines or is unavailable, the transcript now names the model that continues and says whether the switch covers one turn or the rest of the conversation."
+        },
+        "evidence_refs": [
+          "e17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP のツール定義が必要になったときだけ読み込まれるようになり、モデルのコンテキストをその分作業に使えます。",
+          "en": "MCP tool definitions are now loaded only when needed, which leaves more of the model context for the work itself."
+        },
+        "evidence_refs": [
+          "e19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "空の Workflows ビューと Artifacts ビューに、何を置く場所か、最初の項目をどう追加するかの説明が表示されます。",
+          "en": "The empty Workflows and Artifacts views now explain what belongs there and how to add the first item."
+        },
+        "evidence_refs": [
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ワークフロー一覧の修正: 実行中の実行が完了済みより上に残り、一時停止や入力待ちで行が跳ねなくなり、一覧を開いている間も経過時間表示が更新され、停止済みの実行が待機中と表示されなくなりました。",
+          "en": "Workflow list fixes: active runs stay above finished runs, rows no longer jump when a run pauses or needs input, age labels update while the list is open, and stopped runs no longer show as waiting."
+        },
+        "evidence_refs": [
+          "e21",
+          "e22",
+          "e23"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "その他の修正: プロフィール、使用量、プランの取得が停滞しても無期限に待たなくなり、アニメーション WebP は最初のフレームを読む際の文字が鮮明に保たれ、streamable HTTP サーバーの MCP ツールはサーバーがセッションを破棄した後も動作し、桁数の多い箇条書き番号やレシピ表も欠けずに表示されます。",
+          "en": "Other fixes: profile, usage and plan requests no longer wait indefinitely when they stall, text in animated WebP images stays sharp when the first frame is read, MCP tools on streamable HTTP servers keep working after the server drops its session, and long list numbers and recipe tables display fully."
+        },
+        "evidence_refs": [
+          "e24",
+          "e25",
+          "e26",
+          "e27",
+          "e28"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "エージェントが実行するシェルコマンドがクラウドサービスを呼び出す場合、ネットワークモードによってその呼び出しが成功するかが変わる可能性があります。このエントリは AWS のサービスを名指ししていません。",
+          "en": "Where agent-run shell commands call cloud services, the network mode may decide whether those calls succeed; the entry names no AWS service."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "basis": "The entry limits outbound access to blocked, common development hosts or open. Whether AWS endpoints fall under common development hosts is not stated.",
+        "basis_i18n": {
+          "ja": "エントリは外向きアクセスを遮断、一般的な開発用ホスト、制限なしのいずれかに制限できると述べています。AWS のエンドポイントが一般的な開発用ホストに含まれるかは書かれていません。",
+          "en": "The entry limits outbound access to blocked, common development hosts or open. Whether AWS endpoints fall under common development hosts is not stated."
+        },
+        "classification": "CONTEXTUAL_IMPACT",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "contextual": {
+          "reasoning": {
+            "en": "A restricted network mode could block or allow calls from agent shell commands to AWS service endpoints, depending on which hosts the mode counts as common development hosts.",
+            "ja": "制限付きのネットワークモードでは、どのホストを一般的な開発用ホストと数えるかによって、エージェントのシェルコマンドから AWS サービスのエンドポイントへの呼び出しが遮断される、または許可される可能性があります。"
+          },
+          "assumed_aws_context": {
+            "en": "The developer uses agent-run shell commands that call AWS CLI or SDK endpoints during a Kiro session.",
+            "ja": "開発者が Kiro のセッション中に、AWS CLI や SDK のエンドポイントを呼び出すシェルコマンドをエージェント経由で実行している。"
+          },
+          "applicability_conditions": [
+            {
+              "en": "The local command sandbox is turned on and a network mode other than open is chosen.",
+              "ja": "ローカルコマンドサンドボックスを有効にし、制限なし以外のネットワークモードを選んでいる。"
+            }
+          ],
+          "unverified_items": [
+            {
+              "en": "Which hosts count as common development hosts is not listed in the entry.",
+              "ja": "一般的な開発用ホストに含まれるホストの一覧はエントリにない。"
+            },
+            {
+              "en": "No behavior against AWS endpoints was checked.",
+              "ja": "AWS エンドポイントに対する動作は確認していない。"
+            }
+          ]
+        },
+        "perspectives": [
+          "CI_CD",
+          "SECURITY"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "まだ十分にレビューしていないコードに対してエージェントがシェルコマンドを実行する場面では、アクセスできるものと外向きの接続先を絞れるため、サンドボックスが役立つ可能性があります。",
+          "en": "The sandbox may suit sessions where an agent runs shell commands against code you have not fully reviewed, because the reachable files and outbound hosts can be narrowed."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "basis": "Follows from the sandbox limiting access of shell commands and child processes and offering a blocked or restricted network mode. The entry does not name this use case.",
+        "basis_i18n": {
+          "ja": "シェルコマンドと子プロセスのアクセスを制限し、遮断または制限付きのネットワークモードを選べる点から導いた推論です。このエントリはこの用途を明記していません。",
+          "en": "Follows from the sandbox limiting access of shell commands and child processes and offering a blocked or restricted network mode. The entry does not name this use case."
+        }
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "MCP のツール定義をオンデマンドで読み込むことで、多数の MCP サーバーに接続しているセッションでもモデルのコンテキストを多く空けられる可能性があります。",
+          "en": "Loading MCP tool definitions on demand may help sessions that connect many MCP servers keep more model context free."
+        },
+        "evidence_refs": [
+          "e19"
+        ],
+        "basis": "The entry says definitions load only when needed and that this leaves more context. How much context is freed is not measured in the entry.",
+        "basis_i18n": {
+          "ja": "エントリは、定義が必要なときだけ読み込まれ、その分コンテキストが空くと述べています。どの程度空くかはエントリでは測定されていません。",
+          "en": "The entry says definitions load only when needed and that this leaves more context. How much context is freed is not measured in the entry."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】サンドボックスを確認するには、ステータスバーの Command sandbox を選び、開いた設定でサンドボックスが有効であることを確認します。",
+          "en": "[Official] To check the sandbox, select Command sandbox in the status bar and confirm the sandbox is active in the settings that open."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】サンドボックスを有効にしても、完全な分離は保証できないため、提案されたコマンドのレビューは続けてください。",
+          "en": "[Official] Keep reviewing proposed commands even with the sandbox on, because the sandbox cannot guarantee complete isolation."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】チャットから保存済みワークフローを開始するには、/workflow-run と入力し、レシピを選び、入力を完了して実行を開始します。",
+          "en": "[Official] To start a saved Workflow from chat, type /workflow-run, choose a recipe, complete its inputs and start the run."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "【方法未確認】このエントリにはネットワークモードを選ぶ設定名や設定値が書かれていないため、各モードの設定方法はここでは確認できていません。",
+          "en": "[Method unconfirmed] This entry does not give the setting names or values for choosing the network mode, so how to configure each mode is not confirmed here."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サンドボックスは有効にした後に適用されます。ステータスバーの Command sandbox から設定を開き、有効になっていることを確認できます。",
+          "en": "The sandbox applies after you turn it on. The status bar entry Command sandbox opens its settings and lets you confirm that it is active."
+        },
+        "evidence_refs": [
+          "e11",
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エージェント本体、組み込みのファイルツール、リモート MCP サーバーはサンドボックスの外に残り、エージェントの操作には引き続き権限ルールが適用されます。サンドボックスはリスクを下げますが完全な分離は保証できないため、提案されたコマンドのレビューは続ける必要があります。",
+          "en": "The agent, the built-in file tools and remote MCP servers stay outside the sandbox, and permission rules still govern agent actions. The sandbox reduces risk but cannot guarantee complete isolation, so proposed commands should still be reviewed."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ローカルの stdio MCP サーバーはサンドボックス内で実行できますが、リモート MCP サーバーはサンドボックスの外に残ります。",
+          "en": "Local stdio MCP servers can run inside the sandbox, while remote MCP servers stay outside it."
+        },
+        "evidence_refs": [
+          "e11",
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、ローカルコマンドサンドボックスが対応するオペレーティングシステムや、以前のバージョンから更新する際に必要な設定変更が書かれていません。",
+          "en": "The entry does not say which operating systems support the local command sandbox, or whether any setting changes are needed when upgrading from an earlier version."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "サンドボックスは保証された境界ではなくリスク低減策として扱ってください。エントリは完全な分離を保証できないこと、エージェントの操作は引き続き権限ルールで決まることを述べています。",
+          "en": "Treat the sandbox as risk reduction, not as a guaranteed boundary: the entry states it cannot guarantee complete isolation and that permission rules still decide agent actions."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "外向きネットワークを遮断、一般的な開発用ホストのみ、制限なしのどれにするかは、誤った、あるいは悪意あるコマンドが外部へ送れる範囲に影響する可能性があり、重視する場面では狭いモードが望ましい場合があります。",
+          "en": "The choice among blocked, common-development-hosts and open network modes may determine how much a compromised or mistaken command could send out, so the narrower modes may be preferable where that matters."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "basis": "Follows from the three network modes described in the entry. The entry does not say which mode is the default or recommended.",
+        "basis_i18n": {
+          "ja": "エントリが述べる 3 つのネットワークモードから導いた推論です。既定のモードや推奨モードはエントリに書かれていません。",
+          "en": "Follows from the three network modes described in the entry. The entry does not say which mode is the default or recommended."
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、既定のネットワークモード、一般的な開発用ホストに含まれるホスト、ステータスバー以外でのサンドボックスの設定方法が書かれていません。",
+          "en": "The entry does not say which network mode is the default, which hosts count as common development hosts, or how the sandbox is configured beyond the status bar entry."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、MCP ツール定義のオンデマンド読み込みを無効にできるか、ツールの選択方法が変わるかが書かれていません。",
+          "en": "The entry does not say whether on-demand loading of MCP tool definitions can be switched off or changes how tools are selected."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "ja": "見出し直下の要約文と冒頭の段落は、下の各節で個別に述べられている変更の要約にすぎず、それらの節は上の各項目で分析済みであるため。",
+        "en": "The tagline and the opening paragraph only summarize changes that the sections below describe one by one, and those sections are analyzed in the claims above."
+      }
+    },
+    {
+      "unit_ids": [
+        "u3",
+        "u4",
+        "u5",
+        "u6"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Release header lines that only repeat the product name, version, release date or canonical address already held in the entry record; they describe no behavior.",
+        "ja": "リリース見出し部の行で、製品名、バージョン、公開日、正規アドレスを繰り返すだけであり、動作の変更を述べていないため。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "有効にして使うローカルコマンドサンドボックスが、エージェント実行のシェルコマンドと子プロセスのアクセスを制限し、外向きネットワークに 3 つのモードを用意します。",
+        "en": "A local command sandbox, which you turn on, limits what agent-run shell commands and child processes can access and offers three outbound network modes."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "サンドボックスはエージェント本体、組み込みファイルツール、リモート MCP サーバーを対象とせず、完全な分離を保証できず、権限ルールも引き続き有効です。",
+        "en": "The sandbox does not cover the agent, built-in file tools or remote MCP servers, cannot guarantee complete isolation, and leaves permission rules in force."
+      },
+      "claim_ids": [
+        "constraints-1",
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "/workflow-run でチャットから保存済みワークフローを開始でき、新しい実行を表示した状態で Workflows ビューが開きます。",
+        "en": "/workflow-run starts a saved Workflow from chat and opens the Workflows view on the new run."
+      },
+      "claim_ids": [
+        "specific-changes-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "チャットとワークフローのタブにライブ状態が表示され、トランスクリプトにフォールバック先モデルが示され、MCP ツール定義は必要なときだけ読み込まれます。",
+        "en": "Chat and Workflow tabs show live status, the transcript names the fallback model, and MCP tool definitions load only when needed."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "specific-changes-4",
+        "specific-changes-5"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "ja": "エージェントのコマンドがクラウドのエンドポイントに到達する場合は、選んだネットワークモードが必要なホストを許すか確認するとよい可能性があります。許可されるホストの一覧はエントリにありません。",
+        "en": "Teams whose agent commands reach cloud endpoints may want to check the chosen network mode against the hosts they need; the entry does not list which hosts are allowed."
+      },
+      "claim_ids": [
+        "aws-developer-impact-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ]
+}

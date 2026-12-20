@@ -1,0 +1,352 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-13",
+ "input_sha256": "58e43c185adb687abd9a98294523da6c55a2bb38b8aa936357285930e0439252",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.13.0: V3 gets an introspect subagent and global hooks that apply across all workspaces",
+  "ja": "Kiro CLI 2.13.0: V3にintrospectサブエージェントと全ワークスペースに適用されるグローバルフックを追加"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.13.0 adds two capabilities to CLI 3.0 (early access, `kiro-cli --v3`): an introspect subagent that answers questions about Kiro features, and global hooks placed in `~/.kiro/hooks/` that fire in every workspace alongside workspace-level hooks. In V3, `HTTP_PROXY` and `HTTPS_PROXY` are now honored for backend API connections, and always-accept approval no longer loops on shell commands with backslash escapes. Patch 2.13.1 separates model-overloaded and monthly-quota messages and fixes `/context` duplicates, `/agent generate` with fenced output, and Windows console and registry error problems.",
+  "ja": "Kiro CLI 2.13.0 は CLI 3.0(アーリーアクセス、`kiro-cli --v3`)に2つの機能を追加します。Kiro の機能について質問に答える introspect サブエージェントと、`~/.kiro/hooks/` に置くとすべてのワークスペースで実行され、ワークスペースのフックと併用されるグローバルフックです。V3 では、バックエンド API 接続で `HTTP_PROXY` と `HTTPS_PROXY` が使われるようになり、常時承認がバックスラッシュエスケープを含むシェルコマンドでループしなくなりました。パッチ 2.13.1 では、モデル過負荷と月間クォータのメッセージが分かれ、`/context` の重複、コードフェンス付き出力での `/agent generate`、Windows のコンソールとレジストリのエラーに関する問題が修正されました。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 gains an introspect subagent for questions about Kiro features and configuration.",
+    "ja": "V3 に、Kiro の機能や設定に関する質問に答える introspect サブエージェントが加わります。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Hooks in `~/.kiro/hooks/` now fire in every workspace in V3, alongside workspace hooks.",
+    "ja": "V3 では `~/.kiro/hooks/` のフックがすべてのワークスペースで、ワークスペースのフックと併せて実行されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "en": "Global hooks widen the scope of any hook to all projects; review existing files there.",
+    "ja": "グローバルフックはあらゆるフックの影響範囲をすべてのプロジェクトに広げます。そこにある既存ファイルを確認してください。"
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "V3 now honors `HTTP_PROXY` and `HTTPS_PROXY` for backend API connections.",
+    "ja": "V3 はバックエンド API 接続で `HTTP_PROXY` と `HTTPS_PROXY` を使うようになりました。"
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "The new introspect subagent can explain capabilities"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Hooks placed in `~/.kiro/hooks/` now fire in every workspace automatically"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "`HTTP_PROXY` and `HTTPS_PROXY` environment variables are now honored for backend API connections in V3"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Always-accept approval in V3 no longer loops on shell commands containing backslash escapes"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Model-overloaded and monthly-quota errors now show distinct messages"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "no longer lists the same file multiple times"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "`/agent generate` no longer fails when the model wraps the generated config in markdown code fences"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "Registry access errors no longer flood the terminal on Windows"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A built-in introspect subagent in V3 can answer questions about Kiro's features, explain how to write custom agents, hooks and steering files, and suggest configuration for a workflow.",
+     "ja": "V3 に組み込みの introspect サブエージェントが加わり、Kiro の機能に関する質問への回答、カスタムエージェント・フック・ステアリングファイルの書き方の説明、ワークフローに合う設定の提案ができます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Hooks placed in `~/.kiro/hooks/` now fire automatically in every workspace in V3, so cross-cutting behaviors need not be duplicated per project. Workspace-level hooks keep working alongside the global ones.",
+     "ja": "V3 では `~/.kiro/hooks/` に置いたフックがすべてのワークスペースで自動的に実行されるため、横断的な動作をプロジェクトごとに複製する必要がなくなります。ワークスペース単位のフックもグローバルフックと併用できます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In V3, `HTTP_PROXY` and `HTTPS_PROXY` are now honored for backend API connections, which fixes connectivity behind corporate proxies.",
+     "ja": "V3 では、バックエンド API 接続で `HTTP_PROXY` と `HTTPS_PROXY` が使われるようになり、企業プロキシ配下での接続問題が解消されます。"
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In V3, always-accept approval no longer loops on shell commands that contain backslash escapes.",
+     "ja": "V3 では、常時承認がバックスラッシュエスケープを含むシェルコマンドでループしなくなりました。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patch 2.13.1 shows distinct messages for model-overloaded and monthly-quota errors, no longer lists a file more than once in `/context`, no longer fails `/agent generate` when output is wrapped in markdown code fences, and quiets Windows registry access errors.",
+     "ja": "パッチ 2.13.1 は、モデル過負荷と月間クォータのエラーに別々のメッセージを表示し、`/context` で同じファイルを複数回表示せず、出力が Markdown のコードフェンスで囲まれていても `/agent generate` が失敗せず、Windows のレジストリアクセスエラーが端末を埋めなくなります。"
+    },
+    "evidence_refs": [
+     "e22",
+     "e23",
+     "e24",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry names no AWS service, resource or deployment effect. Hooks and proxy settings are described generally, so no AWS impact is claimed.",
+     "ja": "エントリは AWS のサービス、リソース、デプロイへの影響を述べていません。フックとプロキシ設定は一般的に記述されているため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Teams can define shared checks once, for example linting on save, security checks before commits or custom approval gates (the examples the entry names), and have them fire in every workspace.",
+     "ja": "チームは、保存時の lint、コミット前のセキュリティチェック、独自の承認ゲート(エントリが挙げる例)などの共通動作を一度定義すれば、すべてのワークスペースで実行されます。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Basis: the global hooks line, which names those examples. Premises: global hooks run as described in V3. Reasoning: user-level hooks remove per-project duplication. Scope: V3 only. Unverified: ordering between global and workspace hooks is not described.",
+    "basis_i18n": {
+     "en": "Basis: the global hooks line, which names those examples. Premises: global hooks run as described in V3. Reasoning: user-level hooks remove per-project duplication. Scope: V3 only. Unverified: ordering between global and workspace hooks is not described.",
+     "ja": "根拠: これらの例を挙げるグローバルフックの記述。前提: V3 でグローバルフックが記載どおりに動作すること。推論: ユーザーレベルのフックはプロジェクトごとの重複を排除します。範囲: V3 のみ。未確認: グローバルフックとワークスペースフックの実行順は記載がありません。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To use global hooks, place the hook definitions in `~/.kiro/hooks/` and run V3 with `kiro-cli --v3`. To try the introspect subagent, also use V3.",
+     "ja": "グローバルフックを使うには、フック定義を `~/.kiro/hooks/` に置き、`kiro-cli --v3` で V3 を起動します。introspect サブエージェントも V3 で利用します。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Both new capabilities are available only in V3 (`kiro-cli --v3`), which the entry calls early access. The proxy and approval-loop fixes are also stated for V3.",
+     "ja": "2つの新機能は V3(`kiro-cli --v3`)でのみ利用でき、エントリはこれをアーリーアクセスとしています。プロキシと承認ループの修正も V3 についての記述です。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13",
+     "e17",
+     "e19"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The entry does not describe conflict handling when a global hook and a workspace hook cover the same event; it says only that workspace-level hooks continue to work alongside global ones.",
+     "ja": "グローバルフックとワークスペースフックが同じイベントを扱う場合の競合処理はエントリに記載がなく、ワークスペース単位のフックがグローバルフックと併用できるとだけ述べられています。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Hooks in `~/.kiro/hooks/` now run in every workspace, so existing files there will begin to apply everywhere in V3. Review them before enabling V3 across projects.",
+     "ja": "`~/.kiro/hooks/` のフックはすべてのワークスペースで実行されるため、そこに既存のファイルがある場合、V3 ではどこでも適用され始めます。V3 を複数プロジェクトで使う前に内容を確認してください。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Because global hooks run in every workspace, a hook in `~/.kiro/hooks/` acts on every project the user opens, including ones that were not written with that hook in mind.",
+     "ja": "グローバルフックはすべてのワークスペースで実行されるため、`~/.kiro/hooks/` のフックは、そのフックを想定していないプロジェクトを含め、ユーザーが開くすべてのプロジェクトに作用します。"
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "basis": "Basis: the line saying global hooks fire in every workspace. Premises: hooks can run commands or checks. Reasoning: scope widens from one project to all. Scope: V3 users with files in the global hooks directory. Unverified: what hooks may execute is not described in this entry.",
+    "basis_i18n": {
+     "en": "Basis: the line saying global hooks fire in every workspace. Premises: hooks can run commands or checks. Reasoning: scope widens from one project to all. Scope: V3 users with files in the global hooks directory. Unverified: what hooks may execute is not described in this entry.",
+     "ja": "根拠: グローバルフックがすべてのワークスペースで実行されるという記述。前提: フックがコマンドやチェックを実行できること。推論: 影響範囲が1つのプロジェクトからすべてに広がります。範囲: グローバルフックのディレクトリにファイルを置く V3 利用者。未確認: フックが実行できる内容はこのエントリには記載がありません。"
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how global hooks are ordered relative to workspace hooks, or whether a global hook can be disabled for a single workspace.",
+     "ja": "エントリは、グローバルフックとワークスペースフックの実行順や、特定のワークスペースだけグローバルフックを無効にできるかどうかを述べていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata or an illustrative video or image link. These lines carry no behavior change for a user, so no claim is needed.",
+    "ja": "エントリの見出しメタデータ、または説明用の動画・画像リンクです。利用者にとっての動作変更を含まないため、個別の主張は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory paragraph that restates the sections below it; the changes it names are analyzed through the claims on those sections.",
+    "ja": "見出し直後の導入段落で、以下の各節の内容を要約したものです。挙げられた変更は各節に対する主張で分析しています。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Quieter model refusal errors only change how the notice is displayed (no persistent toast, one scroll back row) and need no user action.",
+    "ja": "モデル拒否エラーの静音化は通知の表示方法(固定トーストなし、スクロールバック1行)を変えるだけで、利用者の対応は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u16"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Rate limit errors now persisting in scroll back is a display fix with no setting or migration impact.",
+    "ja": "レート制限エラーがスクロールバックに残る変更は表示上の修正で、設定や移行への影響はありません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u23"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "MCP servers no longer spawning visible console windows on Windows is a cosmetic fix with no configuration impact.",
+    "ja": "Windows で MCP サーバーが可視のコンソールウィンドウを開かなくなる修正は見た目の修正で、設定への影響はありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

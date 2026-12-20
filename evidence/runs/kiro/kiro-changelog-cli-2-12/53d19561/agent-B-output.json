@@ -1,0 +1,381 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-12",
+ "input_sha256": "5cbb18ff17d7e60f25b240aec15531c19d1dd0541ce17d9c42454fdd3eec040c",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-36196e2f6ffc-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.12.0: MCP OAuth supports pre-registered apps with client secrets and custom redirect paths",
+  "ja": "Kiro CLI 2.12.0: MCP OAuthが事前登録アプリ、クライアントシークレット、カスタムリダイレクトパスに対応"
+ },
+ "summary": {
+  "en": "Kiro CLI 2.12.0 extends MCP OAuth for servers that need a pre-registered app: `clientSecret` can be set next to `clientId`, a custom `clientId` skips Dynamic Client Registration, and `redirectUri` accepts full URLs with custom paths, limited to localhost callback hosts. Read-only command detection now evaluates flags in combined short options, and the ASCII mode setting now covers all TUI glyphs. Patch 2.12.3 makes `/model` and `/effort` selections sticky defaults for new sessions unless `chat.disableAutoDefaultModel` or `chat.disableAutoDefaultEffort` is used. Patches 2.12.2 and 2.12.1 fix ACP agent selection, a leaked MCP process on session reload, piped stdin and refusal alerts.",
+  "ja": "Kiro CLI 2.12.0 は、事前登録アプリを必要とするサーバー向けに MCP OAuth を拡張します。`clientId` と並べて `clientSecret` を設定でき、独自の `clientId` を指定すると Dynamic Client Registration を省略し、`redirectUri` はカスタムパス付きの完全なURLを受け付けます(コールバックのホストは localhost に限定)。読み取り専用コマンドの判定は結合された短いオプションのフラグも評価し、ASCII モード設定はすべての TUI グリフに適用されます。パッチ 2.12.3 では、`chat.disableAutoDefaultModel` または `chat.disableAutoDefaultEffort` を使わない限り、`/model` と `/effort` の選択が新しいセッションの既定として保持されます。パッチ 2.12.2 と 2.12.1 では、ACP のエージェント選択、セッション再読み込み時の MCP プロセス残留、パイプ入力、拒否通知に関する修正が入りました。"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "MCP OAuth supports pre-registered apps: `clientSecret` beside `clientId`, a custom `clientId` skips Dynamic Client Registration.",
+    "ja": "MCP OAuth が事前登録アプリに対応しました。`clientId` と並べて `clientSecret` を設定でき、独自の `clientId` で Dynamic Client Registration を省略します。"
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "`redirectUri` accepts full URLs with custom paths, with callback hosts limited to localhost.",
+    "ja": "`redirectUri` はカスタムパス付きの完全なURLを受け付けますが、コールバックのホストは localhost に限定されます。"
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "applicability-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patch 2.12.3 makes `/model` and `/effort` choices sticky defaults; opt out with `chat.disableAutoDefaultModel` or `chat.disableAutoDefaultEffort`.",
+    "ja": "パッチ 2.12.3 は `/model` と `/effort` の選択を既定として保持します。無効にするには `chat.disableAutoDefaultModel` か `chat.disableAutoDefaultEffort` を使います。"
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Read-only command detection now covers combined short options such as combined flags, so approval prompts are more accurate.",
+    "ja": "読み取り専用コマンドの判定が結合された短いオプションにも対応し、承認プロンプトがより正確になります。"
+   },
+   "claim_ids": [
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Patches fix ACP agent selection, leaked MCP processes on reload, piped stdin and refusal alerts.",
+    "ja": "パッチで、ACP のエージェント選択、再読み込み時の MCP プロセス残留、パイプ入力、拒否通知が修正されています。"
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "Callback hosts are limited to localhost for safety"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Read-only command detection now evaluates flags in combined short options"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "All TUI glyphs and symbols now respect the ASCII mode setting"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "by sending the correct `client_name` during dynamic client registration"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "now persist as sticky defaults, automatically applying to new sessions"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "MCP OAuth discovery now sends a User-Agent header"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "ACP `--agent` flag is now applied to every new session instead of only the first"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "shuts down the previous instance, preventing leaked MCP server processes"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "`chat` no longer renders the TUI when stdin is piped or non-interactive"
+  },
+  {
+   "ref_id": "e30",
+   "quote": "Model refusal notifications now display an error alert"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "MCP OAuth now supports servers that need a pre-registered app. `clientSecret` can be added alongside `clientId` for servers that require a secret, and setting a custom `clientId` makes Kiro skip Dynamic Client Registration and authenticate as your app.",
+     "ja": "MCP OAuth が、事前登録アプリを必要とするサーバーに対応しました。シークレットが必要なサーバーでは `clientId` と並べて `clientSecret` を追加でき、独自の `clientId` を設定すると Kiro は Dynamic Client Registration を省略し、そのアプリとして認証します。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The `redirectUri` field now accepts full URLs with custom paths, so the callback can match what the app registered. Callback hosts are limited to localhost.",
+     "ja": "`redirectUri` フィールドがカスタムパス付きの完全なURLを受け付けるようになり、コールバックをアプリの登録内容に合わせられます。コールバックのホストは localhost に限定されます。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "During dynamic client registration the correct `client_name` is now sent, which fixes authentication failures with servers that validate the registered client name. MCP OAuth discovery also sends a User-Agent header, which fixes 403 errors on servers behind CloudFront WAFs (patch 2.12.3).",
+     "ja": "動的クライアント登録で正しい `client_name` が送信されるようになり、登録されたクライアント名を検証するサーバーでの認証失敗が修正されました。MCP OAuth のディスカバリーは User-Agent ヘッダーも送り、CloudFront の WAF 配下のサーバーでの 403 エラーが解消されます(パッチ 2.12.3)。"
+    },
+    "evidence_refs": [
+     "e16",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Read-only command detection now evaluates flags inside combined short options, so a command such as one using combined flags is prompted for approval when it needs it. ASCII mode now covers every TUI glyph.",
+     "ja": "読み取り専用コマンドの判定が、結合された短いオプション内のフラグも評価するようになり、承認が必要なコマンドでは確認が求められます。ASCII モードはすべての TUI グリフに適用されます。"
+    },
+    "evidence_refs": [
+     "e13",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In patch 2.12.3, `/model` and `/effort` selections persist as sticky defaults for new sessions. Opting out uses `chat.disableAutoDefaultModel` or `chat.disableAutoDefaultEffort`.",
+     "ja": "パッチ 2.12.3 では、`/model` と `/effort` の選択が新しいセッションの既定として保持されます。無効にするには `chat.disableAutoDefaultModel` または `chat.disableAutoDefaultEffort` を使います。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Patches 2.12.2 and 2.12.1 apply the ACP `--agent` flag to every new session, shut down the previous instance when an active session is reloaded to prevent leaked MCP server processes, stop rendering the TUI in `chat` when stdin is piped or non-interactive, and show an error alert when a model refuses a request.",
+     "ja": "パッチ 2.12.2 と 2.12.1 では、ACP の `--agent` フラグがすべての新規セッションに適用され、アクティブなセッションの再読み込み時に以前のインスタンスが停止して MCP サーバープロセスの残留が防がれ、標準入力がパイプまたは非対話の場合に `chat` が TUI を描画しなくなり、モデルがリクエストを拒否した際にエラー通知が表示されます。"
+    },
+    "evidence_refs": [
+     "e26",
+     "e27",
+     "e28",
+     "e30"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry mentions CloudFront WAFs only as a kind of server that previously returned 403 for MCP OAuth discovery. It states no effect on a user's own cloud resources or deployments, so no AWS impact is claimed.",
+     "ja": "エントリは CloudFront の WAF を、MCP OAuth ディスカバリーで以前403を返していたサーバーの種類として挙げるだけです。利用者自身のクラウドリソースやデプロイへの影響は述べていないため、AWS への影響は主張しません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "en": "Teams that connect to remote MCP servers requiring a pre-registered OAuth app, for example one that validates the client name, can configure them through `clientId`, `clientSecret` and a matching `redirectUri` instead of relying on Dynamic Client Registration.",
+     "ja": "クライアント名を検証するサーバーなど、事前登録の OAuth アプリを必要とするリモート MCP サーバーに接続するチームは、Dynamic Client Registration に頼らず `clientId`、`clientSecret`、一致する `redirectUri` で設定できます。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e16"
+    ],
+    "basis": "Basis: the pre-registered app and client_name lines. Premises: the server accepts the registered app and its callback. Reasoning: the new fields cover the registration properties such servers check. Scope: remote MCP servers with OAuth. Unverified: which specific servers work is not stated beyond the example named in the entry.",
+    "basis_i18n": {
+     "en": "Basis: the pre-registered app and client_name lines. Premises: the server accepts the registered app and its callback. Reasoning: the new fields cover the registration properties such servers check. Scope: remote MCP servers with OAuth. Unverified: which specific servers work is not stated beyond the example named in the entry.",
+     "ja": "根拠: 事前登録アプリと client_name の記述。前提: サーバーが登録済みアプリとそのコールバックを受け付けること。推論: 新しいフィールドは、そうしたサーバーが確認する登録情報を満たします。範囲: OAuth を使うリモート MCP サーバー。未確認: エントリが例示するもの以外の具体的なサーバーでの動作は記載がありません。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "For a server that needs a pre-registered app, add `clientSecret` next to `clientId` in the server's OAuth config and set `redirectUri` to the full callback URL the app registered, using a localhost host.",
+     "ja": "事前登録アプリを必要とするサーバーでは、サーバーの OAuth 設定で `clientId` と並べて `clientSecret` を追加し、`redirectUri` にアプリが登録した完全なコールバックURL(ホストは localhost)を設定します。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "To keep `/model` and `/effort` selections session-only after patch 2.12.3, use the `chat.disableAutoDefaultModel` or `chat.disableAutoDefaultEffort` opt-out named in the entry.",
+     "ja": "パッチ 2.12.3 以降も `/model` と `/effort` の選択をセッション限りにするには、エントリが示す `chat.disableAutoDefaultModel` または `chat.disableAutoDefaultEffort` のオプトアウトを使います。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Skipping Dynamic Client Registration happens only when a custom `clientId` is set, and `clientSecret` is for servers that require a client secret. Sticky model and effort defaults apply from patch 2.12.3 onward.",
+     "ja": "Dynamic Client Registration が省略されるのは独自の `clientId` を設定した場合のみで、`clientSecret` はクライアントシークレットを必要とするサーバー向けです。モデルと effort の既定の保持はパッチ 2.12.3 以降に適用されます。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e19"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Callback hosts for MCP OAuth are limited to localhost; the entry gives this as a safety measure and does not allow other hosts.",
+     "ja": "MCP OAuth のコールバックホストは localhost に限定されます。エントリはこれを安全のための措置として述べており、他のホストは許可していません。"
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "From patch 2.12.3, `/model` and `/effort` selections apply to new sessions automatically, which changes the earlier per-session behavior unless the opt-out settings are used.",
+     "ja": "パッチ 2.12.3 以降、`/model` と `/effort` の選択が新しいセッションにも自動適用されます。オプトアウト設定を使わない限り、従来のセッション単位の動作が変わります。"
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The localhost-only callback host limit is described as a safety measure. Read-only command detection now evaluates combined short-option flags, so commands that need approval are prompted. The entry does not name a vulnerability.",
+     "ja": "localhost 限定のコールバックホスト制限は安全のための措置として述べられています。読み取り専用コマンドの判定は結合された短いオプションのフラグを評価するため、承認が必要なコマンドは確認が求められます。脆弱性は挙げられていません。"
+    },
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The entry does not say how `clientSecret` is stored, or whether it should be kept out of the config file. Secret handling is not described.",
+     "ja": "エントリは、`clientSecret` がどのように保存されるか、設定ファイルに置くべきでないかを述べておらず、シークレットの扱いは記載されていません。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Entry header metadata or an illustrative video or image link. These lines carry no behavior change for a user, so no claim is needed.",
+    "ja": "エントリの見出しメタデータ、または説明用の動画・画像リンクです。利用者にとっての動作変更を含まないため、個別の主張は不要です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Introductory paragraph that restates the sections below it; the changes it names are analyzed through the claims on those sections.",
+    "ja": "見出し直後の導入段落で、以下の各節の内容を要約したものです。挙げられた変更は各節に対する主張で分析しています。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u20",
+    "u22"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Welcome screen tip, diff color fallback and the shell escape `Running...` label are cosmetic display changes with no setting, migration or behavior impact for users.",
+    "ja": "ウェルカム画面のヒント、差分の配色フォールバック、シェルエスケープの `Running...` 表示は、設定・移行・動作に影響しない見た目の変更です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u19"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Restoring quoted file paths with spaces in `/chat save` and `/chat load` in V3 is a narrow bug fix with no configuration or migration impact.",
+    "ja": "V3 の `/chat save` と `/chat load` で空白を含む引用符付きパスを復元する修正は限定的な不具合修正で、設定や移行への影響はありません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

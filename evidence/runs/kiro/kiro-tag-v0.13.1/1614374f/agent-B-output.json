@@ -1,0 +1,712 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-tag-v0.13.1",
+ "input_sha256": "5d699fb2da41ee6e840dd8398182d4d402a3c879818462d33c2c36d8fee4ec91",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-f14732fb611e-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew 0.13.1: Hot patch restores unattended Bots, retries EC2 launches in another zone and confirms conductor mode",
+  "ja": "Kiro Crew 0.13.1: ホットパッチで Bot の無人運用を回復し、EC2 起動を別ゾーンで再試行し、conductor モードを確認制に"
+ },
+ "summary": {
+  "ja": "0.13.1 は 0.13.0 に対するホットパッチで、タグのみで GitHub Release はありません。0.13.0 で保留されていた Bot が無人で動く状態に戻り、ローカルのサインイントークンの発行が 0.13.0 の変更前に戻ります。クラウド Crew は EC2 の容量不足時に別ゾーンで再試行します(自動選択サブネットの場合)。すでにメッセージがあるチャットでの conductor モードは確認が必要になり、そのチャットではオフに戻せません。シェル安全チェックの誤拒否が減り、テレメトリは全エンジンのターンを数えます。",
+  "en": "0.13.1 is a hot patch for 0.13.0, tag only with no GitHub Release. Bots that 0.13.0 held work unattended again, and the local sign-in token is issued as it was before 0.13.0. Cloud crews retry in another zone when EC2 has no capacity (automatically picked subnet only). Conductor mode in a chat that already has messages asks for confirmation and cannot be turned off for that chat. The shell safety check refuses fewer harmless lines, and telemetry counts turns from every engine."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "0.13.0 で保留されていた Bot が無人で動く状態に戻りました(権限がルールと並べてバンドルを指定している場合)。",
+    "en": "Bots that 0.13.0 held work unattended again (when permissions name a bundle beside their rules)."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "applicability-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "すでにメッセージがあるチャットで conductor モードをオンにする前に確認が出ます。そのチャットではオフに戻せません。",
+    "en": "Turning on conductor mode in a chat that already has messages asks for confirmation first, and it cannot be turned off for that chat."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "applicability-2",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "クラウド Crew は、自動選択サブネットで EC2 に空きがない場合に別のアベイラビリティーゾーンで再試行し、試したゾーンを最終エラーに示します。",
+    "en": "A cloud crew on an automatically picked subnet retries in another Availability Zone when EC2 has no capacity, and names the zones tried in its final error."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "applicability-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ローカルのサインイントークンは、0.13.0 の変更前と同じようにアプリのバックエンドへ発行されます。",
+    "en": "The local sign-in token is issued to app backends as it was before 0.13.0's change."
+   },
+   "claim_ids": [
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "シェル安全チェックは、\"+\" で ids を連結した URL クエリや、grep を head にパイプする読み取りのみの行を拒否しません。",
+    "en": "The shell safety check no longer refuses a URL query that joins ids with \"+\" or a read only grep piped to head."
+   },
+   "claim_ids": [
+    "security-considerations-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "テレメトリは全エンジンの各モデルターンを 1 回報告するため、Slack や cron などのターン数も集計に加わります。",
+    "en": "Telemetry reports every model turn once from any engine, so Slack, cron and similar turns now enter the totals."
+   },
+   "claim_ids": [
+    "compatibility-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "更新プロンプトで延期やスキップを選ぶと、そのバージョンの無人ビルドが停止します。",
+    "en": "Choosing to postpone or skip in the update prompt stops an unattended build of that version."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "applicability-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "retries in another Availability Zone when EC2 has no capacity for the size"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "the project AWS profile picker answers before the dashboard gives up, reporting a profile that waits on a login as unavailable"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "a refusal that names an AWS credential variable carries guidance"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "because the local sign-in token is issued to app backends as it was before 0.13.0's change to it"
+  },
+  {
+   "ref_id": "e8",
+   "quote": "because it cannot be turned off for that chat"
+  },
+  {
+   "ref_id": "e9",
+   "quote": "stops an unattended build of that version at once"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Crew no longer pins the model in `settings.local.json`"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Every model turn that lands is reported once, whichever engine ran it"
+  }
+ ],
+ "references": [
+  {
+   "ref_id": "r1",
+   "source": "changelog",
+   "first_line": 11,
+   "last_line": 11,
+   "range_sha256": "b44bce886c61a070f6920911191acca89ae440d66dd75f59af28f1d206e6c4a7"
+  },
+  {
+   "ref_id": "r2",
+   "source": "changelog",
+   "first_line": 7,
+   "last_line": 7,
+   "range_sha256": "d2d84c67f80bb916ca8b8b067e43e67e1f746bda3b77a7deaf4b19777e5bb6f5"
+  },
+  {
+   "ref_id": "r3",
+   "source": "changelog",
+   "first_line": 13,
+   "last_line": 13,
+   "range_sha256": "95f370434de7da8898e83704592ae8864d57d9ae7c8720d8f7fca83f69ee4cdf"
+  },
+  {
+   "ref_id": "r4",
+   "source": "changelog",
+   "first_line": 15,
+   "last_line": 15,
+   "range_sha256": "8d4c576ec10c67d467167fd2cf938c2b1e7caf4fbd225208f15374de56e70e4d"
+  },
+  {
+   "ref_id": "r5",
+   "source": "changelog",
+   "first_line": 17,
+   "last_line": 17,
+   "range_sha256": "0b01013dad0a323f140fef4281865fcac5e4ee20ab8242823f241d4717e507f8"
+  },
+  {
+   "ref_id": "r6",
+   "source": "changelog",
+   "first_line": 19,
+   "last_line": 19,
+   "range_sha256": "04b3f0db0857c2754191a527dfefcfbaef3ebc914b30638cdd4b828441844ad9"
+  },
+  {
+   "ref_id": "r7",
+   "source": "changelog",
+   "first_line": 21,
+   "last_line": 21,
+   "range_sha256": "a898ae4d5d86f178938884689b0399e91472227b84874cc30156e62edb0c27c8"
+  },
+  {
+   "ref_id": "r8",
+   "source": "changelog",
+   "first_line": 23,
+   "last_line": 23,
+   "range_sha256": "b35d766797bbc03ed19f2d9836dd18a8c2eb97d0aee42dc7afcbf51e01455f61"
+  },
+  {
+   "ref_id": "r9",
+   "source": "changelog",
+   "first_line": 27,
+   "last_line": 27,
+   "range_sha256": "fc9f23c93942f390c5ca6c48c8e5d39729fc3ba8551ed38c8eff00179645aaff"
+  },
+  {
+   "ref_id": "r10",
+   "source": "changelog",
+   "first_line": 29,
+   "last_line": 29,
+   "range_sha256": "083fc975d3b442630e311898b55257d4bf3a226d847af0fdd6159d471b267434"
+  },
+  {
+   "ref_id": "r11",
+   "source": "changelog",
+   "first_line": 35,
+   "last_line": 35,
+   "range_sha256": "bdcc55cc59c064b205d548149e26ec7a9719eb26fd9babcde0a6b72b5a57a687"
+  },
+  {
+   "ref_id": "r12",
+   "source": "changelog",
+   "first_line": 37,
+   "last_line": 37,
+   "range_sha256": "07d02bc6fa6af19767c60e0ad2176216c1e7129a0e8f9d58de662b3b4423a407"
+  },
+  {
+   "ref_id": "r13",
+   "source": "changelog",
+   "first_line": 33,
+   "last_line": 33,
+   "range_sha256": "ce6de0c0aca0fb65f592881f30783e805060615d03c104d86a7dc9ff460e1f4b"
+  },
+  {
+   "ref_id": "r14",
+   "source": "changelog",
+   "first_line": 25,
+   "last_line": 25,
+   "range_sha256": "4cc348ca6b165198bfe17b717927b6b02e23a2c9c10285126f34731856123021"
+  },
+  {
+   "ref_id": "r15",
+   "source": "changelog",
+   "first_line": 31,
+   "last_line": 31,
+   "range_sha256": "e8937252c275a7d75abb3d05900fa709c5a0fedf44c8d0d0e1d3f77eb9989cb5"
+  },
+  {
+   "ref_id": "r16",
+   "source": "changelog",
+   "first_line": 39,
+   "last_line": 39,
+   "range_sha256": "b8dbe913768789d4eb07c2c53cddd7738196793c7825f32f4561b0dc7843b57a"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bot: 権限がルールと並べてバンドルを指定している Bot は、すべての呼び出しが承認カードに送られることはなくなりました。0.13.0 ですべての呼び出しが保留されていた Bot が、再び無人で動きます。Bot のファイルがルール一式をそのまま持つ場合は、保持ルールとして書き込まれていた ask ルールも削除されます。再起動後に保留されたメッセージがあっても Bot チャットの Fresh start が動作し、サイドバーの Sessions 一覧には、その Bot のセッションが表示されない間は空の Bot 行が描かれません。",
+     "en": "Bots: a Bot whose permissions name a bundle next to their rules no longer sends every call to the approval card, so Bots that 0.13.0 held on every call work unattended again. The ask rules that hold wrote into the Bot's file are removed when the file still carries the whole set. Fresh start in a Bot chat works past a message held after a restart, and the Sessions list in the sidebar draws no empty Bot row while none of that Bot's sessions is shown."
+    },
+    "evidence_refs": [
+     "r1",
+     "r2"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットと分割ビュー: 分割ペインの返信や diff の Open ボタンから開いたファイルは、サイドパネルに開き、パネルをそのペインのチャットに切り替えます。ゲートウェイがオフラインの間は、チャットは表示されたままです。分割ペインや Crew Members のスレッドは、見逃したターンが終わると自分で再読み込みします。開始前に取り消されたターンの後ろにキューされたメッセージは、待たずに実行されます。再起動後に復元されたキュー済みメッセージは、カード上で自動送信されないと表示し、crewmate チャットではそのカードに Send now、Edit、Cancel が出ます。",
+     "en": "Chat, split view and queued messages: a file opened from a split pane's reply or diff Open button opens in the side panel and switches the panel to that pane's chat, but the chat stays in view while the gateway is offline. A split pane or Crew Members thread re-reads itself when a turn it missed ends. A message queued behind a turn that was cancelled before starting now runs. A queued message restored after a restart says on its card that it will not send on its own, and in a crewmate chat the card offers Send now, Edit and Cancel."
+    },
+    "evidence_refs": [
+     "r3"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Conductor モード: すでにメッセージがあるチャットで conductor モードのスイッチ(権限ボタンの右)をオンにすると、先に確認が求められます。そのチャットではオフに戻せないためです。ダイアログには「Don't show this notice again」のチェックボックスがあります。そのようなチャットを別のエージェントに切り替えると、生のエラーではなく拒否の理由が表示されます。",
+     "en": "Conductor mode: turning on the conductor mode switch, right of the permission button, in a chat that already has messages asks you to confirm first, because it cannot be turned off for that chat. The dialog has a \"Don't show this notice again\" box. Switching such a chat to another agent now says why it was refused instead of showing the raw error."
+    },
+    "evidence_refs": [
+     "e8",
+     "r4"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "更新: 更新プロンプトで Remind me tomorrow または Skip this version を選ぶと、そのバージョンの無人ビルドがただちに停止します。以前は、延期したバージョンがメモリを使い、その後インストールされることがありました。",
+     "en": "Updates: choosing Remind me tomorrow or Skip this version in the update prompt stops an unattended build of that version at once. Before this fix, that build used memory and then installed the version you had put off."
+    },
+    "evidence_refs": [
+     "e9",
+     "r5"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP サーバー: 401 にチャレンジが含まれない OAuth サーバーについて、サーバーが保護リソースメタデータを公開し、そのメタデータがそのエンドポイントを指す場合に、MCP Servers タブでサインインが提供されます。MCP ゲートウェイが 30 秒の起動期限で停止したサーバーは、次の試行で 60 秒、その次に 120 秒が与えられるため、遅いサーバーも起動を完了できます。",
+     "en": "MCP servers: for an OAuth server whose 401 response carries no challenge, the MCP Servers tab offers sign-in when the server publishes protected resource metadata that names that endpoint. A server that the MCP gateway stopped at its 30 second start deadline gets 60 seconds and then 120 seconds on its next tries, so a slow server can finish starting."
+    },
+    "evidence_refs": [
+     "r6"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウド Crew: 自動選択されたサブネットでのクラウド Crew 起動は、EC2 に指定サイズの空きがない場合に別のアベイラビリティーゾーンで再試行し、キャンセルすると再試行を止め、最終エラーに試したゾーンを示します。git のないマシンのパッケージ版インストールは、リリースタグを HTTPS で確認するため、クラウド Crew は main の開発ビルドではなくそのリリースを実行します。",
+     "en": "Cloud crews: a cloud crew launch on an automatically picked subnet retries in another Availability Zone when EC2 has no capacity for the size, stops retrying on cancel, and names the zones it tried in its final error. A packaged install on a machine without git confirms the release tag over HTTPS, so the cloud crew runs your release instead of the development build from main."
+    },
+    "evidence_refs": [
+     "e11",
+     "r7"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS・AWS プロファイル・アプリ・ブラウザ: 起動時に KAS チェックの応答がなかった保存済みの Kiro CLI 選択は、再起動を待たずに 1 分後、5 分後、15 分後に再確認されます。プロジェクトの AWS プロファイルピッカーは、ダッシュボードが諦める前に応答し、ログイン待ちのプロファイルは利用不可として報告されます。App Store の一覧は app.json の取得中でも 5 秒以内に応答します。更新でインタープリターが消えた場合、ブラウザツールはエンジンを自動で再インストールし、その様子は設定 > Browser に表示されます。",
+     "en": "KAS, AWS profiles, apps and browser: a stored Kiro CLI pick whose KAS check got no answer at startup is asked again after 1, 5 and 15 minutes instead of waiting for a restart. The project AWS profile picker answers before the dashboard gives up and reports a profile that waits on a login as unavailable. The App Store listing answers within 5 seconds while app.json fetches run. When an update removes its interpreter, the browser tool reinstalls its engine by itself and shows the install under Settings > Browser."
+    },
+    "evidence_refs": [
+     "e12",
+     "r8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "アプリ: 文書エディタのように自分のページをフレーム表示するアプリは、「misdirected request」ではなく Remote Crew ペイン内で読み込まれます。ダッシュボードをリモートブラウザへ転送するアプリは、ローカルのサインイントークンが 0.13.0 の変更前と同じようにアプリのバックエンドへ発行されるため、再び起動できます。",
+     "en": "Apps: apps that frame their own pages (a document editor is the example given) now load inside a Remote Crew pane, where they used to show \"misdirected request\". Apps that forward the dashboard to a remote browser start again, since app backends receive the local sign-in token as they did before the 0.13.0 change."
+    },
+    "evidence_refs": [
+     "e14",
+     "r9"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Crew モード・エージェント・フック: フックの `tool_input` は、呼び出し自身のパラメーターから組み立てられます。KAS 上のカスタムエージェントは spawn ツールを最初から参照でき、Kiro CLI エンジンが処理できない spawn は実際の原因を示します。Crew の外で開いた conductor チャットは通常のチャットとして表示され、エージェントピッカーは Crew の外に留まります。",
+     "en": "Crew mode, agents and hooks: a hook's `tool_input` is built from the call's own parameters. A custom agent on KAS sees the spawn tools up front, and a spawn that the Kiro CLI engine cannot serve names the real cause. A conductor chat opened outside any crew shows as a plain chat and the agent picker stays outside a crew."
+    },
+    "evidence_refs": [
+     "r10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Claude とテレメトリ: Crew は `settings.local.json` にモデルを固定しません、再起動後に以前選んだモデルが拒否された場合、メッセージが提供可能なモデルを示します。テレメトリは、どのエンジンが実行しても、完了した各モデルターンを 1 回報告するため、Slack、Telegram、cron、ハートビート、タスク、サブエージェントのターンも数えられます。",
+     "en": "Claude and telemetry: Crew no longer pins the model in `settings.local.json`, and when a model picked earlier is refused after a restart, the message names the model on offer. Telemetry reports each model turn that lands once, whichever engine ran it, so Slack, Telegram, cron, heartbeat, task and subagent turns are counted too."
+    },
+    "evidence_refs": [
+     "e18",
+     "e19",
+     "r11",
+     "r12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KAS と Knowledge Library: grant vault は kiro-path-client のサインインキーを受け付け、組織の MCP サインインを保持します。KAS 上の Knowledge Library 抽出はバックグラウンドランタイムで実行され、Kiro CLI がサインアウトしている場合はただちに停止し、バッチ内の待機項目は最初の拒否で停止します。",
+     "en": "KAS and Knowledge Library: the grant vault accepts the kiro-path-client sign-in key and keeps an organization's MCP sign-in. Knowledge Library extraction on KAS runs through the background runtime, stops at once when Kiro CLI is signed out, and stops a batch's queued items at the first refusal."
+    },
+    "evidence_refs": [
+     "r13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャット表示と接続: 見せる内容のないチャット行(ファイル変更だけの静かなターンや、ステアリングメモだけの返信)は空の吹き出しを描画せず、ターンのフッターは最後に見える返信に残ります。ゲートウェイの前段のプロキシが通常のクローズでダッシュボードの接続を終えた場合、ダッシュボードはオフライン表示を挟まず即座に再接続します。MCP、cron、Slack: エディションの MCP サーバーは Crew ストアが名前を指定しても起動引数を保持します。cron ジョブは MCP not ready の警告を内容が変わったときだけ出力し、この警告で 2 つの cron 結果が異なって見えることはありません。Slack スレッドに紐づくセッションへの返信では、エージェントに該当スレッドが伝えられます。",
+     "en": "Chat display and reconnects: a chat row with nothing to show, such as a quiet turn that only changed files or a reply that is only a steering note, draws no empty bubble, and the turn footer stays on the last visible reply. When a proxy in front of the gateway ends the dashboard connection with a normal close, the dashboard reconnects at once with no offline flash. MCP, cron and Slack: an edition's MCP server keeps its launch arguments when the Crew store names it, a cron job prints the MCP not ready warning only when it changes (so the warning no longer makes two cron results look different), and a reply in a Slack thread linked to a session tells the agent which thread it is in."
+    },
+    "evidence_refs": [
+     "r14",
+     "r15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自動選択サブネットでのクラウド Crew 起動は、EC2 に指定サイズの空きがない場合に別のアベイラビリティーゾーンで再試行し、最終エラーに試したゾーンを示します。",
+     "en": "A cloud crew launch on an automatically picked subnet retries in another Availability Zone when EC2 has no capacity for the size, and names the zones it tried in its final error."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "OPS_AUTOMATION",
+     "IAC"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プロジェクトの AWS プロファイルピッカーは、ダッシュボードが諦める前に応答し、ログイン待ちのプロファイルを利用不可として報告します。",
+     "en": "The project AWS profile picker answers before the dashboard gives up and reports a profile that waits on a login as unavailable."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "DEVELOPER_EXPERIENCE"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "AWS 認証情報の変数名を挙げるシェル拒否には、ガイダンスが付きます。変数名やガイダンスの内容は CHANGELOG の節に書かれていません。",
+     "en": "A shell refusal that names an AWS credential variable carries guidance. The variable name and the guidance text are not given in the CHANGELOG section."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "perspectives": [
+     "SECURITY"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "EC2 の容量不足が起きやすいリージョンやインスタンスサイズでクラウド Crew を起動するチームは、自動選択サブネットの場合に別ゾーンでの再試行を利用できる可能性があります。",
+     "en": "Teams that launch cloud crews at instance sizes or in regions where EC2 capacity runs short may benefit from the retry in another zone when the subnet is picked automatically."
+    },
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Follows from the cloud crew retry line. Premises: the launch uses an automatically picked subnet and the shortage is a no-capacity condition for that size. Scope: automatic subnet selection only. Unverified: how often capacity shortages occur and whether another zone has capacity.",
+    "basis_i18n": {
+     "en": "Follows from the cloud crew retry line. Premises: the launch uses an automatically picked subnet and the shortage is a no-capacity condition for that size. Scope: automatic subnet selection only. Unverified: how often capacity shortages occur and whether another zone has capacity.",
+     "ja": "クラウド Crew の再試行の記述に基づく。前提: 起動が自動選択サブネットを使い、不足が指定サイズの容量不足であること。適用範囲: 自動サブネット選択のみ。未検証: 容量不足の頻度と、別ゾーンに空きがあるか。"
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "0.13.0 を使い、Bot が無人で動かなくなっていたチームは、0.13.1 で無人運用に戻れる可能性があります。",
+     "en": "Teams on 0.13.0 whose Bots stopped running unattended may be able to return to unattended operation on 0.13.1."
+    },
+    "evidence_refs": [
+     "r1",
+     "r2"
+    ],
+    "basis": "Follows from the Bots and hot-patch lines. Premises: the Bot's permissions name a bundle beside their rules. Scope: that permission shape only. Unverified: other causes of held calls.",
+    "basis_i18n": {
+     "en": "Follows from the Bots and hot-patch lines. Premises: the Bot's permissions name a bundle beside their rules. Scope: that permission shape only. Unverified: other causes of held calls.",
+     "ja": "Bot と ホットパッチの記述に基づく。前提: Bot の権限がルールと並べてバンドルを指定していること。適用範囲: その権限の形のみ。未検証: 呼び出しが保留される他の原因。"
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] すでにメッセージがあるチャットで conductor モードをオンにするときは、確認ダイアログを読んでください。そのチャットではオフに戻せません。",
+     "en": "[Official] When turning on conductor mode in a chat that already has messages, read the confirmation. It cannot be turned off for that chat."
+    },
+    "evidence_refs": [
+     "e8"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "[公式] 更新を延期またはスキップしたい場合は、更新プロンプトで Remind me tomorrow または Skip this version を選びます。そのバージョンの無人ビルドが停止します。",
+     "en": "[Official] To put off an update, choose Remind me tomorrow or Skip this version in the update prompt. An unattended build of that version stops."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "[条件付き] 0.13.0 で Bot の呼び出しがすべて承認カードに送られていた場合は、0.13.1 に更新したうえで、Bot が無人で動くことを確認します。",
+     "en": "[Conditional] If Bot calls were all sent to the approval card on 0.13.0, update to 0.13.1 and then check that the Bot runs unattended."
+    },
+    "evidence_refs": [
+     "r1"
+    ],
+    "basis": "Follows from the Bots line. Premises: the symptom is the one the line describes. Scope: Bots with a bundle named beside their rules. Unverified: whether a given Bot has that permission shape.",
+    "basis_i18n": {
+     "en": "Follows from the Bots line. Premises: the symptom is the one the line describes. Scope: Bots with a bundle named beside their rules. Unverified: whether a given Bot has that permission shape.",
+     "ja": "Bot の記述に基づく。前提: 症状が記述のものであること。適用範囲: ルールと並べてバンドルを指定している Bot。未検証: 個々の Bot の権限の形。"
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "`settings.local.json` に以前固定されていたモデルの扱い(既存の固定値を手動で外す必要があるか)は、CHANGELOG の節に書かれていません。方法は未確認です。",
+     "en": "What happens to a model pin already written to `settings.local.json`, and whether it must be removed by hand, is unknown: the section does not say. The method is not confirmed."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Bot の修正は、権限がルールと並べてバンドルを指定している Bot と、再起動後に保留メッセージがある Bot チャットが対象です。",
+     "en": "The Bot fixes apply to Bots whose permissions name a bundle beside their rules, and to Bot chats with a message held after a restart."
+    },
+    "evidence_refs": [
+     "r1"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Conductor モードの確認ダイアログは、すでにメッセージがあるチャットでスイッチをオンにする場合に出ます。",
+     "en": "The conductor confirmation applies when you turn the switch on in a chat that already has messages."
+    },
+    "evidence_refs": [
+     "r4"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クラウド Crew の再試行は、サブネットが自動選択され、EC2 に指定サイズの空きがない場合に限られます。リリースタグの HTTPS 確認は git のないマシンのパッケージ版インストールが対象です。",
+     "en": "The cloud crew retry applies only when the subnet is picked automatically and EC2 has no capacity for the size. The HTTPS release-tag check applies to a packaged install on a machine without git."
+    },
+    "evidence_refs": [
+     "r7"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "MCP の OAuth サインインが提供されるのは、サーバーが保護リソースメタデータを公開し、それがそのエンドポイントを指す場合のみです。",
+     "en": "The OAuth sign-in for an MCP server is offered only when the server publishes protected resource metadata that names that endpoint."
+    },
+    "evidence_refs": [
+     "r6"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "更新の停止処理は、更新プロンプトで Remind me tomorrow または Skip this version を選んだ場合に働きます。",
+     "en": "The update stop applies when you choose Remind me tomorrow or Skip this version in the update prompt."
+    },
+    "evidence_refs": [
+     "r5"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Conductor モードは、スイッチをオンにしたチャットではオフに戻せません。",
+     "en": "Conductor mode cannot be turned off for a chat once it is on for that chat."
+    },
+    "evidence_refs": [
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "分割ペインから開いたファイルでパネルがそのペインのチャットに切り替わるのは、ゲートウェイがオフラインの場合を除きます。キューされたメッセージは、再起動後に復元されると自動では送信されません。",
+     "en": "A file opened from a split pane switches the panel to that pane's chat except while the gateway is offline. A queued message restored after a restart is not sent automatically."
+    },
+    "evidence_refs": [
+     "r3"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このバージョンは 0.13.0 に対するホットパッチです。0.13.0 で保留されていた Bot の呼び出しや、0.13.0 で変更されたローカルのサインイントークンの発行が修正されています。",
+     "en": "This version is a hot patch for 0.13.0. It fixes Bot calls that 0.13.0 held and the issuing of the local sign-in token that 0.13.0 changed."
+    },
+    "evidence_refs": [
+     "r2",
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "テレメトリの報告対象が広がり、Slack、Telegram、cron、ハートビート、タスク、サブエージェントのターンも数えられます。これらのターン数を集計している場合、集計値が変わります。",
+     "en": "Telemetry now counts Slack, Telegram, cron, heartbeat, task and subagent turns. Where these turns are tallied, totals change."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "このタグには GitHub Release がなく、分類は TAG_ONLY です。CHANGELOG 見出しの日付 2026-11-21 は Release 日や公開日ではありません。",
+     "en": "This tag has no GitHub Release and its classification is TAG_ONLY. The CHANGELOG heading date 2026-11-21 is not a Release or publication date."
+    },
+    "evidence_refs": [
+     "r2"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "シェル安全チェックの変更: ids を \"+\" で連結した URL クエリは認証情報として、grep を head にパイプする読み取りのみの検索行はファイルアップロードとして、拒否されません。ファイルアップロードの拒否は通るべき形式を示し、AWS 認証情報の変数名を挙げる拒否にはガイダンスが付きます。",
+     "en": "Shell safety check changes: a URL query that joins ids with \"+\" is no longer refused as a credential, and a read only search line such as grep piped to head is no longer refused as a file upload. A file upload refusal names the forms that pass, and a refusal that names an AWS credential variable carries guidance."
+    },
+    "evidence_refs": [
+     "e20",
+     "r16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ローカルのサインイントークンは、0.13.0 の変更前と同じようにアプリのバックエンドへ発行されます。これにより、ダッシュボードをリモートブラウザへ転送するアプリが再び起動できます。",
+     "en": "The local sign-in token is issued to app backends as it was before 0.13.0's change, which lets an app that forwards the dashboard to a remote browser start again."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Conductor モードの確認と、更新プロンプトでの延期やスキップの確実な反映により、元に戻せない操作と意図しないインストールが防がれます。",
+     "en": "The conductor confirmation and the reliable effect of postponing or skipping an update prevent an irreversible switch and an unintended install."
+    },
+    "evidence_refs": [
+     "e8",
+     "e9"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "0.13.0 が変更した内容と、ローカルサインイントークンの発行を元に戻したことの安全上の意味は、確認した CHANGELOG の節からは判断できません。",
+     "en": "What 0.13.0 changed and the security implications of reverting the local sign-in token issuance cannot be determined from the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "シェル安全チェックの具体的な拒否基準と、AWS 認証情報の拒否ガイダンスの内容は、CHANGELOG の節からは判断できません。",
+     "en": "The exact refusal criteria of the shell safety check and the text of the AWS credential guidance cannot be determined from the CHANGELOG section."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "changelog"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-crew-git-files",
+  "kiro-crew-git-tags"
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

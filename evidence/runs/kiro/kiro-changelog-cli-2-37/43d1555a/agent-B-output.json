@@ -1,0 +1,444 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-37",
+ "input_sha256": "08a89f6dfa61686baa52fca7284c0b4c4906d0869ecee4193f36d946d0124798",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-89a63fb2db93-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.37.0: Automatic V2 agent upgrades when V3 starts, and terminal sign-in for ACP clients",
+  "ja": "Kiro CLI 2.37.0: V3 起動時の V2 エージェント自動アップグレード、ACP クライアント向けのターミナルサインイン"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.37.0 では、V3 セッションの開始時に V2 エージェントを自動でアップグレードする動作が既定でオンになります。chat.enableAutoAgentUpgrade が未設定なら有効になり、明示的な false ならオフのままです。エージェントファイルは .json.bak のバックアップを保存してから、その場で書き換えられます。kiro-cli acp がサインアウトの状態で起動したとき、ターミナル認証を宣言する ACP クライアントは、ターミナルから Kiro にサインインできます。同梱ランタイム用の KIRO_RUNTIME_DIR、エージェントが見つからない場合の stopping (exit 4) の表示、AWS CloudShell でのマウスホイールスクロールを含むフルスクリーンの修正も含まれます。パッチ 2.37.1 では、以降の更新後も V3 セッションのサインインが保たれます。",
+  "en": "Kiro CLI 2.37.0 turns on automatic V2 agent upgrades by default when a V3 session starts. An unset chat.enableAutoAgentUpgrade enables it and an explicit false stays off. Agent files are rewritten in place after a .json.bak backup. ACP clients that declare terminal authentication can now sign in to Kiro from a terminal when kiro-cli acp starts signed out. The release also adds KIRO_RUNTIME_DIR for the bundled runtime, a stopping (exit 4) message for a missing agent, and fullscreen fixes, including mouse-wheel scrolling in AWS CloudShell. Patch 2.37.1 keeps V3 sessions signed in across later updates."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 セッションの開始時に V2 エージェントの自動アップグレードが既定で実行されます。chat.enableAutoAgentUpgrade が未設定なら有効、明示的な false ならオフのままで、ファイルは .json.bak のバックアップ後にその場で書き換えられます。",
+    "en": "Automatic V2 agent upgrade now runs by default when a V3 session starts: an unset chat.enableAutoAgentUpgrade enables it, an explicit false stays off, and files are rewritten in place after a .json.bak backup."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "constraints-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "エージェントを V2 のままにするには kiro-cli settings chat.enableAutoAgentUpgrade false を実行します。対話型の V3 起動では、アップグレードが必要なエージェントの数が表示されます。",
+    "en": "To keep agents in V2, run kiro-cli settings chat.enableAutoAgentUpgrade false; interactive V3 launches then show how many agents still need upgrading."
+   },
+   "claim_ids": [
+    "how-to-use-1",
+    "constraints-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ターミナル認証を宣言する ACP クライアントは、ターミナルでの kiro-cli login でサインインできます。それまで、他のリクエストは認証が必要というエラーを返します。",
+    "en": "ACP clients that declare terminal authentication can sign in through kiro-cli login in a terminal; other requests return an authentication-required error until then."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "security-considerations-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "KIRO_RUNTIME_DIR で同梱ランタイムの展開先を選べ、エージェントが見つからない場合は stopping (exit 4) で停止します。",
+    "en": "KIRO_RUNTIME_DIR chooses where the bundled runtime is extracted, and a missing agent now stops with stopping (exit 4)."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-4"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "/fullscreen のマウスホイール修正の対象として AWS CloudShell が挙げられています。パッチ 2.37.1 では、更新後も V3 セッションのサインインが保たれます。",
+    "en": "The entry names AWS CloudShell among the terminals covered by the /fullscreen mouse-wheel fix; patch 2.37.1 keeps V3 sessions signed in across updates."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "ja": "書き換え後のエージェントファイルを V2 のエンジンが読めるか、バックアップの復元方法は書かれていません。",
+    "en": "Whether a V2 engine can read a rewritten agent file, and how to restore a backup, is not stated."
+   },
+   "claim_ids": [
+    "unknowns-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e11",
+   "quote": "That upgrade now runs unless you turned it off: an unset `chat.enableAutoAgentUpgrade` preference enables launch migration, while an explicit `false` stays off."
+  },
+  {
+   "ref_id": "e13",
+   "quote": "ACP clients that declare terminal authentication now offer a Log in to Kiro method that runs `kiro-cli login` in a terminal"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Set `KIRO_RUNTIME_DIR` to an absolute path to extract Kiro's bundled runtime there instead of your home directory."
+  },
+  {
+   "ref_id": "e17",
+   "quote": "A V3 `--no-interactive` run that stops because its named agent is in the V2 format names the `kiro-cli agent upgrade <directory>` command that converts it."
+  },
+  {
+   "ref_id": "e18",
+   "quote": "V3 approval prompts in the main chat show only the first line of a multi-line command. Press `Ctrl+O` to see the rest."
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Mouse-wheel scrolling in `/fullscreen` works in AWS CloudShell and other terminals running older tmux versions"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "V3 `/spec` prompts, review comments, and `/spec view` summaries no longer print escape sequences from spec text"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "A `--no-interactive` run that stops because its agent was not found now says `stopping (exit 4)` instead of claiming it fell back to another agent"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "On macOS, `kiro-cli update` now suggests `brew upgrade --cask kiro-cli`; the cask upgrades without a `--greedy` flag"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "idle V3 sessions now use less CPU"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "V3 sessions started on this version stay signed in after later Kiro CLI updates"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "text": {
+     "ja": "Kiro CLI は V3 セッションの開始時に V2 形式のエージェントを V3 形式へアップグレードでき、このアップグレードは無効にしていない限り実行されるようになりました。chat.enableAutoAgentUpgrade が未設定なら有効になり、明示的な false ならオフのままです。対象はワークスペースとグローバルのエージェントディレクトリ、または設定されていれば KIRO_AGENT_CONFIG_DIR のディレクトリで、各エージェントファイルは .json.bak のバックアップを保存した後にその場で書き換えられます。",
+     "en": "Kiro CLI can upgrade V2-format agents to the V3 format when a V3 session starts, and that upgrade now runs unless you turned it off. An unset chat.enableAutoAgentUpgrade preference enables it and an explicit false stays off. It covers the workspace and global agent directories, or the KIRO_AGENT_CONFIG_DIR directory when set, and rewrites each agent file in place after saving a .json.bak backup."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "サインアウトの状態で kiro-cli acp が起動すると、ターミナル認証を宣言する ACP クライアントには、ターミナルで kiro-cli login を実行する「Log in to Kiro」の方法が提示されます。宣言しないクライアントでは kiro-cli login の実行を求められ、サインインするまで、それ以外のすべてのリクエストは認証が必要というエラーを返します。",
+     "en": "If kiro-cli acp starts while you are signed out, ACP clients that declare terminal authentication offer a Log in to Kiro method that runs kiro-cli login in a terminal. Clients that do not declare it are asked to run kiro-cli login, and until you sign in every other request returns an authentication-required error."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "KIRO_RUNTIME_DIR に絶対パスを設定すると、Kiro の同梱ランタイムがホームディレクトリではなくそのパスに展開されます。",
+     "en": "Setting KIRO_RUNTIME_DIR to an absolute path extracts Kiro's bundled runtime there instead of your home directory."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 の --no-interactive 実行が、指定したエージェントが V2 形式であるために停止する場合、変換する kiro-cli agent upgrade <directory> コマンドが表示されます。エージェントが見つからず停止する実行は、別のエージェントに切り替わったと表示せず、stopping (exit 4) と表示します。",
+     "en": "A V3 --no-interactive run that stops because its named agent is in the V2 format now names the kiro-cli agent upgrade <directory> command that converts it, and a run that stops because its agent was not found now says stopping (exit 4) instead of claiming it fell back to another agent."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e17",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "V3 のメインチャットの承認プロンプトは、複数行のコマンドの最初の行だけを表示し、残りは Ctrl+O で表示できます。",
+     "en": "V3 approval prompts in the main chat now show only the first line of a multi-line command, and Ctrl+O shows the rest."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "修正: 古い tmux を使う端末でも /fullscreen のマウスホイールスクロールが動作します。V3 の /spec は spec のテキスト内のエスケープシーケンスを出力しなくなりました。macOS の kiro-cli update は、--greedy フラグなしでアップグレードできる brew upgrade --cask kiro-cli を案内します。",
+     "en": "Fixes: mouse-wheel scrolling in /fullscreen now works in terminals running older tmux versions, V3 /spec no longer prints escape sequences from spec text, and on macOS kiro-cli update suggests brew upgrade --cask kiro-cli, which upgrades without a --greedy flag."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e24",
+     "e25",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "パッチ 2.37.1: このバージョンで開始した V3 セッションは、以降の Kiro CLI の更新後もサインインしたままです。macOS と Linux のアイドル状態の V3 セッションは CPU 使用量が減ります。",
+     "en": "Patch 2.37.1: V3 sessions started on this version stay signed in after later Kiro CLI updates, and idle V3 sessions on macOS and Linux use less CPU."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e34",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "text": {
+     "ja": "/fullscreen でのマウスホイールスクロールの修正の対象として、AWS CloudShell が挙げられています。",
+     "en": "The entry lists AWS CloudShell among the terminals covered by a fix for mouse-wheel scrolling in /fullscreen."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION",
+    "classification": "DIRECT_IMPACT"
+   }
+  ],
+  "use_cases": [
+   {
+    "text": {
+     "ja": "V2 のカスタムエージェントを多く持つチームは、手動の手順なしで V3 へ移るために既定のアップグレードを使える可能性があります。しばらく V2 が必要なチームは、設定を false にできます。",
+     "en": "Teams with many V2 custom agents may rely on the default upgrade to move to V3 without a manual step, and teams that need V2 for a while can set the preference to false."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Basis: e11. Premises: the team has V2-format agents. Reasoning: the upgrade runs by default and can be turned off. Scope: V3 session start. Unverified: effect on a given agent file.",
+    "basis_i18n": {
+     "ja": "根拠: e11。前提: チームが V2 形式のエージェントを持つこと。推論: アップグレードは既定で実行され、オフにもできる。適用範囲: V3 セッションの開始時。未検証: 個別のエージェントファイルへの影響。",
+     "en": "Basis: e11. Premises: the team has V2-format agents. Reasoning: the upgrade runs by default and can be turned off. Scope: V3 session start. Unverified: effect on a given agent file."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "text": {
+     "ja": "公式に示された操作: エージェントを V2 のままにするには、kiro-cli settings chat.enableAutoAgentUpgrade false を実行します。自分で変換するには、--no-interactive のメッセージに示される kiro-cli agent upgrade <directory> コマンドを実行します。",
+     "en": "Official action: to keep agents in V2, run kiro-cli settings chat.enableAutoAgentUpgrade false. To convert agents yourself, run the kiro-cli agent upgrade <directory> command that the --no-interactive message names."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11",
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "公式に示された操作: クライアントが「Log in to Kiro」の方法を提示した場合は、サインインを完了して再接続します。提示しない場合は kiro-cli login を実行します。",
+     "en": "Official action: when a client offers the Log in to Kiro method, complete the sign-in and reconnect. When it does not, run kiro-cli login."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "リポジトリに V2 エージェントを置いている場合は、最初の V3 起動の前に、書き換えられたエージェントファイルと .json.bak のバックアップを確認できるようにしておいてください。エントリによれば各ファイルはその場で書き換えられます。バックアップからの復元方法は書かれていません(方法は未確認)。",
+     "en": "Before the first V3 start with V2 agents kept in a repository, make sure you can review the rewritten agent files and the .json.bak backups, because the entry says each file is rewritten in place. The entry does not say how to restore a backup (method unconfirmed)."
+    },
+    "kind": "INFERENCE",
+    "evidence_refs": [
+     "e11"
+    ],
+    "basis": "Basis: e11. Premises: V2 agent files live in a repository or directory you manage. Reasoning: files are rewritten in place with a backup, so a reviewer can compare the two. Scope: V3 session start with the setting unset. Unverified: restore procedure and V2 readability after rewrite.",
+    "basis_i18n": {
+     "ja": "根拠: e11。前提: V2 のエージェントファイルが自分で管理するリポジトリやディレクトリにあること。推論: ファイルはバックアップ付きでその場で書き換えられるため、両者を比較して確認できる。適用範囲: 設定が未設定の状態での V3 セッション開始。未検証: 復元手順と、書き換え後に V2 で読めるかどうか。",
+     "en": "Basis: e11. Premises: V2 agent files live in a repository or directory you manage. Reasoning: files are rewritten in place with a backup, so a reviewer can compare the two. Scope: V3 session start with the setting unset. Unverified: restore procedure and V2 readability after rewrite."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "text": {
+     "ja": "自動アップグレードは、V3 セッションの開始時に、ワークスペースとグローバルのエージェントディレクトリ、または設定されていれば KIRO_AGENT_CONFIG_DIR のディレクトリにある V2 形式のエージェントを対象に実行されます。ターミナルサインインは、kiro-cli acp がサインアウトの状態で起動し、クライアントがターミナル認証を宣言している場合に適用されます。",
+     "en": "Automatic upgrade runs at V3 session start for V2-format agents in the workspace and global agent directories, or in the KIRO_AGENT_CONFIG_DIR directory when it is set. Terminal sign-in applies when kiro-cli acp starts signed out and the client declares terminal authentication."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "text": {
+     "ja": "chat.enableAutoAgentUpgrade に明示的な false を設定している場合はオフのままで、対話型の V3 起動では、まだアップグレードが必要なエージェントの数を示す通知が表示されます。",
+     "en": "An explicit false for chat.enableAutoAgentUpgrade stays off, and interactive V3 launches then show a notice naming how many agents still need upgrading."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "KIRO_RUNTIME_DIR は絶対パスで指定します。ACP クライアントがサインインするまで、サインインの流れ以外のすべてのリクエストは認証が必要というエラーを返します。",
+     "en": "KIRO_RUNTIME_DIR must be an absolute path. Until an ACP client signs in, every request other than the sign-in flow returns an authentication-required error."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e16",
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "text": {
+     "ja": "エントリによれば、V2 向けに作られたカスタムエージェントは、手動のアップグレード実行なしで V3 でも動き続けます。V3 の --no-interactive の出力を読むスクリプトは、新しい stopping (exit 4) の文言やエージェントのアップグレード案内を受け取る可能性があります。",
+     "en": "The entry says custom agents built for V2 keep working on V3 without a manual upgrade run. Scripts that read the V3 --no-interactive output may see the new stopping (exit 4) text and the agent upgrade hint."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11",
+     "e26"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "text": {
+     "ja": "V3 セッションの開始時に、エージェントファイルは既定でその場で書き換えられ、先に .json.bak のバックアップが保存されます。V3 の /spec の出力は、spec のテキスト内のエスケープシーケンスを出力しなくなりました。",
+     "en": "Agent files are rewritten in place by default when a V3 session starts, with a .json.bak backup saved first. V3 /spec output no longer prints escape sequences from spec text."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e11",
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "text": {
+     "ja": "サインインするまで、サインインの流れ以外の ACP リクエストは認証が必要というエラーを返します。",
+     "en": "ACP requests other than the sign-in flow return an authentication-required error until you sign in."
+    },
+    "kind": "FACT",
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "text": {
+     "ja": "エントリは、その場で書き換えられたエージェントファイルを V2 のエンジンが引き続き読めるか、また .json.bak のバックアップをどう復元するかを示していません。",
+     "en": "The entry does not say whether a V2 engine can still read an agent file after it was rewritten in place, or how to restore the .json.bak backup."
+    },
+    "kind": "UNKNOWN",
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata lines (product, version, release date, canonical page, latest patch) that identify the entry and describe no change.",
+    "ja": "製品・バージョン・リリース日・正規ページ・最新パッチなど、エントリを識別するメタデータ行で、変更内容を述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u7"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Overview sentence that restates the sections below.",
+    "ja": "以下の各項目を言い換えた概要文です。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u13",
+    "u17",
+    "u18",
+    "u20",
+    "u21",
+    "u28",
+    "u29",
+    "u30"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Display and prompt-layout changes (Mermaid node shapes and nested subgraphs, scope hint on the rule page, Kiro ghost placement, fullscreen prompt position and click targeting, startup notice layout, scroll-to-bottom pill hover, output-limit message). Each states its own change and carries no extra condition or compatibility effect.",
+    "ja": "Mermaid のノード形状と入れ子のサブグラフ、ルールページのスコープ表示、Kiro ゴーストの配置、フルスクリーンのプロンプト位置とクリック位置、起動時通知のレイアウト、末尾へ移動するピルのホバー表示、出力上限の通知という表示とレイアウトの変更です。いずれも変更内容のみで、追加の条件や互換性への影響は書かれていません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

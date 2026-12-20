@@ -1,0 +1,394 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-3",
+ "input_sha256": "56f79ba22ce9561a64105ba9a1d0567869fe68510c0e1c48aca9aeeffd58cf5d",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro CLI 3.3.0: 過去の応答のコピー、自動圧縮しきい値の設定、アップグレード時の許可ルールの拡大防止",
+  "en": "Kiro CLI 3.3.0: Copy earlier responses, set the compaction threshold, keep upgraded allow rules narrow"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.3.0 は、`/copy N` と `/copy last N`、V3 セッションで自動圧縮を開始するコンテキスト使用率の Compaction 設定、サブエージェントのタスク表示を追加します。V2 エージェントを V3 にアップグレードするとき、正確なグロブがない正規表現の許可ルールは、広げられずに警告付きで削除され、V3 はそれが許可していた操作の前に確認を求めます。V3 のヘッドレスと再開の動作もいくつか変わりました。",
+  "en": "Kiro CLI 3.3.0 adds `/copy N` and `/copy last N`, a Compaction setting for the context usage at which automatic compaction starts in V3 sessions, and sub-agent task display. When a V2 agent is upgraded to V3, a regex allow rule with no exact glob is now dropped with a warning instead of widened, so V3 asks before running what it allowed. Several V3 headless and resume behaviors also changed."
+ },
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "adds `/copy N` and `/copy last N`"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "Run `/copy last N` to copy the latest N messages, oldest first"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "The value is saved as `compaction.autoCompactionThreshold`, and a workspace `cli.json` can override it"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "The task a sub-agent was given is readable"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "Press `Up` from the top of the list to reach the search, sort, and edit controls"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "is dropped with an `unconvertible-pattern` warning instead of becoming a wider glob"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "reloads after an agent restart without resending your message"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "apply the effort level `chat.modelDefaults` saves"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "open the newest session with a conversation instead of a newer empty local session"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "`--trust-tools` accepts V2 tool names"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "no longer shows a previous record's read error"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "no longer dismisses the status of a goal you start"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "no longer discards another recording's transcript"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "shows \"Copied\" only after a clipboard tool succeeds"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "keeps the latest conversation connected to its own tool and context panels"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`/copy N` は N 番目に新しい応答をコピーするため、`/copy 2` は最新の 1 つ前の応答をコピーします。`/copy last N` は、プロンプトか返信かを問わず最新の N 件のメッセージを古い順にコピーし、プロンプトには `**You:**`、返信には `**Kiro:**` のラベルが付きます。`/copy` のみの場合は従来どおり最新の応答をコピーし、会話全体には引き続き `/transcript` を使います。",
+     "en": "`/copy N` copies the Nth-latest response, so `/copy 2` copies the one before the latest. `/copy last N` copies the latest N messages, oldest first, whether they are prompts or replies, with each prompt labeled `**You:**` and each reply `**Kiro:**`. `/copy` alone still copies the latest response, and `/transcript` remains the way to get the whole conversation."
+    },
+    "evidence_refs": [
+     "e8",
+     "e10"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションでは、`/settings` に Compaction ページがあります。現在のセッションが使うしきい値を表示し、Kiro が古い履歴を要約するコンテキスト使用率をグローバルの既定値として設定できます。同じページで自動圧縮のオンとオフも切り替えます。値は `compaction.autoCompactionThreshold` として保存され、ワークスペースの `cli.json` で上書きできます。",
+     "en": "In a V3 session, `/settings` has a Compaction page. It shows the threshold the current session uses and sets a global default: the context usage percentage at which Kiro summarizes older history. The same page turns automatic compaction on or off. The value is saved as `compaction.autoCompactionThreshold` and a workspace `cli.json` can override it."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サブエージェントに与えられたタスクを、インラインのサブエージェントパネルと `Ctrl+G` のモニターで読めるようになり、モニターではサブエージェントの最終応答にも印が付きます。`/model` では、リスト先頭から `Up` を押すと検索、並べ替え、編集のコントロールに移り、`Tab` と `Shift+Tab` でリストと設定パネルを行き来できます。",
+     "en": "The task given to a sub-agent is now readable in the inline sub-agent panel and in the `Ctrl+G` monitor, which also marks the sub-agent's final response. In `/model`, `Up` from the top of the list reaches the search, sort and edit controls, and `Tab` and `Shift+Tab` move between the list and the settings panel."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro が V2 エージェントを V3 にアップグレードするとき、`allowedCommands` または `web_fetch.trusted` にあって、どのグロブにも正確に対応しない正規表現は、より広いグロブにならず、`unconvertible-pattern` 警告とともに削除されます。",
+     "en": "When Kiro upgrades a V2 agent to V3, a regex in `allowedCommands` or `web_fetch.trusted` that no glob matches exactly is dropped with an `unconvertible-pattern` warning instead of becoming a wider glob."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "停止したワークフローセッションは、エージェントの再起動後に、メッセージを再送せずに再読み込みされます。",
+     "en": "A workflow session that stalls reloads after an agent restart without resending your message."
+    },
+    "evidence_refs": [
+     "e17"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 のヘッドレスと再開に関する修正です。`--no-interactive` 実行は、選択したモデルに `chat.modelDefaults` が保存した effort レベルを適用します。ローカルの `--resume` と `--no-interactive --resume` は、新しい空のローカルセッションではなく、会話を持つ最新のセッションを開きます。`--no-interactive` 実行の `--trust-tools` は、V3 のツール ID に加えて V2 のツール名、`@server` と `@server/tool`、`@builtin`、`*` や `?` のパターンを受け付けます。V2 実行では、シェルツールの名前として `run_command` と `execute_pwsh` を受け付けます。",
+     "en": "Headless and resume fixes in V3: `--no-interactive` runs apply the effort level that `chat.modelDefaults` saves for the model they select. Local `--resume` and `--no-interactive --resume` open the newest session that has a conversation instead of a newer empty local session. In `--no-interactive` runs, `--trust-tools` accepts V2 tool names, `@server` and `@server/tool`, `@builtin`, and `*` or `?` patterns next to V3 tool IDs. V2 runs accept `run_command` and `execute_pwsh` as names for the shell tool."
+    },
+    "evidence_refs": [
+     "e19",
+     "e20",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "その他の修正です。`/memories` は別のレコードを選択した後に前のレコードの読み取りエラーを表示しなくなり、完了した `/goal` が代わりに開始した goal の状態を消さなくなり、音声録音のキャンセルが別の録音の文字起こしを破棄しなくなり、マウスキャプチャが有効なフルスクリーンでのドラッグ選択は、クリップボードツールが成功した後にのみ「Copied」を表示し、セッションを切り替えても最新の会話が自身のツールパネルとコンテキストパネルに接続されたままになります。",
+     "en": "Other fixes: `/memories` no longer shows a previous record's read error after you select another record, a completed `/goal` no longer dismisses the status of a goal you start in its place, cancelling a voice recording no longer discards another recording's transcript, drag-selecting text in fullscreen with mouse capture shows \"Copied\" only after a clipboard tool succeeds, and switching sessions keeps the latest conversation connected to its own tool and context panels."
+    },
+    "evidence_refs": [
+     "e22",
+     "e24",
+     "e25",
+     "e26",
+     "e27"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは AWS のサービス名を挙げず、AWS 固有の動作も説明していないため、AWS への影響は示されていません。",
+     "en": "The entry names no AWS service and does not describe any AWS-specific behavior, so no AWS impact is stated."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "自動圧縮のしきい値を調整することで、V3 セッションが古い履歴を要約する前にどれだけ保持するかを調整できる可能性があります。また、`/copy last N` で直近のやり取りをメモや不具合報告に移せます。",
+     "en": "Lowering or raising the automatic compaction threshold may help tune how long a V3 session keeps older history before it is summarized, and `/copy last N` can move the last few exchanges into notes or a bug report."
+    },
+    "evidence_refs": [
+     "e10",
+     "e12"
+    ],
+    "basis": "Follows from the lines on the compaction threshold setting and on `/copy last N`; premise: users have long sessions or need to share recent exchanges; unverified: the effect of any threshold value on quality or cost.",
+    "basis_i18n": {
+     "ja": "圧縮しきい値の設定と `/copy last N` に関する行からの推論です。前提は長いセッションや直近のやり取りの共有が必要な利用者がいることで、しきい値が品質やコストに与える効果は未確認です。",
+     "en": "Follows from the lines on the compaction threshold setting and on `/copy last N`; premise: users have long sessions or need to share recent exchanges; unverified: the effect of any threshold value on quality or cost."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "圧縮しきい値を設定するには、V3 セッションで `/settings` を実行して Compaction を開きます。設定値は、次に開始または読み込むセッションに適用されます。",
+     "en": "To set the compaction threshold, run `/settings` in a V3 session and open Compaction. Your value applies to the next session you start or load."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 から V3 へのエージェントのアップグレード後は、`unconvertible-pattern` 警告の有無を確認します。削除された正規表現の書き直し方は `kiro-cli agent upgrade` と `/upgrade-agent diagnostics` で確認できると、エントリは述べています（公式に示された手順）。",
+     "en": "After a V2 to V3 agent upgrade, check for an `unconvertible-pattern` warning. The entry says `kiro-cli agent upgrade` and `/upgrade-agent diagnostics` show how to rewrite the dropped regex (official action)."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "圧縮の設定ページは V3 セッションが対象です。許可ルールの変更は、V2 エージェントを V3 にアップグレードし、正規表現に正確に対応するグロブがない場合に適用されます。ヘッドレスと `--trust-tools` の修正は V3 の `--no-interactive` 実行が対象で、シェルツール名の変更のみ V2 実行が対象です。",
+     "en": "The compaction settings page applies to V3 sessions. The allow-rule change applies when a V2 agent is upgraded to V3 and a regex has no exact glob match. The headless and `--trust-tools` fixes apply to V3 `--no-interactive` runs, except the shell tool name change that applies to V2 runs."
+    },
+    "evidence_refs": [
+     "e12",
+     "e16",
+     "e19",
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ワークスペースの `cli.json` はグローバルの圧縮既定値を上書きでき、変更した値は実行中のセッションではなく、次に開始または読み込むセッションに適用されます。",
+     "en": "A workspace `cli.json` can override the global compaction default, and a changed value applies to the next session you start or load, not to the running one."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "削除された V2 の正規表現は、以前許可していた操作をもはや許可しません。V3 は、その正規表現が許可していたものを実行する前に確認を求めます。アップグレード後は承認プロンプトの表示が変わります。",
+     "en": "A dropped V2 regex no longer grants the access it used to allow: V3 asks before running what the regex allowed. This changes the approval prompts seen after an upgrade."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "正確に変換できない正規表現を広げずに削除することで、アップグレードしたエージェントが V2 のルールより多くのコマンドや取得先を暗黙に許可することを防げます。ルールを書き直すまでは承認プロンプトが増えます。",
+     "en": "Dropping a regex that cannot be converted exactly, rather than widening it, keeps an upgraded agent from silently permitting more commands or fetch targets than the V2 rule did. The cost is more approval prompts until the rule is rewritten."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Follows from the line that says the regex is dropped instead of becoming a wider glob and that V3 asks before running what the regex allowed; premise: the V2 rule was intended to be narrow; unverified: whether other fields can widen on upgrade.",
+    "basis_i18n": {
+     "ja": "正規表現が広いグロブにならず削除され、V3 が確認を求めるという行からの推論です。前提は V2 のルールが狭い範囲を意図していたことで、他の項目がアップグレード時に広がる可能性は未確認です。",
+     "en": "Follows from the line that says the regex is dropped instead of becoming a wider glob and that V3 asks before running what the regex allowed; premise: the V2 rule was intended to be narrow; unverified: whether other fields can widen on upgrade."
+    },
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリは、圧縮しきい値の許容範囲と既定値を記載していません。設定エディタが表示するとだけ述べています。",
+     "en": "The entry does not state the accepted range or the default value of the compaction threshold. It only says the settings editor shows them."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "`/copy N` と `/copy last N` で、過去の応答や直近 N 件のメッセージをコピーできます。",
+    "en": "`/copy N` and `/copy last N` copy an earlier response or the latest N messages."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 セッションに自動圧縮のしきい値を設定する Compaction ページが加わり、値は `compaction.autoCompactionThreshold` に保存され、ワークスペースの `cli.json` で上書きできます。",
+    "en": "V3 sessions get a Compaction settings page that sets the automatic compaction threshold, saved as `compaction.autoCompactionThreshold` and overridable by a workspace `cli.json`."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V2 エージェントを V3 にアップグレードすると、正確なグロブがない正規表現は `unconvertible-pattern` 警告とともに削除され、V3 はそれが許可していた操作の前に確認を求めます。",
+    "en": "Upgrading a V2 agent to V3 now drops a regex that has no exact glob match, with an `unconvertible-pattern` warning, so V3 asks before running what it allowed."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "compatibility-1",
+    "how-to-use-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の `--no-interactive` 実行では、`--trust-tools` の名前や `--resume` が選ぶセッションを含め、ヘッドレスと再開の動作が変わりました。",
+    "en": "Headless and resume behavior changed for V3 `--no-interactive` runs, including `--trust-tools` names and the session chosen by `--resume`."
+   },
+   "claim_ids": [
+    "specific-changes-6"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "sources": [
+  "kiro-changelog-cli-md",
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "エントリ先頭の製品、バージョン、リリース日、正規アドレスの各行は、動作の変更を含みません。",
+    "en": "Header lines of the entry (product, version, release date, canonical address) carry no behavior change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u21",
+    "u26",
+    "u27"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "検索行のラベル、切り詰められた検索結果の表示、プロンプト下のヒントの削除は、見た目に関する軽微な修正です。",
+    "en": "Search line labels, truncated search result display and removed prompt hints are cosmetic display fixes."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

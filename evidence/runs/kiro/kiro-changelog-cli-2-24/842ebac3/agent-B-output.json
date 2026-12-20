@@ -1,0 +1,376 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-24",
+ "input_sha256": "4cbde4c1a080d38bf14af42d29151a866a7dd00d42443c65965ac9b68bc2f63a",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-14513963285c-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.24.0: /tools trust-all for V3 sessions and project .env files no longer loaded automatically",
+  "ja": "Kiro CLI 2.24.0: V3 セッション全体のツール承認 /tools trust-all と、プロジェクトの .env を自動で読み込まない変更"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.24.0 は、現在の V3 セッションの残りのツール呼び出しを承認する /tools trust-all を追加します。有効化の前には既定で安全上の警告と確認が表示されます。プロジェクトの .env ファイルはチャット セッション、MCP サーバー、ツールへ自動では読み込まれなくなり、Kiro は端末から継承した環境で起動するため、必要な変数はシェルで export し、MCP サーバーの設定で参照する必要があります。/sessions のフィルターの組み合わせ、V2 での過大な画像のリサイズも加わり、パッチ 2.24.1 では /sessions が既定で現在のディレクトリのセッションを表示して開きます。",
+  "en": "Kiro CLI 2.24.0 adds /tools trust-all, which approves tool calls for the rest of the current V3 session after a default safety warning and confirmation. Project .env files no longer load automatically into chat sessions, MCP servers or tools: Kiro starts with the environment inherited from the terminal, so variables must be exported in the shell and referenced in MCP server configuration. It also combines /sessions filters, resizes oversized images in V2, and in patch 2.24.1 changes /sessions to open with the current directory's sessions by default."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "プロジェクトの .env はチャット セッション、MCP サーバー、ツールへ自動では読み込まれなくなりました。必要な変数はシェルで export し、MCP サーバーの設定から参照します。",
+    "en": "Project .env files no longer load automatically into chat sessions, MCP servers or tools. Export needed variables in the shell and reference them in MCP server configuration."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "compatibility-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "/tools trust-all は現在の V3 セッションの残りのツール呼び出しを承認します。既定で警告と確認が出るため、信頼できる環境でのみ使ってください。",
+    "en": "/tools trust-all approves tool calls for the rest of the current V3 session; Kiro warns and asks for confirmation by default, so use it only in an environment you trust."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "/sessions のフィルターは組み合わせられ、空のセッションも表示できます。パッチ 2.24.1 では /sessions が現在のディレクトリのセッションで開きます。",
+    "en": "/sessions filters can be combined and empty sessions can be revealed; patch 2.24.1 makes /sessions open with the current directory's sessions."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V2 は過大な画像をリサイズし、エージェント設定のアップグレードは安全な場合に有効な権限ルールを保持します。",
+    "en": "V2 resizes oversized images and recovers when a provider rejects an image; agent config upgrades preserve valid permission rules where safe."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "By default, Kiro shows a safety warning and asks you to confirm before enabling it, so enable trust-all only in an environment you trust"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "You can combine the `current workspace`, `main sessions`, and `bookmarked` filters; `includes empty` reveals empty sessions, which are hidden by default"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "Project `.env` files no longer load automatically into chat sessions, MCP servers, or tools"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "In V2, Kiro resizes images that exceed supported dimensions while preserving their aspect ratio"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "New non-interactive V3 sessions honor `chat.defaultModel` when no model is passed explicitly"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "On macOS, Kiro's built-in updater leaves Homebrew-managed installations for Homebrew to update"
+  },
+  {
+   "ref_id": "e32",
+   "quote": "agent config upgrades preserve independently valid permission rules when it is safe to do so"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "V3 `/upgrade-agent` finds configs in legacy and custom agent directories and updates a symlink's target without replacing the symlink"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "V3 `/sessions` opens with sessions from the current directory. Clear the `current workspace only` filter to list every directory"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "V3 `/effort` without a level opens the Effort setting in `/model`, as it does in V2"
+  },
+  {
+   "ref_id": "e38",
+   "quote": "V3 `/clear` keeps the current model and effort instead of returning to the saved defaults"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "Consecutive steering messages reach the agent immediately instead of waiting on the previous one"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 では、/tools trust-all により、現在のセッションの残りのツール呼び出しが自動的に承認されます。",
+     "en": "In V3, /tools trust-all automatically approves tool calls for the rest of the current session."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プロジェクトの .env ファイルは、チャット セッション、MCP サーバー、ツールへ自動的には読み込まれなくなりました。Kiro は端末から継承した環境で起動します。",
+     "en": "Project .env files no longer load automatically into chat sessions, MCP servers or tools. Kiro starts with the environment inherited from the terminal."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/sessions では、Filter、Sort、Group の各コントロールで選択肢がインラインに表示されます。current workspace、main sessions、bookmarked の各フィルターは組み合わせられ、includes empty を選ぶと既定で非表示の空のセッションが表示されます。",
+     "en": "In /sessions, the Filter, Sort and Group controls show their options inline. The current workspace, main sessions and bookmarked filters can be combined, and includes empty reveals empty sessions that are hidden by default."
+    },
+    "evidence_refs": [
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 では、サポートされる寸法を超える画像を縦横比を保ったままリサイズし、セッションの読み込み時には保存済みの履歴にある過大な画像も縮小します。",
+     "en": "In V2, Kiro resizes images that exceed supported dimensions while preserving the aspect ratio, and scales down oversized images in saved history when a session loads."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "macOS では、組み込みの更新機能は Homebrew で管理されているインストールを Homebrew による更新に任せます。エージェント設定のアップグレードは、安全な場合に独立して有効な権限ルールを保持し、V3 の /upgrade-agent は従来のディレクトリやカスタムのエージェント ディレクトリにある設定を見つけ、シンボリック リンクは置き換えずにリンク先を更新します。",
+     "en": "On macOS, the built-in updater leaves Homebrew-managed installations for Homebrew to update. Agent config upgrades keep independently valid permission rules when it is safe to do so, and V3 /upgrade-agent finds configs in legacy and custom agent directories and updates a symlink's target without replacing the symlink."
+    },
+    "evidence_refs": [
+     "e29",
+     "e32",
+     "e33"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.24.1 では、V3 の /sessions が現在のディレクトリのセッションで開き(current workspace only フィルターを解除するとすべてのディレクトリを表示し、その選択は記憶されます)、V3 でレベルなしの /effort が /model の Effort 設定を開き、V3 の /clear が現在のモデルと effort を保持します。",
+     "en": "Patch 2.24.1 makes V3 /sessions open with sessions from the current directory (clearing the current workspace only filter lists every directory, and Kiro remembers the choice), makes V3 /effort without a level open the Effort setting in /model, and makes V3 /clear keep the current model and effort."
+    },
+    "evidence_refs": [
+     "e36",
+     "e37",
+     "e38"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しい非対話の V3 セッションは、モデルが明示的に渡されない場合に chat.defaultModel を尊重します。連続して送った steering メッセージは、前のメッセージを待たずにエージェントへ届きます。",
+     "en": "New non-interactive V3 sessions honor chat.defaultModel when no model is passed explicitly, and consecutive steering messages reach the agent immediately instead of waiting on the previous one."
+    },
+    "evidence_refs": [
+     "e25",
+     "e43"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴の項目には AWS のサービスや AWS 固有の動作が書かれておらず、AWS 開発への影響はこの情報だけでは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior, so an effect on AWS development cannot be established from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "スクリプトでプロジェクトの .env を通じて機密値や設定を渡していたチームは、それらの値が Kiro と MCP サーバーへどう届くかを見直す必要があり、各ツールに必要なものだけを export する方法が好ましい場合があります。",
+     "en": "Teams whose scripts passed secrets or settings through a project .env may need to review how those values reach Kiro and its MCP servers, and may prefer exporting only what each tool needs."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "basis": "Follows from e16, which states that .env files no longer load and that variables must be exported in the shell. Premise: the project .env holds values used by tools or MCP servers. Scope: sessions started after the upgrade. Unverified: which values existing projects keep in .env.",
+    "basis_i18n": {
+     "ja": ".env が自動では読み込まれず、変数をシェルで export する必要があると述べる e16 から導きました。前提は、プロジェクトの .env にツールや MCP サーバーが使う値があることです。適用範囲はアップグレード後に開始したセッションです。未検証は、既存のプロジェクトが .env に何を置いているかです。",
+     "en": "Follows from e16, which states that .env files no longer load and that variables must be exported in the shell. Premise: the project .env holds values used by tools or MCP servers. Scope: sessions started after the upgrade. Unverified: which values existing projects keep in .env."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "引き続き .env の変数を使うには、Kiro の起動前にシェルで export し、各 MCP サーバーの設定から export した値を参照します。",
+     "en": "To keep using .env variables, export them in your shell before starting Kiro and reference the exported values in each MCP server configuration."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 セッションの残りのツール呼び出しをすべて承認するには、/tools trust-all を実行して警告を確認し、信頼できる環境でのみ有効にします。",
+     "en": "To approve all tool calls for the rest of a V3 session, run /tools trust-all, confirm the warning, and enable it only in an environment you trust."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "trust-all は現在の V3 セッションにのみ適用されます。.env の変更は、プロジェクトの .env にある変数がセッション、MCP サーバー、ツールへ読み込まれることに依存していたワークフローが対象です。",
+     "en": "trust-all applies to the current V3 session only. The .env change affects any workflow that relied on variables in a project .env being loaded into sessions, MCP servers or tools."
+    },
+    "evidence_refs": [
+     "e12",
+     "e16"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/sessions では空のセッションは既定で非表示で、trust-all は既定で有効化の前に安全上の警告と確認を表示します。",
+     "en": "Empty sessions are hidden in /sessions by default, and trust-all shows a safety warning and asks for confirmation before it is enabled, by default."
+    },
+    "evidence_refs": [
+     "e14",
+     "e12"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "既存の環境で動作が変わりました。プロジェクトの .env は自動では読み込まれません。プロジェクトの .env の変数に依存するワークフローでは、Kiro を起動する前にシェルでそれらを export し、MCP サーバーについてはサーバー設定から export した値を参照します。",
+     "en": "Behavior changed for existing setups: project .env files are no longer loaded automatically. If a workflow relies on variables from a project .env, export them in the shell before starting Kiro, and for MCP servers reference the exported values in the server configuration."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "trust-all は、セッションの残りの間、ツール呼び出しごとの承認をなくします。既定では Kiro が安全上の警告を表示して確認を求めるため、信頼できる環境でのみ有効にしてください。",
+     "en": "trust-all removes per-call tool approval for the rest of the session. By default Kiro shows a safety warning and asks for confirmation, so enable it only in an environment you trust."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この項目には、.env の変更が他のツール経由でプロジェクトのファイルが設定する変数にも及ぶかどうかや、以前の自動読み込みを元に戻す方法は記載されていません。",
+     "en": "The entry does not say whether the .env change also affects variables that a project file sets through other tools, or how to turn the earlier automatic loading back on."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata, an overview sentence or a documentation pointer. It states no change of its own beyond the sections that are analyzed.",
+    "ja": "リリースのメタデータ、概要文、またはドキュメントへの案内です。個別に分析した各節以上の変更は述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u18",
+    "u19",
+    "u21",
+    "u22",
+    "u24",
+    "u25",
+    "u26",
+    "u28",
+    "u29",
+    "u37",
+    "u38",
+    "u39",
+    "u40",
+    "u42",
+    "u43",
+    "u44"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual terminal rendering, scrolling, status line, transcript and keyboard fixes that change no documented setting, command or migration step.",
+    "ja": "端末の描画、スクロール、ステータス ライン、トランスクリプト、キー操作に関する個別の修正で、ドキュメント化された設定、コマンド、移行手順は変わりません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

@@ -1,0 +1,304 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-general-audit-kiro-tool-calls-with-aws-cloudtrail",
+  "input_sha256": "e8274c66cd53e5b35a454a2ae1af927f1ab7571987f4c40e362a8bacb0297ae1",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-bd9e3d456b5d-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro: Kiro service MCP tool calls are now auditable in AWS CloudTrail",
+    "ja": "Kiro: Kiro サービスの MCP ツール呼び出しを AWS CloudTrail で監査可能に"
+  },
+  "summary": {
+    "en": "Kiro now records Kiro service MCP tool calls in AWS CloudTrail for profiles in `us-east-1` and `eu-central-1`. Privileged calls are management events by default, other calls need data events, arguments are redacted, results are omitted, and user-added MCP servers are not covered.",
+    "ja": "Kiro は `us-east-1` と `eu-central-1` のプロファイルで、Kiro サービスの MCP ツール呼び出しを AWS CloudTrail に記録する。特権的な呼び出しは既定で管理イベント、その他はデータイベントが必要で、引数は伏せられ結果は含まれず、ユーザーが追加した MCP サーバーは対象外である。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e7",
+      "quote": "Kiro now records calls to Kiro service MCP tools in AWS CloudTrail for Kiro profiles in US East (N. Virginia) (`us-east-1`) and Europe (Frankfurt) (`eu-central-1`)."
+    },
+    {
+      "ref_id": "e8",
+      "quote": "This logging covers Kiro service tools only, not MCP servers added to Kiro."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro records calls to Kiro service MCP tools in AWS CloudTrail. Security and audit teams can see who made a request, which tool was called, when it ran and whether it completed.",
+          "ja": "Kiro は Kiro サービスの MCP ツール呼び出しを AWS CloudTrail に記録する。セキュリティ・監査チームは、誰が要求したか、どのツールが呼ばれたか、いつ実行されたか、完了したかどうかを確認できる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "CloudTrail logs privileged tool calls as management events by default. Administrators can also log tool listings and read-only tool calls by enabling data events.",
+          "ja": "CloudTrail は既定で特権的なツール呼び出しを管理イベントとして記録する。管理者はデータイベントを有効にすることで、ツール一覧の取得と読み取り専用のツール呼び出しも記録できる。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The recorded events redact tool arguments and omit results.",
+          "ja": "記録されるイベントではツールの引数が伏せられ、結果は含まれない。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The logging applies to Kiro profiles in US East (N. Virginia) (`us-east-1`) and Europe (Frankfurt) (`eu-central-1`). The entry names no other region.",
+          "ja": "このログ記録の対象は US East (N. Virginia) (`us-east-1`) と Europe (Frankfurt) (`eu-central-1`) の Kiro プロファイルである。他のリージョンについてはエントリに記載がない。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The logging covers Kiro service tools only and does not cover MCP servers added to Kiro.",
+          "ja": "ログ記録の対象は Kiro サービスのツールのみで、Kiro に追加した MCP サーバーは対象外である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Kiro service tool calls appear in AWS CloudTrail, the audit service of the AWS account, for profiles in `us-east-1` and `eu-central-1`; tool listings and read-only calls appear only when data events are enabled.",
+          "ja": "`us-east-1` と `eu-central-1` のプロファイルでは、Kiro サービスのツール呼び出しが AWS アカウントの監査サービスである AWS CloudTrail に表示される。ツール一覧と読み取り専用の呼び出しは、データイベントを有効にした場合にのみ表示される。"
+        },
+        "evidence_refs": [
+          "e7",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "perspectives": [
+          "SECURITY",
+          "OPS_AUTOMATION"
+        ]
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Official: administrators who also want tool listings and read-only tool calls recorded enable data events. The entry does not describe the exact steps, so the method is not confirmed here.",
+          "ja": "公式の内容: ツール一覧と読み取り専用のツール呼び出しも記録したい管理者はデータイベントを有効にする。具体的な手順はエントリに書かれておらず、ここでは方法は未確認である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Conditional: if your audit needs the content of tool arguments or results, CloudTrail alone does not provide it, because arguments are redacted and results are omitted. Which other record to use is not confirmed.",
+          "ja": "条件付き: 監査でツールの引数や結果の内容が必要な場合、引数は伏せられ結果は含まれないため CloudTrail だけでは得られない。代わりに使う記録は未確認である。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "basis": "Basis: the sentence that events redact arguments and omit results. Premise: the audit goal needs argument or result content. Scope: Kiro service tools in the two regions. Unverified: any alternative log source.",
+        "basis_i18n": {
+          "en": "Basis: the sentence that events redact arguments and omit results. Premise: the audit goal needs argument or result content. Scope: Kiro service tools in the two regions. Unverified: any alternative log source.",
+          "ja": "根拠: イベントが引数を伏せ結果を含まないという記述。前提: 監査の目的が引数や結果の内容を必要とする。範囲: 2 つのリージョンの Kiro サービスのツール。未確認: 代替となる記録源。"
+        }
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Redacting arguments and omitting results means the events record who called which tool and when, without the argument values or results.",
+          "ja": "引数を伏せて結果を含めないため、イベントには誰がいつどのツールを呼んだかが記録され、引数の値や結果は含まれない。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Teams that rely on Kiro MCP servers added by users may have an audit gap, because those servers are outside this logging.",
+          "ja": "ユーザーが追加した MCP サーバーを利用しているチームでは、それらがこのログ記録の対象外のため、監査に空白が生じる可能性がある。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "basis": "Basis: the statement that only Kiro service tools are covered. Premise: users in the organization add their own MCP servers. Scope: audit completeness. Unverified: whether any other record covers those servers.",
+        "basis_i18n": {
+          "en": "Basis: the statement that only Kiro service tools are covered. Premise: users in the organization add their own MCP servers. Scope: audit completeness. Unverified: whether any other record covers those servers.",
+          "ja": "根拠: 対象が Kiro サービスのツールのみという記述。前提: 組織のユーザーが独自の MCP サーバーを追加している。範囲: 監査の網羅性。未確認: それらのサーバーを対象とする別の記録の有無。"
+        }
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Security teams can answer who used which Kiro service tool and when from CloudTrail records they already review for AWS activity.",
+          "ja": "セキュリティチームは、AWS の操作で既に確認している CloudTrail の記録から、誰がいつどの Kiro サービスのツールを使ったかを調べられる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "basis": "Basis: the entry says who, which tool, when and completion status are visible. Premise: the team already reviews CloudTrail. Scope: Kiro service tools only. Unverified: retention and query setup.",
+        "basis_i18n": {
+          "en": "Basis: the entry says who, which tool, when and completion status are visible. Premise: the team already reviews CloudTrail. Scope: Kiro service tools only. Unverified: retention and query setup.",
+          "ja": "根拠: 誰が、どのツールを、いつ、完了したかが見えるというエントリの記述。前提: チームが既に CloudTrail を確認している。範囲: Kiro サービスのツールのみ。未確認: 保存期間と検索の設定。"
+        }
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not describe how to turn on data events, the cost of logging, or the retention of these events.",
+          "ja": "データイベントの有効化手順、ログ記録の費用、これらのイベントの保存期間はエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say whether more regions will be covered later.",
+          "ja": "今後対象リージョンが増えるかどうかはエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states nothing about compatibility with earlier versions or migration for this item.",
+          "ja": "このエントリには、旧バージョンとの互換性や移行についての記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Kiro service MCP tool calls are recorded in AWS CloudTrail for profiles in `us-east-1` and `eu-central-1`: privileged calls by default as management events, other calls only with data events.",
+        "ja": "`us-east-1` と `eu-central-1` のプロファイルでは、Kiro サービスの MCP ツール呼び出しが AWS CloudTrail に記録される。特権的な呼び出しは既定で管理イベントとして、その他はデータイベントを有効にした場合のみ記録される。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-2",
+        "applicability-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Arguments are redacted, results are omitted, and MCP servers added to Kiro are not covered.",
+        "ja": "引数は伏せられ、結果は含まれず、Kiro に追加した MCP サーバーは対象外である。"
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "constraints-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Audit needs that depend on arguments, results or user-added MCP servers may require another record.",
+        "ja": "引数、結果、ユーザーが追加した MCP サーバーに依存する監査では、別の記録が必要になる可能性がある。"
+      },
+      "claim_ids": [
+        "how-to-use-2",
+        "security-considerations-2"
+      ],
+      "action_needed": "RECOMMENDED"
+    }
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Product, release date and canonical address lines are entry metadata, not a change to Kiro; the release date is already carried by the record.",
+        "ja": "製品名、公開日、正規アドレスの各行は変更内容ではなくエントリのメタデータであり、公開日は記録側で別に保持されているため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The line is a pointer to the vendor documentation page and adds no change of its own.",
+        "ja": "この行は製品ドキュメントへの案内で、それ自体は変更内容を含まないため軽微と判断した。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ]
+}

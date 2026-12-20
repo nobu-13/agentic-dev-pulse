@@ -1,0 +1,321 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-3-8-1",
+ "input_sha256": "59f7a2850114791ead643eed2ca87a906f7bf5bb0f45241d1766cc07f9445045",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-1ea5d14239e7-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 3.8.1: Kiro reviewer (Preview) reviews your branch and V2 asks before AWS calls that write files",
+  "ja": "Kiro CLI 3.8.1: Kiro reviewer（プレビュー）でブランチをレビュー、V2 はファイルを書く AWS 呼び出しの前に確認"
+ },
+ "summary": {
+  "ja": "Kiro CLI 3.8.1 は Kiro reviewer（プレビュー）を追加する。`/settings` の Features で Kiro Review (Preview) を有効にして再起動し、git リポジトリで `/review` を実行すると、プルリクエストの前にブランチをレビューできる。V2 ハーネスでは、読み取り専用の AWS 呼び出しでも、引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながりうる場合に承認を求める。入力の遅れ、tmux でのコピー、`/sessions` 検索、ACP の保存設定、ヘッドレス実行での MCP 起動待ちも修正された。パッチ 3.8.2 はバグ修正とだけ説明されている。",
+  "en": "Kiro CLI 3.8.1 adds Kiro reviewer (Preview): turn on Kiro Review (Preview) under Features in `/settings`, restart, and run `/review` in a git repository to review your branch before a pull request. In the V2 harness, a read-only AWS call now asks for approval when its arguments could write a local file or send the request to another endpoint. It also fixes typing lag, tmux copying, `/sessions` search, ACP saved settings and MCP startup waits in headless runs. Patch 3.8.2 is described only as bug fixes."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro reviewer（プレビュー）は、`/settings` の Features で設定を有効にして再起動し、git リポジトリで `/review` を実行すると、プルリクエストの前にブランチをレビューする。",
+    "en": "Kiro reviewer (Preview) reviews your branch before a pull request after you turn on the setting under Features in `/settings`, restart, and run `/review` in a git repository."
+   },
+   "claim_ids": [
+    "specific-changes-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V2 ハーネスでは、読み取り専用の AWS 呼び出しでも、引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながりうる場合に承認を求める。",
+    "en": "In the V2 harness, a read-only AWS call asks for approval when its arguments could write a local file or send the request to another endpoint."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "ローカルの V3 `--no-interactive` 実行は、最初のターンの前に、`mcp.noInteractiveTimeout` を上限として MCP サーバーの接続を待つ。",
+    "en": "Local V3 `--no-interactive` runs wait for MCP servers to connect before the first turn, up to `mcp.noInteractiveTimeout`."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "review your branch before you open a pull request"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "run `/review` in a git repository"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "a read-only AWS call asks for approval"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "now use your saved compaction and Tool Search settings"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "up to `mcp.noInteractiveTimeout`"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "no longer lags over SSH"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "no longer lags while a long reply"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "lists cloud sessions whose title matches"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "reaches your terminal's clipboard"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "says where the text went"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "bug fixes and stability improvements"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer（プレビュー）を使うと、プルリクエストを開く前にブランチのレビューを Kiro に依頼できる。`/settings` の Features にある Kiro Review (Preview) 設定を有効にして Kiro CLI を再起動し、git リポジトリで `/review` を実行する。",
+     "en": "Kiro reviewer (Preview) lets you ask Kiro to review your branch before you open a pull request. Turn on the Kiro Review (Preview) setting under Features in `/settings`, restart Kiro CLI, then run `/review` in a git repository."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "ACP とヘッドレス実行の修正。`kiro-cli acp` で開始した V3 セッションは、保存したコンパクションと Tool Search の設定を使うようになった。ローカルの V3 `--no-interactive` 実行は、最初のターンの前に、`mcp.noInteractiveTimeout` を上限として MCP サーバーの接続を待つ。",
+     "en": "Fixes for ACP and headless runs: V3 sessions started with `kiro-cli acp` now use your saved compaction and Tool Search settings, and local V3 `--no-interactive` runs wait for MCP servers to connect before the first turn, up to `mcp.noInteractiveTimeout`."
+    },
+    "evidence_refs": [
+     "e14",
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "端末の修正。tmux 内での入力が SSH 越しで遅れなくなり、長い返信やコードブロックのストリーミング中も入力が遅れなくなった。tmux 3.2 以降でのコピーは、tmux の `set-clipboard` 設定にかかわらず端末のクリップボードに届く。ドラッグコピーの後は、テキストの行き先、または tmux や Terminal.app で失敗したコピーの直し方が通知に表示される。`/sessions` の検索は、多数のローカルセッションも一致する場合でも、タイトルが一致するクラウドセッションを一覧する。",
+     "en": "Terminal fixes: typing inside tmux no longer lags over SSH, typing no longer lags while a long reply or code block streams, copying inside tmux 3.2 or later reaches your terminal's clipboard whatever your tmux `set-clipboard` setting is, and after a drag copy the notice says where the text went or how to fix a failed copy in tmux or Terminal.app. `/sessions` search lists cloud sessions whose title matches even when many local sessions also match."
+    },
+    "evidence_refs": [
+     "e16",
+     "e17",
+     "e19",
+     "e20",
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 3.8.2（2026-12-03）は、バグ修正と安定性の改善とだけ説明されている。",
+     "en": "Patch 3.8.2 (2026-12-03) is described only as bug fixes and stability improvements."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 エージェントハーネスでは、読み取り専用の AWS 呼び出しでも、引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながりうる場合（`s3api get-object` の出力ファイルや `endpoint-url` パラメーターなど）に、承認を求めるようになった。",
+     "en": "In the V2 agent harness, a read-only AWS call now asks for approval when its arguments could write a local file or send the request to another endpoint, such as an `s3api get-object` output file or an `endpoint-url` parameter."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "classification": "DIRECT_IMPACT",
+    "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+    "scope": "CHANGED_IN_VERSION",
+    "perspectives": [
+     "SECURITY",
+     "HUMAN_GATE"
+    ]
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "開発者は、プルリクエストを開く前に CLI でブランチのレビューを実行できる。V2 ハーネスで AWS コマンドを使う開発者は、ファイルの書き込みやエンドポイントの変更につながりうる呼び出しで承認プロンプトを受け取る。",
+     "en": "A developer can run a review of a branch in the CLI before opening a pull request, and a developer using the V2 harness with AWS commands gets an approval prompt for calls that could write files or change endpoints."
+    },
+    "evidence_refs": [
+     "e9",
+     "e12"
+    ]
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer を試すには、`/settings` を開いて Features の Kiro Review (Preview) を有効にし、Kiro CLI を再起動して、プルリクエストを開く前に git リポジトリで `/review` を実行する。",
+     "en": "To try Kiro reviewer: open `/settings`, turn on Kiro Review (Preview) under Features, restart Kiro CLI, then run `/review` in a git repository before you open a pull request."
+    },
+    "evidence_refs": [
+     "e9",
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V2 ハーネスで、出力ファイルや `endpoint-url` パラメーターを理由に AWS 呼び出しの承認を求められたら、承認する前にファイルの書き込み先やリクエストの送信先を確認する。これは承認を求める理由として記載された内容に沿ったもので、変更履歴にそれ以上の手順はない。",
+     "en": "When an AWS call in the V2 harness asks for approval because of an output file or an `endpoint-url` parameter, check where the file would be written or where the request would go before you approve. This follows the stated reason for the prompt; the entry gives no further steps."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer（プレビュー）は、設定を有効にして Kiro CLI を再起動した後に、git リポジトリで `/review` を実行した場合にのみ使える。AWS 呼び出しの承認の変更は V2 エージェントハーネス向けと記載されている。",
+     "en": "Kiro reviewer (Preview) works only after you turn on the setting and restart Kiro CLI, and `/review` is run in a git repository. The AWS approval change is stated for the V2 agent harness."
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro reviewer はプレビュー機能である。承認の確認は、読み取り専用の AWS 呼び出しのうち、引数がローカルファイルへの書き込みや別のエンドポイントへのリクエスト送信につながりうる場合にのみ行われる。",
+     "en": "Kiro reviewer is a Preview feature. The approval check covers a read-only AWS call only when its arguments could write a local file or send the request to another endpoint."
+    },
+    "evidence_refs": [
+     "e11",
+     "e12"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Kiro reviewer や新しい AWS 呼び出しの承認プロンプトについて、人が操作しない状況で V2 の AWS 呼び出しを実行するスクリプトなどへの互換性や移行への影響は、変更履歴に記載されていない。",
+     "en": "The entry states no compatibility or migration impact for Kiro reviewer or for the new AWS approval prompt, for example for scripts that run V2 AWS calls without a person present."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "新しい承認プロンプトにより、読み取り専用に見える AWS 呼び出しが、確認なしにローカルファイルを上書きしたり意図しないエンドポイントへリクエストを送ったりする可能性が減る場合がある。変更履歴は発動条件を述べているが、セキュリティ上の目的は書かれていない。",
+     "en": "The new approval prompt may reduce the chance that a read-only-looking AWS call overwrites a local file or sends a request to an unintended endpoint without you seeing it. The entry names the trigger conditions but not a security purpose."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "basis": "Follows from the statement that a read-only AWS call now asks for approval when its arguments could write a local file or send the request elsewhere. Premise: such arguments let a call that looks read-only change a local file or reach a different endpoint. Reasoning: the prompt gives you a chance to inspect the file path or endpoint before the call runs. Scope: the V2 agent harness. Unverified: which AWS CLI options are checked and whether V3 sessions have a matching check.",
+    "basis_i18n": {
+     "en": "Follows from the statement that a read-only AWS call now asks for approval when its arguments could write a local file or send the request elsewhere. Premise: such arguments let a call that looks read-only change a local file or reach a different endpoint. Reasoning: the prompt gives you a chance to inspect the file path or endpoint before the call runs. Scope: the V2 agent harness. Unverified: which AWS CLI options are checked and whether V3 sessions have a matching check.",
+     "ja": "読み取り専用の AWS 呼び出しが、引数によりローカルファイルへの書き込みや別の送信先へのリクエストにつながりうる場合に承認を求めるという記述に基づく。前提は、そのような引数により、読み取り専用に見える呼び出しがローカルファイルを変更したり別のエンドポイントに届いたりしうること。推論は、プロンプトにより呼び出しの実行前にファイルパスやエンドポイントを確認できること。適用範囲は V2 エージェントハーネス。未確認事項は、どの AWS CLI オプションが検査されるか、V3 セッションに同様の確認があるか。"
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "Kiro reviewer が何を確認するか、どのモデルを使うか、プレビューがいつ終わるかは、変更履歴に記載されていない。",
+     "en": "The entry does not say what the Kiro reviewer checks, which models it uses, or when the Preview ends."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "パッチ 3.8.2 の変更内容は、バグ修正と安定性の改善以上には記載されていない。",
+     "en": "The entry does not say what changed in patch 3.8.2 beyond bug fixes and stability improvements."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "製品名、バージョン、公開日、最新パッチ、正規URLのメタデータ行で、ユーザーの挙動に関わる変更を含まないため。",
+    "en": "These lines are product, version, release date, latest patch and canonical address metadata and carry no behavior change for users."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}

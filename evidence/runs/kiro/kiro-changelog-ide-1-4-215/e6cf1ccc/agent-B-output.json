@@ -1,0 +1,564 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-ide-1-4-215",
+  "input_sha256": "59fbfb1d1b40e76637ed28982276540cc3312b492a1e4cf4874701be579aca5c",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-2a437b6304a5-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro IDE 1.4.215: Fork a chat from any turn, concurrent custom-agent chats, and cloud sessions for Europe (Frankfurt) profiles",
+    "ja": "Kiro IDE 1.4.215: 任意のターンからのチャット分岐、カスタムエージェントのチャット同時実行、Europe (Frankfurt) プロファイルのクラウドセッション"
+  },
+  "summary": {
+    "en": "Kiro IDE 1.4.215 lets you fork a chat from any turn without changing the original, lets chats that use a custom agent or Plan run while other chats work (only spec turns still wait for another chat's spec turn), shows workflow run credits, renames the Memory levels, and lets Kiro profiles in Europe (Frankfurt) use cloud sessions. A security-relevant fix stops a Supervised turn from running as Accept file changes when another chat's prompt arrives during startup. Other fixes cover hung turns on terminal timeouts, MCP token refresh redirects and container-based MCP servers installed from a registry.",
+    "ja": "Kiro IDE 1.4.215 では、元のチャットを変えずに任意のターンからチャットを分岐でき、カスタムエージェントや Plan を使うチャットが他のチャットの作業中でも実行でき(spec のターンだけは他のチャットの spec のターンを引き続き待ちます)、ワークフロー実行のクレジットが表示され、Memory のレベル名が変わり、Europe (Frankfurt) の Kiro プロファイルでクラウドセッションを使えるようになりました。セキュリティに関わる修正として、起動中に別のチャットのプロンプトが届いても、Supervised のターンが Accept file changes として実行されなくなりました。そのほか、ターミナルのタイムアウトでターンが止まる問題、MCP トークン更新のリダイレクト、レジストリからインストールしたコンテナー型 MCP サーバーの接続も修正されています。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e8",
+      "quote": "lets you fork a chat from any turn"
+    },
+    {
+      "ref_id": "e10",
+      "quote": "Kiro profiles in Europe (Frankfurt) can create and attach to cloud sessions"
+    },
+    {
+      "ref_id": "e11",
+      "quote": "start a new chat that carries the conversation through that turn"
+    },
+    {
+      "ref_id": "e12",
+      "quote": "shows the credits the agent reports for its finished steps"
+    },
+    {
+      "ref_id": "e13",
+      "quote": "your current choice carries over"
+    },
+    {
+      "ref_id": "e14",
+      "quote": "Chats that run together can edit the same workspace"
+    },
+    {
+      "ref_id": "e15",
+      "quote": "the walk now stops after 30 seconds"
+    },
+    {
+      "ref_id": "e17",
+      "quote": "the rest of Kiro now starts anyway"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "After the command's timeout plus a 60-second grace period"
+    },
+    {
+      "ref_id": "e19",
+      "quote": "the first prompt no longer hangs while Kiro reads the file tree"
+    },
+    {
+      "ref_id": "e20",
+      "quote": "shows a file the agent created as added and a file it deleted as deleted"
+    },
+    {
+      "ref_id": "e21",
+      "quote": "each chat's permission mode is now read for that chat alone"
+    },
+    {
+      "ref_id": "e22",
+      "quote": "now fails only the prompt it was attached to"
+    },
+    {
+      "ref_id": "e23",
+      "quote": "uses the current token on each retry"
+    },
+    {
+      "ref_id": "e24",
+      "quote": "Kiro now compacts the conversation and retries"
+    },
+    {
+      "ref_id": "e25",
+      "quote": "requirements analysis applies only to feature specs"
+    },
+    {
+      "ref_id": "e26",
+      "quote": "follows a same-origin HTTP 307 or 308 redirect from the token endpoint"
+    },
+    {
+      "ref_id": "e27",
+      "quote": "A container-based MCP server installed from a registry can now connect to Kiro"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ターンのフッターで Fork conversation を選ぶと、そのターンまでの会話を引き継ぐ新しいチャットが始まります。元のチャットとファイルは変わりません。",
+          "en": "Selecting Fork conversation in a turn's footer starts a new chat that carries the conversation through that turn. The original chat and your files stay as they are."
+        },
+        "evidence_refs": [
+          "e8",
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "カスタムエージェントまたは Plan を使うチャットは、他のチャットが作業中でも、エージェントがビジー状態であるというメッセージで待たされず、ターンを実行できます。待つのは spec のターンが別のチャットの spec のターンと重なる場合だけで、同時に動くチャットは同じワークスペースを編集できます。",
+          "en": "A chat that uses a custom agent or Plan now runs its turn while other chats are working, instead of waiting with the message that the agent is busy. Only spec turns still wait for another chat's spec turn, and chats that run together can edit the same workspace."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Europe (Frankfurt) の Kiro プロファイルは、IDE からクラウドセッションを作成し、接続できます。",
+          "en": "Kiro profiles in Europe (Frankfurt) can create and attach to cloud sessions from the IDE."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ワークフロー実行のカードには、完了したステップについてエージェントが報告したクレジットが表示され、親チャットのステップ更新は各ステップのクレジットを含む Workflow report にまとめられます。",
+          "en": "A workflow run card shows the credits the agent reports for its finished steps, and step updates in the parent chat are grouped in a Workflow report with each step's credits."
+        },
+        "evidence_refs": [
+          "e12"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Memory の 4 つのレベルは、Kiro がいつ記憶を作成するかが分かる名前に変わりました。各レベルの動作はこれまでと同じで、現在の選択は引き継がれ、Memory ビューと開いている記憶のタブは記憶の変更に合わせて自動更新されます。",
+          "en": "The four Memory levels have clearer names that say when Kiro creates memories. Each level works as before, your current choice carries over, and the Memory view and open memory tabs update automatically when memories change."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro のファイル検索が自前でファイルシステムをたどる場合、30 秒で打ち切り、結果が不完全な可能性があることをエージェントに伝え、除外パターンが対象とするフォルダーをスキップし、入れ子の .gitignore を git と同じように扱います。",
+          "en": "When Kiro's file search has to walk the file system itself, the walk now stops after 30 seconds and tells the agent the results may be incomplete, skips folders covered by your exclude patterns, and follows nested .gitignore rules the way git does."
+        },
+        "evidence_refs": [
+          "e15"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: Kiro の起動中に別のチャットのプロンプトが届いても、Supervised のターンが Accept file changes として実行されなくなりました。チャットごとの権限モードが、そのチャットだけを対象に読み取られるためです。",
+          "en": "Fixed: a Supervised turn no longer runs as Accept file changes when another chat's prompt arrives while Kiro is starting, because each chat's permission mode is now read for that chat alone."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正(停止と失敗): Kiro の任意の機能の起動に失敗しても残りの起動が止まらなくなりました。終了を確認できなかったターミナルコマンドは、コマンドのタイムアウトに 60 秒の猶予を加えた後にツールがタイムアウトを報告するため、ターンが開いたままになりません。OneDrive などのクラウドストレージへのリンクを含むホームフォルダーのワークスペースでも、最初のプロンプトがハングしなくなりました。",
+          "en": "Fixed hangs and failures: a startup failure of an optional part of Kiro no longer stops the rest from starting; a terminal command that never confirmed it stopped no longer keeps the turn open forever, because the tool reports a timeout after the command's timeout plus a 60-second grace period; and the first prompt no longer hangs in a home-folder workspace that contains a cloud-storage link such as OneDrive."
+        },
+        "evidence_refs": [
+          "e17",
+          "e18",
+          "e19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正(リクエスト処理): サインイントークンの有効期間より長く再試行するモデルリクエストは、再試行のたびに現在のトークンを使うようになり、一部のモデルでコンテキストウィンドウを超えたリクエストは圧縮して再試行され、宣言された種類と内容が一致しない添付ドキュメントは、添付されたプロンプトだけを失敗させます。",
+          "en": "Fixed request handling: a model request that retries longer than your sign-in token lasts now uses the current token on each retry, a request that exceeded the context window on some models now triggers compaction and a retry, and an attached document whose content does not match its declared type now fails only the prompt it was attached to."
+        },
+        "evidence_refs": [
+          "e22",
+          "e23",
+          "e24"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: ターンの View changes は、エージェントが作成したファイルを追加、削除したファイルを削除として表示し、Bugfix Spec など機能以外の spec で Analyze Requirements を実行すると、要件分析は機能 spec のみが対象であるというエラーが返ります。",
+          "en": "Fixed: View changes on a turn shows a file the agent created as added and a deleted file as deleted, and Analyze Requirements on a Bugfix Spec or another non-feature spec type now returns an error saying requirements analysis applies only to feature specs."
+        },
+        "evidence_refs": [
+          "e20",
+          "e25"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "修正: MCP サインインのトークン更新は、トークンエンドポイントからの同一オリジンの HTTP 307 または 308 リダイレクトに従うようになり、以降の更新が毎回失敗することがなくなりました。それ以外のリダイレクト応答は引き続き失敗します。レジストリからインストールしたコンテナー型の MCP サーバーも Kiro に接続できるようになりました。",
+          "en": "Fixed: MCP sign-in token refresh now follows a same-origin HTTP 307 or 308 redirect from the token endpoint instead of failing every later refresh, other redirect responses still fail, and a container-based MCP server installed from a registry can now connect to Kiro."
+        },
+        "evidence_refs": [
+          "e26",
+          "e27"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "クラウドセッションの利用を Europe (Frankfurt) の拠点に収める必要があるチームには、今回のプロファイル対応が関係する可能性があります。エントリは AWS のサービスを名指しせず、セッションのデータの保存場所も述べていません。",
+          "en": "Teams that must keep cloud session use in the Europe (Frankfurt) location may find the new profile support relevant; the entry names no AWS service and does not say where session data is stored."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "basis": "The entry says Kiro profiles in Europe (Frankfurt) can create and attach to cloud sessions. Relating that to AWS Region choice or data location is an inference.",
+        "basis_i18n": {
+          "ja": "エントリは、Europe (Frankfurt) の Kiro プロファイルがクラウドセッションを作成し接続できると述べています。これを AWS のリージョン選択やデータの所在に結び付けるのは推論です。",
+          "en": "The entry says Kiro profiles in Europe (Frankfurt) can create and attach to cloud sessions. Relating that to AWS Region choice or data location is an inference."
+        },
+        "classification": "CONTEXTUAL_IMPACT",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "contextual": {
+          "reasoning": {
+            "en": "Teams that choose where their AWS workloads and developer tooling sit may want the cloud session location to match, but the entry does not link the two.",
+            "ja": "AWS のワークロードと開発ツールの所在を選ぶチームは、クラウドセッションの所在を合わせたい場合がありますが、エントリは両者を関連付けていません。"
+          },
+          "assumed_aws_context": {
+            "en": "The team has a Kiro profile in Europe (Frankfurt) and cares about the location of developer tooling.",
+            "ja": "チームが Europe (Frankfurt) の Kiro プロファイルを持ち、開発ツールの所在を重視している。"
+          },
+          "applicability_conditions": [
+            {
+              "en": "The Kiro profile is in Europe (Frankfurt).",
+              "ja": "Kiro プロファイルが Europe (Frankfurt) にある。"
+            }
+          ],
+          "unverified_items": [
+            {
+              "en": "Where cloud session data is stored was not checked.",
+              "ja": "クラウドセッションのデータの保存場所は確認していない。"
+            },
+            {
+              "en": "Any relation to an AWS Region is not stated by the entry.",
+              "ja": "AWS のリージョンとの関係はエントリに書かれていない。"
+            }
+          ]
+        },
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "分岐は、長い会話の同じ時点から別のプロンプトや方法を試しつつ、元のチャットをそのまま残したい場面に向く可能性があります。",
+          "en": "Forking may suit trying an alternative prompt or approach from the same point of a long conversation while keeping the original chat intact."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "basis": "The entry says the new chat carries the conversation through the chosen turn and the original stays as it is. The use case follows from that.",
+        "basis_i18n": {
+          "ja": "エントリは、新しいチャットが選んだターンまでの会話を引き継ぎ、元のチャットは変わらないと述べています。この用途はそこから導いたものです。",
+          "en": "The entry says the new chat carries the conversation through the chosen turn and the original stays as it is. The use case follows from that."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "【公式】同じ時点から別のプロンプトを試すには、そのターンのフッターで Fork conversation を選びます。",
+          "en": "[Official] To try a different prompt from the same point, select Fork conversation in that turn's footer."
+        },
+        "evidence_refs": [
+          "e11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "【条件付き】1 つのワークスペースで複数のチャットを同時に動かす場合は、同じファイルを編集しないか確認してください。エントリは、同時に動くチャットが同じワークスペースを編集できると述べています。",
+          "en": "[Conditional] If you run several chats at once on one workspace, check that they do not edit the same files, because the entry states that chats running together can edit the same workspace."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "basis": "The entry states that concurrent chats can edit the same workspace and does not describe any conflict handling. Checking for overlap is a precaution derived from that.",
+        "basis_i18n": {
+          "ja": "エントリは、同時に動くチャットが同じワークスペースを編集できると述べ、競合の扱いについては書いていません。重複の確認はそこから導いた用心です。",
+          "en": "The entry states that concurrent chats can edit the same workspace and does not describe any conflict handling. Checking for overlap is a precaution derived from that."
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "【方法未確認】実行カードと Workflow report 以外で完了したワークフロー実行のクレジットを見る方法や、Europe (Frankfurt) でクラウドセッションを作成する手順はエントリに書かれていないため、ここでは確認できていません。",
+          "en": "[Method unconfirmed] The entry does not say how to see the credits of a finished workflow run beyond the run card and the Workflow report, nor how to create a cloud session in Europe (Frankfurt), so those steps are not confirmed here."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Europe (Frankfurt) のクラウドセッションは、Europe (Frankfurt) の Kiro プロファイルに適用されます。",
+          "en": "Cloud sessions in Europe (Frankfurt) apply to Kiro profiles in Europe (Frankfurt)."
+        },
+        "evidence_refs": [
+          "e10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "種類が記録されていない spec は機能 spec として分析されるため、Analyze Requirements の新しいエラーは機能以外の spec の種類でのみ表示されます。",
+          "en": "Specs with no recorded type are analyzed as feature specs, so the new Analyze Requirements error appears only for non-feature spec types."
+        },
+        "evidence_refs": [
+          "e25"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "spec のターンは他のチャットの spec のターンを引き続き待ち、同時に動くチャットは同じワークスペースを編集できます。",
+          "en": "Spec turns still wait for another chat's spec turn, and chats that run at the same time can edit the same workspace."
+        },
+        "evidence_refs": [
+          "e14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP のトークン更新でたどられるのは、トークンエンドポイントからの同一オリジンの HTTP 307 または 308 リダイレクトだけで、それ以外のリダイレクト応答は引き続き失敗します。",
+          "en": "Only a same-origin HTTP 307 or 308 redirect from the token endpoint is followed during MCP token refresh; other redirect responses still fail."
+        },
+        "evidence_refs": [
+          "e26"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro の任意の機能が起動に失敗しても残りは起動しますが、影響を受けた機能は利用できないままの場合があります。警告は 1 つ表示され、Show Logs を選べます。",
+          "en": "When an optional part of Kiro fails to start, the affected feature may remain unavailable even though the rest of Kiro starts; one warning offers Show Logs."
+        },
+        "evidence_refs": [
+          "e17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Memory のレベルは名称が変わっただけで、各レベルの動作は従来どおりで、現在の選択も引き継がれます。",
+          "en": "Memory levels were only renamed: each level works as before and your current choice carries over."
+        },
+        "evidence_refs": [
+          "e13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "レジストリからインストールしたコンテナー型の MCP サーバーが Kiro に接続できるようになりました。",
+          "en": "A container-based MCP server installed from a registry can now connect to Kiro."
+        },
+        "evidence_refs": [
+          "e27"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには 4 つの Memory レベルの新しい名称が示されておらず、古いレベル名を含む設定ファイルが引き続き使えるかも書かれていません。",
+          "en": "The entry does not give the new names of the four Memory levels, nor does it say whether settings files that mention the old level names keep working."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "以前は、Kiro の起動中に別のチャットのプロンプトが届くと、Supervised のターンが Accept file changes として実行されることがありました。現在はチャットごとの権限モードがそのチャットだけを対象に読み取られます。",
+          "en": "A Supervised turn could previously run as Accept file changes when another chat's prompt arrived while Kiro was starting; each chat's permission mode is now read for that chat alone."
+        },
+        "evidence_refs": [
+          "e21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "宣言された種類と内容が一致しない添付ドキュメントは、添付されたプロンプトだけを失敗させ、チャットの後続のプロンプトは動作し、同じ名前で修正済みのドキュメントを添付すれば新しいコピーが送られます。",
+          "en": "An attached document whose content does not match its declared type fails only the prompt it was attached to, later prompts in the chat work, and attaching a corrected document under the same name sends the new copy."
+        },
+        "evidence_refs": [
+          "e22"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "このエントリには、ワークフロー実行に表示されるクレジットが何を測るものか、課金とどう関係するかが書かれていません。",
+          "en": "The entry does not say what the credits shown for workflow runs measure or how they relate to billing."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Release header lines that only repeat the product name, version, release date or canonical address already held in the entry record; they describe no behavior.",
+        "ja": "リリース見出し部の行で、製品名、バージョン、公開日、正規アドレスを繰り返すだけであり、動作の変更を述べていないため。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Fork conversation で任意のターンから新しいチャットを始められ、元のチャットとファイルは変わりません。",
+        "en": "Fork conversation starts a new chat from any turn and leaves the original chat and your files unchanged."
+      },
+      "claim_ids": [
+        "specific-changes-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "カスタムエージェントや Plan を使うチャットは他のチャットの作業中でも実行でき、spec のターンだけは他のチャットの spec のターンを待ちます。同時に動くチャットは同じワークスペースを編集できます。",
+        "en": "Chats that use a custom agent or Plan now run while other chats work; only spec turns still wait for another chat's spec turn, and concurrent chats can edit the same workspace."
+      },
+      "claim_ids": [
+        "specific-changes-2",
+        "constraints-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "起動中に別のチャットのプロンプトが届いても、Supervised のターンが Accept file changes として実行されなくなりました。",
+        "en": "A Supervised turn no longer runs as Accept file changes when another chat's prompt arrives during startup."
+      },
+      "claim_ids": [
+        "specific-changes-7",
+        "security-considerations-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Europe (Frankfurt) の Kiro プロファイルは、IDE からクラウドセッションを作成し接続できます。",
+        "en": "Kiro profiles in Europe (Frankfurt) can create and attach to cloud sessions from the IDE."
+      },
+      "claim_ids": [
+        "specific-changes-3",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "MCP のトークン更新は同一オリジンの 307 または 308 リダイレクトに従うようになり、レジストリからインストールしたコンテナー型の MCP サーバーも接続できます。",
+        "en": "MCP token refresh now follows a same-origin 307 or 308 redirect, and container-based MCP servers installed from a registry can connect."
+      },
+      "claim_ids": [
+        "specific-changes-11",
+        "constraints-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Memory のレベルは名称が変わっただけで、動作は従来どおりで現在の選択も引き継がれます。",
+        "en": "Memory levels were renamed only; each works as before and your current choice carries over."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "compatibility-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ]
+}

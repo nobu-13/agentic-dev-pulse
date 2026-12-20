@@ -1,0 +1,291 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-changelog-general-enterprise-management-credit-pooling-controls",
+  "input_sha256": "a6e621c5becdccb026237c2a2b27870a268a1e45189e010571cab49208aca9b9",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-bd9e3d456b5d-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Enterprise Management: credit pooling limits and overages are now set in Controls",
+    "ja": "Kiro Enterprise Management: クレジットプールの使用上限とオーバーエージを Controls で設定可能に"
+  },
+  "summary": {
+    "en": "Enterprise administrators can set credit pooling usage limits (`credit_pool.usage_limit`) and overages (`overages`) in Controls. A user's own limit wins, then the highest group limit, then the profile limit. Profiles not yet on Controls keep using the Credit sharing page. Preview in `us-east-1` and `eu-central-1`.",
+    "ja": "Enterprise の管理者は Controls でクレジットプールの使用上限(`credit_pool.usage_limit`)とオーバーエージ(`overages`)を設定できる。ユーザー自身の上限が優先され、次に最も高いグループの上限、プロファイルの上限の順になる。Controls 未移行のプロファイルは引き続き Credit sharing ページを使う。`us-east-1` と `eu-central-1` でプレビュー中である。"
+  },
+  "evidence": [
+    {
+      "ref_id": "e7",
+      "quote": "A user's own limit wins, then the highest limit among the user's groups, then the profile's."
+    },
+    {
+      "ref_id": "e8",
+      "quote": "Profiles that have not moved to Controls keep setting usage limits on the **Credit sharing** page of the Kiro console."
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Enterprise administrators can set credit pooling usage limits and overages in Controls. `credit_pool.usage_limit` caps the pooled credits each user can use in a billing cycle.",
+          "ja": "Enterprise の管理者は Controls でクレジットプールの使用上限とオーバーエージを設定できる。`credit_pool.usage_limit` は、請求サイクルごとに各ユーザーが使えるプールのクレジットの上限を定める。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`credit_pool.usage_limit` can be set in the control on the profile as the default limit for each user, or in a control assigned to a group or a user.",
+          "ja": "`credit_pool.usage_limit` は、各ユーザーの既定の上限としてプロファイルのコントロールに、またはグループやユーザーに割り当てたコントロールに設定できる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "When limits overlap, the user's own limit wins, then the highest limit among the user's groups, then the profile's limit.",
+          "ja": "上限が重複する場合は、ユーザー自身の上限が優先され、次にそのユーザーが属するグループの中で最も高い上限、最後にプロファイルの上限が適用される。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "`overages` in the control on the profile turns overages on or off for the whole account.",
+          "ja": "プロファイルのコントロールにある `overages` で、アカウント全体のオーバーエージを有効または無効にできる。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Enterprise Management is in preview in US East (N. Virginia) (`us-east-1`) and Europe (Frankfurt) (`eu-central-1`); the Controls settings apply to profiles there that use Controls.",
+          "ja": "Enterprise Management は US East (N. Virginia) (`us-east-1`) と Europe (Frankfurt) (`eu-central-1`) でプレビュー中であり、Controls の設定はそこで Controls を使うプロファイルに適用される。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Profiles that have not moved to Controls keep setting usage limits on the Credit sharing page of the Kiro console.",
+          "ja": "Controls に移行していないプロファイルは、引き続き Kiro コンソールの Credit sharing ページで使用上限を設定する。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "The Credit sharing page remains the place for usage limits on profiles that have not moved to Controls, so the two ways of setting limits coexist during the preview.",
+          "ja": "Controls に移行していないプロファイルでは Credit sharing ページが使用上限の設定場所のままであり、プレビュー中は 2 つの設定方法が併存する。"
+        },
+        "evidence_refs": [
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "en": "Official: for a profile that uses Controls, set `credit_pool.usage_limit` in the control on the profile for the default, or in a control assigned to a group or a user; set `overages` in the control on the profile for the whole account.",
+          "ja": "公式の手順: Controls を使うプロファイルでは、既定値としてプロファイルのコントロールに、またはグループやユーザーに割り当てたコントロールに `credit_pool.usage_limit` を設定し、アカウント全体については、プロファイルのコントロールに `overages` を設定する。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Conditional: because the highest group limit applies when a user belongs to several groups, an administrator may want to review each user's group memberships before relying on a lower group limit. The entry does not describe a tool for this review.",
+          "ja": "条件付き: ユーザーが複数のグループに属する場合は最も高いグループの上限が適用されるため、管理者は、低いグループの上限に頼る前に各ユーザーのグループ所属を確認するとよい。この確認用のツールはエントリに記載がない。"
+        },
+        "evidence_refs": [
+          "e7"
+        ],
+        "basis": "Basis: the stated precedence (own limit, highest group limit, profile limit). Premise: a user belongs to more than one group. Reasoning: the highest group limit, not the lowest, applies. Scope: Controls-based limits. Unverified: group membership review tooling.",
+        "basis_i18n": {
+          "en": "Basis: the stated precedence (own limit, highest group limit, profile limit). Premise: a user belongs to more than one group. Reasoning: the highest group limit, not the lowest, applies. Scope: Controls-based limits. Unverified: group membership review tooling.",
+          "ja": "根拠: 記載された優先順位(自身の上限、最も高いグループの上限、プロファイルの上限)。前提: ユーザーが複数のグループに属している。推論: 最も低い上限ではなく最も高いグループの上限が適用される。範囲: Controls による上限。未確認: グループ所属の確認ツール。"
+        }
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry names the AWS console only through the Enterprise Management product and states no effect on AWS resources, so no AWS impact is determined for these settings.",
+          "ja": "エントリは Enterprise Management という製品を通じてのみ AWS コンソールに触れ、AWS リソースへの影響は述べていないため、これらの設定の AWS への影響は確定できない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ],
+        "classification": "UNKNOWN",
+        "aws_impact_class": "NOT_STATED"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not give the unit of `credit_pool.usage_limit`, its default value, or what happens to a user who reaches the limit.",
+          "ja": "`credit_pool.usage_limit` の単位、既定値、ユーザーが上限に達したときの動作はエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not describe the syntax of the control that holds these settings.",
+          "ja": "これらの設定を保持するコントロールの記述形式はエントリに記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry states no security aspect beyond what is listed in other fields.",
+          "ja": "エントリには、他の項目に記載した以外のセキュリティ上の事項の記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry gives no use cases beyond the change itself.",
+          "ja": "エントリには、変更内容そのもの以外のユースケースの記載がない。"
+        },
+        "evidence_refs": [],
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "entry"
+        ]
+      }
+    ]
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Controls now sets credit pooling limits: `credit_pool.usage_limit` caps each user's pooled credits per billing cycle, and `overages` turns overages on or off for the whole account.",
+        "ja": "Controls でクレジットプールの上限を設定できる。`credit_pool.usage_limit` は請求サイクルごとの各ユーザーのプールのクレジット上限を定め、`overages` はアカウント全体のオーバーエージを有効または無効にする。"
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "specific-changes-4"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Precedence: the user's own limit, then the highest limit among the user's groups, then the profile's limit.",
+        "ja": "優先順位は、ユーザー自身の上限、ユーザーが属するグループの中で最も高い上限、プロファイルの上限の順である。"
+      },
+      "claim_ids": [
+        "specific-changes-3"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "en": "Profiles that have not moved to Controls keep setting limits on the Credit sharing page; the feature is in preview in `us-east-1` and `eu-central-1`.",
+        "ja": "Controls に移行していないプロファイルは引き続き Credit sharing ページで上限を設定する。この機能は `us-east-1` と `eu-central-1` でプレビュー中である。"
+      },
+      "claim_ids": [
+        "constraints-1",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "change_coverage": [
+    {
+      "unit_ids": [
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "Product, release date and canonical address lines are entry metadata, not a change to Kiro; the release date is already carried by the record.",
+        "ja": "製品名、公開日、正規アドレスの各行は変更内容ではなくエントリのメタデータであり、公開日は記録側で別に保持されているため軽微と判断した。"
+      }
+    },
+    {
+      "unit_ids": [
+        "u7"
+      ],
+      "disposition": "MINOR",
+      "reason": {
+        "en": "The line is a pointer to the vendor documentation page and adds no change of its own.",
+        "ja": "この行は製品ドキュメントへの案内で、それ自体は変更内容を含まないため軽微と判断した。"
+      }
+    }
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      }
+    ]
+  },
+  "sources": [
+    "kiro-changelog-md"
+  ]
+}

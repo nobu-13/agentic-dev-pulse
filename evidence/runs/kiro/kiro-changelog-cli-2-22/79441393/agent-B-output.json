@@ -1,0 +1,378 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-cli-2-22",
+ "input_sha256": "59c336f141022797b465158cb4b6feee1bcabddd6ca003adbca27a6eef75768a",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-14513963285c-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro CLI 2.22.0: /fullscreen chat for TUI and Lite sessions and a streamlined V3 session dashboard",
+  "ja": "Kiro CLI 2.22.0: TUI と Lite セッションで使える /fullscreen チャットと、整理された V3 セッション ダッシュボード"
+ },
+ "summary": {
+  "ja": "Kiro CLI 2.22.0 は、V2 と V3 の対話型 TUI と Lite セッションで現在の会話を専用の端末画面に移す /fullscreen を追加し、V3 の /sessions ダッシュボードを、検索、フィルター、並べ替え、グループ化の各コントロールを分けた形に再設計します。保存容量が限られた固定パスのインストール向けに KIRO_SKIP_BINARY_PINNING=1 が加わり(セッション中にインストーラーがバイナリを置き換えたり削除したりする可能性がある場合は使わない)、--require-mcp-startup は MCP の起動に失敗すると終了コード 3 で終了します。パッチ 2.22.1 ではモデル変更の通知と V3 の追加修正が入ります。",
+  "en": "Kiro CLI 2.22.0 adds /fullscreen, which moves the current conversation to a dedicated terminal screen in interactive TUI and Lite sessions on V2 and V3, and redesigns the V3 /sessions dashboard with separate search, filter, sort and group controls. It adds KIRO_SKIP_BINARY_PINNING=1 for storage-constrained fixed-path installations (not to be used if an installer can replace or delete the binary during the session), and makes --require-mcp-startup exit with code 3 if MCP startup fails. Patch 2.22.1 adds model-change notices and further V3 fixes."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "/fullscreen は V2 と V3 の対話型 TUI と Lite セッションで会話を専用の端末画面に移し、/settings の Display にある Start fullscreen で今後のセッションの既定にできます。",
+    "en": "/fullscreen moves a conversation to a dedicated terminal screen in interactive TUI and Lite sessions on V2 and V3; Start fullscreen under /settings Display makes it the default for future sessions."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "V3 の /sessions ダッシュボードは、コントロールを分けた再設計で、最終使用順のフラット一覧と、最終使用、名前、メッセージ数での並べ替えに対応します。",
+    "en": "The V3 /sessions dashboard is redesigned with separate controls, a flat last-used list and sorting by last use, name or message count."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "--require-mcp-startup を指定すると、非対話の V3 実行は MCP の起動に失敗した場合に終了コード 3 で終了します。",
+    "en": "--require-mcp-startup makes non-interactive V3 runs exit with code 3 if MCP startup fails."
+   },
+   "claim_ids": [
+    "specific-changes-5"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "KIRO_SKIP_BINARY_PINNING=1 は保存容量が限られた環境の固定パスのインストール向けで、セッション中にインストーラーがバイナリを置き換えたり削除したりできる場合は使ってはいけません。",
+    "en": "KIRO_SKIP_BINARY_PINNING=1 is for fixed-path installations in storage-constrained environments and must not be used if an installer can replace or delete the binary during the session."
+   },
+   "claim_ids": [
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e12",
+   "quote": "Fullscreen is available in interactive TUI and Lite sessions on both V2 and V3"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "open `/settings`, choose **Display**, and turn on **Start fullscreen**"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "It opens as a flat list ordered by last use, supports sorting by last use, session name, or message count, and remembers your selection"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "the active response and Thinking indicator remain visible while automatic compaction runs, and queued prompts continue afterward"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "Kiro saves large results with the session and gives the model a short preview"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Do not use it if an installer can replace or delete the binary during the session"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "the TUI uses less memory during heavy subagent activity"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "`--require-mcp-startup` waits for configured MCP servers before a non-interactive V3 run begins and exits with code 3 if startup fails"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "V3 reports proxy authentication failures directly when the configured proxy requires credentials"
+  },
+  {
+   "ref_id": "e27",
+   "quote": "V3 `/context` includes global and workspace Steering files without frontmatter"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "Kiro shows a transcript notice when a turn moves to a different model, naming the model and the reason"
+  },
+  {
+   "ref_id": "e42",
+   "quote": "V3 MCP connections work with authorization servers that reject `offline_access`"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "On Windows, `Ctrl+Break` and closing the console window shut down Kiro CLI cleanly"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/fullscreen と入力すると、現在の会話がシェル履歴とは独立したスクロール可能な専用の端末画面に移り、もう一度入力するとインラインに戻ります。V2 と V3 の対話型 TUI と Lite セッションで使えます。",
+     "en": "Typing /fullscreen moves the current conversation to a dedicated terminal screen with its own scrollable view, independent of shell history, and typing it again returns inline. It is available in interactive TUI and Lite sessions on both V2 and V3."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "今後の対話型 TUI セッションをフルスクリーンで始めるには、/settings を開き、Display を選んで Start fullscreen を有効にします。",
+     "en": "To start future interactive TUI sessions in fullscreen, open /settings, choose Display and turn on Start fullscreen."
+    },
+    "evidence_refs": [
+     "e13"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 の /sessions ダッシュボードは、検索、フィルター、並べ替え、グループ化のコントロールをセッション一覧から分離しました。最終使用順のフラットな一覧で開き、最終使用、セッション名、メッセージ数で並べ替えでき、選択を記憶します。",
+     "en": "The V3 /sessions dashboard separates search, filter, sort and grouping controls from the session list. It opens as a flat list ordered by last use, supports sorting by last use, session name or message count, and remembers the selection."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自動圧縮の間も、進行中の応答と Thinking インジケーターは表示され続け、キューにあるプロンプトは圧縮後に続行されます。V3 は大きなツール結果をセッションとともに保存し、モデルには短いプレビューを渡します。サブエージェントの活動が多い間、TUI のメモリ使用量も減ります。",
+     "en": "During automatic compaction the active response and Thinking indicator stay visible and queued prompts continue afterward. V3 saves large tool results with the session and gives the model a short preview. The TUI uses less memory during heavy subagent activity."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e20"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "--require-mcp-startup を指定すると、非対話の V3 実行は、実行を始める前に設定済みの MCP サーバーを待ち、起動に失敗した場合は終了コード 3 で終了します。",
+     "en": "--require-mcp-startup makes a non-interactive V3 run wait for configured MCP servers before it begins and exit with code 3 if startup fails."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "V3 は、プロキシが認証情報を要求する場合にプロキシ認証の失敗を直接報告し、/context にフロントマターのないグローバルとワークスペースの Steering ファイルを含め、offline_access を拒否する MCP 認可サーバーとも動作します。",
+     "en": "V3 now reports proxy authentication failures directly when a proxy requires credentials, makes /context include global and workspace Steering files without frontmatter, and works with MCP authorization servers that reject offline_access."
+    },
+    "evidence_refs": [
+     "e24",
+     "e27",
+     "e42"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "パッチ 2.22.1 では、ターンが別のモデルに移るとモデル名と理由を示すトランスクリプト通知が表示され、Windows では Ctrl+Break とコンソール ウィンドウを閉じる操作で Kiro CLI が正常に終了します。",
+     "en": "Patch 2.22.1 shows a transcript notice naming the model and the reason when a turn moves to a different model, and on Windows Ctrl+Break and closing the console window now shut Kiro CLI down cleanly."
+    },
+    "evidence_refs": [
+     "e36",
+     "e43"
+    ]
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この変更履歴の項目には AWS のサービスや AWS 固有の動作が書かれておらず、AWS 開発への影響はこの情報だけでは判断できません。",
+     "en": "The changelog entry names no AWS service or AWS-specific behavior, so an effect on AWS development cannot be established from it."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "MCP ツールに依存する CI や自動化ジョブは、--require-mcp-startup を使うと、ツールなしで走るのではなく終了コード 3 で早期に失敗させられる可能性があります。",
+     "en": "A CI or automation job that depends on MCP tools may use --require-mcp-startup to fail early with exit code 3 instead of running without those tools."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "basis": "Follows from e22, which states the wait and the exit code 3 on startup failure. Premise: the job needs the configured MCP servers. Scope: non-interactive V3 runs. Unverified: whether the exit code is distinguishable from other failures in every wrapper.",
+    "basis_i18n": {
+     "ja": "待機と起動失敗時の終了コード 3 が書かれている e22 から導きました。前提は、ジョブが設定済みの MCP サーバーを必要とすることです。適用範囲は非対話の V3 実行です。未検証は、あらゆるラッパーで終了コードを他の失敗と区別できるかどうかです。",
+     "en": "Follows from e22, which states the wait and the exit code 3 on startup failure. Premise: the job needs the configured MCP servers. Scope: non-interactive V3 runs. Unverified: whether the exit code is distinguishable from other failures in every wrapper."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "自動化で MCP の準備状況を確認するには、非対話の V3 実行に --require-mcp-startup を付け、終了コード 3 を MCP の起動失敗として扱います。",
+     "en": "To check MCP readiness in automation, add --require-mcp-startup to a non-interactive V3 run and treat exit code 3 as an MCP startup failure."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "会話を専用画面に移すには /fullscreen と入力し、インラインに戻すにはもう一度入力します。",
+     "en": "To move a conversation to the dedicated screen, type /fullscreen, and type it again to return inline."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "/fullscreen は対話型の TUI と Lite セッションで使え、非対話の実行では使えません。再設計されたダッシュボードと大きなツール結果の扱いは V3 のみが対象です。",
+     "en": "/fullscreen works in interactive TUI and Lite sessions, not in non-interactive runs. The redesigned dashboard and the large-tool-result handling are V3 only."
+    },
+    "evidence_refs": [
+     "e12",
+     "e15"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "KIRO_SKIP_BINARY_PINNING=1 は、保存容量が限られ、インストール済みのバイナリが固定パスにとどまる環境向けです。セッション中にインストーラーがバイナリを置き換えたり削除したりできる場合は使わないよう、書かれています。",
+     "en": "KIRO_SKIP_BINARY_PINNING=1 is meant for storage-constrained environments where the installed binary remains at a fixed path. The entry says not to use it if an installer can replace or delete the binary during the session."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "この項目に互換性を壊す変更は書かれていません。再設計後に、保存済みのダッシュボードのグループ化やフィルターがどうなるかは記載されていません。",
+     "en": "The entry lists no breaking change. It does not say what happens to a saved dashboard grouping or filter after the redesign."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "セッション中にインストーラーがバイナリを置き換えたり削除したりできる環境では、KIRO_SKIP_BINARY_PINNING=1 を使わないでください。この設定に関するそれ以上のセキュリティ上の説明は書かれていません。",
+     "en": "KIRO_SKIP_BINARY_PINNING=1 should not be used where an installer can replace or delete the binary during the session. The entry gives no further security detail for the setting."
+    },
+    "evidence_refs": [
+     "e19"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "バイナリのピン留めが何から守るのかは説明されておらず、書かれている注意以外にスキップした場合の影響は評価できません。",
+     "en": "The entry does not explain what binary pinning protects against, so the effect of skipping it cannot be assessed beyond the stated caution."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Release metadata, an overview sentence or a documentation pointer. It states no change of its own beyond the sections that are analyzed.",
+    "ja": "リリースのメタデータ、概要文、またはドキュメントへの案内です。個別に分析した各節以上の変更は述べていません。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u21",
+    "u23",
+    "u24",
+    "u26",
+    "u27",
+    "u28",
+    "u29",
+    "u30",
+    "u31",
+    "u35",
+    "u36",
+    "u37",
+    "u38",
+    "u39",
+    "u42",
+    "u43",
+    "u44"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Individual rendering, transcript and shell display fixes and V3 behavior corrections that change no documented setting, command or migration step.",
+    "ja": "描画、トランスクリプト、シェル表示の個別の修正や V3 の動作補正で、ドキュメント化された設定、コマンド、移行手順は変わりません。"
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   }
+  ]
+ }
+}
