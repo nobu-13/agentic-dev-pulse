@@ -30,5 +30,22 @@ Date: 2026-12-20. Branch `feat/phase2-kiro-information-pipeline`. Nothing was pu
 ## Defects
 
 - No concrete display defect needing a code fix was found, so no site code was changed.
-- Observation, not fixed: the Kiro package description reads "Currently tracked through the Kiro Crew repository", which is out of date now that the lineup lists IDE, CLI, Web, Models and Blog. The text comes from `packages/kiro/package.json` and is a production display string, so the owner should decide.
-- Observation: the per-category filter is absent for real records (see above). Adding one would be a UI change, outside this check.
+- Observation (fixed in WP11 Task B, see the last section): the Kiro package description read "Currently tracked through the Kiro Crew repository", which is out of date now that the lineup lists IDE, CLI, Web, Models and Blog. The text comes from `packages/kiro/package.json` and is a production display string, so the owner should decide.
+- Observation (fixed in WP11 Task B): the per-category filter was absent for real records.
+
+## WP11 Task B: category filter and Kiro description (2026-12-20)
+
+Same method as above, with 275 Kiro records plus the 34 AI-DLC items of `data/site-data` (309 items), rebuilt after the change (633 pages). Nothing was pushed.
+
+| Item | Result |
+|---|---|
+| Category filter | PASS. The existing Category select of the list (`/updates/`, `/ja/updates/`) now offers IDE, CLI, Web, Crew, Models, General, Extensions, Mobile, Blog. Real records have no `primary_category`, so the category comes from the update id (rules in `site/src/config/display-names.ts`). Crew includes the 25 tag records. Powers is not offered because it has no source. |
+| Counts per category | IDE 55, CLI 72, Web 27, Crew 26, Models 42, General 29, Extensions 6, Mobile 3, Blog 15 (total 275). Same on en and ja. |
+| ja/en labels | en: IDE, CLI, Web, Crew, Models, General, Extensions, Mobile, Blog. ja: IDE, CLI, Web, Crew, モデル, 一般, 拡張機能, モバイル, ブログ. |
+| Search and combination | PASS. Category CLI + search "agent" gives 53 (en), CLI + a Japanese term gives 49 (ja), a nonsense term gives 0 with the no-match message, package AI-DLC + CLI gives 0, Clear restores 309. `?category=crew` in the address opens the filtered list (26). The category is kept in the address like the other filters. |
+| 390 px | PASS. `scrollWidth` equals `clientWidth` (390) on the en and ja lists with the filter panel open, with a category selected, and on the Kiro package pages. Console errors were only the web font 404s of the harness (no external hosts were requested). Screenshots in `/projects/sandbox/wp11-ui-screenshots/`. |
+| Kiro description | The package page text now names the changelog and blog categories and the Crew repository, and says coverage is partial and Powers has no source (en and ja). |
+| AI-DLC pages | PASS. All 70 AI-DLC page files of the build are byte-identical to the build before the change (same data), so even the shared sidebar is unchanged. |
+| `cd site && npx vitest run` | PASS (49 files, 840 tests, 8 skipped, after moving the id rules into the allowlisted `display-names.ts`). `astro check` 0 errors. |
+
+The Kiro-specific Japanese font issue is left to the owner's device check.

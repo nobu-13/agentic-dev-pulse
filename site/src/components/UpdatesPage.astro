@@ -5,7 +5,8 @@ import UpdateCard from "./UpdateCard.astro";
 import { getSiteData } from "../lib/load";
 import { t } from "../lib/i18n";
 import { href } from "../lib/url";
-import { itemCategories, uniqueSorted } from "../lib/filters";
+import { uniqueSorted } from "../lib/filters";
+import { categoryLabel, filterCategories, sortCategories } from "../lib/categories";
 import { PERIODS } from "../lib/updates";
 import { aggregate } from "../lib/aggregate";
 import { typeDisplayName } from "../lib/display";
@@ -24,7 +25,7 @@ const withdrawn = data.index.withdrawn_all === true;
 const registry = loadRegistry([...new Set(items.map((i) => i.package))]);
 const nameOf = (id: string) => registry.find((p) => p.id === id)?.displayName ?? id;
 const packages = uniqueSorted(items.map((i) => i.package));
-const categories = uniqueSorted(items.flatMap(itemCategories));
+const categories = sortCategories(uniqueSorted(items.flatMap(filterCategories)));
 const products = uniqueSorted(items.map((i) => data.details.get(i.update_id)?.record.product ?? ""));
 const types = uniqueSorted(items.map((i) => i.source_type));
 const states = uniqueSorted(items.map((i) => i.state)) as AnalysisState[];
@@ -38,7 +39,7 @@ const fields: Field[] = ([
   { id: "f-product", name: "product", label: l.productLabel, icon: "layers", options: products.map((p): [string, string] => [p, p]), all: true },
   { id: "f-type", name: "type", label: l.typeLabel, icon: "tag", options: types.map((p): [string, string] => [p, typeDisplayName(p)]), all: true },
   { id: "f-period", name: "period", label: l.period, icon: "calendar", options: PERIODS.map((p): [string, string] => [p, d.updates.period[p]]), all: false },
-  { id: "f-category", name: "category", label: l.categoryLabel, icon: "list", options: categories.map((p): [string, string] => [p, p]), all: true },
+  { id: "f-category", name: "category", label: l.categoryLabel, icon: "list", options: categories.map((p): [string, string] => [p, categoryLabel(p, lang)]), all: true },
   { id: "f-state", name: "state", label: l.stateLabel, icon: "sparkle", options: states.map((p): [string, string] => [p, d.agentic.state[p]]), all: true },
 ] as Field[]).filter((f) => f.options.length >= 2);
 
