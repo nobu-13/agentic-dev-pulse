@@ -182,6 +182,8 @@ def main(argv=None):
     mb.add_argument("--bundle", required=True)
     mb.add_argument("--out", required=True, help="manifest file to write")
     mb.add_argument("--max-input-chars", type=int, default=None, help="the --max-input-chars the bundle was built with (not recorded in the bundle); omit for the default budget")
+    mb.add_argument("--allow-input-budget-tail", action="store_true", help="accept a CHANGELOG section longer than the input budget: the analyzed head and the "
+                    "unanalyzed INPUT_BUDGET tail are both recorded (needs --max-input-chars; the rebuild must still reproduce the bundle)")
     mv = sub.add_parser("manifest-verify", help="Reproducible Input Manifest: offline checks of the manifest, optionally its bindings to a dual run directory")
     mv.add_argument("--manifest", required=True)
     mv.add_argument("--dual-out", default=None, help="dual run --out directory: also check the bundle and the A, B, Integration input and output hashes")
@@ -1270,7 +1272,7 @@ def _manifest(a, now):
             sec = bundle["changelog_section"]
             pf = None if IM.is_web_bundle(bundle) else PIN.fetch_pinned_file(client, reg.get(sec["source_id"]), sec["repo"], sec["path"], sec["commit_sha"],
                                        cfg.get("supplement_path_prefixes", []), cfg.get("supplement_paths", []))
-            m = IM.build_manifest(bundle, pf, reg, cfg, gate_cfg, a.max_input_chars)
+            m = IM.build_manifest(bundle, pf, reg, cfg, gate_cfg, a.max_input_chars, a.allow_input_budget_tail)
             write_json(a.out, m)
             print("manifest-build update_id=%s input_bundle_sha256=%s" % (m["identity"]["update_id"], m["input_bundle_sha256"]))
             return 0

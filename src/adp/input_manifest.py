@@ -253,18 +253,39 @@ def _build_web_manifest(bundle, max_input_chars):
     return seal(m)
 
 
-def build_manifest(bundle, pf, reg, cfg, gate_cfg, max_input_chars=None):
+def budget_tail_problem(sec, max_input_chars):
+    """None when a truncated CHANGELOG section may still get a manifest (manifest-build --allow-input-budget-tail): an explicit
+    --max-input-chars was used, at least one chunk was read, and the only unread part is the INPUT_BUDGET tail that build_chunks reports.
+    Otherwise the reason it may not."""
+    if max_input_chars is None:
+        return "an input budget tail is accepted only with an explicit --max-input-chars"
+    rngs, ar, sr = sec.get("unanalyzed_ranges") or [], sec.get("analyzed_range"), sec.get("section_range")
+    if not sec.get("chunks") or not ar or not sr or len(rngs) != 1 or rngs[0].get("reason") != "INPUT_BUDGET":
+        return "the section is not one analyzed head plus one INPUT_BUDGET tail"
+    if ar["first_line"] != sr["first_line"] or not ar["last_line"] < rngs[0]["first_line"] <= rngs[0]["last_line"] <= sr["last_line"]:
+        return "the analyzed range is not the head of the section followed by the unanalyzed tail"
+    return None
+
+
+def build_manifest(bundle, pf, reg, cfg, gate_cfg, max_input_chars=None, allow_input_budget_tail=False):
     """Manifest of an existing bundle (`pf` is the PinnedFile read at the bundle's commit). The manifest is returned only when the real
     generator, fed with the manifest values alone, reproduces the bundle hash; otherwise ManifestError (nothing is persisted by this function).
     `max_input_chars` is the --max-input-chars used for the bundle (None: the default budget); the bundle does not record it.
+    `allow_input_budget_tail` (WP10, a section longer than MAX_INPUT_CHARS_CEILING): accept a tag/release bundle whose section continues past
+    the input budget (budget_tail_problem). The manifest then has an analyzed_range shorter than the section_range, both hashed from the
+    pinned file, and the rebuild must still reproduce the bundle exactly; the bundle and the record keep the tail as an unanalyzed range.
     A kiro.dev entry page bundle (is_web_bundle, `pf` None) gets the text-free page manifest of _build_web_manifest instead."""
     if bundle.get("schema_version") == AG.INPUT_SCHEMA and not bundle.get("supplements") and is_web_bundle(bundle):
         return _build_web_manifest(bundle, max_input_chars)
     if bundle.get("schema_version") != AG.INPUT_SCHEMA or bundle.get("supplements"):
         raise ManifestError("UNSUPPORTED_BUNDLE", "only supplement-free %s bundles are supported" % AG.INPUT_SCHEMA)
     sec, cand = bundle["changelog_section"], bundle["candidate"]
-    if not sec.get("found") or sec.get("truncated") or sec.get("commit_sha") is None or sec.get("blob_sha") is None:
+    if not sec.get("found") or sec.get("commit_sha") is None or sec.get("blob_sha") is None:
         raise ManifestError("UNPINNED_BUNDLE", "the bundle has no complete commit-pinned CHANGELOG section")
+    if sec.get("truncated"):
+        why = budget_tail_problem(sec, max_input_chars) if allow_input_budget_tail else "the section does not fit the input budget"
+        if why:
+            raise ManifestError("UNPINNED_BUNDLE", "the bundle has no complete commit-pinned CHANGELOG section (%s)" % why)
     if (pf.commit_sha, pf.blob_sha, pf.path, pf.repo) != (sec["commit_sha"], sec["blob_sha"], sec["path"], sec["repo"]):
         raise ManifestError("PINNED_FILE_MISMATCH", "the fetched file is not the file the bundle names")
     refs = {r["source_id"]: r for r in bundle["record_seed"]["source_references"]}

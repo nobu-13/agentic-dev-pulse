@@ -267,6 +267,7 @@ Design (`adp.cli deliver --package kiro --batch [--update-id ID ...]`, Kiro only
 - DONE means analysed and ingested. The Quality Gate verdict was REVIEW in every case, no BLOCK was persisted and nothing was delivered.
 - Batch delivery: `deliver --package kiro --batch` returned `DRY_RUN_OK` for every batch. `--execute` is impossible before the merge (`HEAD_NOT_REMOTE_MAIN_TIP`).
 - Parameter `kiro-run --max-input-chars N` (1000 to 60000, default unchanged) reads a CHANGELOG section above the default 30,000 chars whole. It was used for Crew tags v0.13.0 (41k), v0.14.0 (56k), v0.7.0 (38k) and v0.8.0 (33k). The manifests record `max_input_chars` (pass the same value to `manifest-build`). Tests: `tests/adp/test_adp_wp10_max_input_chars.py`.
+- A section longer than the 60000 ceiling (Crew tag v0.15.0, 101,745 chars) is read as far as the budget allows, and the rest stays an INPUT_BUDGET unanalyzed range of the bundle and of the record. `manifest-build --allow-input-budget-tail` (with `--max-input-chars`) issues the manifest for such a bundle: the analyzed range and the section range are both hashed from the pinned file and the rebuild must still reproduce the bundle. Without the option a truncated bundle is refused as before. The bundle generator is unchanged (no new generation). Tests: `tests/adp/test_adp_wp10_input_budget_tail.py`.
 
 ### Counts reconciled to 492 (`backfill-status --work-dir docs/ops/wp10-results/backfill`)
 
