@@ -165,3 +165,34 @@ Every run starts from a fresh clone, so nothing in a temp directory of an earlie
 Under `DELIVERY_MODE: DRY_RUN` and under any provisional or unattested gateway path the run makes no Git push, no GitHub API POST, PUT, PATCH or DELETE, no Issue, Pull Request, comment or review creation or update, no branch creation or deletion, no workflow change or dispatch, no GitHub Integration direct operation, and no sub-agent does any of these. This is a policy, not a platform permission: `READ_ONLY_PERMISSION` cannot be guaranteed because the GitHub App has read and write permission. Application code enforces it only for `adp.cli` paths. Post-run GET checks only detect observable changes and are not proof that no remote write happened. See `docs/ops/trust-boundary.md`.
 
 Note: `kiro.json` stays `NOT_REGISTERED` and `enabled: false`. `tests/adp/test_adp_wp71_ops.py` asserts that it is not in the registered list. This checks the static repository definitions only and cannot prove what is registered in Kiro Web. WP8-A connected the Kiro pipeline through an explicit manual path (`adp.kiro_pipeline`), not through a Scheduled Task.
+
+## Unified daily task (WP12)
+
+One Scheduled Task, `Agentic Dev Pulse - Daily Update`, replaces the AI-DLC-only task. Definition: `daily.json` (`adp-scheduled-task-definition/v3`, `NOT_REGISTERED`, `enabled: false`), cron `0 21 * * *` UTC = 06:00 JST. Paste-ready contract: `daily-run-prompt.md`. Registration text: `daily-registration-prompt.md`. `aidlc.json`, `kiro.json` and the parameter files stay the package sub-definitions, so a package runs the same commands and caps as before. No new scheduler, gate, ledger, receipt or trust anchor.
+
+Packages and sources: `python3 -m adp.cli scheduled-daily-plan --work <WORK>` lists every `packages/*/package.json` (order from `package_order`, then by name) with its sub-definition, session cap, state root, request budget and composed commands. A new package joins the run by existing and by having `docs/ops/scheduled-tasks/<package>.json`; without it that package alone ends `FAILED` with `DEFINITION_MISSING`. Each package collects from its enabled sources in `sources.json`. `trust-check --runtime` and `scheduled-check` accept `daily.json` as `--definition` (it has the same `repository` block).
+
+Budgets (per package, unchanged): AI-DLC session cap 3 (system maximum 5), no request budget. Kiro session cap 3 (maximum 5), source-acquisition request budget 40 (parameter file), 1 delivery per run. Revision of fixable article defects stays within the existing limits. Historical backfill settings (`scheduled-task-parameters/kiro.json` `backfill`) are separate and never inherited.
+
+What runs in parallel: verified in the repository, package work directories and state roots are separate (`<WORK>/state`, `<WORK>/kiro-state`), so package-level detect and analysis may run as independent sub-agent runs. NOT verified: that the Kiro Scheduled Task environment runs several packages at once. The parallel unit the definitions already rely on is Agent A and Agent B as separate sub-agent runs. The agent runs packages as independent sub-agents if it can, otherwise one after another in one turn; outcomes and caps are identical. Delivery is always serial.
+
+Per-package outcomes: `NO_UPDATES` (no AI analysis: no analyze-prepare, no Agent A, B or Integration), `SUCCESS_DRAFT_PR_READY`, `CI_PENDING`, `CI_FAILED`, `CARRIED_OVER`, `FAILED` (with its failure code) and `INCOMPLETE`. A failure of a source or package gives that package `FAILED` and the others continue (`adp.scheduled_params.run_daily` pins this contract with fake runners).
+
+One open PR constraint (verified in code): it is global, not per package. `remote_state` collects every open `adp/` branch of the repository (`open_prs`), and `delivery_run.run_delivery` carries every update over (`SHARED_INDEX_OPEN_PR`) while any other `adp/` PR is open, and all but one in the same run (`SHARED_INDEX_ONE_PER_RUN`), because every update PR rewrites `data/site-data/index.json`. Order: `package_order` is aidlc, then kiro, so the existing AI-DLC delivery goes first and is never displaced. If AI-DLC opened a PR, the Kiro update is `CARRIED_OVER`; if a PR from an earlier day is still open, both are. Carry-over needs no new storage: the update is neither published nor in an open PR, so the next plan marks it NEW again, and the run state (`evidence/runs`, `docs/ops/scheduled-run-state.md`) lets it resume. Kiro with 3 analyses per run and one PR per day clears its queue as the owner merges the PRs; the observation below shows whether the queue grows.
+
+Report: one combined report. A header (`TARGET_SHA`, packages, start and end), a section per package (the 14 items of `run-prompt.md`; for Kiro also `kiro-run.json` `usage_report`) and an OVERALL block (`OVERALL_OUTCOME`, `PACKAGE_OUTCOMES`, `DRAFT_PR_URLS`, `CARRIED_OVER_IDS`, `AI_ANALYSES_RUN`, `ELAPSED_TIME`, `CREDITS`, `REMAINING_ISSUES`). The run log and credit record of steps 16 and 17 are written per package.
+
+### Switch-over (owner actions; agents do none of them)
+
+1. Merge PR #18 (and this branch's PR) into main.
+2. Run the Kiro canary delivery once by hand (existing manual flow, `docs/ops/kiro-operations-runbook.md`) and check the Draft PR.
+3. Register the unified task: name `Agentic Dev Pulse - Daily Update`, cron `0 21 * * *` UTC (06:00 JST), prompt from `daily-registration-prompt.md`.
+4. In the same maintenance window, and outside 20:30 to 21:30 UTC, disable or delete the old AI-DLC-only task. Only one task may exist at 21:00 UTC: with both enabled a package would run twice, with neither one the run is missed. Enable the unified task before 20:30 UTC or after 21:30 UTC only if the old one is already disabled; the first unified run is the next 21:00 UTC.
+5. After that run, read the report: both packages have a section (`PACKAGE_OUTCOMES` lists aidlc and kiro), the AI-DLC outcome matches what the old task would report, and no second PR exists.
+6. Observe 7 days (below).
+
+Rollback: re-enable the old AI-DLC-only task and disable the unified one, again outside 20:30 to 21:30 UTC. No data change is needed; carried-over Kiro updates stay unpublished and unharmed.
+
+### 7-day observation (from the existing reports only)
+
+Per day and package: run success rate (outcome not FAILED), updates detected (`NEW_UPDATES_DETECTED`), new articles generated (`ANALYZED_IDS`), duplicates (`DEDUPED_EXCLUDED` and any second PR for one update), Quality Gate result, Draft PR delivery result and CI, number of AI analyses on NO_UPDATES days (must be 0), elapsed time, credits (`NOT_MEASURED` unless the platform shows them) and the human work (PRs merged, manual fixes, `CARRIED_OVER_IDS` backlog). No new measurement or audit tooling is added.

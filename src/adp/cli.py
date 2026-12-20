@@ -399,7 +399,15 @@ def main(argv=None):
     sc_.add_argument("--state-root", default=None, help="checked against the parameter state root (a mismatch is refused)")
     sc_.add_argument("--request-budget", type=int, default=None, help="checked against the parameter source-acquisition limit (a mismatch is refused)")
     sc_.add_argument("--out", default=None, help="new directory outside the repository for composed.json, agent-prompt.md and integration-prompt.md")
+    sd_ = sub.add_parser("scheduled-daily-plan", help="Unified daily Scheduled Task: the packages found in packages/*/package.json with their sub-definition, session cap, state root, request budget and composed commands. Read only; registers nothing; one package that cannot be built is reported with its problem code and does not hide the others")
+    sd_.add_argument("--work", required=True, help="absolute <WORK> directory of the run")
     a = ap.parse_args(argv)
+    if a.cmd == "scheduled-daily-plan":
+        if not os.path.isabs(a.work):
+            print("scheduled-daily-plan refused: --work must be an absolute path", file=sys.stderr)
+            return 2
+        print(json.dumps(SP.daily_plan(a.work), indent=2, sort_keys=True))
+        return 0
     if a.cmd == "scheduled-compose":
         try:
             res = SP.compose(a.package, a.work, state_root=a.state_root, request_budget=a.request_budget)

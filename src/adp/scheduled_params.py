@@ -181,3 +181,69 @@ def enforce(package, command, state_root, request_budget, composed_dir, manual=F
         if got[key] != comp[key] or add not in got[key] or pa["reading_list"] not in got[key]:
             raise ParamsError("the effective %s lacks the prompt additions of the parameters" % key.replace("_", " "), "PROMPT_ADDITIONS_ABSENT")
     return comp
+
+
+# ------------------------------------------------------------------------------------------------ unified daily task (WP12)
+DAILY_FILE = "daily.json"
+DAILY_SCHEMA = "adp-scheduled-task-definition/v3"
+PACKAGE_OUTCOMES = ("NO_UPDATES", "DELIVERED", "CARRIED_OVER", "ANALYZED", "FAILED")
+
+
+def discover_packages(root=None):
+    """Package ids of packages/*/package.json, daily.json `package_order` first, the rest sorted. A new package joins the daily run by existing."""
+    base = _path(root, "packages")
+    found = sorted(d for d in os.listdir(base) if os.path.isfile(os.path.join(base, d, "package.json"))) if os.path.isdir(base) else []
+    order = [p for p in (read_json(_path(root, SCHED_DIR, DAILY_FILE)).get("package_order") or []) if p in found]
+    return order + [p for p in found if p not in order]
+
+
+def daily_plan(work, root=None):
+    """One entry per discovered package: its sub-definition, session cap and the composed commands (`compose`). Nothing is requested or written.
+
+    An entry that cannot be built has `problem` (reason code) and is reported as that package's FAILED outcome; the others are unaffected."""
+    entries = []
+    for pkg in discover_packages(root):
+        rel = os.path.join(SCHED_DIR, pkg + ".json")
+        e = {"package": pkg, "definition": rel.replace(os.sep, "/"), "problem": None}
+        try:
+            if not os.path.isfile(_path(root, rel)):
+                raise ParamsError("no sub-definition %s" % rel, "DEFINITION_MISSING")
+            d = read_json(_path(root, rel))
+            comp = compose(pkg, work, root=root)
+            pc = read_json(_path(root, "packages", pkg, "package.json"))
+            e.update(session_cap=d["session"]["session_cap"], max_updates_per_session=pc["max_updates_per_session"],
+                     state_root=comp["state_root"], request_budget=comp["request_budget"], commands=comp["commands"], product_parameters=comp["product_parameters"])
+        except (ParamsError, OSError, ValueError, KeyError) as ex:
+            e["problem"] = getattr(ex, "code", "PARAMS_INVALID")
+        entries.append(e)
+    return entries
+
+
+def run_daily(entries, runner):
+    """Contract of the unified run with an injected `runner(package, stage)` (fake in tests; the Scheduled Task agent in production).
+
+    Stages per package: "detect" -> {"updates": n} (0 means NO_UPDATES: no "analyze" call), "analyze" (A, B, Integration, gates), then "deliver" for every
+    analyzed package, one after the other in plan order (the shared index allows ONE adp/ PR; `deliver` itself reports CARRIED_OVER for the others).
+    A raised exception or an entry `problem` is that package's FAILED outcome and never stops another package. Returns {package: {"outcome", "detail"}}."""
+    out, analyzed = {}, []
+    for e in entries:
+        p = e["package"]
+        if e.get("problem"):
+            out[p] = {"outcome": "FAILED", "detail": e["problem"]}
+            continue
+        try:
+            if int((runner(p, "detect") or {}).get("updates", 0)) <= 0:
+                out[p] = {"outcome": "NO_UPDATES", "detail": "NO_AI_ANALYSIS"}
+                continue
+            runner(p, "analyze")
+            out[p] = {"outcome": "ANALYZED", "detail": ""}
+            analyzed.append(p)
+        except Exception as ex:  # one package failing must not stop the others
+            out[p] = {"outcome": "FAILED", "detail": type(ex).__name__}
+    for p in analyzed:
+        try:
+            r = runner(p, "deliver") or {}
+            out[p] = {"outcome": r.get("outcome", "DELIVERED") if r.get("outcome") in PACKAGE_OUTCOMES else "DELIVERED", "detail": r.get("detail", "")}
+        except Exception as ex:
+            out[p] = {"outcome": "FAILED", "detail": type(ex).__name__}
+    return out

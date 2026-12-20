@@ -232,12 +232,12 @@ def head_unchanged(before, after):
 
 def check_contract_documents(root):
     """Problems (list of codes) in the formal contract documents: run-prompt.md and the two package definitions
-    (every other *.json in the scheduled-tasks directory) must exist, parse, name the same step ids, state DRY_RUN, state the
+    (every *.json in the scheduled-tasks directory except daily.json, the unified list of packages) must exist, parse, name the same step ids, state DRY_RUN, state the
     READ_ONLY_POLICY with its limit (not a platform permission), and none may instruct a failure Issue."""
     base = os.path.join(root, "docs", "ops", "scheduled-tasks")
     probs, texts, steps = [], {}, {}
     try:
-        defs = sorted(n for n in os.listdir(base) if n.endswith(".json"))
+        defs = sorted(n for n in os.listdir(base) if n.endswith(".json") and n != "daily.json")
     except OSError:
         defs = []
     if len(defs) != 2:

@@ -1,0 +1,102 @@
+{
+  "schema_version": "adp-scheduled-task-definition/v3",
+  "status": "NOT_REGISTERED",
+  "enabled": false,
+  "name": "Agentic Dev Pulse - Daily Update",
+  "note": "Definition only. Registering, enabling or stopping a Scheduled Task is a human action (owner). This file lists nothing that is copied from the package definitions: each package keeps its own sub-definition (docs/ops/scheduled-tasks/<package>.json) and product parameters (docs/ops/scheduled-task-parameters/<package>.json), so the AI-DLC run is unchanged. Paste-ready prompt: daily-run-prompt.md. Short registration text: daily-registration-prompt.md. Procedure: README.md section 'Unified daily task (WP12)'.",
+  "schedule": {
+    "cron": "0 21 * * *",
+    "timezone": "UTC",
+    "local_time": "06:00 JST",
+    "note": "One run per day. Registration chooses the final value."
+  },
+  "repository": {
+    "tracker": "nobu-13/agentic-dev-pulse",
+    "clone": "git clone https://github.com/nobu-13/agentic-dev-pulse.git",
+    "fresh_clone_each_run": true,
+    "note": "No upstream field: each package names its own upstream in its sub-definition. trust-check --runtime and scheduled-check accept this file as --definition."
+  },
+  "packages": {
+    "discovery": "packages/*/package.json (adp.scheduled_params.discover_packages; python3 -m adp.cli scheduled-daily-plan --work <work>). A new package joins the run by existing and by having docs/ops/scheduled-tasks/<package>.json; without it that package alone ends FAILED with DEFINITION_MISSING.",
+    "package_order": [
+      "aidlc",
+      "kiro"
+    ],
+    "order_note": "Order of detection, analysis report sections and, above all, delivery. Unlisted packages follow in name order.",
+    "sub_definition": "docs/ops/scheduled-tasks/<package>.json",
+    "product_parameters": "docs/ops/scheduled-task-parameters/<package>.json (optional; package aidlc has none)",
+    "sources": "Every enabled source of each package in sources.json (the registry decides; this file enables nothing)."
+  },
+  "budgets": {
+    "note": "Per package, unchanged. The values live in the sub-definitions and parameter files; this block only states them for the reader.",
+    "aidlc": {
+      "session_cap": 3,
+      "max_updates_per_session": 5,
+      "request_budget": "none (no parameter file)"
+    },
+    "kiro": {
+      "session_cap": 3,
+      "max_updates_per_session": 5,
+      "request_budget": 40,
+      "request_budget_scope": "source-acquisition hard limit per run, parameter file"
+    },
+    "max_deliveries_per_run": 1,
+    "revision": "Fixable defects of a generated article are revised within the existing revision limits of the common flow (dual-register-run --revision); the limits are not raised here."
+  },
+  "execution": {
+    "common_pipeline": "run-prompt.md steps 1 to 17 per package, with <PACKAGE> and the package sub-definition",
+    "shared_once": [
+      "clone",
+      "sha_check (TARGET_SHA)",
+      "trust-check --runtime",
+      "ci-status of TARGET_SHA",
+      "remote_state"
+    ],
+    "per_package_stages": [
+      "registry_check",
+      "collect",
+      "detect",
+      "analyze_prepare",
+      "agent_a",
+      "agent_b",
+      "verify_agents",
+      "integration",
+      "dual_ingest",
+      "quality_gate"
+    ],
+    "serial_stage": "delivery (one Draft PR per run, packages in package_order)",
+    "no_updates": "NO_UPDATES of a package ends that package at detect: analyze_prepare, Agent A, Agent B and Integration Agent are not run (NO_AI_ANALYSIS).",
+    "isolation": "A failure of a source or a package gives that package a FAILED outcome with its failure code. Other packages continue and the run report lists both.",
+    "package_outcomes": [
+      "NO_UPDATES",
+      "SUCCESS_DRAFT_PR_READY",
+      "CI_PENDING",
+      "CI_FAILED",
+      "CARRIED_OVER",
+      "FAILED",
+      "INCOMPLETE"
+    ],
+    "parallelism": "Verified in this repository: package state roots and work directories are separate (<work>/state, <work>/kiro-state), so package-level detect and analysis may run as independent sub-agent runs. NOT verified: that the Kiro Scheduled Task environment starts several package runs at once; the only parallel unit the definitions rely on is already Agent A and Agent B. The agent runs packages as independent sub-agents if it can and otherwise one after another in one turn; results and caps are identical."
+  },
+  "delivery": {
+    "constraint": "One open adp/ PR in the repository at a time (global, not per package): src/adp/delivery_run.py CARRY_OPEN_PR and CARRY_ONE_PER_RUN, open_prs from remote_state over every adp/ branch.",
+    "order": "package_order: aidlc first, kiro second. The first package with a deliverable update opens the Draft PR; every later package's deliverable update is CARRIED_OVER.",
+    "carry_over": "A CARRIED_OVER update is not published and not in an open PR, so the next day's plan marks it NEW again; the persisted run state (adp-run-state/v1, evidence/runs) lets it skip finished stages. Nothing new is stored.",
+    "draft_only": true
+  },
+  "report": {
+    "one_report": "One combined report: a header (TARGET_SHA, package list, started_at, ended_at), one section per package (the report_format items of the package sub-definition; for Kiro also the kiro-run.json usage_report), then OVERALL.",
+    "overall_items": [
+      "OVERALL_OUTCOME: SUCCESS_DRAFT_PR_READY if any package delivered and CI_PASSED; otherwise the worst package outcome in this order FAILED, CI_FAILED, CI_PENDING, INCOMPLETE, NO_UPDATES",
+      "PACKAGE_OUTCOMES: package=outcome per line",
+      "DRAFT_PR_URLS",
+      "CARRIED_OVER_IDS",
+      "AI_ANALYSES_RUN: number of packages that ran Agent A/B/Integration (0 when every package is NO_UPDATES)",
+      "ELAPSED_TIME",
+      "CREDITS",
+      "REMAINING_ISSUES"
+    ]
+  },
+  "backfill": "Separate. Historical backfill uses its own manual settings (docs/ops/scheduled-task-parameters/kiro.json backfill, docs/ops/wp9-wp10-resume.md). A daily run never inherits them.",
+  "replaces": "The AI-DLC-only Scheduled Task, at switch-over, by owner decision (README.md section 'Unified daily task (WP12)')."
+}
