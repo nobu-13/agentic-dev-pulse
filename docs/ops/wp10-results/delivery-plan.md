@@ -1,4 +1,4 @@
-# WP10 delivery plan: 274 DONE Kiro records in 11 reviewable Draft PRs
+# WP10 delivery plan: 275 DONE Kiro records in 11 reviewable Draft PRs
 
 Status: plan and DRY RUN only. Nothing was pushed, no branch or PR was created, `--execute` was not used. The machine readable list (group, count, branch, archive dirs, update ids) is `docs/ops/wp10-results/delivery-groups.json`. No source text is in this file.
 
@@ -41,10 +41,10 @@ Dry run: real read access (`GhApiClient`, `GhApiRemote` reads, main tip), no wri
 | Order | Group | Records | Branch | Archive dirs (first = `--out`, rest = `--also-out`) | Dry run |
 |---|---|---|---|---|---|
 | 1 | canary: mobile 3 + extensions 6 | 9 | `adp/batch-9/d48f99cd` | `s18` (no `--also-out`, no `--update-id`) | DRY_RUN_OK |
-| 2 | blog | 14 | `adp/batch-14/61e2def2` | `blog-sdm`, `s22-blocked`, `s23-blocked`, `s23b-r1` | DRY_RUN_OK |
+| 2 | blog | 15 | `adp/batch-15/31f6e4f8` | `blog-sdm`, `s22-blocked`, `s23-blocked`, `s23b-r1`, `s22b-r2` | DRY_RUN_OK |
 | 3 | web | 27 | `adp/batch-27/6fe27ef2` | `s14`, `s03`, `batch2`, `batch1` | DRY_RUN_OK |
 | 4 | general | 29 | `adp/batch-29/0049e8e8` | `s16`, `s17`, `r02` | DRY_RUN_OK |
-| 5 | crew (1 kiro.dev entry + 25 tags) | 26 | `adp/batch-26/2d064b92` | `s19`, `s20`, `s24`, `r01`, `r03`, `batch1`, `r04`, `tag-v0150`, `v0.16.0`, `batch2-f4rev`, `r01-f4rev` | DRY_RUN_OK |
+| 5 | crew (1 kiro.dev entry + 25 tags) | 26 | `adp/batch-26/2d064b92` | `s19`, `s20`, `s24`, `r01`, `r03`, `batch1`, `r04`, `tag-v0150`, `v0.16.0`, `batch2-f4rev`, `r01-f4rev`, `tag-v0160-r2` | DRY_RUN_OK |
 | 6 | models-1 | 22 | `adp/batch-22/38e8d075` | `s04`, `batch2c` | DRY_RUN_OK |
 | 7 | models-2 | 20 | `adp/batch-20/89c03c05` | `s15`, `s15-f4rev` | DRY_RUN_OK |
 | 8 | ide-1 | 28 | `adp/batch-28/df3e3252` | `s10`, `s02`, `r01`, `r02`, `batch1`, `batch2-f4rev`, `s02-f4rev` | DRY_RUN_OK |
@@ -52,9 +52,9 @@ Dry run: real read access (`GhApiClient`, `GhApiRemote` reads, main tip), no wri
 | 10 | cli-1 | 39 | `adp/batch-39/0274a4eb` | `s05`, `s06`, `s01`, `batch2`, `r01`, `batch1`, `s06-f4rev` | DRY_RUN_OK |
 | 11 | cli-2 | 33 | `adp/batch-33/66a0da90` | `s07`, `s09`, `s08` | DRY_RUN_OK |
 
-Total 274 records, each id in exactly one group (checked). Models 42 = 22 + 20, IDE 55 = 28 + 27, CLI 72 = 39 + 33. Every PR is 9 to 39 records, split along archive boundaries so that an original archive and its `*-f4rev` archive stay in one PR.
+Total 275 records, each id in exactly one group (checked). Models 42 = 22 + 20, IDE 55 = 28 + 27, CLI 72 = 39 + 33. Every PR is 9 to 39 records, split along archive boundaries so that an original archive and its `*-f4rev` archive stay in one PR.
 
-Why this order: the canary is the smallest and exercises the real `GhApiRemote` write path (branch, files, Draft PR, read-back, post-check) with a plain `--batch` of one directory. Blog is small and has the most Human Gate attention (14 articles from kiro.dev blog posts). The larger categories follow, CLI last because it is the largest.
+Why this order: the canary is the smallest and exercises the real `GhApiRemote` write path (branch, files, Draft PR, read-back, post-check) with a plain `--batch` of one directory. Blog is small and has the most Human Gate attention (15 articles from kiro.dev blog posts). The larger categories follow, CLI last because it is the largest.
 
 Records with an archive copy that differs from the committed run state record only in `retrieved_at`: 28 (13 general records of `s17`, 12 blog records of `s22-blocked` and `s23-blocked`, 3 tags of `s24`). Checked: every other field is equal, so `content_sha256` and the analysis digest are equal too. The PR record carries the archive value, the PR state files under `evidence/runs` carry the later value. `model-cascade` uses `s23b-r1`, which is byte-equal to its run state.
 
@@ -68,7 +68,7 @@ R=/projects/sandbox/wp10-delivery-restore        # scratch, holds raw text, dele
 for d in s18 s24; do mkdir -p $R/$d && tar xzf $PRIV/$d/analysis-archive.tar.gz -C $R/$d; done
 ```
 
-Which archive supersedes which: for the ids revised in WP10 (FEAT-004) the archives `s02-f4rev`, `s06-f4rev`, `batch2-f4rev`, `r01-f4rev`, `s11-f4rev`, `s12-f4rev`, `s15-f4rev` supersede the same ids in `s02`, `s06`, `batch2`, `r01`, `s11`, `s12`, `s15`. They are listed after the original in `--also-out` (or alone as the source of the id). `tag-v0150`, `blog-sdm` and `s23b-r1` hold one record each (v0.15.0 with the INPUT_BUDGET tail, `model-cascade` and `small-decision-models`). `s22-blocked` and `s23-blocked` hold the accepted blog records of the two blog batches whose other items were BLOCKed. `s22b-r1-pending` holds the unfinished hidden-defect-benchmarks analysis and is NOT delivered. The mapping from id to archive was built by comparing each archive record with `evidence/runs/kiro/<id>/<hash8>/record.json`.
+Which archive supersedes which: for the ids revised in WP10 (FEAT-004) the archives `s02-f4rev`, `s06-f4rev`, `batch2-f4rev`, `r01-f4rev`, `s11-f4rev`, `s12-f4rev`, `s15-f4rev` supersede the same ids in `s02`, `s06`, `batch2`, `r01`, `s11`, `s12`, `s15`. They are listed after the original in `--also-out` (or alone as the source of the id). `tag-v0150`, `blog-sdm` and `s23b-r1` hold one record each (v0.15.0 with the INPUT_BUDGET tail, `model-cascade` and `small-decision-models`). `s22-blocked` and `s23-blocked` hold the accepted blog records of the two blog batches whose other items were BLOCKed. `s22b-r1-pending` holds the refused hidden-defect-benchmarks analysis and is NOT delivered (superseded by `s22b-r2`, the WP11 revision with a summary under 1000 chars, one record, listed last in the blog group). `tag-v0160-r2` holds the WP11 revision of `kiro-tag-v0.16.0` (7 copied claims paraphrased) and supersedes `v0.16.0` in the crew group (`superseded_ids` of the result lists it; `_union_plan` takes the candidate of the directory that delivers the id, test `test_union_plan_takes_the_candidate_of_the_directory_that_delivers_the_id`). The branch name does not change for the revised v0.16.0 because it is derived from the pinned input hash, not from the revision. The mapping from id to archive was built by comparing each archive record with `evidence/runs/kiro/<id>/<hash8>/record.json`.
 
 ### Canary (group 1), dry run, exact command
 
@@ -125,7 +125,7 @@ from adp import kiro_dryrun as D, generator_contracts as G
 print(D.PROMPT_GENERATION)                       # expected: adp-kiro-analysis/v1|adp-kiro-analysis-input/v1|prompt-contract-v3-u
 print(G.current_prompt_contract()["generation"]) # expected: prompt-contract-v3-u
 PY
-python3 -m adp.cli run-state-verify --package kiro --state-root evidence/runs     # PASSED for 274 items
+python3 -m adp.cli run-state-verify --package kiro --state-root evidence/runs     # PASSED for 275 items
 python3 -m pytest -q tests/adp                                                   # all of it
 python3 -m pytest -q tests/adp/test_adp_kiro_generation.py tests/adp/test_adp_scheduled_definition_generations.py \
   tests/adp/test_adp_prompt_contract_applicability.py tests/adp/test_adp_revision_contract.py tests/adp/test_adp_wp8a_title_prompt_contract.py \
@@ -145,6 +145,7 @@ The full test run on this branch before the plan: see section 12 of `docs/ops/wp
 
 ## 7. Not covered
 
-- `kiro-blog-hidden-defect-benchmarks` (PENDING, needs a Human Gate decision) and the 217 SKIPPED items are not in any PR.
-- `kiro-tag-v0.16.0` (7 claims copying Apache-2.0 CHANGELOG sentences over 200 chars) and `kiro-tag-v0.15.0` (unanalyzed disclosed range, lines 408-548) are in group 5 and need an explicit look by the reviewer.
+- The 217 SKIPPED items are not in any PR. `kiro-blog-hidden-defect-benchmarks` is DONE since WP11 (extra Integration revision approved by the owner on 2026-12-20) and is in the blog group.
+- `kiro-tag-v0.15.0` (unanalyzed disclosed range, lines 408-548) is in group 5 and needs an explicit look by the reviewer. `kiro-tag-v0.16.0` no longer copies CHANGELOG sentences over 200 chars (WP11 revision, `tag-v0160-r2`).
+- Blog scope wording: `scope-policy.json` and `scope-declaration.json` still list the `blog` division as `declared_unsupported` NOT_YET_BUILT (no approved window, the feed is LIMITED). This stays true after the blog PR merges: the posts are published, the division is still not a complete scope. Change the wording only if the owner approves a blog scope window.
 - Nothing was merged or executed. The real write path (`GhApiRemote` write, Delivery Gate) is first exercised by the canary.

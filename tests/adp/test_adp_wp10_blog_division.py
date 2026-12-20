@@ -40,6 +40,22 @@ def test_the_blog_division_is_review_eligible_only_when_its_own_source_was_read_
     assert DV._evidence_eligible(outs, {}) is True
 
 
+def test_the_no_required_source_rule_is_general_but_only_blog_uses_it_in_the_kiro_package():
+    """WP11: a division without a REQUIRED source is judged by the sources it holds (every one OK, scope exhaustive or LIMITED, route groups complete)."""
+    ok = SourceOutcome("a", "AUXILIARY", "OK", scope="LIMITED")
+    assert DV._evidence_eligible([ok, SourceOutcome("b", "AUXILIARY", "OK", scope="COMPLETE_HISTORY")], {}) is True
+    assert DV._evidence_eligible([ok, SourceOutcome("b", "AUXILIARY", "FAILED")], {}) is False  # one failed source closes it
+    assert DV._evidence_eligible([ok, SourceOutcome("b", "AUXILIARY", "OK", scope="INCOMPLETE")], {}) is False
+    assert DV._evidence_eligible([ok], {"g": {"state": "PARTIAL"}}) is False  # a route group that is not complete closes it
+    # with a REQUIRED source the rule does not apply: a failed REQUIRED source closes it, an AUXILIARY one beside it does not matter
+    assert DV._evidence_eligible([SourceOutcome("r", "REQUIRED", "FAILED"), ok], {}) is False
+    # restriction in the shipped package: the only division that holds sources and has none of them REQUIRED is blog
+    roles = CFG["source_role_overrides"]
+    aux_only = {k for k, d in CFG["divisions"].items() if d["source_ids"] and all(roles.get(s) == "AUXILIARY" for s in d["source_ids"])}
+    assert aux_only == {"blog"} and {k for k, d in CFG["divisions"].items() if not d["required_for_package"]} == {"blog"}
+    assert CFG["divisions"]["powers"]["source_ids"] == []  # stays closed
+
+
 def _rep(eligible=True):
     return {"divisions": {"blog": {"sources": {BLOG: {"status": "OK", "role": "AUXILIARY"}}, "review_eligible": eligible, "collection_state": "NOT_ENABLED"},
                           "models": {"sources": {"kiro-changelog-md": {"status": "OK", "role": "REQUIRED"}}, "review_eligible": True, "collection_state": "COMPLETE"}},

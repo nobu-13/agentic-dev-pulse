@@ -87,7 +87,7 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Settings by purpose: Settings groups its pages by purpose, with new General (language, Import / Export) and Usage (usage, WakaTime) tabs, and Display opens on Appearance. The health readout moves from Overview to About, and Memory moves under Preferences. Settings > Chat gains Refresh auto titles (`dashboard.title_refresh_enabled`, on by default), and the auto-title refresh interval is now a box you type in.",
+        "en": "Settings by purpose: the pages of Settings are now grouped by purpose. There are new General (language, Import / Export) and Usage (usage, WakaTime) tabs, and Display opens on Appearance. The health readout has moved from Overview to About, and Memory sits under Preferences. Settings > Chat adds Refresh auto titles (`dashboard.title_refresh_enabled`, on by default), and the interval for refreshing auto titles is now a box where you type the value.",
         "ja": "目的別の Settings: Settings はページを目的別にまとめ、新しい General(言語、Import / Export)と Usage(使用量、WakaTime)のタブを持ち、Display は Appearance で開く。ヘルス表示は Overview から About へ、Memory は Preferences の下へ移る。Settings > Chat に Refresh auto titles(`dashboard.title_refresh_enabled`、既定ではオン)が加わり、自動タイトルの更新間隔は入力するボックスになった。"
       }
     },
@@ -241,7 +241,7 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Crew API for local apps: a local app with its own Crew API credential can create, list, read, update and delete the conversations its own turns ran in, read back their responses, and cancel its own turns with `POST /v1/responses/{response_id}/cancel`. It can read its own turns' tool approvals with `GET /v1/crew/approvals` without answering them, and with the `chats:list` scope it pages through chat names with `GET /v1/crew/chats`, `after` and `limit`. When a local app asks for entitlements, the owner gives only the ones they approve, and an app grant stops creating conversations once it holds 1,000 that never ran a turn. The App Store's All apps list is ordered by how much each app is used, with a few explore picks mixed in.",
+        "en": "Crew API for local apps: a local app that has its own Crew API credential can create, list, read, update and delete the conversations its own turns ran in, and it can read back their responses. It cancels its own turns with `POST /v1/responses/{response_id}/cancel`. It can see the tool approvals of its own turns through `GET /v1/crew/approvals`, without answering them. With the `chats:list` scope it pages through chat names using `GET /v1/crew/chats`, `after` and `limit`. When a local app requests entitlements, the owner hands over just the ones they approve. An app grant stops creating conversations after it holds 1,000 of them that never ran a turn. In the App Store, the All apps list is ordered by how much each app is used, with a few explore picks mixed in.",
         "ja": "ローカルアプリ向けの Crew API: 独自の Crew API 認証情報を持つローカルアプリは、自分のターンが実行された会話を作成、一覧、読み取り、更新、削除でき、その応答を読み戻し、`POST /v1/responses/{response_id}/cancel` で自分のターンをキャンセルできる。自分のターンのツール承認は `GET /v1/crew/approvals` で、応答はせずに読み取れ、`chats:list` スコープがあれば `GET /v1/crew/chats`、`after`、`limit` でチャット名をページ送りできる。ローカルアプリが entitlement を求めたとき、オーナーは承認したものだけを与え、アプリの許可は、ターンを実行していない会話が 1,000 件になると会話の作成をやめる。App Store の All apps 一覧は、各アプリの利用量順で、いくつかの探索用の候補が混ざる。"
       }
     },
@@ -255,7 +255,7 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "For app builders: `ctx.members.create(agent=...)` makes a Bot on one of the app's own agents, and an app whose grant holds `bots:chat` can run a turn with that Bot through `/v1/responses`, with each tool call waiting for the owner. `ctx.spawn.run(task, agent, require=[\"tools_allowlist\"])` runs only on a harness that holds the agent to its tools list, with the owner's consent in `permissions.harnessRequirements`. At App Kit level 66 an app registers its own provider for a core seam from its start-up context, and levels 60 to 65 add `copy_file_nofollow`, the write-side sensitive path check, the AWS CLI lookup and a running turn's thinking row in the embedded chat.",
+        "en": "For app builders: `ctx.members.create(agent=...)` creates a Bot on one of the app's own agents. An app whose grant includes `bots:chat` can run a turn with that Bot through `/v1/responses`, and each tool call waits for the owner. `ctx.spawn.run(task, agent, require=[\"tools_allowlist\"])` runs only on a harness that keeps the agent to its tools list, and the owner's consent is recorded in `permissions.harnessRequirements`. At App Kit level 66, an app can register its own provider for a core seam from its start-up context. Levels 60 to 65 add `copy_file_nofollow`, the sensitive path check on the write side, the AWS CLI lookup, and a thinking row for a running turn in the embedded chat.",
         "ja": "アプリ開発者向け: `ctx.members.create(agent=...)` はアプリ自身のエージェント上に Bot を作り、`bots:chat` を含む許可を持つアプリは、その Bot で `/v1/responses` 経由のターンを実行でき、各ツール呼び出しはオーナーを待つ。`ctx.spawn.run(task, agent, require=[\"tools_allowlist\"])` は、エージェントをそのツールリストに縛るハーネスでのみ実行され、オーナーの同意は `permissions.harnessRequirements` に置かれる。App Kit レベル 66 では、アプリが起動コンテキストから core seam に自前のプロバイダーを登録でき、レベル 60 から 65 では、`copy_file_nofollow`、書き込み側の機微パスのチェック、AWS CLI の検出、埋め込みチャットでの実行中ターンの thinking 行が加わる。"
       }
     },
@@ -292,7 +292,7 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Notable fixes, Bots and schedules: a Bot thread cut off by a planned restart resumes by itself, deleting a Bot closes the worker sessions its thread started, and a worker that waits on CI inside its own `monitor_watch` no longer goes stale. A Bot's stateless scheduled job holds one pending report instead of one per run, and Bot directions written as `systemPrompt` reach its workers. Deleting a job from the Schedule page, or with `cron remove`, ends its running run, and a queued run no longer starts once its job is paused or deleted. A command job that fires every minute no longer pauses itself early, a job that paused itself after failures runs on its timer again once a manual run succeeds, and `cron list` names a job's time zone by its IANA name.",
+        "en": "Notable fixes, Bots and schedules: a Bot thread interrupted by a planned restart picks up again on its own. Deleting a Bot closes the worker sessions that its thread started. A worker waiting on CI inside its own `monitor_watch` no longer goes stale. A stateless scheduled job of a Bot keeps a single pending report rather than one for every run, and Bot directions written as `systemPrompt` now get to its workers. Deleting a job from the Schedule page or with `cron remove` ends the run in progress, and a queued run does not start once its job is paused or deleted. A command job that fires every minute no longer pauses itself too early. A job that paused itself after failures goes back to its timer once a manual run succeeds. `cron list` gives a job's time zone by its IANA name.",
         "ja": "主な修正(Bot とスケジュール): 計画的な再起動で途切れた Bot のスレッドは自動で再開し、Bot を削除するとそのスレッドが起動したワーカーセッションが閉じ、ワーカーが自身の `monitor_watch` 内で CI を待っても古い状態にならない。Bot のステートレスなスケジュールジョブは、run ごとではなく 1 件の保留レポートだけを保持し、`systemPrompt` として書かれた Bot の指示はそのワーカーに届く。Schedule ページまたは `cron remove` でジョブを削除すると実行中の run が終了し、ジョブが一時停止または削除された後はキュー内の run が開始されない。毎分起動するコマンドジョブが早く自分を一時停止することはなくなり、失敗で自分を一時停止したジョブは、手動実行が成功すると再びタイマーで動く。`cron list` はジョブのタイムゾーンを IANA 名で示す。"
       }
     },
@@ -317,7 +317,7 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Notable fixes, MCP and memory: the MCP gateway sizes its process limit from the computer's memory, so about 25 servers across three chats are no longer refused, and a relayed server nobody calls stays near 30 MB instead of up to 84 MB. A failed MCP reload on KAS no longer makes every later turn fail, and sign-in works with servers that need `client_id` beside basic auth. Session start stays fast on stores with thousands of rules, memory search finds memories in stores you had not opened when the embedding model changed, and the Graph tab says when its build failed instead of building forever.",
+        "en": "Notable fixes, MCP and memory: the MCP gateway now derives its process limit from the memory of the computer. As a result, about 25 servers spread over three chats are no longer refused, and a relayed server that nobody calls stays near 30 MB, not up to 84 MB. When an MCP reload fails on KAS, later turns no longer all fail. Sign-in works with servers that need `client_id` next to basic auth. Session start stays fast on stores holding thousands of rules. After the embedding model changes, memory search finds memories in stores that had not been opened. The Graph tab reports a failed build, where it used to keep showing a build in progress.",
         "ja": "主な修正(MCP とメモリ): MCP ゲートウェイはプロセス上限をコンピューターのメモリから決めるため、3 つのチャットにまたがる約 25 サーバーが拒否されなくなり、誰も呼ばないリレー済みサーバーは最大 84 MB ではなく約 30 MB にとどまる。KAS での MCP 再読み込みの失敗が以降のすべてのターンを失敗させることはなくなり、`client_id` と basic 認証を併用するサーバーでもサインインできる。数千のルールを持つストアでもセッション開始は速いままで、埋め込みモデルが変わったとき、開いていなかったストアのメモリも検索で見つかり、Graph タブはビルドが失敗したとき、延々とビルド中と表示せずにそれを知らせる。"
       }
     },
@@ -345,7 +345,7 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "Notable fixes, command line, usage and desktop: `kirocrew doctor` reads the gateway and Discord rows correctly behind `http_proxy`, flags an OpenCode 2.x install and reports an embedding model the loader refuses, with its reason and fix. `kirocrew config set` refuses a number or time zone that Settings refuses and exits 1, and `kirocrew restart` without a service starts the gateway from the tree an update made current. On Settings > About a failed Linux package update shows the install command. The Usage page counts KAS sessions and resumed sub-agents and bills each sub-agent or workflow step to the model that ran it. The daily feature count `kirocrew.feature.used` goes to the built-in Kiro destination and to any `otlp_endpoints` entry that allows it, and stays off when usage data is off. The desktop app warns before it restarts a gateway that is running work.",
+        "en": "Notable fixes, command line, usage and desktop: `kirocrew doctor` now reads the gateway and Discord rows correctly when `http_proxy` is set. It flags an OpenCode 2.x install, and it reports an embedding model that the loader refuses, giving the reason and the fix. `kirocrew config set` rejects a number or time zone that Settings also rejects, and exits 1. `kirocrew restart` with no service starts the gateway from the tree that an update made current. On Settings > About, a Linux package update that failed shows the install command. The Usage page counts KAS sessions and resumed sub-agents, and charges each sub-agent or workflow step to the model that ran it. The daily feature count `kirocrew.feature.used` is sent to the built-in Kiro destination and to every `otlp_endpoints` entry that permits it, and it stays off when usage data is off. Before the desktop app restarts a gateway that is running work, it shows a warning.",
         "ja": "主な修正(コマンドライン、使用量、デスクトップ): `kirocrew doctor` は `http_proxy` の背後でも gateway と Discord の行を正しく読み取り、OpenCode 2.x のインストールを指摘し、ローダーが拒否する埋め込みモデルを理由と対処つきで報告する。`kirocrew config set` は Settings が拒否する数値やタイムゾーンを拒否して終了コード 1 で終わり、サービスなしの `kirocrew restart` は、更新で現行になったツリーから gateway を起動する。Settings > About では、Linux パッケージの更新に失敗するとインストールコマンドが表示される。Usage ページは KAS セッションと再開したサブエージェントを数え、各サブエージェントやワークフローのステップを、それを実行したモデルに課金として計上する。日次の機能カウント `kirocrew.feature.used` は、組み込みの Kiro 宛先と、それを許可する `otlp_endpoints` のエントリーに送られ、使用状況データがオフのときは送られない。デスクトップアプリは、作業中の gateway を再起動する前に警告する。"
       }
     },
@@ -1019,7 +1019,7 @@
       "kind": "FACT",
       "scope": "CHANGED_IN_VERSION",
       "text": {
-        "en": "A hand-written auto-approve pattern for a shell call approves only the commands it names, and on Windows a command grant asks before it covers a second statement in the same command. In a Shared Crew only the owner can start a Kiro sign-in, switch the account or sign it out, and channels refuse tool calls from a non-owner even with auto-approve armed.",
+        "en": "Auto-approve patterns written by hand for a shell call cover only the commands they name. On Windows, a command grant prompts first before it extends to a second statement within the same command. In a Shared Crew, signing in to Kiro, switching the account and signing it out are limited to the owner. Channels also turn down tool calls from anyone but the owner, even when auto-approve is armed.",
         "ja": "手書きの auto-approve パターンは、シェル呼び出しについて、名指しされたコマンドだけを承認する。Windows では、コマンド許可が同じコマンド内の 2 つ目の文まで含める前に確認を求める。Shared Crew では、Kiro のサインイン開始、アカウント切り替え、サインアウトはオーナーだけが行え、auto-approve が有効でも、チャネルは非オーナーからのツール呼び出しを拒否する。"
       }
     },
@@ -2362,7 +2362,7 @@
   "published_date": null,
   "related_categories": [],
   "release_status": "unknown",
-  "retrieved_at": "2026-12-19T12:12:31Z",
+  "retrieved_at": "2026-12-20T20:34:27Z",
   "review_status": "REVIEW_REQUIRED",
   "schema_version": "adp-update-record/v2",
   "source_metadata": {
@@ -2377,7 +2377,7 @@
       },
       "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
       "origin": "AGENT_INFERENCE",
-      "output_sha256": "15eb350518fc15eae32e9e3d6ccb2d04043944d36a9f44f71c8251d40a471abd",
+      "output_sha256": "7c30a23834cc6fc531eb3dbc57a91d47d2cca026509b678827aab077b81a8e29",
       "prompt_contract": {
         "generation": "prompt-contract-v3-u",
         "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
@@ -2651,7 +2651,7 @@
         },
         "INTEGRATION": {
           "model_name": "UNKNOWN",
-          "output_sha256": "320bb698dca5b21dd5fd95ab34edd95c6c3973e7bc66d509845727ad46abf312",
+          "output_sha256": "ec9ee0212e9641c230f70e8b15dd5825d8237111bdaaa8116b5af50e1ce5c788",
           "run_id": "dual-314894904ea6-integration"
         }
       },
@@ -2750,6 +2750,11 @@
           "unmapped": 0
         },
         "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-15"
+          },
           {
             "code": "AGREEMENT_DETAIL_MISMATCH",
             "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
@@ -2878,12 +2883,12 @@
         ],
         "review_queue": {
           "counts": {
-            "P1": 13,
+            "P1": 14,
             "P2": 8,
             "P3": 40,
             "P4": 0,
-            "entries_before_grouping": 82,
-            "total": 61
+            "entries_before_grouping": 83,
+            "total": 62
           },
           "items": [
             {
@@ -2935,6 +2940,14 @@
               "priority": "P1",
               "ref": "applicability-6",
               "text": "FACT that neither agent wrote: Applicability statement taken from the cited CHANGELOG lines and kept only as the source states it."
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-15",
+              "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
             },
             {
               "codes": [
@@ -3058,7 +3071,7 @@
               ],
               "priority": "P2",
               "ref": "claims",
-              "text": "8 FACT claim(s) repeat more than 200 consecutive characters of their cited lines (longest 390): rewrite them in your own words: specific-changes-7,specific-changes-19,specific-changes-20,specific-chan"
+              "text": "1 FACT claim(s) repeat more than 200 consecutive characters of their cited lines (longest 201): rewrite them in your own words: specific-changes-24"
             },
             {
               "codes": [
@@ -3408,7 +3421,7 @@
       "revisions": {
         "A": 0,
         "B": 0,
-        "INTEGRATION": 1
+        "INTEGRATION": 2
       },
       "status": "INTEGRATED_VALIDATED",
       "unresolved_non_severe": []
@@ -3547,7 +3560,7 @@
       },
       {
         "code": "VERBATIM_RUN_OVER_QUOTE_LIMIT",
-        "detail": "8 FACT claim(s) repeat more than 200 consecutive characters of their cited lines (longest 390): rewrite them in your own words: specific-changes-7,specific-changes-19,specific-changes-20,specific-changes-23,specific-changes-24,specific-changes-25,specific-changes-27,security-considerations-1",
+        "detail": "1 FACT claim(s) repeat more than 200 consecutive characters of their cited lines (longest 201): rewrite them in your own words: specific-changes-24",
         "where": "claims"
       },
       {

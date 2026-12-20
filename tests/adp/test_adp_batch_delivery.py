@@ -194,6 +194,23 @@ def test_extra_dirs_last_directory_wins_for_a_repeated_id_and_need_batch(tmp_pat
     assert nob["results"][0]["reason_code"] == "EXTRA_OUT_NEEDS_BATCH" and r.log == []
 
 
+def test_union_plan_takes_the_candidate_of_the_directory_that_delivers_the_id(tmp_path):
+    """WP11: a revised record (revision archive listed last) is the delivery target, and the Candidate Gate plan follows the same directory."""
+    def mk(name, marker, ids):
+        d = tmp_path / name
+        (d / "run").mkdir(parents=True)
+        cands = [{"update_id": u, "decision": "NEW", "marker": marker} for u in ids]
+        write_json(str(d / "run" / "plan.json"), {"candidates": cands, "counts": {"new": len(ids), "content_update": 0, "pending": 0, "to_process": len(ids)}})
+        return str(d)
+    base, orig, rev = mk("base", "base", ["a", "b", "c"]), mk("orig", "orig", ["a", "b"]), mk("rev", "rev", ["b"])
+    plan = DR._union_plan(base, {"a": orig, "b": rev, "c": base}, ["a", "b", "c"])
+    assert {c["update_id"]: c["marker"] for c in plan["candidates"]} == {"a": "orig", "b": "rev", "c": "base"}
+    assert plan["counts"]["new"] == 3 and plan["counts"]["pending"] == 0
+    # an id that is not selected goes back to PENDING instead of being delivered
+    part = DR._union_plan(base, {"b": rev}, ["b"])
+    assert {c["update_id"]: c["decision"] for c in part["candidates"]} == {"a": "PENDING", "b": "NEW", "c": "PENDING"}
+
+
 def test_cli_refuses_also_out_without_batch_or_for_other_packages(capsys):
     assert cli.main(["deliver", "--package", "kiro", "--out", "x", "--repo", "o/r", "--also-out", "y"]) == 2
     assert "ALSO_OUT_NEEDS_BATCH" in capsys.readouterr().err

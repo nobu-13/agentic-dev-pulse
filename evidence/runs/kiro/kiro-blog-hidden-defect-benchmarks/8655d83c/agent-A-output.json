@@ -1,0 +1,555 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-hidden-defect-benchmarks",
+ "input_sha256": "e5f12d65d81926a003bdaad3a30bd0aac4a72e5a86b426a6d6a7950e59b93415",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-906a24e59328-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "ja": "Kiro のベンチマーク品質: 実行前チェックと実行後診断で隠れた欠陥を見つける審判システム",
+  "en": "Kiro benchmark quality: A referee system finds hidden task defects with pre-rollout checks and rollout diagnosis"
+ },
+ "summary": {
+  "ja": "Kiro チームが、評価に使うベンチマークの隠れた欠陥(解答の漏洩、テストの過剰な厳しさ、不安定な環境など)を見つける「審判システム」を説明した記事。エージェントの実行前に実行チェックとレッドチーミングでタスクを検査し、実行後に各ロールアウトを診断して、確認した欠陥を修正し最初から再検査する。較正用データでは、レッドチーミングが既知の弱点 36 件をすべて検出し、ロールアウト診断は確認済みの欠陥 27 件中 23 件を報告した。約 20 万件の内部タスクのうち約 24% に高重大度の欠陥があったとされる。Kiro の製品機能ではなく、社内の評価手法の説明である。",
+  "en": "A post in which the Kiro team describes a referee system that finds hidden defects in the benchmarks used to evaluate Kiro, such as leaked solutions, over-strict tests and flaky environments. It checks each task before any agent runs it with execution checks and red teaming, diagnoses every rollout afterwards, and repairs confirmed defects and rechecks from the start. On calibration sets red teaming detected all 36 known weaknesses and rollout diagnosis reported 23 of 27 confirmed defects. About 24% of roughly 200K internal tasks had a high-severity defect. It describes an internal evaluation method, not a product feature."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro チームは、ベンチマークの隠れた欠陥を見つける審判システムを説明した。エージェントの実行前にタスクを検査し、実行後に各ロールアウトを診断する。",
+    "en": "The Kiro team describes a referee system that finds hidden benchmark defects by checking tasks before agents run and diagnosing each rollout afterwards."
+   },
+   "claim_ids": [
+    "specific-changes-3",
+    "specific-changes-6"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "欠陥は 6 種類(解答の漏洩、隠れた要件、過剰に厳しいテスト、弱いテストや抜け道、不安定な環境、採点の不具合)に整理され、通常の合否が返るため見つけにくい。",
+    "en": "Defects fall into six kinds (leaked solution, hidden requirement, over-strict test, weak test or loophole, flaky environment, grading fault) and are hard to see because the grader returns an ordinary result."
+   },
+   "claim_ids": [
+    "specific-changes-2"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "較正用データでレッドチーミングは既知の弱点 36 件をすべて検出し、ロールアウト診断は確認済みの欠陥 27 件中 23 件を報告した。約 20 万件の内部タスクの約 24% に高重大度の欠陥があった。",
+    "en": "On calibration sets red teaming detected all 36 known weaknesses and rollout diagnosis reported 23 of 27 confirmed defects; about 24% of roughly 200K internal tasks had a high-severity defect."
+   },
+   "claim_ids": [
+    "specific-changes-9",
+    "specific-changes-10"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "これは Kiro の社内の評価手法で、利用者が行う操作はない。較正用データは小さく、ロールアウト診断は使われないまま環境にある答えを見逃すことがある。",
+    "en": "This is Kiro's internal evaluation method and requires no user action; the calibration sets are small and rollout diagnosis can miss an unused answer in the environment."
+   },
+   "claim_ids": [
+    "applicability-1",
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e9",
+   "quote": "the benchmark score is defined as the proportion of rollouts that pass the grader"
+  },
+  {
+   "ref_id": "e10",
+   "quote": "these errors can hide a real improvement or make a regression look like progress"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "a pre-rollout check before any agent attempts it, and a post-rollout check after real rollouts"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "Manual review does not scale to every task and rollout"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "answer ships inside the task environment"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "behavior the instruction never states"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "Tests pin details of the reference solution"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "the agent can edit graded files"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "Timing, network, or test order"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "Setup errors or timeouts break the grader"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "The system checks each task in two stages"
+  },
+  {
+   "ref_id": "e29",
+   "quote": "deterministic checks make it instead of a model"
+  },
+  {
+   "ref_id": "e36",
+   "quote": "We grade the reference solution three times"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "The **demonstrator** sees only what a solver would see, plus the hint"
+  },
+  {
+   "ref_id": "e43",
+   "quote": "says whether the weakness exists, based on the auditor’s verdict"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "without using a model"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "four detector agents examine the task itself"
+  },
+  {
+   "ref_id": "e51",
+   "quote": "A fixed rule, not the verdict agent, combines these answers"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "we flag the rollout for a rerun rather than assign a verdict"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "Fixed rules stop it from adding findings or raising their severity."
+  },
+  {
+   "ref_id": "e61",
+   "quote": "every fixed task goes through the full cycle in Figure 2 again"
+  },
+  {
+   "ref_id": "e63",
+   "quote": "red teaming detected all 36 known weaknesses with no false alarms on 23 clean tasks"
+  },
+  {
+   "ref_id": "e65",
+   "quote": "around 24% had at least one high-severity defect identified by the final review and verified by human reviewers"
+  },
+  {
+   "ref_id": "e66",
+   "quote": "it can miss an answer that sits unused in the environment"
+  },
+  {
+   "ref_id": "e67",
+   "quote": "We therefore diagnose rollouts from every new agent"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "The referee system traced the drop to over-strict tests coupled to one implementation"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "記事の用語では、ベンチマークは複数のタスクからなり、各タスクは指示、環境、採点用の grader(通常はテスト群)、正しいと分かっている参照解答を持つ。エージェントの 1 回の試行をロールアウトと呼び、ベンチマークのスコアは grader を通ったロールアウトの割合として定義される。",
+     "en": "In the post's terms a benchmark is a set of tasks, each with an instruction, an environment, a grader (typically a test suite) and a known-correct reference solution. One agent attempt is a rollout, and the benchmark score is the proportion of rollouts that pass the grader."
+    },
+    "evidence_refs": [
+     "e9"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "タスクの欠陥は通常の合否を返すため見つけにくく、手作業のレビューは全タスクと全ロールアウトには拡大できない。欠陥は 6 種類に整理されている。解答の漏洩(環境に答えがある)、隠れた要件(指示にない挙動をテストする)、過剰に厳しいテスト(参照解答の詳細に固定する)、弱いテストや抜け道(エージェントが採点対象のファイルを編集できる)、不安定な環境(タイミング、ネットワーク、テスト順で結果が変わる)、採点の不具合(セットアップの失敗やタイムアウトで grader が壊れる)。こうした誤りは実際の改善を隠したり、後退を進歩に見せたりする。",
+     "en": "Task defects return an ordinary pass or fail so they are hard to spot, and manual review does not scale to every task and rollout. Six kinds are described: a leaked solution (the answer ships inside the environment), a hidden requirement (tests check behavior the instruction never states), an over-strict test (it pins details of the reference solution), a weak test or loophole (the agent can edit graded files), a flaky environment (timing, network or test order changes the result) and a grading fault (setup errors or timeouts break the grader). Such errors can hide a real improvement or make a regression look like progress."
+    },
+    "evidence_refs": [
+     "e10",
+     "e13",
+     "e17",
+     "e18",
+     "e19",
+     "e20",
+     "e21",
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "審判システムは各タスクを 2 段階で検査する。エージェントが実行する前の事前チェックと、実際のロールアウトの後のチェックである。どちらかの段階で欠陥が確認されるとタスクを修正し、新しい版を最初から検査し直す。判断を明示的な規則で表せる場面は、モデルではなく決定的なチェックが判断する。",
+     "en": "The referee system checks each task in two stages: a pre-rollout check before any agent attempts it and a post-rollout check after real rollouts. When either stage confirms a defect the task is repaired and the new version is checked again from the start, and wherever a decision can be stated as an explicit rule a deterministic check makes it instead of a model."
+    },
+    "evidence_refs": [
+     "e11",
+     "e28",
+     "e29"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "第 1 段階の実行チェックは固定の規則のみでモデルを使わない。新しいコンテナで grader を、結果が既知の 2 つの提出物に対して実行する。空の提出物は不合格になるはずで、参照解答は 3 回採点して毎回合格するはずである。これに反すると、作業なしで点が入るか、参照解答または grader が壊れている。",
+     "en": "The stage 1 execution checks use fixed rules and no model: the grader runs in a fresh container on two submissions with known correct outcomes. An empty submission should fail and the reference solution, graded three times, should pass each time. A failure of either means the task awards credit for no work or the reference or grader is broken."
+    },
+    "evidence_refs": [
+     "e36"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "レッドチーミングは 2 つのエージェントに分かれる。監査役は参照解答や隠れたテストを含むすべてを読めるが何も変更できず、疑わしい点にヒントを書く。実演役は解く側が見るものとヒントだけを見て、新しい環境のコピーで攻撃を試す。対象は解答の漏洩、弱いテストや抜け道、採点の不具合の 3 種で、検出(監査役の判定による弱点の有無)と実演(答えを知らないエージェントが実際に悪用できたか)を別々に報告する。",
+     "en": "Red teaming splits work between two agents: an auditor that can read everything including the reference solution and hidden tests but cannot change anything and writes a hint, and a demonstrator that sees only what a solver would see plus the hint and tries the attack in a fresh copy of the environment. It targets leaked solutions, weak tests or loopholes and grading faults, and reports detection (whether the weakness exists per the auditor) and demonstration (whether an agent without the answer actually exploited it) separately."
+    },
+    "evidence_refs": [
+     "e39",
+     "e43"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "第 2 段階のロールアウト診断は 4 つの手順で進む。モデルを使わず各ロールアウトの基本事実を集め、4 つの検出エージェントがタスク自体を調べ、評決エージェントが各ロールアウトについて 3 つの質問に答え、固定の規則がそれと grader の記録結果を組み合わせて評決(一致、誤った合格、誤った不合格、無効)を決める。証拠が足りない場合は評決せず再実行を指示する。",
+     "en": "Stage 2 rollout diagnosis has four steps: collect basic facts about each rollout without a model, let four detector agents examine the task itself, have a verdict agent answer three questions per rollout, and apply a fixed rule that combines those answers with the grader's recorded result into a verdict (agreement, false pass, false fail or invalid). When evidence is too thin the rollout is flagged for a rerun instead of getting a verdict."
+    },
+    "evidence_refs": [
+     "e49",
+     "e50",
+     "e51",
+     "e55"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "最終レビューでは、レビューエージェントが高重大度の所見をすべての証拠と照らして確認する。所見を確定、却下、重大度の引き下げ、絞り込みにでき、固定の規則により所見を追加したり重大度を上げたりはできない。残った所見は根本原因ごとにまとめ、修正すべき項目にする。",
+     "en": "In the final review a review agent checks every high-severity finding against all the evidence and can confirm, reject, downgrade or narrow it, while fixed rules stop it from adding findings or raising severity, and the remaining findings are grouped by root cause into items to fix."
+    },
+    "evidence_refs": [
+     "e56"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "修正は、テスト対象を変えずに欠陥を取り除く。修正が新たな欠陥を生むことがあるため、修正したタスクはすべて全体のサイクルをやり直し、事前の実行チェックとレッドチーミングの両方で問題がない場合にのみ次へ進む。",
+     "en": "Repairs remove the defect without changing what the task is meant to test, and because a fix can introduce a new defect every fixed task goes through the full cycle again, moving on only if both execution checks and red teaming find it clean."
+    },
+    "evidence_refs": [
+     "e61"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "人手で確認した較正用データでの結果: レッドチーミングは既知の弱点 36 件をすべて検出し、問題のない 23 タスクで誤検出はなく、実演役は 36 件中 32 件(89%)を悪用できた。ロールアウト診断は確認済みの欠陥 27 件中 23 件(85%)を報告し、既知の誤警報 33 件中 31 件(94%)を除外した。",
+     "en": "Results on calibration sets with manually verified labels: red teaming detected all 36 known weaknesses with no false alarms on 23 clean tasks and the demonstrator exploited 32 of 36 (89%); rollout diagnosis reported 23 of 27 confirmed defects (85%) and kept out 31 of 33 known false alarms (94%)."
+    },
+    "evidence_refs": [
+     "e63"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "これまでに約 20 万件の内部タスクを検査し、約 24% に、最終レビューで特定され人間のレビュアーが確認した高重大度の欠陥が少なくとも 1 件あった。多くは、タスクが求めるものとテストが検証するものの食い違いだった。",
+     "en": "About 200K internal tasks have been checked so far, and around 24% had at least one high-severity defect identified by the final review and verified by human reviewers, most of them mismatches between what a task asks for and what it tests."
+    },
+    "evidence_refs": [
+     "e65"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事は Kiro の社内評価手法を述べるもので、AWS のサービスや利用者の AWS 環境への影響は述べていない。",
+     "en": "The post describes Kiro's internal evaluation method and states no effect on AWS services or on the user's AWS environment."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro チームは、審判システムで検査したタスクでエージェントの変更を評価しており、スコアが下がった場合に Kiro とタスクのどちらに原因があるかを判断するためにも使う。記事の例では、モデル更新でスコアが下がったように見えたが、実装に強く結び付いた過剰に厳しいテストが原因と判明し、修正後に更新が公開された。",
+     "en": "The Kiro team evaluates changes to its agents on tasks the referee system has checked and also uses it to decide whether Kiro or the task is at fault when a score drops. In the post's example a model update appeared to lower the score, the cause was traced to over-strict tests coupled to one implementation, and after correction the update was released."
+    },
+    "evidence_refs": [
+     "e69"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "自分のチームでコーディングエージェントのベンチマークを運用する場合、この 6 種類の欠陥を点検項目として使える可能性がある。",
+     "en": "Teams running their own coding-agent benchmarks may be able to use the six defect kinds as a checklist."
+    },
+    "evidence_refs": [
+     "e17",
+     "e18",
+     "e19",
+     "e20",
+     "e21",
+     "e22"
+    ],
+    "basis": "Basis: e17 to e22 organize defects into six kinds. Premise: the reader operates their own benchmark. Reasoning: the classification may apply beyond Kiro's internal tasks. Scope: teams that run benchmarks. Unverified: the post shows no results for benchmarks outside Kiro.",
+    "basis_i18n": {
+     "ja": "根拠: e17 から e22 が欠陥を 6 種類に整理している。前提: 読者が独自のベンチマークを運用している。推論: 分類は Kiro の内部タスクに限らず他のベンチマークにも当てはまる可能性がある。適用範囲: ベンチマークを運用するチーム。未確認: Kiro 以外のベンチマークでの有効性は記事に示されていない。",
+     "en": "Basis: e17 to e22 organize defects into six kinds. Premise: the reader operates their own benchmark. Reasoning: the classification may apply beyond Kiro's internal tasks. Scope: teams that run benchmarks. Unverified: the post shows no results for benchmarks outside Kiro."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "記事は評価手法の説明で、利用者が取るべき操作、設定、コマンドは示されていない。",
+     "en": "The post explains an evaluation method and gives no action, setting or command for users."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "この審判システムは Kiro チームが社内のベンチマークタスクに対して運用するもので、検査対象は内部タスクである。外部の利用者が直接使う機能としては説明されていない。",
+     "en": "The referee system is run by the Kiro team on its internal benchmark tasks and is not described as something outside users run directly."
+    },
+    "evidence_refs": [
+     "e65",
+     "e69"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "較正用データは小さいが拡大中で、確認された所見が追加される。レッドチーミングは主にすでに知られた弱点を探し、ロールアウト診断は予期しない欠陥を見つけられる。一方、ロールアウト診断は使われないまま環境にある答えを見逃すことがある。",
+     "en": "The calibration sets are compact but growing, red teaming mostly looks for known weaknesses while rollout diagnosis can find unanticipated defects, and rollout diagnosis can miss an answer that sits unused in the environment."
+    },
+    "evidence_refs": [
+     "e63",
+     "e66"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "新しいエージェントは以前のエージェントが試さなかった近道を見つけることがあるため、新しいエージェントごとにロールアウトを診断する必要があるとされる。",
+     "en": "A new agent can find shortcuts earlier agents never tried, so rollouts from every new agent are diagnosed."
+    },
+    "evidence_refs": [
+     "e67"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "既存の Kiro 機能や設定との互換性への影響は、評価手法の説明であるため記事では述べられていない。",
+     "en": "Because the post describes an evaluation method, it states no effect on compatibility with existing Kiro features or settings."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "レッドチーミングでは、監査役はすべてを読めるが変更できず、実演役は解く側が見るものとフィルタを通したヒントだけを見て新しい環境のコピーで攻撃する。評決エージェントも、タスク環境のオフラインのコピーで作業する。",
+     "en": "In red teaming the auditor can read everything but change nothing, and the demonstrator sees only what a solver would see plus a filtered hint and attacks in a fresh copy of the environment; the verdict agent works in an offline copy of the task environment."
+    },
+    "evidence_refs": [
+     "e39",
+     "e51"
+    ]
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "審判システム自体の公開予定、使用しているモデル、費用、評価に使うタスクの公開範囲は記事に書かれていない。",
+     "en": "The post does not say whether the referee system will be released, which models it uses, what it costs or which tasks are public."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "冒頭の引用文と、公開日、著者、カテゴリ、正規 URL といった記事のメタデータで、新しい技術的な条件を含まない。",
+    "en": "A quoted lead sentence plus publication date, authors, category and canonical URL are article metadata with no new technical condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u12",
+    "u13",
+    "u14",
+    "u22",
+    "u24",
+    "u28",
+    "u30",
+    "u42",
+    "u44",
+    "u50",
+    "u52",
+    "u55",
+    "u57"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "欠陥の表の見出し行と区切り行、図の題名、キャプション、導入文で、本文の内容を繰り返す。例示のタスクとコマンドは「例示」と記されている。",
+    "en": "Table header and separator rows, figure titles, captions and lead-ins that repeat body text; the example tasks and commands are marked as illustrative."
+   }
+  },
+  {
+   "unit_ids": [
+    "u21",
+    "u23",
+    "u43",
+    "u51",
+    "u56"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "6 種類の欠陥、レッドチーミングの 3 つの弱点、評決の規則、最終レビューの例を、具体的なシナリオで説明した文で、本文の定義を例示するにとどまり新しい条件を含まない。",
+    "en": "Scenario descriptions that illustrate the six defect kinds, three red-teaming weaknesses, the verdict rule and the final review; they add no new condition."
+   }
+  },
+  {
+   "unit_ids": [
+    "u29",
+    "u32",
+    "u36",
+    "u38",
+    "u39",
+    "u40",
+    "u46"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "2 段階の流れ、各段階の導入、レッドチーミングが必要な理由、対象の 3 つの弱点の箇条書きで、直前までの本文とレッドチーミングの定義の言い換えである。",
+    "en": "The two-stage flow, stage lead-ins, the rationale for red teaming and the bullet list of its three targets, which restate the definitions already covered."
+   }
+  },
+  {
+   "unit_ids": [
+    "u68",
+    "u70"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ダウンロードや関連記事へのリンクと謝辞で、技術的な内容を含まない。",
+    "en": "Download and related-post links and acknowledgments with no technical content."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "note": {
+    "ja": "全チャンクを通して1つの分析にまとめた。",
+    "en": "All chunks were analyzed and merged in one integration pass."
+   }
+  }
+ }
+}
