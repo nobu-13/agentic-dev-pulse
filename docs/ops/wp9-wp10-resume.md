@@ -269,13 +269,13 @@ Design (`adp.cli deliver --package kiro --batch [--update-id ID ...]`, Kiro only
 - Parameter `kiro-run --max-input-chars N` (1000 to 60000, default unchanged) reads a CHANGELOG section above the default 30,000 chars whole. It was used for Crew tags v0.13.0 (41k), v0.14.0 (56k), v0.7.0 (38k) and v0.8.0 (33k). The manifests record `max_input_chars` (pass the same value to `manifest-build`). Tests: `tests/adp/test_adp_wp10_max_input_chars.py`.
 - A section longer than the 60000 ceiling (Crew tag v0.15.0, 101,745 chars) is read as far as the budget allows, and the rest stays an INPUT_BUDGET unanalyzed range of the bundle and of the record. `manifest-build --allow-input-budget-tail` (with `--max-input-chars`) issues the manifest for such a bundle: the analyzed range and the section range are both hashed from the pinned file and the rebuild must still reproduce the bundle. Without the option a truncated bundle is refused as before. The bundle generator is unchanged (no new generation). Tests: `tests/adp/test_adp_wp10_input_budget_tail.py`.
 
-### Counts reconciled to 492 (`backfill-status --work-dir docs/ops/wp10-results/backfill`)
+### Counts reconciled to 492 (updated after FEAT-003: 274 DONE, 1 PENDING) (`backfill-status --work-dir docs/ops/wp10-results/backfill`)
 
 | Status | Count | Detail |
 |---|---|---|
-| DONE | 271 | cli 72, ide 55, web 27, models 42, general 29, extensions 6, mobile 3, crew entry 1, tags 24, blog 12 |
+| DONE | 274 | cli 72, ide 55, web 27, models 42, general 29, extensions 6, mobile 3, crew entry 1, tags 25, blog 14 |
 | SKIPPED | 217 | METADATA_ONLY: crew 17, files 2, tags 188 (186 excluded, v0.1.3 and v0.7.2 INSUFFICIENT_SOURCES), blog 10 (DUPLICATE_OF a changelog article) |
-| PENDING | 4 | blog 3 (`kiro-blog-hidden-defect-benchmarks`, `kiro-blog-model-cascade`, `kiro-blog-small-decision-models`), tag v0.15.0 |
+| PENDING | 1 | blog 1 (`kiro-blog-hidden-defect-benchmarks`) |
 | FAILED | 0 | |
 | PREPARED | 0 | |
 
@@ -310,10 +310,10 @@ Blog DONE (12): 1m-evals-lessons, agents-run-for-days, balancing-safety-autonomy
 
 | Item | Status | Reason and next step |
 |---|---|---|
-| `kiro-blog-hidden-defect-benchmarks` | PENDING | Ingest and DRY_RUN delivery work (gate REVIEW), but Agent B output has two strings that copy 276 and 279 chars of the source (`fields.specific_changes[6]` and `[7]`). The leak scan reports them, so the evidence is not committed. Needs one Agent B revision (paraphrase), then `integration-prepare` and a new Integration run. |
-| `kiro-blog-model-cascade` | PENDING | Same: Agent B `fields.specific_changes[0].text.en` copies 204 chars. Needs one Agent B revision and a new Integration run. |
-| `kiro-blog-small-decision-models` | PENDING | The bundle (61,882 bytes) needs the larger input budget. Later feature. |
-| `kiro-tag-v0.15.0` | PENDING | The section has 101,745 chars, above the 60000 ceiling of `--max-input-chars`. Needs a splitting or excerpt design. Later feature. |
+| `kiro-blog-hidden-defect-benchmarks` | PENDING | Stuck REFUSED at ingest: Integration summary > 1000 chars, even after the Integration revision was used (the one validator-feedback revision is spent). Needs a new Integration run with a shorter summary. |
+| `kiro-blog-model-cascade` | DONE | Agent B revision (paraphrase), new Integration run, ingested. Gate REVIEW: `completeness.partial`, `quality.certainty_parity`, `review.unknown_status`, `review.unknowns`. |
+| `kiro-blog-small-decision-models` | DONE | Ingested with the larger input budget (bundle 61,882 bytes). Gate REVIEW: `completeness.partial`, `content.overclaim_candidate`, `quality.certainty_parity`, `review.unknown_status`, `review.unknowns`. |
+| `kiro-tag-v0.15.0` | DONE | The section has 101,745 chars. It was read with `--max-input-chars 60000` and `manifest-build --allow-input-budget-tail`. Unanalyzed disclosed range: lines 408-548 (41,866 of 101,745 chars, INPUT_BUDGET). Gate REVIEW: `completeness.partial`, `content.dangerous_recommendation`, `content.enja_semantic_candidate`, `content.pipeline_term_exposed`, `content.summary_mandatory_action_missing`, `phase11.aws_impact_class_mismatch`, `quality.certainty_parity`, `quality.conditions`, `review.unknown_status`, `review.unknowns`. |
 | `kiro-tag-v0.1.3` | SKIPPED, INSUFFICIENT_SOURCES | No CHANGELOG section at the tag commit. Re-evaluate if evidence appears (`backfill-skip` note). |
 | `kiro-tag-v0.7.2` | SKIPPED, INSUFFICIENT_SOURCES | The section is only the line "A small fix." Agent A, Agent B and Integration agree. Re-evaluate if a fuller section appears. |
 
@@ -324,6 +324,10 @@ Blog DONE (12): 1m-evals-lessons, agents-run-for-days, balancing-safety-autonomy
 - Copies remaining in published records (Human Gate note, accepted): `kiro-changelog-cli-2-29` (`claims[1].text.en`, 212 chars) and `kiro-changelog-ide-0-11` (226 chars) overlap the raw source by more than 200 contiguous characters after whitespace normalization. This was measured by the `copycheck` of the private corpus (the raw source is not in this repository). Each is a single sentence in an analysis claim. Both are hash-bound run states and are not edited. Further ones already existed from Step 1.
 - ja/en mismatches (Human Gate list, run states not edited): a mechanical comparison of backticked identifiers and numbers over all 245 new records found 6 of 5349 claims. Real omissions in ja: `kiro-tag-v0.10.0` `how-to-use-4` (`HTTPS_PROXY`, `NODE_EXTRA_CA_CERTS`), `kiro-changelog-ide-1-0-89` `how-to-use-3` (the year 2026), `kiro-changelog-ide-1-3-11` `unknowns-2` (version 1.3.11, ja says "this version"), `kiro-changelog-models-glm-5-now-available-in-kiro` `unknowns-2` (the name GLM-5, ja refers to the explanation). Not a mismatch in meaning: `kiro-changelog-cli-3-7` `specific-changes-9` (`:<digits>` written as `:<数字>`), `kiro-tag-v0.12.1` `compatibility-2` ("more than 20" and "21 件以上").
 - Common Quality Gate REVIEW reasons are certainty parity, unknowns and `aws_impact_class_mismatch`. They go to the Human Gate.
+
+### Driver command `restate`
+
+`driver.sh restate NAME` (private tools) handles a role revision registered after a run state already stored the earlier output (`run-state-persist` ARTIFACT_CONFLICT) or after an in-place ingest. It builds a fresh run dir and state root from the pre-ingest inputs, keeps the old copies as `*-pre-revision`, and the next step is `integ-ingest NAME` (registration is skipped because the roles are COMPLETED), then `finalize`. Archives of the last items are in the private repository under `kiro-backfill/wp10/blog-sdm`, `s23b-r1` and `tag-v0150`.
 
 ### Restore
 

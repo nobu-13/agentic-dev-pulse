@@ -1,0 +1,528 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-blog-model-cascade",
+ "input_sha256": "e0fc96986d3942c30f618fbc45dde19653f71a532d9d4cffb6d38a5b59a4ca3b",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-7d33d07ddf09-a",
+  "role": "A"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "summary": {
+  "en": "The post explains that Auto uses model cascading: sessions start on an efficient model, an independent background check watches progress, and a more capable model takes over when needed, with handoffs only going up today and following Auto governance settings. On an internal DeepSWE v1.1 run the cascade scored 69.37% against 70.57% for the stronger model alone, with 19.52% of tasks handed off. The numbers are not a production estimate.",
+  "ja": "投稿は、Auto がモデルのカスケードを使うと説明している。セッションは効率的なモデルで始まり、独立したバックグラウンドの確認が進捗を見て、必要なときに高性能なモデルが引き継ぐ。現時点の引き継ぎは上向きのみで、Auto のガバナンス設定に従う。社内の DeepSWE v1.1 の実行では、カスケードは 69.37%、高性能モデル単独は 70.57% で、タスクの 19.52% が引き継がれた。数値は本番環境での見積もりではない。"
+ },
+ "evidence": [
+  {
+   "ref_id": "e10",
+   "quote": "Auto hands the session to a more capable model when the work calls for it"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "On paid plans, that means Claude Opus-class quality."
+  },
+  {
+   "ref_id": "e21",
+   "quote": "an efficient model that handles a wide range of everyday work well"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "The check runs asynchronously, so the session never waits on it"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "repeated exploration of the same code, or redoing work that’s already done"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "Today, handoffs only go up."
+  },
+  {
+   "ref_id": "e25",
+   "quote": "a handoff can use any model Auto can use, so it follows the same governance settings as Auto"
+  },
+  {
+   "ref_id": "e33",
+   "quote": "a handoff builds on the work already done instead of starting over"
+  },
+  {
+   "ref_id": "e35",
+   "quote": "each configuration ran on the entire benchmark three independent times"
+  },
+  {
+   "ref_id": "e39",
+   "quote": "All three configurations used the same reasoning settings."
+  },
+  {
+   "ref_id": "e50",
+   "quote": "The cascade solved 69.37% of tasks"
+  },
+  {
+   "ref_id": "e60",
+   "quote": "80.48% of tasks finished on the initial model. The other 19.52%"
+  },
+  {
+   "ref_id": "e61",
+   "quote": "features that touch many layers at once"
+  },
+  {
+   "ref_id": "e62",
+   "quote": "The handoff tended to come later, during verification and integration."
+  },
+  {
+   "ref_id": "e63",
+   "quote": "charging a 1x credit multiplier"
+  },
+  {
+   "ref_id": "e65",
+   "quote": "They are not a production estimate"
+  },
+  {
+   "ref_id": "e66",
+   "quote": "The user does not see the handoff"
+  },
+  {
+   "ref_id": "e67",
+   "quote": "should not be compared to the public leaderboard"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "the efficiency benefits are available to every Kiro customer"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Auto uses model cascading. A session starts on an initial, efficient model, an independent model checks the work in the background, and Auto hands the session to a more capable model when the work calls for it. The post says this is how Auto works for every Kiro customer.",
+     "ja": "Auto はモデルのカスケードを使う。セッションは効率的な初期モデルで始まり、独立したモデルがバックグラウンドで作業を確認し、作業に必要なときに Auto がセッションをより高性能なモデルへ引き継ぐ。投稿は、これがすべての Kiro 利用者に対する Auto の仕組みだと述べている。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e21",
+     "e69"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The check runs asynchronously so the session never waits on it, and the working model does not grade its own progress.",
+     "ja": "確認は非同期で実行されるためセッションは待たされず、作業中のモデルが自分の進捗を採点することはない。"
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A handoff happens when the check sees signs that efficient progress stopped, such as repeated exploration of the same code or redoing finished work. The handoff carries forward the crux of the work so far, so the new model continues instead of starting over.",
+     "ja": "効率的な進捗が止まった兆候を確認が見つけたとき、たとえば同じコードの繰り返しの探索や済んだ作業のやり直しがあったときに、引き継ぎが起きる。引き継ぎでは、それまでの作業の要点が渡され、新しいモデルはやり直さず続きから進める。"
+    },
+    "evidence_refs": [
+     "e23",
+     "e33"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Handoffs only go up today. Moving a session back to an efficient model is described as something to explore in a future update.",
+     "ja": "現時点の引き継ぎは上向きのみである。効率的なモデルへ戻すことは、将来の更新で検討する事項とされている。"
+    },
+    "evidence_refs": [
+     "e24"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "A handoff can use any model Auto can use, so it follows the same model governance settings as Auto.",
+     "ja": "引き継ぎは Auto が使えるどのモデルにも向かえるため、Auto と同じモデルガバナンス設定に従う。"
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "On DeepSWE v1.1 in the Kiro agent engine, three configurations ran the whole benchmark three times each with the same reasoning settings. The cascade scored 69.37% pass@1, close to the more capable model alone at 70.57% and 5.40 points above the initial model alone at 63.96%.",
+     "ja": "DeepSWE v1.1 を Kiro エージェントエンジンで使い、3 つの構成が同じ推論設定でベンチマーク全体を各 3 回実行した。カスケードの pass@1 は 69.37% で、より高性能なモデル単独の 70.57% に近く、初期モデル単独の 63.96% を 5.40 ポイント上回った。"
+    },
+    "evidence_refs": [
+     "e35",
+     "e39",
+     "e50"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "In the cascade runs, 80.48% of tasks finished on the initial model and 19.52%, about one in five, were handed off. Handed-off tasks were changes that are hard to get right end to end, such as features touching many layers, and handoffs tended to come during verification and integration.",
+     "ja": "カスケードの実行では、タスクの 80.48% が初期モデルで完了し、19.52% (約 5 件に 1 件) が引き継がれた。引き継がれたのは、多くの層にまたがる機能のように全体を正しく仕上げにくい変更で、引き継ぎは検証と統合の段階で起きやすかった。"
+    },
+    "evidence_refs": [
+     "e60",
+     "e61",
+     "e62"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The post states that Auto takes on complex work at high quality while charging a 1x credit multiplier, and that on paid plans Auto targets Claude Opus-class quality.",
+     "ja": "投稿は、Auto がクレジット倍率 1x のまま複雑な作業を高品質でこなすと述べており、有料プランでは Claude Opus クラスの品質を目指すとしている。"
+    },
+    "evidence_refs": [
+     "e63",
+     "e11"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The post names no AWS service and states no effect on AWS resources or deployment, so no AWS impact can be determined.",
+     "ja": "投稿は AWS のサービスに触れておらず、AWS リソースやデプロイへの影響も述べていないため、AWS への影響は判断できない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The post targets long-horizon coding sessions whose difficulty changes as work proceeds, where a model choice made at the start cannot know what comes later.",
+     "ja": "投稿が想定するのは、作業が進むにつれて難しさが変わる長いコーディングセッションである。開始時のモデル選択では、後の難しさを見通せない。"
+    },
+    "evidence_refs": [
+     "e10",
+     "e61"
+    ],
+    "scope": "EXISTING_CONTEXT"
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Select Auto when starting a session. The post gives no separate cascade setting.",
+     "ja": "セッションを始めるときに Auto を選ぶ。投稿には、カスケード専用の設定は書かれていない。"
+    },
+    "evidence_refs": [
+     "e69"
+    ]
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Cascading is part of Auto and its efficiency benefits are stated as available to every Kiro customer. The user does not see the handoff and does not need to be aware of it.",
+     "ja": "カスケードは Auto の一部で、効率面の利点はすべての Kiro 利用者が使えるとされている。ユーザーは引き継ぎを見ることも、意識する必要もない。"
+    },
+    "evidence_refs": [
+     "e69",
+     "e66"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The benchmark numbers come from an internal evaluation and are not a production estimate. Results on individual customer workloads will vary, and the numbers should not be compared to the public leaderboard.",
+     "ja": "ベンチマークの数値は社内評価によるもので、本番環境での見積もりではない。個々の顧客のワークロードでは結果が異なり、公開リーダーボードの数値とは比較すべきでない。"
+    },
+    "evidence_refs": [
+     "e65",
+     "e67"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "The 19.52% handoff rate is an average across tasks. How often a session hands off depends on the work.",
+     "ja": "引き継ぎ率 19.52% はタスク全体の平均であり、セッションごとの引き継ぎ頻度は作業内容による。"
+    },
+    "evidence_refs": [
+     "e60",
+     "e66"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "Handoffs follow the same governance settings as Auto, so administrator controls on model access also apply to the models a handoff can use.",
+     "ja": "引き継ぎは Auto と同じガバナンス設定に従うため、モデルへのアクセスに関する管理者の制御は、引き継ぎ先のモデルにも適用される。"
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "en": "For teams that manage model access, a handoff follows the same governance settings as Auto and can use any model Auto can use.",
+     "ja": "モデルへのアクセスを管理するチームにとって、引き継ぎは Auto と同じガバナンス設定に従い、Auto が使えるどのモデルにも向かえる。"
+    },
+    "evidence_refs": [
+     "e25"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The post does not say how the independent check decides that progress stopped beyond the example signs, and it describes its conceptual figure as not depicting how the check works in practice.",
+     "ja": "独立した確認が進捗の停止をどう判断するかは、例示された兆候以上には書かれておらず、概念図も確認の実際の動作を表すものではないとされている。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The post does not say whether a user can turn model cascading off or choose the initial and the more capable model within Auto.",
+     "ja": "ユーザーがモデルカスケードを無効にできるか、Auto 内で初期モデルや高性能モデルを選べるかは、投稿に書かれていない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "en": "The post does not name the initial and the more capable model used in the benchmark, so the figures cannot be tied to a specific model pair.",
+     "ja": "ベンチマークで使った初期モデルと高性能モデルは明示されておらず、数値を特定のモデルの組み合わせに結び付けられない。"
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-blog-feed"
+ ],
+ "title": {
+  "en": "Kiro Auto model cascading: starts on an efficient model, hands off to a stronger one, 69.37% vs 70.57% on DeepSWE",
+  "ja": "Kiro Auto のモデルカスケード: 効率的なモデルで開始し必要時に高性能モデルへ引き継ぎ、DeepSWE で 69.37% 対 70.57%"
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Auto uses model cascading: sessions start on an efficient model, a background check watches progress, and a more capable model takes over when needed.",
+    "ja": "Auto はモデルのカスケードを使う。セッションは効率的なモデルで始まり、バックグラウンドの確認が進捗を見て、必要なときに高性能なモデルが引き継ぐ。"
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "specific-changes-2",
+    "specific-changes-3"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "Handoffs only go up today and follow the same governance settings as Auto.",
+    "ja": "現時点の引き継ぎは上向きのみで、Auto と同じガバナンス設定に従う。"
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "On DeepSWE v1.1 the cascade scored 69.37% pass@1 against 70.57% for the more capable model alone, and 19.52% of tasks were handed off.",
+    "ja": "DeepSWE v1.1 でカスケードの pass@1 は 69.37% で、高性能モデル単独の 70.57% に近く、タスクの 19.52% が引き継がれた。"
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "specific-changes-7"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "en": "The numbers are from an internal benchmark, are not a production estimate, and should not be compared to the public leaderboard.",
+    "ja": "数値は社内ベンチマークによるもので、本番環境での見積もりではなく、公開リーダーボードとは比較すべきでない。"
+   },
+   "claim_ids": [
+    "constraints-1"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "UNKNOWN",
+   "text": {
+    "en": "Whether cascading can be turned off or tuned is not stated.",
+    "ja": "カスケードを無効にしたり調整したりできるかは示されていない。"
+   },
+   "claim_ids": [
+    "unknowns-2"
+   ],
+   "action_needed": "NONE"
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+   ],
+   "note": {
+    "en": "All chunks were read in order and merged into one analysis; each claim cites its own lines.",
+    "ja": "すべてのチャンクを順に読み、一つの分析に統合した。各主張は自身の根拠行を引用している。"
+   }
+  }
+ },
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Byline and metadata lines (publication date, authors, category, canonical address) describe the post and not a technical change.",
+    "ja": "公開日、著者、カテゴリ、正規アドレスという記事の付随情報であり、技術的な変更内容ではない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u6",
+    "u7",
+    "u13",
+    "u14",
+    "u15",
+    "u24",
+    "u29",
+    "u40",
+    "u41",
+    "u47",
+    "u51",
+    "u56",
+    "u57"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Illustration text, figure titles, captions and chart descriptions. The post itself marks Figures 1 and 2 as illustrative, and the numbers in the others are stated in the cited prose.",
+    "ja": "イラスト、図の題名、キャプション、グラフの説明である。図 1 と図 2 は投稿自身が例示と明記しており、他の図の数値は引用した本文が述べている。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u11",
+    "u12",
+    "u16",
+    "u18",
+    "u30",
+    "u39",
+    "u50"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Narrative scenario, argument about picking a model up front, an analogy of an engineer and a reviewer, and lead-ins. They motivate the design and add no stated behavior beyond the cited claims.",
+    "ja": "作業の例え話、最初にモデルを選ぶ場合の議論、エンジニアとレビュアーの例え、導入文である。設計の動機を述べるもので、引用した主張以上の動作は述べていない。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u25",
+    "u26",
+    "u27",
+    "u28"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Numbered recap of the four steps (start lean, check in the background, hand off, repeat) that the bullet list above it already gives and the claims already cover.",
+    "ja": "四つの手順 (軽く始める、バックグラウンドで確認、引き継ぎ、繰り返し) の番号付きの要約であり、直前の箇条書きがすでに述べ、主張も扱っている。"
+   }
+  },
+  {
+   "unit_ids": [
+    "u34",
+    "u35",
+    "u36",
+    "u42",
+    "u43",
+    "u44",
+    "u45",
+    "u46",
+    "u52",
+    "u53",
+    "u54",
+    "u55"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "en": "Names of the three benchmark configurations, and table headers and rows. The cited prose states the same configurations and numbers (69.37%, 70.57%, 63.96%, 80.48%, 19.52%).",
+    "ja": "三つのベンチマーク構成の名称と表の見出し・行である。同じ構成と数値 (69.37%、70.57%、63.96%、80.48%、19.52%) は、引用した本文が述べている。"
+   }
+  }
+ ]
+}

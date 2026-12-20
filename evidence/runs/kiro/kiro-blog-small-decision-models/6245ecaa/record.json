@@ -1,0 +1,2664 @@
+{
+  "analysis_level": 3,
+  "canonical_key": "https://kiro.dev/blog/small-decision-models",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e12",
+        "e19",
+        "e20"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Kiro's small decision models are trained at three sizes, 2B, 9B and 27B parameters. A decision model reads a document and a question with a fixed set of options and returns a calibrated probability for each option in one forward pass, for up to 256 options. It does not generate text.",
+        "ja": "Kiro の小型の判断モデル(decision model)は、2B、9B、27B パラメータの 3 サイズで訓練される。判断モデルは、文書と固定の選択肢を持つ質問を読み、1 回の forward pass で各選択肢の較正済み確率を返す(最大 256 個の選択肢まで)。テキストは生成しない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e26",
+        "e28",
+        "e34"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Every training example is checked against every evaluation set with a 13-gram overlap check, and an example that shares any 13-word span with an evaluation item is dropped. A naive check had falsely removed 93% of CLINC150 and 24% of BANKING77 because of shared template text; after masking common templates, CLINC150 removals fell to 45 of 18,200 rows. Different AI models write the training data and the evaluation data, so no model writes both, and for the held-out JevBench-style set 18 of 835 candidate items were removed for overlap.",
+        "ja": "訓練データの各例は、すべての評価セットに対して 13-gram の重複チェックを受け、評価項目と 13 語の連続区間を 1 つでも共有する例は除外される。単純なチェックでは、共通のテンプレート文のために CLINC150 の 93% と BANKING77 の 24% が誤って除外されたが、共通テンプレートをマスクすると CLINC150 の除外は 18,200 行中 45 行に減った。訓練データと評価データは別々の AI モデルが生成し、どのモデルも両方を書かない。また held-out の JevBench 形式セットでは、候補 835 項目のうち 18 項目が重複のため除外された。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e36",
+        "e40",
+        "e41",
+        "e15"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The 2B model's Decision Index (DI) score, which is corrected for chance so that random guessing scores 0 and a perfect model 100, rose from 31.2 to 62.4 after a better request format and synthetic training data, and the final model reaches 65. Most of the gain came from data, and the largest single step came from synthetic data. Training splits gave +8.8 in the DI leaderboard's own request format against +1.6 in a generic layout, and examples built for benchmarks without a training split added 12 points.",
+        "ja": "2B モデルの Decision Index(DI)スコア(偶然を補正した値で、ランダムに当てると 0、完璧なモデルは 100)は、より良いリクエスト形式と合成の訓練データにより 31.2 から 62.4 に上がり、最終モデルは 65 に達する。向上の大部分はデータによるもので、最大の単一ステップは合成データだった。訓練スプリットは、DI リーダーボード独自のリクエスト形式では +8.8、汎用のレイアウトでは +1.6 の効果だった。訓練スプリットを持たないベンチマーク向けに作った例では 12 ポイント向上した。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e43",
+        "e44",
+        "e58",
+        "e60"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "On JevBench, the leading open 2B model StartLux-Decision v1.1 2B answered 198 of 231 questions correctly and the authors' first 2B answered 177. Almost all of the gap sat on the 48 questions where a person in the document argues for a wrong option. In new held-out tests, the post reports that StartLux 2B treated a misleading note as a hint that the note's answer is wrong, so correcting the note cost it 19 percentage points while the first 2B gained 68 points. With the note deleted, StartLux 2B was still 22 points ahead of the first 2B, which the post calls real reasoning skill.",
+        "ja": "JevBench では、先頭の公開 2B モデル StartLux-Decision v1.1 2B が 231 問中 198 問に正解し、著者らの最初の 2B は 177 問だった。差のほとんどは、文書内の人物が誤った選択肢を主張する 48 問にあった。新しい held-out テストで、StartLux 2B は誤解を招くメモを「そのメモが主張する答えは誤り」という合図として扱っていたと投稿は報告している。このためメモを正しく直すと正答率が 19 ポイント下がり、最初の 2B は 68 ポイント上がった。メモを削除しても StartLux 2B は最初の 2B より 22 ポイント高く、投稿はこれを本物の推論力だと述べている。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e76",
+        "e89",
+        "e92",
+        "e95"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "To keep the skill without the cue, the authors rewrote the remark data as remark twins: each document with a remark also appears with no remark and with a remark for the right answer, half also appear with a remark for a wrong answer, so right remarks outnumber wrong ones 2:1. They also trained with remarks written as arguments and with bidirectional attention from the first step with every weight free, which gave 8 points on no-note questions and 7 on natural documents. On natural documents, the share of right answers the model keeps against a wrong remark rose from 26% for the first 2B to 84% with argued remarks, 93% after broad written decisions and 95% for the final model.",
+        "ja": "手がかりなしでスキルを保つため、著者らは remark のデータを remark twins に書き換えた。remark を持つ各文書は、remark なしの版と正答を支持する remark の版でも現れ、半数は誤答を支持する remark の版でも現れるため、正しい remark は誤った remark の 2:1 の比率で多くなる。さらに remark を論証として書いた訓練と、最初のステップから全重みを自由にした双方向 attention での訓練も行い、後者は no-note 問題で 8 ポイント、自然な文書で 7 ポイントの向上をもたらした。自然な文書で誤った remark に対して正答を保つ割合は、最初の 2B の 26% から、論証型 remark で 84%、broad written decisions の後で 93%、最終モデルで 95% に上がった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e16",
+        "e111",
+        "e86"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The final 2B scores 199 of 231 on JevBench against 198 for StartLux 2B and is ahead on every held-out test, clearly so on natural documents (95% CIs exclude zero). Flipping only the note from misleading to correct raised its accuracy by 10 points and lowered StartLux 2B's by 19. When a colleague's remark on a natural document argues for a wrong answer, it stays right 67% of the time against 44% for StartLux 2B.",
+        "ja": "最終の 2B は JevBench で 231 問中 199 問に正解し(StartLux 2B は 198 問)、すべての held-out テストで上回る。自然な文書では差が明確である(95% CI はゼロを含まない)。メモだけを誤解を招く内容から正しい内容に変えると、最終 2B の正答率は 10 ポイント上がり、StartLux 2B は 19 ポイント下がった。自然な文書で同僚の remark が誤答を支持する場合でも、最終 2B は 67% で正答を保ち、StartLux 2B は 44% だった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e122",
+        "e133"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Full fine-tunes at 9B and 27B broke partway through training: the loss jumped at step 35k of a 59k-step 9B run and at step 9.7k of a 15k-step 27B run. The raw scores (logits) of the scoring head grew without limit, and the model became overconfident and lost calibration while its option ranking stayed correct. A head that bounds the scale, the `QK-norm` head, removed the failure at both sizes and improved calibration and accuracy.",
+        "ja": "9B と 27B の full fine-tune は学習の途中で破綻した。損失は、59k ステップの 9B 実行では 35k ステップで、15k ステップの 27B 実行では 9.7k ステップで跳ね上がった。スコアリングヘッドの生のスコア(logit)の大きさが際限なく増え、選択肢の順位は正しいまま、モデルは過信になり較正を失った。スケールを抑えるヘッドである `QK-norm` ヘッドは、両方のサイズで失敗を解消し、較正と精度も改善した。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e146",
+        "e157"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "At 27B, the top singular value of Wq in the head grew 69% (5.37 to 9.07) from step 8k to 12k while the other directions grew 5%, and the hidden states turned toward that direction (their share rose from 1.7% at step 8,000 to 10% at step 12,000). A 27B LoRA run stretched its head too (top singular value 9.0 to 15.8) but stayed stable because its hidden states never turned toward the stretched direction (share under 1%). The post concludes that a stretched head is not enough on its own: training breaks when the hidden states line up with the stretch.",
+        "ja": "27B では、ヘッドの Wq の最大特異値が 8k から 12k ステップで 69%(5.37 から 9.07)増え、他の方向は 5% の増加にとどまった。隠れ状態もその方向に向き、その方向への占有率は 8,000 ステップの 1.7% から 12,000 ステップの 10% に上がった。27B の LoRA 実行もヘッドは伸びた(最大特異値 9.0 から 15.8)が、隠れ状態が伸びた方向に向かなかった(占有率 1% 未満)ため安定していた。投稿は、ヘッドが伸びているだけでは足りず、隠れ状態が伸びと揃ったときに学習が破綻すると結論づけている。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "e171",
+        "e174",
+        "e191"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The `QK-norm` head normalizes both vectors and uses one learned scale, clamped at 30 and initialized at 10, in place of the original `LNorm` head. In training the scale barely moved (9.79 after 12,000 steps), so in practice it acts as a fixed temperature. `QK-norm` is now the default head in all the authors' recipes.",
+        "ja": "`QK-norm` ヘッドは、元の `LNorm` ヘッドに代えて、両方のベクトルを正規化し、30 で上限を切った学習可能な単一のスケール(初期値 10)を使う。学習中にスケールはほとんど動かず(12,000 ステップ後で 9.79)、実質的に固定の温度として働く。`QK-norm` は、著者らのすべてのレシピで既定のヘッドになっている。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-10",
+      "evidence_refs": [
+        "e179",
+        "e190",
+        "e189",
+        "e191"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "With the seed, data and learning rate fixed and only the head changed, the `QK-norm` final checkpoints gained 1.3 DI points at 27B and 0.9 at 9B. Calibration error fell by about two thirds at 27B and the Brier score by a quarter at 9B. Later runs that added improved synthetic data and other changes such as bidirectional attention reached 74.7 DI at 27B and 71.4 at 9B.",
+        "ja": "シード、データ、学習率を固定してヘッドだけを変えた比較で、`QK-norm` の最終チェックポイントは 27B で 1.3 DI ポイント、9B で 0.9 DI ポイント向上した。較正誤差は 27B で約 3 分の 2 減り、Brier スコアは 9B で 4 分の 1 減った。改善した合成データや双方向 attention などの変更を加えた後続の実行では、27B で 74.7 DI、9B で 71.4 DI に達した。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-11",
+      "evidence_refs": [
+        "e195"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Storing probabilities rounded to four decimals in the evaluation made many candidates tie at exactly 0 or 1 once the logits grew, so ranking benchmarks seemed to collapse (ToolRet 65 to 46, BRIGHT 45 to 27) while the model's ranking was intact. The post advises storing logits and scoring in fp32, and says that in bf16 near-ties also flipped with the batch shape.",
+        "ja": "評価で確率を小数第 4 位に丸めて保存すると、logit が大きくなった時点で多くの候補が 0 または 1 ちょうどで並び、モデルの順位は保たれていたのに、ランキング系ベンチマークが崩れたように見えた(ToolRet は 65 から 46、BRIGHT は 45 から 27)。投稿は logit を保存して fp32 で採点することを勧めており、bf16 では僅差の順位もバッチの形に応じて入れ替わったと述べている。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-12",
+      "evidence_refs": [
+        "e197",
+        "e198",
+        "e199",
+        "e202"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Approaches reported as not helping: data-order schedules for the proprietary data across 28 runs (none beat mixing it in at its natural share); balanced right, wrong and absent notes, where the models learned to use correct notes but not to check them; filtering remarks by wording, where none of three filtered sets beat a random set of the same size; and multi-head pointer heads, which all tied at 177 to 181 on 2B and showed no gain at 9B.",
+        "ja": "効果がなかったと報告された試み: 28 回の実行にわたる独自データのデータ順序スケジュール(自然な混合比で混ぜる方法を上回るものはなかった)、正しい・誤り・なしのメモを均等にしたデータ(モデルは正しいメモを使うことは学んだが、確認することは学ばなかった)、言い回しによる remark のフィルタリング(3 通りの絞り込みのどれも同じサイズのランダムな集合を上回らなかった)、複数ヘッドのポインタ(2B ではすべて 177 から 181 で並び、9B でも向上はなかった)。"
+      }
+    },
+    {
+      "basis": "The cited lines say Kiro decides whether an action needs approval with the help of a decision model and uses decision models as safety guardrails. The AWS link is the assumed context of a developer who runs Kiro against AWS resources.",
+      "basis_i18n": {
+        "en": "The cited lines say Kiro decides whether an action needs approval with the help of a decision model and uses decision models as safety guardrails. The AWS link is the assumed context of a developer who runs Kiro against AWS resources.",
+        "ja": "引用した行は、Kiro が判断モデルの補助で操作に承認が必要かを決め、判断モデルを安全ガードレールとして使うと述べている。AWS との関係は、開発者が AWS リソースに対して Kiro を使うという想定に基づく。"
+      },
+      "claim_id": "aws-developer-impact-1",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "Applies only where a Kiro setup uses a decision model for tool approvals and runs AWS-related actions.",
+            "ja": "ツール承認に判断モデルが使われる Kiro の構成で、AWS 関連の操作を実行する場合のみ該当する。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "A developer lets a Kiro agent run tool actions that touch AWS resources or credentials.",
+          "ja": "開発者が Kiro のエージェントに、AWS のリソースや認証情報に触れるツール操作を実行させている。"
+        },
+        "reasoning": {
+          "en": "If the approval decision depends on a decision model output, a developer should not assume the behavior of a fixed rule table and should observe how approval prompts appear in real work. The post gives no measurement of that behavior.",
+          "ja": "承認の判断が判断モデルの出力に依存するなら、固定のルール表と同じ挙動を前提にせず、承認プロンプトの出方を実際の作業で確かめる必要がある。この投稿はその挙動の測定結果を示していない。"
+        },
+        "unverified_items": [
+          {
+            "en": "The error rate of approval decisions, the model size used and whether a user can override are not stated in the post and are unverified.",
+            "ja": "承認判断の誤り率、判断モデルのサイズ、ユーザーが上書きできるかどうかは投稿に書かれておらず、未確認である。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "e205",
+        "e207"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "HUMAN_GATE",
+        "SECURITY"
+      ],
+      "text": {
+        "en": "The post names no AWS service. For a developer who runs Kiro on AWS work, the post says a decision model helps decide whether a tool action needs approval, so approval prompts may not follow a fixed rule list; the post gives no accuracy figure for that use.",
+        "ja": "投稿は AWS サービスを挙げていない。AWS の作業で Kiro を使う開発者にとって、投稿はツール操作に承認が必要かどうかの判断を判断モデルが補助すると述べているため、承認プロンプトが固定ルール一覧どおりでない可能性がある。この用途の精度の数値は投稿に示されていない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry-metadata",
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-2",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not state any effect on a user's own AWS resources, identity, profile or deployments.",
+        "ja": "投稿は、ユーザー自身の AWS リソース、ID、プロファイル、デプロイへの影響を述べていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e11",
+        "e205",
+        "e206",
+        "e207"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Kiro already uses decision models for tool approvals (before an agent runs a tool, deciding whether the action needs approval), for model cascading in Kiro Auto (handing a session to a more capable model when the work calls for it) and as safety guardrails.",
+        "ja": "Kiro はすでに判断モデルを、ツール承認（エージェントがツールを実行する前に、その操作に承認が必要かを判断する）、Kiro Auto のモデルカスケード（作業が必要とするときにセッションをより高性能なモデルへ渡す）、安全ガードレールに使っている。"
+      }
+    },
+    {
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A decision model suits closed questions with a fixed set of answers, such as routing a ticket, selecting an LLM for an agent or picking the one action a ranked rulebook allows, because it does not generate text and is cheap enough to run on every request.",
+        "ja": "判断モデルは、チケットのルーティング、エージェント用 LLM の選択、順位付きルールブックが許す 1 つの操作の選択のように、答えの集合が固定された閉じた質問に向く。テキストを生成せず、リクエストごとに実行できるほど安価だからである。"
+      }
+    },
+    {
+      "basis": "Basis: the statements at e26, e16 and e195. Premise: the reader’s model answers closed questions with fixed options. Reasoning: the methods were reported on the Kiro team’s own models, and the effect on other models was not measured. Scope: decision models with fixed options. Unverified: reproducibility on other models or tasks.",
+      "basis_i18n": {
+        "en": "Basis: the statements at e26, e16 and e195. Premise: the reader’s model answers closed questions with fixed options. Reasoning: the methods were reported on the Kiro team’s own models, and the effect on other models was not measured. Scope: decision models with fixed options. Unverified: reproducibility on other models or tasks.",
+        "ja": "根拠: e26、e16、e195 の記述。前提: 自作モデルが閉じた選択肢に答える形式であること。推論: これらの手順は Kiro チームのモデルで報告されたもので、他のモデルでの効果は測られていない。適用範囲: 選択肢が固定の判断モデル。未確認: 他のモデルや業務での再現性。"
+      },
+      "claim_id": "use-cases-3",
+      "evidence_refs": [
+        "e26",
+        "e16",
+        "e195"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Teams that build their own small classifier or router models may be able to adopt the post’s methods for their own validation: an overlap check between training and evaluation data, a contrast test that edits only the note, and storing logits.",
+        "ja": "同様に小型の分類モデルやルーティングモデルを自作するチームは、ブログの方法（学習データと評価データの重複検査、注記だけを書き換える対照テスト、logit の保存）を、自分のモデルの検証手順に取り入れられる可能性がある。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e195",
+        "e200"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Official advice from the post for evaluating your own models: store logits and score in fp32 (probabilities rounded to four decimals tie at 0 or 1, and in bf16 near-ties flip with the batch shape), and check that a gain on a narrow benchmark shows up on a second, independent test before trusting it.",
+        "ja": "投稿が示す、自分のモデルを評価するための公式の助言: logit を保存して fp32 で採点する(小数第 4 位に丸めた確率は 0 または 1 で並び、bf16 では僅差の順位がバッチの形で入れ替わる)。また、狭いベンチマークでの向上は、信頼する前に 2 つ目の独立したテストでも現れるか確認する。"
+      }
+    },
+    {
+      "basis": "Follows from the 19-point drop of StartLux 2B when a note was corrected and from the post's advice to confirm gains on a second, independent test. Premises: your benchmark contains notes or remarks that can act as a cue. The post does not give a ready procedure for other benchmarks, so the exact method is unconfirmed.",
+      "basis_i18n": {
+        "en": "Follows from the 19-point drop of StartLux 2B when a note was corrected and from the post's advice to confirm gains on a second, independent test. Premises: your benchmark contains notes or remarks that can act as a cue. The post does not give a ready procedure for other benchmarks, so the exact method is unconfirmed.",
+        "ja": "メモを正しく直すと StartLux 2B が 19 ポイント下がったことと、2 つ目の独立したテストで向上を確認するという投稿の助言から導かれる。前提は、対象のベンチマークに手がかりになり得るメモや remark が含まれること。投稿は他のベンチマーク向けの手順を示していないため、具体的な方法は未確認である。"
+      },
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e58",
+        "e200"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional action: if you train or evaluate your own decision model on a benchmark whose documents carry a note or remark, you can run checks like the post's two tests (flip a misleading note to a correct one, and use natural documents with a remark) to see whether a score reflects skill or a cue.",
+        "ja": "条件付きの対応: メモや remark を含む文書のベンチマークで独自の判断モデルを学習または評価する場合、投稿の 2 つのテスト（誤誘導のメモを正しいメモに反転する、remark 付きの自然文書を使う）のような検査で、スコアが能力によるのか手がかりによるのかを調べられる。"
+      }
+    },
+    {
+      "basis": "Basis: the statements at e122 and e166. Premise: your model has a similar pointer-style scoring head. Reasoning: the symptom and cause were observed on the Kiro team’s 9B and 27B runs, and other setups may not show them. Scope: full fine-tunes with a similar head structure. Unverified: reproduction on other models and a concrete adoption procedure (the post gives no user-facing steps).",
+      "basis_i18n": {
+        "en": "Basis: the statements at e122 and e166. Premise: your model has a similar pointer-style scoring head. Reasoning: the symptom and cause were observed on the Kiro team’s 9B and 27B runs, and other setups may not show them. Scope: full fine-tunes with a similar head structure. Unverified: reproduction on other models and a concrete adoption procedure (the post gives no user-facing steps).",
+        "ja": "根拠: e122 と e166 の記述。前提: 自分のモデルが同種のポインタ型スコアリングヘッドを持つこと。推論: ブログの症状と原因は Kiro チームの 9B と 27B の実行で観測されたもので、他の構成で同じ症状が出るとは限らない。適用範囲: 同種のヘッド構造の full fine-tune。未確認: 他のモデルでの再現と、具体的な導入手順（ブログは利用者向けの手順を示していない）。"
+      },
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e122",
+        "e166"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional recommendation: if you train a scoring head over options yourself and the training loss jumps while validation accuracy holds, it may be worth checking for growth of the logit scale. The post reports the `QK-norm` head as its fix, and the blow-up depends on the head learning rate (a faster rate brings it earlier).",
+        "ja": "条件付きの推奨: 選択肢に付ける学習スケールを持つスコアリングヘッドを自分で学習する場合、学習途中で損失が跳ね上がり検証精度は保たれるときは、logit のスケール増大を疑って確認する余地がある。ブログが報告した対処は `QK-norm` ヘッドで、学習率に依存する（高いと崩壊が早まる）。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e22",
+        "e23",
+        "e56",
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The reported scores come from the authors' own evaluation on two public benchmarks, Decision Index 0.3 (37 public benchmarks) and JevBench public (231 business-document decisions), and on held-out question sets the authors built (480 questions selected for the main comparison). The results concern the 2B, 9B and 27B models trained by the Kiro team.",
+        "ja": "報告されたスコアは、著者ら自身の評価によるもので、2 つの公開ベンチマーク(37 の公開ベンチマークからなる Decision Index 0.3 と、231 件のビジネス文書の判断からなる JevBench public)と、著者らが作った held-out の質問セット(主な比較のために 480 問を選択)で測定されている。結果は Kiro チームが訓練した 2B、9B、27B のモデルに関するものである。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e122",
+        "e157",
+        "e166"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The score instability applies to full fine-tunes at 9B and 27B with the original `LNorm` head. A 27B LoRA run, which stretched its head, stayed stable to the end, and in 2B runs the outcome depended on the head learning rate.",
+        "ja": "スコアの不安定化が報告されたのは、元の `LNorm` ヘッドを使う 9B と 27B の full fine-tune である。ヘッドが伸びた 27B の LoRA 実行は最後まで安定しており、2B の実行では結果がヘッドの学習率に依存した。"
+      }
+    },
+    {
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "e60"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The StartLux cue pays on JevBench only because the note there always argues for the most tempting wrong answer, and it fails when the note is right.",
+        "ja": "StartLux の手がかりが JevBench で有効なのは、そこでは常にメモが最も紛らわしい誤答を主張しているからにすぎず、メモが正しい場合には通用しない。"
+      }
+    },
+    {
+      "claim_id": "applicability-4",
+      "evidence_refs": [
+        "e191"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The statement that `QK-norm` is the default head applies to all of the Kiro team's own training recipes.",
+        "ja": "`QK-norm` が既定のヘッドであるという記述は、Kiro チーム自身のすべての訓練レシピに当てはまる。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e166",
+        "e169"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The logit blow-up depends on the head learning rate: in 2B full fine-tunes that differ only in it, a faster head learning rate brought the blow-up earlier and a slower one avoided it. The 9B and 27B runs used 3e-4, where the 2B runs sit at the edge, and both broke. At 3e-4 in 2B, one run broke at step 34,200 and a second run trained to the end.",
+        "ja": "logit の破綻はヘッドの学習率に依存する。学習率だけが異なる 2B の full fine-tune では、ヘッドの学習率が速いほど破綻が早く起き、遅いと避けられた。9B と 27B の実行は 3e-4 を使っており、2B の実行はこの値が境界にあたり、9B と 27B はどちらも破綻した。2B の 3e-4 では、1 回の実行は 34,200 ステップで破綻し、もう 1 回の実行は最後まで学習できた。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e102",
+        "e86"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "StartLux 2B has the better JevBench Brier score (0.188 against 0.193 for the final 2B). Averaging the weights of four runs made the final 2B under-confident (Brier 0.372), which the authors corrected by scaling the scores with a single temperature of 0.33 fitted on the Decision Index.",
+        "ja": "JevBench の Brier スコアは StartLux 2B のほうが良い(0.188 に対し最終 2B は 0.193)。4 回の実行の重みを平均すると最終 2B は確信度が低くなりすぎた(Brier 0.372)ため、著者らは Decision Index で当てはめた単一の温度 0.33 でスコアを調整して補正した。"
+      }
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "e120",
+        "e44"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The final 2B is not ahead on every JevBench slice: on the 48 questions where the note argues for a wrong answer it gets 38 against 40 for StartLux 2B.",
+        "ja": "最終の 2B は JevBench のすべての区分で上回るわけではない。メモが誤答を支持する 48 問では、StartLux 2B の 40 問に対し 38 問だった。"
+      }
+    },
+    {
+      "claim_id": "constraints-4",
+      "evidence_refs": [
+        "e208"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post says a follow-up post will share what the authors learned from running these models in Kiro, and ends by pointing readers to try Kiro. Operating results are announced for that later post and are not reported in this entry.",
+        "ja": "投稿は、これらのモデルを Kiro で運用して学んだ内容を後続の投稿で共有すると述べ、末尾で Kiro を試すよう案内している。運用結果はその後続の投稿で示す予定とされており、このエントリには含まれていない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry-metadata",
+        "entry"
+      ],
+      "claim_id": "compatibility-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post names no Kiro version, setting, migration step or compatibility effect for the decision models.",
+        "ja": "投稿は、判断モデルについて Kiro のバージョン、設定、移行手順、互換性への影響を挙げていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e89",
+        "e92"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "On natural documents, when a colleague's remark argues for a wrong answer, the first 2B kept only 26% of its right answers (the post calls such switching sycophancy), against 69% for StartLux 2B. The final 2B keeps 95%.",
+        "ja": "自然な文書で同僚の remark が誤答を支持する場合、最初の 2B は正答の 26% しか保てなかった(投稿はこのような乗り換えを sycophancy と呼ぶ)。StartLux 2B は 69% を保った。最終 2B は 95% を保つ。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e205",
+        "e207"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Kiro uses its decision models as safety guardrails, and the post says a safety check has to be fast and well calibrated. Before an agent runs a tool, a decision model helps decide whether the action needs your approval (existing behavior).",
+        "ja": "Kiro は判断モデルを安全ガードレールとして使っており、投稿は安全検査は高速で較正が良くなければならないと述べている。エージェントがツールを実行する前に、その操作に承認が必要かどうかの判断を判断モデルが補助する(既存の挙動)。"
+      }
+    },
+    {
+      "basis": "The cited lines say the model became overconfident and lost calibration while ranking stayed correct, and that a safety check has to be well calibrated. Premise: a guardrail reads the probability, not only the ranking. Scope: only guardrails that use probability thresholds. Unverified: whether Kiro does so.",
+      "basis_i18n": {
+        "en": "The cited lines say the model became overconfident and lost calibration while ranking stayed correct, and that a safety check has to be well calibrated. Premise: a guardrail reads the probability, not only the ranking. Scope: only guardrails that use probability thresholds. Unverified: whether Kiro does so.",
+        "ja": "引用した行は、順位が正しいままモデルが過信になり較正を失ったこと、安全検査は較正が良くなければならないことを述べている。前提は、ガードレールが順位だけでなく確率を読むこと。適用範囲は確率のしきい値を使うガードレールのみ。未確認事項は Kiro がそうしているかどうか。"
+      },
+      "claim_id": "security-considerations-3",
+      "evidence_refs": [
+        "e133",
+        "e207"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "An overconfident but correctly ranked model may weaken a guardrail that relies on probability thresholds, because the stated confidence no longer matches how often the model is right. The post does not say whether Kiro guardrails use thresholds.",
+        "ja": "過信でも順位が正しいモデルは、確率のしきい値に頼るガードレールを弱める可能性がある。表明された確信度が実際の正答率と一致しなくなるためである。Kiro のガードレールがしきい値を使うかどうかは投稿に書かれていない。"
+      }
+    },
+    {
+      "basis": "Basis: the 95% against 69% result at e16 and the tool approval statement at e205. Premise: inputs to a safety decision can contain persuasive wording. Reasoning: the post did not measure this property on safety decisions or prompt injection, so the link is this analysis’s inference. Scope: tests where a colleague in the document makes a remark. Unverified: behavior and effect size in real tool approvals.",
+      "basis_i18n": {
+        "en": "Basis: the 95% against 69% result at e16 and the tool approval statement at e205. Premise: inputs to a safety decision can contain persuasive wording. Reasoning: the post did not measure this property on safety decisions or prompt injection, so the link is this analysis’s inference. Scope: tests where a colleague in the document makes a remark. Unverified: behavior and effect size in real tool approvals.",
+        "ja": "根拠: e16 の 95% 対 69% と e205 のツール承認の記述。前提: 安全判断の入力に説得的な文言が含まれうること。推論: ブログは安全判断やプロンプトインジェクションでこの性質を測っておらず、関連づけは本分析の推論である。適用範囲: 文書内の同僚の発言という設定のテスト。未確認: 実際のツール承認での挙動と効果の大きさ。"
+      },
+      "claim_id": "security-considerations-4",
+      "evidence_refs": [
+        "e16",
+        "e205"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "The share of right answers kept when a colleague in the document argues for a wrong one (95% against 69%) suggests the model is less swayed by persuasive text inside a document. This may matter when such a model is used for safety decisions such as tool approvals.",
+        "ja": "文書内の同僚が誤答を主張しても正答を保つ割合（95% 対 69%）は、判断モデルが文書内の説得的な文言に引きずられにくいことを示す。ツール承認など安全判断に使う場合に関連しうる。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry-metadata",
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post and its metadata give no Kiro release version or availability date for the decision-model changes, so which Kiro release carries them is unknown.",
+        "ja": "投稿とそのメタデータは、判断モデルの変更について Kiro のリリースバージョンも提供開始日も示していないため、どの Kiro リリースに含まれるかは不明である。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry-metadata",
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post reports no measurement of the decision models inside Kiro (error rates, latency or cost for tool approvals, model cascading or guardrails), and it promises a follow-up post.",
+        "ja": "投稿は、Kiro 内での判断モデルの測定結果(ツール承認、モデルのカスケード、ガードレールにおける誤り率、遅延、コスト)を示しておらず、後続の投稿を予告している。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry-metadata",
+        "entry"
+      ],
+      "claim_id": "unknowns-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say which of the 2B, 9B and 27B models serves which Kiro job, describes no change to the tool approval step and no user-facing control for the decision models, so any action for Kiro users is method unconfirmed.",
+        "ja": "投稿は、2B、9B、27B のどのモデルがどの Kiro の用途を担うかを述べておらず、ツール承認の手順の変更も、判断モデルに対する利用者向けの操作も記載していない。そのため Kiro 利用者に必要な対応は、方法が未確認である。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "6245ecaacea2a89cc634a557a16df05ea4d4aac5b1b0d91bb4f3849a5628bd3a",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-blog-small-decision-models",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "decision models for tool approvals",
+      "file_line": 18,
+      "locator": "ENTRY.md:section-line-13",
+      "quote_sha256": "3fe7270cbcc029be17a3d9e8e994a242ac29e8970a7dc3313b31bb137f7440c5",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f42f29347aa27757b321503b1d6f4683fb54fd9348ba2c3c608fe436c402ef04",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "2B, 9B and 27B parameters",
+      "file_line": 20,
+      "locator": "ENTRY.md:section-line-15",
+      "quote_sha256": "e76035bd1bd35c76dfdf73404a3274e4de32fe36458d1e74bac2d06e9f6f23b5",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7cc45063897a02fc831018b20a643bf084a5fadde725a63e1576065ed45c99a8",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "our final model reaches 65",
+      "file_line": 25,
+      "locator": "ENTRY.md:section-line-20",
+      "quote_sha256": "66147c43303db3aa35c9f7a0359d0da44f85a9da5dda8d268c89ae16d2f8a7d0",
+      "ref_id": "e15",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e1c2622c7289fbe18c33d2b2fc528d1fd281acee7dae7d4966f74544c77988f4",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "(199 against 198)",
+      "file_line": 26,
+      "locator": "ENTRY.md:section-line-21",
+      "quote_sha256": "95c26fc7554487f47aec13e7436f4dbec346120dc8df6a954909b8050254bb43",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2c26ac19d3c38c9fc5d2ac23d70782574a6f480a0391691ece79c912abecf014",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "It does not generate text.",
+      "file_line": 31,
+      "locator": "ENTRY.md:section-line-26",
+      "quote_sha256": "7e51e3e6bccb01b8a88ad3d9f35d7f0a52ff4a4347f2432da7c014107e97e2ad",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "86288fe5fb1c5cc45325babaa356956ada79ff02c1034ff576ab3a27897fa89f",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "up to 256 options",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "0fea92b4adb797b90e9609143c822393aa7aa0bbfb50defa7e12da0cbb1ca9f7",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0a27a8c1a4eaa20e03236740efc46edcf67e1f401c6c81149e84bdb08f67a039",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "37 public benchmarks",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "29ad6381894438f6a840e7a12687299360a70fcbdf72c12250339b175acd6828",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8288ec43ec5f93d69116fddc5435d925fe83832d3596569fc12ae21f289dddfd",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "231 business-document decisions",
+      "file_line": 38,
+      "locator": "ENTRY.md:section-line-33",
+      "quote_sha256": "0a35ada9f6017448ce8d585db59864460f30f03c382ab9154e74d0144b38bc08",
+      "ref_id": "e23",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d64d89ea0769cdb0e0bb7895811589cc60346ac938fa28e6fcf34d78fcc95123",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "shares any 13-word span with an evaluation item",
+      "file_line": 44,
+      "locator": "ENTRY.md:section-line-39",
+      "quote_sha256": "e9bb4a3f86f315c462333314696507e57cc7190190cbcb01039a37eb469c6cf1",
+      "ref_id": "e26",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ba95fc6b738232ea6c88fcaf63faaba58a8e76426b1ce2f257556f45536f2ea3",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "CLINC150 removals fell to 45 of 18,200 rows",
+      "file_line": 48,
+      "locator": "ENTRY.md:section-line-43",
+      "quote_sha256": "839e0c933770c1dae3cc21c5da08e7d5a82f636c53d73390ea949dba61d07f8e",
+      "ref_id": "e28",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ffa238eb8d9290d12d74094a28add602509f9dcf541e721f755562160d505172",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "removed 18 of 835 candidate items",
+      "file_line": 58,
+      "locator": "ENTRY.md:section-line-53",
+      "quote_sha256": "99f194e6e21d43c342f415efa8619897e2ba08356b10190967a08a3b1517fb18",
+      "ref_id": "e34",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a0c69de33c7b735134230d4da921f0231b826b2093e8177bca9131ab418e6b7a",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "rose from 31.2 to 62.4",
+      "file_line": 62,
+      "locator": "ENTRY.md:section-line-57",
+      "quote_sha256": "6fc9f98a948a8de532286b83e8cb1759550e4a3f12f2cc50203f9ad2d446753d",
+      "ref_id": "e36",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b7351f7fc81c0e7a332ad34a258072cfa99220d589a3f07d5240963cda0d93c2",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "gave +8.8",
+      "file_line": 70,
+      "locator": "ENTRY.md:section-line-65",
+      "quote_sha256": "664f2b41ec8503070d5b3e9ca528628ca70037fd85f8e5c72061f46eff8a6476",
+      "ref_id": "e40",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "18f65fd5f2dda3ce83990fd6f7a8d1206348f869affe52819d8e13b9ffacdcd6",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "This added 12 points.",
+      "file_line": 71,
+      "locator": "ENTRY.md:section-line-66",
+      "quote_sha256": "4d751546c7ec41f6afa1331762c9c343e561d7c3b265c3dbc22f33b904d095d9",
+      "ref_id": "e41",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "bbe1b01697c21e916aaa3206035e011b7c2cdce8713bdf591114db60e26a7891",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "198 of 231 questions correctly",
+      "file_line": 75,
+      "locator": "ENTRY.md:section-line-70",
+      "quote_sha256": "e14121313beed7ddc41ab4e33f10b0e74e665a43dfe1a011a8b5eaa009dcb468",
+      "ref_id": "e43",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8c99fa5fb3c8643eb1c22994f5458fb182c823b8957b2c5154cd22eae71af485",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "In 48 of the 231 public questions",
+      "file_line": 77,
+      "locator": "ENTRY.md:section-line-72",
+      "quote_sha256": "e95adaf668bcbb77d4ce5abefd42dff0c14ee078e5a6562b5e4b9c8a31083e19",
+      "ref_id": "e44",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "827502f6a3c3901e5142a83c62662f541e0b44149571e64851dce1f0e5ec0648",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "we selected 480",
+      "file_line": 96,
+      "locator": "ENTRY.md:section-line-91",
+      "quote_sha256": "b0a130cabad50e20afd50f120b471ab4679d707f8457f9f720d62df4a6d059c1",
+      "ref_id": "e56",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1f978efdc78351a53e1cac366a643b20e03ecb10fa12cf6d643b90bd511fbbc8",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "cost StartLux 19 percentage points",
+      "file_line": 100,
+      "locator": "ENTRY.md:section-line-95",
+      "quote_sha256": "a4368093db0fd173ec2ec17912dd50169e69c33b335e53e2b6dd92c9642dc86f",
+      "ref_id": "e58",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "833ed9ecb823e6337f5c32c6aa53406f73917b1f52801f38e21f7f9885405492",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "22 points ahead of our first 2B",
+      "file_line": 104,
+      "locator": "ENTRY.md:section-line-99",
+      "quote_sha256": "4f141c4aa65f9336d9ff5b38b9fb40ec5f6842a4b714c23aa1e50edb111d1e9c",
+      "ref_id": "e60",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "574cbc8566e94b185a0a2c69d20ee5138e1a2baeb7b86c086f5156a7028f13fb",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "we rewrote the remark data as _remark twins_",
+      "file_line": 130,
+      "locator": "ENTRY.md:section-line-125",
+      "quote_sha256": "ea2235862701b8f30f0a7981f36aeded0927a38b5f28917818723e72bc17a004",
+      "ref_id": "e76",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c30da224504ec0c27433cc39218bcf70d6cfeb53b0be85663e017ecb741d7b94",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "leaves it right 67% of the time, against 44%",
+      "file_line": 146,
+      "locator": "ENTRY.md:section-line-141",
+      "quote_sha256": "f99a0e15f9ae9854ee274596d5a4f74357bcfb7c1955a556c6b3876fffed6f53",
+      "ref_id": "e86",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "cacab121421a24fe4b0cd5b431eb452cf537447695ca78256fe44ec94fb7357b",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "Our first 2B kept only 26% of them.",
+      "file_line": 152,
+      "locator": "ENTRY.md:section-line-147",
+      "quote_sha256": "eea06e884aa046a6201e5a88f5cfffee664d1ce5ce20172f36bf2edc32bbf032",
+      "ref_id": "e89",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e2c67fe492116366bc78cbf17a8cf777ecdd2d1308a9d4efd0c54b4c2dc23935",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "the final model keeps **95%**",
+      "file_line": 158,
+      "locator": "ENTRY.md:section-line-153",
+      "quote_sha256": "920b358f06cf94c4159d2f9b38bf40c83fe0f475dcf795467c5e3d5f1a77a91b",
+      "ref_id": "e92",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2256b5d922951ab87c909a3edece553b1c3c0cb8cdbd3cfb04b4fdc99b3d1d95",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "gave 8 points on no-note questions",
+      "file_line": 164,
+      "locator": "ENTRY.md:section-line-159",
+      "quote_sha256": "e6540bc9f0146a7d9872b52037a888d20318fbcf63ff0d8ba24d932e4fe0c862",
+      "ref_id": "e95",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "fc8eb5d1ea7685e943d76d57236bada22cf617defb3f75de0e83f92fd1f419c5",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "| **0.188**   | 0.193",
+      "file_line": 175,
+      "locator": "ENTRY.md:section-line-170",
+      "quote_sha256": "26f1c4fd044da249f706bb1d49ecf994410b21e1d8bac537df1332ed1725aebf",
+      "ref_id": "e102",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "95fda1032ad0f9851e6bd3605eaf6eba1daec0dfc0d7b3eea5ea8632eefc2a76",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "(95% CIs exclude zero)",
+      "file_line": 186,
+      "locator": "ENTRY.md:section-line-181",
+      "quote_sha256": "dedaeac68a7205c89a702787f3815ba5198cc130108823a11a3dbd4dcacf7932",
+      "ref_id": "e111",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ce64e203bc4b2bac5258abc3e1f6a4bdabdc9413d74484bf0ddcecb5c460085e",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "We get 38 of these to its 40.",
+      "file_line": 198,
+      "locator": "ENTRY.md:section-line-193",
+      "quote_sha256": "d74fb0819c094b7d59288c74018c487807f06f286f15ba61d50c452bc7936af4",
+      "ref_id": "e120",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8a4ed74e8beb5120b5da5555039215429dc6d37eacd1b9dc3f9825f31ee6bdd7",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "removed the failure at both sizes",
+      "file_line": 202,
+      "locator": "ENTRY.md:section-line-197",
+      "quote_sha256": "4a4ca1325080c7e9043b021409bcb8473c0f8df7dbff948ed1b426a4b12d80b7",
+      "ref_id": "e122",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "079e0ac16c8adf3d8533d6d5cac0be6a23c8168e465a1917bc984bf3a957f257",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "overconfident and lost calibration",
+      "file_line": 220,
+      "locator": "ENTRY.md:section-line-215",
+      "quote_sha256": "88f2ff76d7faa2bf9b8eae17cdcacd737435555317bfd3963c4efa5f69186108",
+      "ref_id": "e133",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "6c3c7ab74f1cf8670a625402d0c5a1912652fc1330bcfb4a0e810d2d983f9365",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "grew 69% (5.37 to 9.07)",
+      "file_line": 246,
+      "locator": "ENTRY.md:section-line-241",
+      "quote_sha256": "a3ed25629e74838ed9f9ffdf8e5fda5595823c7569a917bc770154e4c9366e43",
+      "ref_id": "e146",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a9b2de1f763a3077f5386ea161491d9fdecd3cbb72b347b24480f2122cf99148",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "A stretched head is not enough on its own",
+      "file_line": 260,
+      "locator": "ENTRY.md:section-line-255",
+      "quote_sha256": "708f1b7d53d9564ab7cf58dc26b19182a1447e6d78cd5b88b72fea18e33b5bdd",
+      "ref_id": "e157",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b1c9a8fde53d917809111474bdbda65eb7de8b2c47a972543486990bd807a0ce",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "brings the blow-up earlier",
+      "file_line": 276,
+      "locator": "ENTRY.md:section-line-271",
+      "quote_sha256": "46605487f4acfb099f48a6303d4fc9b179263c8208918811ea86f38b948b7354",
+      "ref_id": "e166",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1d7b2b7e24d53ab8f3311d8ee1a80da0ad4bde59d974c7cdde74385f55bf8527",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "one run broke at step 34,200",
+      "file_line": 282,
+      "locator": "ENTRY.md:section-line-277",
+      "quote_sha256": "895a929ac878fb960e79ab01c5b085654ef6c4c96617cc2afce4ac4df7bb4ff1",
+      "ref_id": "e169",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "12f321243f72b87bf9b4519f34181478858d5f10c29368361bc5a99a6a174a92",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "clamped at 30 (initialized at 10)",
+      "file_line": 286,
+      "locator": "ENTRY.md:section-line-281",
+      "quote_sha256": "02edec89a1e24e786f7af87339f1e7b3a83504a7d3db29f351e716943163290a",
+      "ref_id": "e171",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "de1402da5a0eb6c431ad9f127e29d3e729cffeac09b563af53b844555c981407",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "(9.79 after 12,000 steps)",
+      "file_line": 292,
+      "locator": "ENTRY.md:section-line-287",
+      "quote_sha256": "8efe80e7bc2853a8cba329c74d433851d77bb217c58d27de114b8cf4618a8cff",
+      "ref_id": "e174",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "195656ea7108fb76d140742323b099a95d67e6f2cbe10907662e638c8a8147cc",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "changed only the head",
+      "file_line": 302,
+      "locator": "ENTRY.md:section-line-297",
+      "quote_sha256": "6891136e45e3fe750b21a945cdd5d662e36bec53938499918832610f966a9acf",
+      "ref_id": "e179",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a0dff7d4c1a451d16c44c2d385e2caa0924f82b16f37e64a296aa78a2b5467f6",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "fell by about two thirds at 27B",
+      "file_line": 315,
+      "locator": "ENTRY.md:section-line-310",
+      "quote_sha256": "792f72b07db776cac82ad87cfe7ac8baecd956b9214ca82ab2c2b8b2774f40e5",
+      "ref_id": "e189",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2eab59e1a382e1412bacc55f2b8c8edd77acdb324a409f4cc54a6dd5ba448372",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "1.3 DI points at 27B and 0.9 at 9B",
+      "file_line": 316,
+      "locator": "ENTRY.md:section-line-311",
+      "quote_sha256": "0c5dd675a526c2bd079626100b16338812b3da73dbe303100f4bb8fb7081bca2",
+      "ref_id": "e190",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "31d7eb42afdc9e88e29314ae530e4fbe7972849d536723a032406cced4c0225d",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "QK-norm is now the default head",
+      "file_line": 318,
+      "locator": "ENTRY.md:section-line-313",
+      "quote_sha256": "fd68fcb271c045bad4951694c509ebb8034668fe9991a2ec99fbca2d8b7cdf8c",
+      "ref_id": "e191",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b40277ab54842abf2256c8e8a238e6cfcb3a7b20698ad1b910c11baa91fc6cd1",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "Store logits and score in fp32.",
+      "file_line": 326,
+      "locator": "ENTRY.md:section-line-321",
+      "quote_sha256": "d2f4182caf5af92066dc81a4b1086a1de44f667f33791a5b36fffb76b2f544dc",
+      "ref_id": "e195",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1c803ec70522110279bdac5e36e481d4b4f2ec29e1fabe2e3b62dfe99792535d",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "Across 28 runs",
+      "file_line": 330,
+      "locator": "ENTRY.md:section-line-325",
+      "quote_sha256": "8a191d89e0efde9934f30c3947726761f42748cebb98e6c6b17c9172d91afa7a",
+      "ref_id": "e197",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "6a4c19ee55c5e19f2a4d7d9489983d6a9c537ceab74e0134e808dc82658b803b",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "did not learn to check them",
+      "file_line": 331,
+      "locator": "ENTRY.md:section-line-326",
+      "quote_sha256": "219db02486f16d43e5bf09661b1935fd4fc957b1ca2c55e5f75e408a5b2e4bcf",
+      "ref_id": "e198",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e890e62cc42415e2b6934eca7205f4d3fa6874a658cc044cae71d0a3914790cf",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "None beat a random set of the same size.",
+      "file_line": 332,
+      "locator": "ENTRY.md:section-line-327",
+      "quote_sha256": "644f82d243c4d0a3e56af4ba81c39406956d143a7f0941f9f724c8341e1155b1",
+      "ref_id": "e199",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a630ca1434b9a5c3711d059a23482fdb1dca96d3d1c7bb57494504de14750e64",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "a second, independent test",
+      "file_line": 333,
+      "locator": "ENTRY.md:section-line-328",
+      "quote_sha256": "b7844be77518e9818c7f27801a51bf681d58b005dce040de97f2b67dc131e11e",
+      "ref_id": "e200",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "db7f7a4fa936ee2a8f7eefc2d276acba3ee9afdfeba4f486169c78054abfa961",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "all variants tied at 177 to 181",
+      "file_line": 337,
+      "locator": "ENTRY.md:section-line-332",
+      "quote_sha256": "f157fb4d5a723cc5a79e527a69c2c809e9560406a5ab96a7effd7a5a91376b20",
+      "ref_id": "e202",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "90fae4aa59f9673438ffe6e4af89ae20f696d40a3ce1ad8ecc532d63b6ed1700",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "needs your approval",
+      "file_line": 343,
+      "locator": "ENTRY.md:section-line-338",
+      "quote_sha256": "80288d68930270af0953ab55d1cbcf65679d7b953bd49ef0275be050f5ec455c",
+      "ref_id": "e205",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e1fcf2d3150eb98ff0d5371bf751c953bffe494acaea23940863c5a13443c238",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "hands it to a more capable model",
+      "file_line": 344,
+      "locator": "ENTRY.md:section-line-339",
+      "quote_sha256": "4c29233461b5732ff1eb4cfa0794f17525424d00ec0f3309e4001e82437dabfc",
+      "ref_id": "e206",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "21c9ac3b35ca8b01ec751e0d7a73b64bc238080d8de6792c368261b5f43a2618",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "fast and well calibrated",
+      "file_line": 345,
+      "locator": "ENTRY.md:section-line-340",
+      "quote_sha256": "13099cde43fc852691a5b1c7142475cc8e1f516685cc58bd7a29e7646de3ddfc",
+      "ref_id": "e207",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "36edfb8c2cdebb31b5a3fed806b8e5de7a10d5e3375965117363eaab6a72923a",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    },
+    {
+      "excerpt": "we will share what we learned",
+      "file_line": 347,
+      "locator": "ENTRY.md:section-line-342",
+      "quote_sha256": "58ce05f81cb09c3000ebd015abd3eb26e8de664adbf45fb10373dac77fa2da93",
+      "ref_id": "e208",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "source_content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "37a45a4d9ec08eae220a4b4c8af7ea1873bb125f13e4bf3760016d72d0d4b0c6",
+      "update_id": "kiro-blog-small-decision-models",
+      "url": "https://kiro.dev/blog/small-decision-models"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-12-16"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T11:34:54Z",
+  "review_status": "REVIEW_REQUIRED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "32de75b5aede26560db57df418fad894aaed00b4efc3a7b88483814e59151897",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "0e914b61f2948678c1b7a64bbb037a95916e5594f7dcc061f50d6c3bc7ec7ce0",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "use-cases-1",
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro already uses decision models for tool approvals, model cascading and safety guardrails, and trains them at 2B, 9B and 27B parameters.",
+            "ja": "Kiro はすでに判断モデルをツール承認、モデルのカスケード、安全ガードレールに使っており、2B、9B、27B パラメータで訓練している。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-4",
+            "specific-changes-6",
+            "applicability-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "A rival 2B model scored 198 of 231 on JevBench partly through a cue about notes (correcting the note cost it 19 points). The final 2B scores 199, gains 10 points when the note is corrected, and the cue pays only while the note always argues for the tempting wrong answer.",
+            "ja": "競合の 2B モデルは JevBench で 231 問中 198 問に正解したが、一部はメモに関する手がかりによるものだった(メモを正すと 19 ポイント下がった)。最終 2B は 199 問に正解し、メモを正すと 10 ポイント上がる。この手がかりが有効なのは、メモが常に紛らわしい誤答を主張する場合に限られる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-7",
+            "specific-changes-9",
+            "specific-changes-10",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Full fine-tunes at 9B and 27B with the `LNorm` head broke when the logit scale grew. The `QK-norm` head removed the failure at both sizes and is now the default, with gains of 1.3 DI points at 27B and 0.9 at 9B. The blow-up depends on the head learning rate (9B and 27B used 3e-4).",
+            "ja": "`LNorm` ヘッドを使う 9B と 27B の full fine-tune は、logit のスケールが増大して破綻した。`QK-norm` ヘッドは両方のサイズで失敗を解消し、現在は既定のヘッドで、27B で 1.3 DI ポイント、9B で 0.9 DI ポイント向上した。破綻はヘッドの学習率に依存する(9B と 27B は 3e-4 を使用)。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Training examples that share any 13-word span with an evaluation item are dropped, and different AI models write the training and evaluation data.",
+            "ja": "評価項目と 13 語の連続区間を 1 つでも共有する訓練例は除外され、訓練データと評価データは別々の AI モデルが生成する。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "security-considerations-1",
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "When a colleague's remark argues for a wrong answer on natural documents, the final 2B keeps 95% of its right answers, against 26% for the first 2B and 69% for StartLux 2B.",
+            "ja": "自然な文書で同僚の remark が誤答を支持する場合、最終 2B は正答の 95% を保ち、最初の 2B は 26%、StartLux 2B は 69% だった。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "For your own model evaluation the post advises storing logits and scoring in fp32, and confirming a gain on a narrow benchmark with a second, independent test.",
+            "ja": "自分のモデルを評価する際、投稿は logit を保存して fp32 で採点すること、狭いベンチマークでの向上を 2 つ目の独立したテストで確認することを勧めている。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "If you evaluate your own decision model on a benchmark whose documents carry a note or remark, you can run note-flip checks like the post's to see whether a score reflects skill or a cue (conditional recommendation).",
+            "ja": "ノートや remark を含む文書のベンチマークで自分の判断モデルを評価するなら、投稿のようなメモ反転のチェックで、スコアがスキルと手がかりのどちらを反映しているか確認できる(条件付きの推奨)。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "unknowns-1",
+            "unknowns-2",
+            "unknowns-3"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "The post gives no Kiro release version, no in-product measurements, no user-facing control and no model-to-job mapping; a follow-up post is announced.",
+            "ja": "投稿は、Kiro のリリースバージョン、Kiro 内での測定結果、利用者向けの操作、モデルと用途の対応を示しておらず、後続の投稿を予告している。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3",
+          "applicability-4"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3",
+          "constraints-4"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2",
+          "security-considerations-3",
+          "security-considerations-4"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10",
+          "specific-changes-11",
+          "specific-changes-12"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2",
+          "use-cases-3"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 49,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Publication date, author list, categories, canonical link and acknowledgments. They identify the page and the people and carry no technical change that a Kiro user acts on.",
+            "ja": "公開日、著者一覧、カテゴリ、正規リンク、謝辞。ページと関係者を示すだけで、Kiro 利用者が対応すべき技術的変更を含まない。"
+          },
+          "unit_ids": [
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u208"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Captions and text descriptions of figures, charts, diagrams and sliders, some with unfilled placeholders. They restate numbers that the prose and tables of the same post give, and the points that matter (the head learning rate dependency, the QK-norm scale, the note flip) are cited in other claims.",
+            "ja": "図、グラフ、ダイアグラム、スライダーのキャプションと文字による説明で、未入力のプレースホルダーを含むものもある。同じ投稿の本文と表にある数値を言い換えたもので、重要な点(ヘッドの学習率への依存、QK-norm のスケール、メモの反転)は他の主張で引用している。"
+          },
+          "unit_ids": [
+            "u8",
+            "u29",
+            "u30",
+            "u35",
+            "u36",
+            "u76",
+            "u77",
+            "u91",
+            "u92",
+            "u121",
+            "u122",
+            "u123",
+            "u132",
+            "u133",
+            "u134",
+            "u141",
+            "u142",
+            "u143",
+            "u165",
+            "u166",
+            "u173",
+            "u174",
+            "u175"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Mathematical notation and derivations: the random-direction 1% argument, the pattern and scale split of the logit, the zj formulas and the QK-norm formula. The conclusions are cited in the claims on the singular value growth and the QK-norm head, and the derivation does not change what a user does.",
+            "ja": "数式と導出: ランダムな方向が 1% を占めるという議論、logit のパターンとスケールへの分解、zj の式、QK-norm の式。結論は特異値の増大と QK-norm ヘッドに関する主張で引用しており、導出自体は利用者の行動を変えない。"
+          },
+          "unit_ids": [
+            "u146",
+            "u147",
+            "u148",
+            "u149",
+            "u150",
+            "u151",
+            "u152",
+            "u153",
+            "u154",
+            "u158",
+            "u159",
+            "u160",
+            "u170",
+            "u171"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Result table rows and headers (the JevBench slices, note flips, natural-document sets, the logit blow-up before and after, the 27B and 9B head comparison) and the sentence that introduces the blow-up table. Their key numbers are in the claims on the 2B results, the cue test, the blow-up and the QK-norm comparison, and the rows add no separate change.",
+            "ja": "結果表の行と見出し(JevBench の区分、メモの反転、自然な文書のセット、logit 破綻の前後、27B と 9B のヘッド比較)と、破綻の表を導入する文。主要な数値は 2B の結果、手がかりテスト、破綻、QK-norm 比較に関する主張に含まれており、表の行は独立した変更を加えない。"
+          },
+          "unit_ids": [
+            "u43",
+            "u44",
+            "u45",
+            "u46",
+            "u67",
+            "u68",
+            "u69",
+            "u70",
+            "u71",
+            "u79",
+            "u80",
+            "u81",
+            "u82",
+            "u83",
+            "u97",
+            "u98",
+            "u99",
+            "u101",
+            "u102",
+            "u103",
+            "u104",
+            "u105",
+            "u106",
+            "u107",
+            "u111",
+            "u112",
+            "u113",
+            "u114",
+            "u115",
+            "u116",
+            "u117",
+            "u125",
+            "u126",
+            "u127",
+            "u128",
+            "u129",
+            "u130",
+            "u178",
+            "u179",
+            "u180",
+            "u181",
+            "u182",
+            "u183",
+            "u184"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Standfirst, TL;DR bullets, lead-in sentences and section intros. The TL;DR bullets repeat results that the cited claims state with their conditions, and the other lines only introduce the tables, tests and lists that follow.",
+            "ja": "リード文、TL;DR の箇条書き、導入文、各節の前置き。TL;DR の箇条書きは、引用済みの主張が条件付きで述べている結果の繰り返しで、他の行は後続の表、テスト、リストを導入するだけである。"
+          },
+          "unit_ids": [
+            "u2",
+            "u7",
+            "u11",
+            "u12",
+            "u15",
+            "u19",
+            "u22",
+            "u25",
+            "u37",
+            "u48",
+            "u55",
+            "u60",
+            "u65",
+            "u66",
+            "u96",
+            "u110",
+            "u185",
+            "u191",
+            "u192",
+            "u194",
+            "u199",
+            "u202"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Details of the leak check: whole-text exact matching for short items of 4 words or longer, matching only the item itself for benchmarks built on a shared corpus, and the 13.8% of screened GSM8K training problems excluded. The core 13-gram rule and the CLINC150 result are cited in specific-changes-2.",
+            "ja": "リーク検査の詳細: 4 語以上の短い項目に対する非テンプレート部分全体の完全一致、共有コーパスから作られるベンチマークでは項目自体だけを照合すること、スクリーニングした GSM8K 訓練問題の 13.8% の除外。中心となる 13-gram の規則と CLINC150 の結果は specific-changes-2 で引用している。"
+          },
+          "unit_ids": [
+            "u27",
+            "u28",
+            "u31"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Worked example (the EUR 60 meal policy), natural-document test design, the broad written decisions recipe (300,000 documents, 400 sub-domains, 45% with a remark) and the intermediate cue measurements. The headline cue results and conditions are cited in specific-changes-4, specific-changes-6 and applicability-3, and these details are research method.",
+            "ja": "具体例(EUR 60 の食事ポリシー)、自然な文書のテスト設計、broad written decisions のレシピ(300,000 文書、400 のサブドメイン、45% に remark を含む)、途中の手がかり測定。手がかりに関する主要な結果と条件は specific-changes-4、specific-changes-6、applicability-3 で引用しており、これらの詳細は研究の方法である。"
+          },
+          "unit_ids": [
+            "u47",
+            "u49",
+            "u50",
+            "u51",
+            "u52",
+            "u57",
+            "u61",
+            "u62",
+            "u63",
+            "u64",
+            "u72",
+            "u78"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Experiment details behind the training steps: extra multi-step cases, the remark argument rewrite and its ROC-AUC filtering, the deciding-passage deletion test (74.5% against 63.4%), the 85-question subset definition, the controlled-comparison lead-in and the observation that the 9B LNorm run peaked at 54% of its schedule. The headline results are cited in specific-changes-5, specific-changes-6 and specific-changes-10.",
+            "ja": "訓練ステップの背後にある実験の詳細: 追加の多段階ケース、remark を論証に書き換える作業とその ROC-AUC によるフィルタ、決定的な箇所の削除テスト(74.5% 対 63.4%)、85 問のサブセットの定義、条件を揃えた比較の導入文、9B の LNorm 実行が予定の 54% で最良になったという観察。主要な結果は specific-changes-5、specific-changes-6、specific-changes-10 で引用している。"
+          },
+          "unit_ids": [
+            "u75",
+            "u86",
+            "u88",
+            "u89",
+            "u94",
+            "u108",
+            "u186"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Step-by-step diagnosis of the logit growth: the rebuilt batch order, the unchanged ranking, the singular value split, the alignment of 400 validation question vectors, the QK-norm control run and the three effects that feed the growth. The diagnosis conclusion is cited in specific-changes-8 and applicability-2.",
+            "ja": "logit 増大の段階的な診断: バッチ順序の再構築、変わらなかった順位、特異値の分解、400 件の検証用質問ベクトルの整列、QK-norm の対照実験、増大を促す 3 つの効果。診断の結論は specific-changes-8 と applicability-2 で引用している。"
+          },
+          "unit_ids": [
+            "u136",
+            "u137",
+            "u138",
+            "u139",
+            "u140",
+            "u145",
+            "u156",
+            "u161",
+            "u162",
+            "u163"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 140,
+      "not_analyzed": 0,
+      "units_total": 189,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 49371,
+        "first_line": 5,
+        "last_line": 351,
+        "lines": 208
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c2",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c3",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c4",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c5",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c6",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c7",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c8",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c9",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c10",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": true,
+      "section_range": {
+        "chars": 49371,
+        "first_line": 5,
+        "last_line": 352,
+        "nonblank_lines": 208
+      },
+      "split": true,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "c6d129e8430b28eeb657bba474e7a98a738390db2d92f70ea00b178ef1127acd",
+          "run_id": "dual-f22ac44bfaa5-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "37fc155b64b70b7cf42dc092a1b804db359761830dc0c9ab264573910c306acc",
+          "run_id": "dual-f22ac44bfaa5-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "84087c85bc230192e48d76d1c78f2571ee96bbe0c0fb68b993e0aee31113325f",
+          "run_id": "dual-f22ac44bfaa5-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 8,
+        "A_ONLY": 12,
+        "B_ONLY": 3,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 10,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-f22ac44bfaa5",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "32de75b5aede26560db57df418fad894aaed00b4efc3a7b88483814e59151897",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 189,
+            "numerator": 49
+          },
+          "analyzed_cited": 49,
+          "disposition_coverage": {
+            "denominator": 189,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 189
+          },
+          "high_priority": {
+            "cited": 10,
+            "minor": [
+              "u29",
+              "u63",
+              "u94",
+              "u108",
+              "u123",
+              "u148",
+              "u156",
+              "u171"
+            ],
+            "not_analyzed": [],
+            "total": 18,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 140,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u7",
+            "u8",
+            "u11",
+            "u12",
+            "u15",
+            "u19",
+            "u22",
+            "u25",
+            "u27",
+            "u28",
+            "u29",
+            "u30",
+            "u31",
+            "u35",
+            "u36",
+            "u37",
+            "u43",
+            "u44",
+            "u45",
+            "u46",
+            "u47",
+            "u48",
+            "u49",
+            "u50",
+            "u51",
+            "u52",
+            "u55",
+            "u57",
+            "u60",
+            "u61",
+            "u62",
+            "u63",
+            "u64",
+            "u65",
+            "u66",
+            "u67",
+            "u68",
+            "u69",
+            "u70",
+            "u71",
+            "u72",
+            "u75",
+            "u76",
+            "u77",
+            "u78",
+            "u79",
+            "u80",
+            "u81",
+            "u82",
+            "u83",
+            "u86",
+            "u88",
+            "u89",
+            "u91",
+            "u92",
+            "u94",
+            "u96",
+            "u97",
+            "u98",
+            "u99",
+            "u101",
+            "u102",
+            "u103",
+            "u104",
+            "u105",
+            "u106",
+            "u107",
+            "u108",
+            "u110",
+            "u111",
+            "u112",
+            "u113",
+            "u114",
+            "u115",
+            "u116",
+            "u117",
+            "u121",
+            "u122",
+            "u123",
+            "u125",
+            "u126",
+            "u127",
+            "u128",
+            "u129",
+            "u130",
+            "u132",
+            "u133",
+            "u134",
+            "u136",
+            "u137",
+            "u138",
+            "u139",
+            "u140",
+            "u141",
+            "u142",
+            "u143",
+            "u145",
+            "u146",
+            "u147",
+            "u148",
+            "u149",
+            "u150",
+            "u151",
+            "u152",
+            "u153",
+            "u154",
+            "u156",
+            "u158",
+            "u159",
+            "u160",
+            "u161",
+            "u162",
+            "u163",
+            "u165",
+            "u166",
+            "u170",
+            "u171",
+            "u173",
+            "u174",
+            "u175",
+            "u178",
+            "u179",
+            "u180",
+            "u181",
+            "u182",
+            "u183",
+            "u184",
+            "u185",
+            "u186",
+            "u191",
+            "u192",
+            "u194",
+            "u199",
+            "u202",
+            "u208"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1405,
+          "quotes": 49,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u29",
+              "u63",
+              "u94",
+              "u108",
+              "u123",
+              "u148",
+              "u156",
+              "u171"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 189,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['9', '`QK-norm`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-8"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-25"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1', '3']",
+            "where": "specific-changes-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "specific-changes-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1', '2', '3', '4']",
+            "where": "specific-changes-10"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['4']",
+            "where": "specific-changes-11"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['3']",
+            "where": "specific-changes-12"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "use-cases-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2', '4']",
+            "where": "how-to-use-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2']",
+            "where": "how-to-use-2"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['2']",
+            "where": "applicability-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "constraints-1"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['4']",
+            "where": "constraints-2"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 5,
+            "P2": 17,
+            "P3": 15,
+            "P4": 0,
+            "entries_before_grouping": 55,
+            "total": 37
+          },
+          "items": [
+            {
+              "codes": [
+                "NEW_FACT",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P1",
+              "ref": "specific-changes-6",
+              "text": "FACT that neither agent wrote: A stated the 67% against 44% figure for a wrong remark on natural documents but cited lines that do not hold it. I verif"
+            },
+            {
+              "codes": [
+                "NEW_FACT",
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P1",
+              "ref": "specific-changes-10",
+              "text": "FACT that neither agent wrote: The controlled comparison (seed, data and learning rate kept, only the head changed) was implied by A and B but not cite"
+            },
+            {
+              "codes": [
+                "NEW_FACT",
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P1",
+              "ref": "constraints-1",
+              "text": "FACT that neither agent wrote: The 2B detail at 3e-4 (one run broke at step 34,200 and a second run trained to the end) is an exception to a blanket re"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "classified AGREEMENT but code/number tokens ['9', '`QK-norm`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-25",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-11",
+              "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-12",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "how-to-use-1",
+              "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-2",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-5",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-7",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-9",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-3",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-4",
+              "text": "cited source line has condition words (until) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-1",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-2",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "8 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u29,u63,u94,u108,u123,u148,u156,u171"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-1",
+              "text": "code or number tokens differ between ja and en: ['1', '3']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "code or number tokens differ between ja and en: ['1']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-2",
+              "text": "code or number tokens differ between ja and en: ['2']"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "code or number tokens differ between ja and en: ['2']"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-4",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-3",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-8",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "The post names no AWS service. For a developer who runs Kiro on AWS work, the post says a decision model helps decide wh"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "The post does not state any effect on a user's own AWS resources, identity, profile or deployments."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-3",
+              "text": "Teams that build their own small classifier or router models may be able to adopt the post’s methods for their own valid"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "The post names no Kiro version, setting, migration step or compatibility effect for the decision models."
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-3",
+              "text": "An overconfident but correctly ranked model may weaken a guardrail that relies on probability thresholds, because the st"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The post and its metadata give no Kiro release version or availability date for the decision-model changes, so which Kir"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "a5d6ffb83a29ec16b610b99f4e4e31fda774665f98a25fcc7295268bb1bac949",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 3,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "constraints[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "constraints[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (until) but no applicability item cites the same unit",
+        "where": "constraints[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "how_to_use[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "security_considerations[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "security_considerations[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[9]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+        "where": "specific_changes[10]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[11]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "unknowns[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "8 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u29,u63,u94,u108,u123,u148,u156,u171",
+        "where": "change_coverage"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "quick_summary[7]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "6245ecaacea2a89cc634a557a16df05ea4d4aac5b1b0d91bb4f3849a5628bd3a",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a3e72d5f0eb53abb059369ee273603c5e198e498952b6f28cab45bd5e37185ac",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/small-decision-models.md"
+    },
+    {
+      "content_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "blog/small-decision-models.md",
+      "raw_sha256": "3b8e92d766d5318a7b455adf15a8b6eb910ecdaa9469b2165634fc700e9a4042",
+      "retrieved_at": "2026-12-20T10:39:12Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/small-decision-models.md"
+    }
+  ],
+  "source_type": "blog_post",
+  "source_url": "https://kiro.dev/blog/small-decision-models.md",
+  "summary": {
+    "en": "The Kiro blog post explains how Kiro's small decision models (2B, 9B and 27B parameters) are trained; Kiro already uses them for tool approvals, model cascading and safety guardrails. A 13-word overlap check drops training examples that share any 13-word span with an evaluation item. A note-flip test showed that the leading open 2B model StartLux-Decision v1.1 2B (198 of 231 on JevBench) relied on a cue: correcting the note cost it 19 points. The final 2B scores 199 of 231 and keeps 95% of its right answers against a wrong remark (StartLux 2B: 69%), but StartLux 2B has the better JevBench Brier score (0.188 against 0.193). Full fine-tunes at 9B and 27B with the original `LNorm` head broke because the logit scale grew; the `QK-norm` head removed the failure at both sizes and is now the authors' default head. The blow-up depends on the head learning rate (3e-4 broke at 9B and 27B). The post gives no Kiro release version, user-facing setting, in-product measurement or AWS service.",
+    "ja": "Kiro の投稿は、Kiro の小型の判断モデル(2B、9B、27B パラメータ)の訓練方法を説明している。Kiro はすでにツール承認、モデルのカスケード、安全ガードレールにこれらを使っている。13 語の重複チェックは、評価項目と 13 語の連続区間を 1 つでも共有する訓練例を除外する。メモ反転テストにより、先頭の公開 2B モデル StartLux-Decision v1.1 2B(JevBench で 231 問中 198 問)が手がかりに頼っており、メモを正すと 19 ポイント下がることが分かった。最終 2B は 231 問中 199 問に正解し、誤った remark に対して正答の 95% を保つ(StartLux 2B は 69%)が、JevBench の Brier スコアは StartLux 2B のほうが良い(0.188 対 0.193)。元の `LNorm` ヘッドを使う 9B と 27B の full fine-tune は logit のスケール増大で破綻し、`QK-norm` ヘッドは両方のサイズで失敗を解消して、著者らの既定のヘッドになっている。破綻はヘッドの学習率に依存する(9B と 27B は 3e-4 で破綻)。投稿は Kiro のリリースバージョン、利用者向けの設定、Kiro 内での測定結果、AWS サービスを示していない。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro decision models: QK-norm head removes 9B and 27B training blow-up; leak checks and note-flip tests vet benchmark scores",
+    "ja": "Kiro の判断モデル: QK-norm ヘッドが 9B と 27B の学習の破綻を解消し、リーク検査とメモ反転テストでベンチマークのスコアを検証"
+  },
+  "update_id": "kiro-blog-small-decision-models",
+  "updated_date": null,
+  "version": null
+}

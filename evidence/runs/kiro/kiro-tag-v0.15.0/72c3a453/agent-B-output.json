@@ -1,0 +1,1482 @@
+{
+  "schema_version": "adp-agentic-analysis/v1",
+  "update_id": "kiro-tag-v0.15.0",
+  "input_sha256": "761adb3e742a1f5f6aa436c9a35ff7ada544a56365320a6623a7d7cf9ab7e41c",
+  "status": "ANALYZED",
+  "run": {
+    "run_id": "dual-c8117e331a11-b",
+    "role": "B"
+  },
+  "model": {
+    "name": "UNKNOWN",
+    "produced_by": "kiro-agent",
+    "ai_generated": true,
+    "prompt_version": "agentic-analysis-prompt/v3"
+  },
+  "title": {
+    "en": "Kiro Crew 0.15.0: Bot pause and usage, Crew API cancel and artifacts, Windows harnesses",
+    "ja": "Kiro Crew 0.15.0: Bot の一時停止と使用量表示、Crew API のキャンセルと成果物、Windows 向けハーネス"
+  },
+  "summary": {
+    "ja": "Kiro Crew 0.15.0 は CHANGELOG の見出しで 2026-11-30 付けのタグのみの項目(TAG_ONLY、正式リリースなし)です。分析できた 406 行目まででは、Bot の一時停止と使用量表示、Crew API の拡張(キャンセル、イベントストリーム、承認、アーティファクト、`Idempotency-Key`)、ネイティブ Windows での Codex、OpenCode、GitHub Copilot CLI ハーネス、アプリ権限の承認制御、Amazon EKS 向け Helm チャートが主な変更です。互換性に関わる点は、エージェントによる hooks フォルダへの書き込み禁止、Memory Index Mode のオン、Since you left briefs のオフです。408〜548 行目は入力サイズの上限のため分析していません。",
+    "en": "Kiro Crew 0.15.0 is a tag-only item (TAG_ONLY, no formal release) whose CHANGELOG heading is dated 2026-11-30. In the lines analysed, up to line 406, the main changes are Bot pause and usage display, a wider Crew API (cancel, event stream, approvals, artifacts, `Idempotency-Key`), Codex, OpenCode and GitHub Copilot CLI harnesses on native Windows, approval gating of app permissions, and a Helm chart for Amazon EKS. Compatibility points are the ban on agent writes to the hooks folder, Memory Index Mode now on, and Since you left briefs now off. Lines 408-548 were not analysed because of the input size limit."
+  },
+  "quick_summary": [
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Kiro Crew 0.15.0 は、Bot の一時停止と再開、Bot ごとの Usage カード、そしてキャンセル、インスタンスのイベントストリーム、承認、Bot の目標、アーティファクト、`Idempotency-Key` による再試行を備えた Crew API を追加します。",
+        "en": "Kiro Crew 0.15.0 adds Bot pause and resume, a per-Bot Usage card, and a Crew API with cancel, an instance event stream, approvals, Bot goals, artifacts and `Idempotency-Key` retries."
+      },
+      "claim_ids": [
+        "specific-changes-10",
+        "specific-changes-9",
+        "specific-changes-12",
+        "specific-changes-13"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "Codex、OpenCode、GitHub Copilot CLI の各ハーネスは、`agent.sandbox` が off でない限り、ネイティブ Windows で動作します。",
+        "en": "Codex, OpenCode and GitHub Copilot CLI harnesses run on native Windows as long as `agent.sandbox` is not off."
+      },
+      "claim_ids": [
+        "specific-changes-1",
+        "applicability-1"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "エージェントとそれが起動するプログラムは Kiro ホームの hooks フォルダにフックを書き込めなくなったため、そこへ状態を書いていたフックスクリプトは別の場所へ書く必要があります。",
+        "en": "Agents and the programs they start can no longer write hooks into the hooks folder of your Kiro home, so hook scripts that wrote state there must write elsewhere."
+      },
+      "claim_ids": [
+        "specific-changes-5",
+        "how-to-use-2",
+        "compatibility-2"
+      ],
+      "action_needed": "REQUIRED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "既定値が変わりました。Memory Index Mode はオン、Since you left briefs はオフになり、無人の実行は音もトーストも出さなくなりました。",
+        "en": "Defaults changed: Memory Index Mode is on, Since you left briefs is off, and unattended runs no longer chime or toast."
+      },
+      "claim_ids": [
+        "compatibility-1"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "アプリの権限は承認で制御され、GitHub と AWS のコマンドも対象で、費用の発生する AWS コマンドはサービスごとの確認後にのみ実行されます。",
+        "en": "App permissions are gated by approval, including GitHub and AWS commands, and an AWS command that costs money runs only after a per-service confirmation."
+      },
+      "claim_ids": [
+        "specific-changes-26",
+        "aws-developer-impact-3",
+        "security-considerations-4"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "`kiro-crew` Helm チャートは Amazon EKS 上でチーム Crew を動かし、ゲートウェイイメージはダイジェスト固定の Amazon Linux 2023 から始まります。",
+        "en": "A `kiro-crew` Helm chart runs a team Crew on Amazon EKS, and the gateway image now starts from Amazon Linux 2023 pinned by digest."
+      },
+      "claim_ids": [
+        "aws-developer-impact-1",
+        "aws-developer-impact-2"
+      ],
+      "action_needed": "NONE"
+    },
+    {
+      "kind": "FACT",
+      "text": {
+        "ja": "同梱の Files、Papyrus、Spec Builder、Research Lab、Code Review Sage は App Store から更新されるようになり、1回の再起動でアプリが戻ります。",
+        "en": "Built-in Files, Papyrus, Spec Builder, Research Lab and Code Review Sage now update from the App Store, and one restart brings the app back."
+      },
+      "claim_ids": [
+        "specific-changes-28",
+        "how-to-use-3"
+      ],
+      "action_needed": "RECOMMENDED"
+    },
+    {
+      "kind": "UNKNOWN",
+      "text": {
+        "ja": "CHANGELOG セクションの 408〜548 行目は入力サイズの上限のため分析していません。",
+        "en": "Lines 408-548 of the CHANGELOG section were not analysed because of the input size limit."
+      },
+      "claim_ids": [
+        "unknowns-1"
+      ],
+      "action_needed": "NONE"
+    }
+  ],
+  "evidence": [
+    {
+      "ref_id": "e1",
+      "quote": "v0.15.0"
+    },
+    {
+      "ref_id": "e3",
+      "quote": "## [0.15.0] - 2026-11-30"
+    },
+    {
+      "ref_id": "e8",
+      "quote": "as long as `agent.sandbox` is not off"
+    },
+    {
+      "ref_id": "e18",
+      "quote": "can no longer add, edit or delete hooks in the hooks folder of your Kiro home"
+    },
+    {
+      "ref_id": "e50",
+      "quote": "`POST /v1/responses/{response_id}/cancel`"
+    },
+    {
+      "ref_id": "e70",
+      "quote": "Memory Index Mode in Settings > Advanced is now on, including after an upgrade from an install where it was off"
+    },
+    {
+      "ref_id": "e88",
+      "quote": "it is now off by default, while a choice you already saved still applies"
+    },
+    {
+      "ref_id": "e143",
+      "quote": "Update apps automatically (off by default), which checks every 6 hours"
+    },
+    {
+      "ref_id": "e148",
+      "quote": "An AWS command that costs money runs only after you confirm that service for that account."
+    },
+    {
+      "ref_id": "e156",
+      "quote": "`ctx.aws_cli.harden_bucket`, which locks down an S3 bucket the app just created through the SDK"
+    },
+    {
+      "ref_id": "e185",
+      "quote": "If you were still using a built-in copy, restart Kiro Crew once to get the app back."
+    },
+    {
+      "ref_id": "e199",
+      "quote": "runs a team Crew on Amazon EKS with its workload identity as its Kiro credential"
+    },
+    {
+      "ref_id": "e200",
+      "quote": "starts from Amazon Linux 2023 on public.ecr.aws, pinned by digest"
+    },
+    {
+      "ref_id": "e208",
+      "quote": "such as a Bedrock token"
+    },
+    {
+      "ref_id": "e216",
+      "quote": "no longer chime or toast when they finish"
+    },
+    {
+      "ref_id": "e128",
+      "quote": "the sign-in sheet's Save to Secrets store box is ticked by default, so the login is kept unless you clear it"
+    }
+  ],
+  "references": [
+    {
+      "ref_id": "r1",
+      "source": "changelog",
+      "first_line": 7,
+      "last_line": 11,
+      "range_sha256": "bd2c4df1517d66f53829d4c0bd659dddd4e7e20d26fa1da92a1f7ccda485397e"
+    },
+    {
+      "ref_id": "r2",
+      "source": "changelog",
+      "first_line": 13,
+      "last_line": 15,
+      "range_sha256": "5e85ebe3ac95a47b203fdd3d4ecf06ffcde026bcde9df859b4abffe820ab7ee0"
+    },
+    {
+      "ref_id": "r3",
+      "source": "changelog",
+      "first_line": 17,
+      "last_line": 21,
+      "range_sha256": "b284ec797ff4a1788d5aa97433a0253c776118385339bdfdbe30b5348839e161"
+    },
+    {
+      "ref_id": "r4",
+      "source": "changelog",
+      "first_line": 23,
+      "last_line": 25,
+      "range_sha256": "a9cd1d14cc5d2ab795d775389703342a724e657b57544bc818fdee14b4432c1d"
+    },
+    {
+      "ref_id": "r5",
+      "source": "changelog",
+      "first_line": 27,
+      "last_line": 31,
+      "range_sha256": "497b1aeea8911c7386277fcc32b8e40296345c483e64f03241ccd352a2d7c3b5"
+    },
+    {
+      "ref_id": "r6",
+      "source": "changelog",
+      "first_line": 33,
+      "last_line": 35,
+      "range_sha256": "a3b8a1f0af8574f13da54405ab0d8603f3e8f0b3184b87b0df581e562430a283"
+    },
+    {
+      "ref_id": "r7",
+      "source": "changelog",
+      "first_line": 37,
+      "last_line": 40,
+      "range_sha256": "8439116f9464cba5455f35fad7730017485c97687b0fc8957ff754fb53f63b4a"
+    },
+    {
+      "ref_id": "r8",
+      "source": "changelog",
+      "first_line": 42,
+      "last_line": 54,
+      "range_sha256": "9447f41bef1816bf157d2df89ddfd9d5f051cb6fab75ca1c05fa308715697b29"
+    },
+    {
+      "ref_id": "r9",
+      "source": "changelog",
+      "first_line": 56,
+      "last_line": 58,
+      "range_sha256": "dfcc4efae563c0da3c0b623d90719266e4436b565eccea110edf441fd3b9aa4b"
+    },
+    {
+      "ref_id": "r10",
+      "source": "changelog",
+      "first_line": 60,
+      "last_line": 75,
+      "range_sha256": "f1e34f31a7045d2e4930f6a6da7aa64560e157ef1e33c45514a511019e5a6529"
+    },
+    {
+      "ref_id": "r11",
+      "source": "changelog",
+      "first_line": 77,
+      "last_line": 81,
+      "range_sha256": "c5c1162729287a68a91bf5c9f99e3d68fe13bb789a3a0198048f9bf5555a456c"
+    },
+    {
+      "ref_id": "r12",
+      "source": "changelog",
+      "first_line": 85,
+      "last_line": 91,
+      "range_sha256": "de013161c4717b72431c5ee4024161bf2bca06814b0d63ec3c422c5def84be17"
+    },
+    {
+      "ref_id": "r13",
+      "source": "changelog",
+      "first_line": 93,
+      "last_line": 101,
+      "range_sha256": "a2810ca3b7577b2cc6143143a42b7dbace3c25a3189117b47a6aea813edb276a"
+    },
+    {
+      "ref_id": "r14",
+      "source": "changelog",
+      "first_line": 103,
+      "last_line": 107,
+      "range_sha256": "0bb86f9a94544585c567f8a5bd460307b135c8e96553453949590431188574d7"
+    },
+    {
+      "ref_id": "r15",
+      "source": "changelog",
+      "first_line": 109,
+      "last_line": 123,
+      "range_sha256": "8d4180525e1df1cda94cc56c7db02eae3474193cf51469a0e812417b3ec3d2c0"
+    },
+    {
+      "ref_id": "r16",
+      "source": "changelog",
+      "first_line": 125,
+      "last_line": 133,
+      "range_sha256": "97ccd84b5a51252e546d4446e6db688583dcb88bf121357cd1271e15deca74ae"
+    },
+    {
+      "ref_id": "r17",
+      "source": "changelog",
+      "first_line": 135,
+      "last_line": 153,
+      "range_sha256": "d0f2e1b405e09526f5cd81858b87ebedb35a52476b246caef1ffc48d9beec9ce"
+    },
+    {
+      "ref_id": "r18",
+      "source": "changelog",
+      "first_line": 155,
+      "last_line": 169,
+      "range_sha256": "d89b02d197b35abd2ef43d2e492d272378e505c85deb63374b511c1c22cb737f"
+    },
+    {
+      "ref_id": "r19",
+      "source": "changelog",
+      "first_line": 171,
+      "last_line": 187,
+      "range_sha256": "059bdb10a65febbcc7b02dab448afe82ab0183952787a27f9a99c7acecb76418"
+    },
+    {
+      "ref_id": "r20",
+      "source": "changelog",
+      "first_line": 189,
+      "last_line": 199,
+      "range_sha256": "573390477c8558b39f6cbf89a988c40949c0de7b8a5e923d044113e6d054e15b"
+    },
+    {
+      "ref_id": "r21",
+      "source": "changelog",
+      "first_line": 201,
+      "last_line": 211,
+      "range_sha256": "b942284122928839bd0a33a4c1d18876b0b04132c7e9ca77b7e89c759bfde7d2"
+    },
+    {
+      "ref_id": "r22",
+      "source": "changelog",
+      "first_line": 213,
+      "last_line": 219,
+      "range_sha256": "d59173a6f3a67c084c20f16cc6e6730accc7f70a56f8f08971c4bc51e3e7044e"
+    },
+    {
+      "ref_id": "r23",
+      "source": "changelog",
+      "first_line": 221,
+      "last_line": 223,
+      "range_sha256": "8440877b2c74db0911c3f36bb19c9a78926a61876be4f6216f7edc6746a8be4d"
+    },
+    {
+      "ref_id": "r24",
+      "source": "changelog",
+      "first_line": 225,
+      "last_line": 234,
+      "range_sha256": "42cb72adc351859c2c7dd9d252fced9a3f3be0776f25e47eb2e588f9aae648b0"
+    },
+    {
+      "ref_id": "r25",
+      "source": "changelog",
+      "first_line": 236,
+      "last_line": 243,
+      "range_sha256": "8acafd4419015c053acedfc9d372a1ad26cbca4ad5e714ef4959fdc439574425"
+    },
+    {
+      "ref_id": "r26",
+      "source": "changelog",
+      "first_line": 245,
+      "last_line": 247,
+      "range_sha256": "e1a09531d65605ce415716280b15e870ae128bd437823301ffa2cc797a5a344f"
+    },
+    {
+      "ref_id": "r27",
+      "source": "changelog",
+      "first_line": 249,
+      "last_line": 253,
+      "range_sha256": "b707af7af95f648a24950c87dd2c31fd27e9b80c9705a2df74c067594a1b100f"
+    },
+    {
+      "ref_id": "r28",
+      "source": "changelog",
+      "first_line": 257,
+      "last_line": 258,
+      "range_sha256": "18225272d3581d4168cf0c0c27fccb4c82949eae966d533b5f2f014cee6a3079"
+    },
+    {
+      "ref_id": "r29",
+      "source": "changelog",
+      "first_line": 259,
+      "last_line": 259,
+      "range_sha256": "914d2ea709ffacba26ec7952686677784ca5d939567e9527b50a6d8a76d4e7e4"
+    },
+    {
+      "ref_id": "r30",
+      "source": "changelog",
+      "first_line": 261,
+      "last_line": 294,
+      "range_sha256": "26ce9108274db0141109097bad040d667cb8dde87edd185a3bb71ef56c666c62"
+    },
+    {
+      "ref_id": "r31",
+      "source": "changelog",
+      "first_line": 296,
+      "last_line": 304,
+      "range_sha256": "3b9c169d578efa9350ccb9fe0a990fa00fc0f31b04714a7e265718dd1180832b"
+    },
+    {
+      "ref_id": "r32",
+      "source": "changelog",
+      "first_line": 306,
+      "last_line": 322,
+      "range_sha256": "cfc042e8cc3186424881e02e94a1341d4e2b0e64fa160c5a86ad8676bca1ecf3"
+    },
+    {
+      "ref_id": "r33",
+      "source": "changelog",
+      "first_line": 324,
+      "last_line": 326,
+      "range_sha256": "5e5519c9ef5f8ac0c59235c54fde6bf59f8985b7c1597bba869602015ab78e0e"
+    },
+    {
+      "ref_id": "r34",
+      "source": "changelog",
+      "first_line": 330,
+      "last_line": 332,
+      "range_sha256": "e00a3792fb89e8fbdc9e08517ce153034feb9f1305d9e6fac2ffa8d7d71f9b97"
+    },
+    {
+      "ref_id": "r35",
+      "source": "changelog",
+      "first_line": 336,
+      "last_line": 352,
+      "range_sha256": "6599e2628927f8adb98ec54b38c3b6aa0e2976e2b80104933ddfcfe22ce0589c"
+    },
+    {
+      "ref_id": "r36",
+      "source": "changelog",
+      "first_line": 354,
+      "last_line": 372,
+      "range_sha256": "0100f921f28983454a575674a2a11b5b2bd20313989907763e03cc3f840e48b8"
+    },
+    {
+      "ref_id": "r37",
+      "source": "changelog",
+      "first_line": 374,
+      "last_line": 406,
+      "range_sha256": "56f87939c4357d59f0bd4cdc689d05f1bd8553b096e0a9529b71c841c87d9c0b"
+    }
+  ],
+  "fields": {
+    "specific_changes": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ネイティブ Windows で OpenAI Codex、OpenCode、GitHub Copilot CLI の各ハーネスを `agent.acp_backend` で選べるようになりました。条件は `agent.sandbox` が off でないことです。エージェントのピッカーは、ネイティブ Windows で動かないエージェントを示し、WSL 上で Kiro Crew を動かすなどの代替案を案内します。初回セットアップでもこの3つのハーネスを選べます。",
+          "en": "On native Windows the OpenAI Codex, OpenCode and GitHub Copilot CLI harnesses can be chosen in `agent.acp_backend`, as long as `agent.sandbox` is not off. The agent pickers say when an agent does not run on native Windows and suggest alternatives such as running Kiro Crew under WSL, and first-run setup also offers the three harnesses."
+        },
+        "evidence_refs": [
+          "r2",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ダッシュボードのチャットで1分を超えて実行中のターンには、コンポーザーの上に Running for チップが表示され、ゲートウェイの時計で経過時間を示します。ターン完了通知がオフの場合は Notify me when done を提案し、Don't offer again を選ぶとその端末では提案を隠します。",
+          "en": "A dashboard chat turn that has run for more than a minute shows a Running for chip above the composer with its elapsed time on the gateway's clock. When the turn-done notification is off, the chip offers Notify me when done, and Don't offer again hides that offer on the device."
+        },
+        "evidence_refs": [
+          "r1"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Pinned memory(Preview)は Settings > Memory > Settings タブの新しい設定で、既定はオフです。オンにすると、エージェントがメモリをチャットにピン留めでき、サイドパネルの Pinned memory 項目が全ピンを新しい順に表示し、各ピンの現在のテキストが圧縮のたびにチャットへ再度渡されます。修正を受けてエージェントが保存したルールは、そのチャットの残りの間ピン留めされます。",
+          "en": "Pinned memory (Preview) is a new setting in Settings > Memory > Settings tab and is off by default. With it on, the agent can pin memories to a chat, a Pinned memory item in the side panel shows every pin newest first, and each pin's current text is given to the chat again after every compaction. A rule the agent saves after a correction is pinned for the rest of that chat."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Claude Code では、チャットが auto mode で動いている間、モデルピッカーに Auto mode スイッチが表示されます。オフにすると返信の合間にセッションが既定モードへ移り、ツール呼び出しは再び承認を求め、セッションを再起動するまでオフのままです。",
+          "en": "On Claude Code the model picker shows an Auto mode switch while a chat runs in auto mode. Turning it off moves the session to the default mode between replies, so tool calls ask for approval again, and it stays off until the session restarts."
+        },
+        "evidence_refs": [
+          "r4"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Capabilities ページの Hooks タブにある Runs in ピッカーで、フックを1つの Bot または1つのフォルダに限定できます。エージェントがフックを提案すると、チャットのカードにコマンド全体が表示され、Create を押す前に実行場所を選べ、Undo もできます。エージェントとそれが起動するプログラムは、Kiro ホームの hooks フォルダでフックを追加、編集、削除できなくなりました。",
+          "en": "Hooks can be limited to one Bot or one folder with the Runs in picker on the Hooks tab of the Capabilities page, and a card in the chat shows the whole command of a hook the agent proposes, lets you choose where it runs before you press Create, and offers Undo. An agent and the programs it starts can no longer add, edit or delete hooks in the hooks folder of your Kiro home."
+        },
+        "evidence_refs": [
+          "r5",
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro バックエンドが Ergo 1.0 を提供する場合、モデルピッカーに Ergo 1.0 (1M context) として表示され、推論 effort の操作と 1M トークンの窓に合わせたコンテキストメーターが使えます。テキストのみを読むため、Kiro Crew は画像を送りません。",
+          "en": "When the Kiro backend offers Ergo 1.0, the model picker lists it as Ergo 1.0 (1M context) with the reasoning effort control and a context meter sized to its 1M-token window. Kiro Crew sends it no pictures because it reads text only."
+        },
+        "evidence_refs": [
+          "r6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットのヒントと質問カード: Feature Tips がオンのとき、3秒実行中のターンでは Thinking の横に探索的なヒントが1つ表示されます(英語のみ)。ツールの質問カードのテキスト欄で Enter を押すとカードが送信され、未送信の入力はカードの再描画後も残ります。",
+          "en": "Chat composer and tips: with Feature Tips on, a turn running 3 seconds shows one exploratory tip beside Thinking, in English only. Enter in a text field of a tool's question card submits the card, and an unsent typed answer stays when the card redraws."
+        },
+        "evidence_refs": [
+          "r7"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Artifacts ページのキャンバスでは、コネクタツール(L)が任意の点から線や矢印を始められます。図形に落とした端は図形に接続され、空きキャンバスに落とした端は自由端のままで、Ctrl を押さない限りグリッドにスナップします。10 MiB までの PNG、JPEG、WebP、GIF の画像をドロップ、貼り付け、Add image で追加できます。図形と付箋には Bold と Strikethrough ボタン、キーボードショートカット、Set as default style が加わりました。",
+          "en": "On the Artifacts page canvas, the Connector tool (L) starts a line or arrow from any point, an end dropped on a shape attaches to it and one dropped on empty canvas stays free and snaps to the grid unless Ctrl is held. PNG, JPEG, WebP or GIF pictures up to 10 MiB can be dropped, pasted or added with Add image. Shapes and stickies gain Bold and Strikethrough buttons, keyboard shortcuts and Set as default style."
+        },
+        "evidence_refs": [
+          "r8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Bot の Profile タブに Credits used 行が加わり、Usage カードへ移動できます。カードは Bot 自身のチャット、タスクのワーカーセッション、スケジュールジョブをまたいで、クレジットまたはコスト、モデル呼び出し、入力トークン、出力トークンを Today、7 days、30 days の期間で集計します。測定されなかった値は Not reported と表示され、By model にモデルごとのクレジットとコストが並びます。",
+          "en": "A Bot's Profile tab has a Credits used row that opens a Usage card. The card totals credits or cost, model calls, input tokens and output tokens across the Bot's own chat, its task worker sessions and its scheduled jobs, for Today, 7 days or 30 days, shows Not reported for values it did not measure, and lists each model's credits and cost under By model."
+        },
+        "evidence_refs": [
+          "r9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Bot を一時停止できるようになりました。Bot の Profile カードの Pause は確認を求めたうえで、現在のターンと実行中のワーカーを止め、Resume まで Heartbeat、check-in、独自スケジュール、待機メッセージを保留します。Bots ページの Pause bots… と Resume bots… で複数の Bot をまとめて操作できます。ほかに Edit avatar ダイアログ、Colored dot のステータスマーク、最大4つの Conversation starters、新しい Bot の名前からの目標案、Schedules タブの Proactive セクションが加わりました。",
+          "en": "Bots can be paused. Pause on a Bot's Profile card asks for confirmation, then stops the current turn and running workers and holds its Heartbeat, check-ins, own schedules and waiting messages until Resume. The Bots page offers Pause bots… and Resume bots… for several Bots at once. Other additions are an Edit avatar dialog, a Colored dot status mark, up to four Conversation starters, goal ideas from a new Bot's name and a Proactive section on the Schedules tab."
+        },
+        "evidence_refs": [
+          "r10"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`memory_list` ツールは各メモリについて、想起が最後にそれを返した時刻と回数を表示します。Bot のヘルパーチャットが作成したスケジュールジョブは Bot に帰属するようになり、Schedule ページは自分のジョブを Your schedules、各 Bot のジョブを Bot schedules にまとめて表示します。",
+          "en": "The `memory_list` tool shows for each memory when recall last returned it and how many times. A scheduled job created by a Bot's helper chat now belongs to the Bot, and the Schedule page groups your jobs under Your schedules and each Bot's jobs under Bot schedules."
+        },
+        "evidence_refs": [
+          "r11"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Crew API: マシンオーナーは `POST /v1/responses/{response_id}/cancel` で実行中のターンを止められ、そのターンで承認待ちのツール呼び出しはもう承認できなくなります。会話を指定しない `GET /v1/crew/events` はインスタンス全体のイベントを流し、`Accept: text/event-stream` を送ると `Last-Event-ID` から再開できます。アプリの権限付与は `PATCH /v1/crew/owner/grants/{grant_id}` で一時停止、`POST /v1/crew/owner/grants/{grant_id}/resume` で再開でき、停止中のアプリのリクエストは `grant_paused` で拒否されます。同じイベントストリームは `approval.requested` と `approval.decided` を送り、`GET /v1/crew/approvals` でツール承認を一覧できます。",
+          "en": "Crew API: the machine owner can stop a running turn with `POST /v1/responses/{response_id}/cancel`, after which a tool call of that turn still waiting for approval can no longer be approved. `GET /v1/crew/events` without a conversation streams instance-wide events and resumes from `Last-Event-ID` when `Accept: text/event-stream` is sent. An app's grant can be paused with `PATCH /v1/crew/owner/grants/{grant_id}` and resumed with `POST /v1/crew/owner/grants/{grant_id}/resume`, and a paused app's requests are refused with `grant_paused`. The same event stream sends `approval.requested` and `approval.decided`, and `GET /v1/crew/approvals` lists tool approvals."
+        },
+        "evidence_refs": [
+          "r12",
+          "e50"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Crew API の追加: `GET /v1/crew/bots/{bot_id}/goals` と `GET /v1/crew/bots/{bot_id}/reports` で Bot の目標とレポートを読めます(アプリが自分の Bot を読むには `bots:read` が必要)。`Idempotency-Key` ヘッダーは `POST /v1/responses`、会話系ルート、アーティファクトとそのコメントの `POST` ルートで尊重され、24時間以内に同じキーで再試行すると元の結果が返ります。アーティファクトは `/v1/crew/artifacts` で `artifacts:read` または `artifacts:write` により保存、読み取り、変更、削除、バージョン一覧、コメントができ、アプリは自分が保存したアーティファクトだけを見られます。",
+          "en": "Crew API additions: `GET /v1/crew/bots/{bot_id}/goals` and `GET /v1/crew/bots/{bot_id}/reports` read a Bot's goals and reports (an app needs `bots:read` for its own Bots). An `Idempotency-Key` header is honored on `POST /v1/responses`, the conversation routes and the artifact and artifact comment `POST` routes, and retrying with the same key within 24 hours returns the original result. Artifacts can be saved, read, changed, deleted, versioned and commented through `/v1/crew/artifacts` with `artifacts:read` or `artifacts:write`, and an app sees only the artifacts it saved."
+        },
+        "evidence_refs": [
+          "r13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "メモリの設定と CLI: Settings > Memory は再訪時と、開いている間30秒ごとに更新されます。`kirocrew memory list`、`kirocrew memory search`、`kirocrew memory stats` は `--store <name>` で Bot のストアなど別のストアを読めます。`memory.defer_unattended_consolidation`(既定はオフ)は、自動統合を次のメッセージ、または120行か24時間まで待たせます。",
+          "en": "Memory settings and CLI: Settings > Memory refreshes when revisited and every 30 seconds while open. `kirocrew memory list`, `kirocrew memory search` and `kirocrew memory stats` take `--store <name>` to read another store such as a Bot's. `memory.defer_unattended_consolidation` (off by default) makes automatic consolidation wait for your next message, or for 120 rows or 24 hours."
+        },
+        "evidence_refs": [
+          "r14"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "想起: エージェントは `memory_recall` の `mode` に `words`、`meaning`、`exact`、`latest`、`browse` を指定でき、既定は `auto` です。全単語を含むメモリがない場合、words 検索は最も多く一致する部分一致を返し、どのメモリにもない単語を列挙します。Settings > Advanced の Memory Index Mode は、オフだった環境からのアップグレード後も含めてオンになり、インデックスライブラリを追加できなくても想起は動作します。アイドル時の保守が検索用の準備、サイズの誤った検索エントリの修復、最新以外のバックアップの圧縮を行い、バックアップは引き続き Settings > Memory から一覧と復元ができます。Graph タブは全メモリを名前付きトピックにまとめ、Copy to… で選択したメモリを別の Bot へコピーでき、Undo で戻せます。",
+          "en": "Recall: the agent can set `mode` on `memory_recall` to `words`, `meaning`, `exact`, `latest` or `browse`, with `auto` as the default. When no memory holds every word, a words search returns the best partial matches and lists the words nothing holds. Memory Index Mode in Settings > Advanced is now on, including after an upgrade from an install where it was off, and recall still works if the index library cannot be added. Idle-time upkeep prepares memories for search, repairs wrong-size search entries and compresses every backup but the newest, and backups still list and restore from Settings > Memory. The Graph tab groups every memory into named topics and can copy selected memories to another Bot with Copy to…, which Undo reverses."
+        },
+        "evidence_refs": [
+          "r15",
+          "e70"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "ナレッジとスキル: Knowledge ページの Extraction harness(`knowledge.extraction_backend`)は文書を読むエージェントハーネスを選び、Default は Settings > Agent Harness に従います。`kirocrew skills list`(`--live`、`--all`、`--json` 付き)と `kirocrew skills show <slug>` はスキル候補を表示し、承認と却下はダッシュボードに残ります。Find overlapping skills ボタンは、既存スキルと重なる保留中のスキルを、何も変更せずに一覧します。",
+          "en": "Knowledge and skills: on the Knowledge page, Extraction harness (`knowledge.extraction_backend`) picks the agent harness that reads documents, and its Default follows Settings > Agent Harness. `kirocrew skills list` (with `--live`, `--all`, `--json`) and `kirocrew skills show <slug>` print skill candidates, while approving and dismissing stay in the dashboard. A Find overlapping skills button lists pending skills that overlap live ones without changing any."
+        },
+        "evidence_refs": [
+          "r16"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "セッションとチャットの既定: フォルダに Chat expiry time (hours) 欄が加わり、アイドルのチャットを Older Sessions へ移します。Compact Idle Chats Before Cache Expiry(既定はオフ)は、長いアイドルのダッシュボードチャットをプロンプトキャッシュの期限切れ直前に要約します。Title Instructions(`dashboard.title_instructions`、最大1,000文字)と Approval Mode for New Chats(`dashboard.default_approval_mode`)が新設されました。Since you left briefs は既定でオフになり、すでに保存した選択は引き続き有効です。Recently closed サブメニューは最大5件の閉じたセッションを再び開き、Forked into 行はチャットがどこでフォークされたかを示します。",
+          "en": "Sessions and chat defaults: folders gain a Chat expiry time (hours) field that moves idle chats to Older Sessions, and Compact Idle Chats Before Cache Expiry (off by default) summarizes a long idle dashboard chat before its prompt cache expires. Title Instructions (`dashboard.title_instructions`, up to 1,000 characters) and Approval Mode for New Chats (`dashboard.default_approval_mode`) are new. Since you left briefs is now off by default, while a choice already saved still applies. A Recently closed submenu reopens up to five closed sessions, and a Forked into line shows where a chat was forked."
+        },
+        "evidence_refs": [
+          "r17",
+          "e88"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "コンポーザー: 貼り付けたコードは言語タグ付きのフェンス付きコードブロックとして送信されます(Paste Code as a Code Block、既定はオン。Cmd+Shift+V または Ctrl+Shift+V で1回だけ無効化)。Edit & Resend はコードブロックをコードエディターで開き、添付は同サイズのタイル1行で表示され、`agent.optimizer_instructions`(最大4,000文字)で Optimize prompt のルールを設定できます。他のアプリから共有したテキストやリンクは未送信の新しいチャットとして開き、Search all chats に Copy link が加わり、Copy as Markdown は Markdown プレビューの選択部分をソースとしてコピーします。",
+          "en": "Composer: pasted code is sent as a fenced code block tagged with its language (Paste Code as a Code Block, on by default; Cmd+Shift+V or Ctrl+Shift+V skips it once). Edit & Resend opens code blocks in a code editor, attachments show as one row of same-size tiles, and `agent.optimizer_instructions` (up to 4,000 characters) sets the Optimize prompt rules. Sharing text or a link from another app opens a new unsent chat, Search all chats gains Copy link, and Copy as Markdown copies rendered Markdown preview text as source."
+        },
+        "evidence_refs": [
+          "r18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "表示と支出: Settings > Display に Contrast 設定(Normal、Follow system、Always high)が加わりました。`telemetry.day_spike_factor` は、当日のクレジットが直近の日次平均のその倍数に達すると1日1回ベルで通知し、既定の 0 ではオフです。Spend タブには Sub-agents のタイルと列、Credits by folder が加わりました。Plan Limits カードは Codex のプラン枠の使用状況を示し、`kirocrew eval capture <chat key>` はチャットを `./evals/` に eval シナリオとして保存します(認証情報は伏せ字化され、incognito チャットは対象外)。",
+          "en": "Display and spend: Settings > Display has a Contrast setting (Normal, Follow system, Always high). `telemetry.day_spike_factor` raises a once-a-day bell alert when today's credits reach that multiple of the recent daily average, and the default 0 keeps it off. The Spend tab adds a Sub-agents tile and column and Credits by folder. A Plan Limits card shows Codex plan-window use, and `kirocrew eval capture <chat key>` saves a chat as an eval scenario in `./evals/` with credentials redacted, never capturing incognito chats."
+        },
+        "evidence_refs": [
+          "r19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "スケジュールと MCP 一覧: Reopen the chat tab empty を設定したジョブの過去メッセージが History に一覧されます。`kirocrew cron add` と `kirocrew cron update` は Cron: <name> の見出しについて `--header TEXT`、`--no-header`、`--header=` を受け付けます。`0 0 31 2 *` のように存在しない日付にしか一致しない cron 式のスケジュールには Never runs バッジが表示されます。MCP Servers 一覧の Switch all は All off または新しい All on を選べ、Sharing ビューの Details はサーバーがゲートウェイ経由の共有サーバーとして動くかを示します。",
+          "en": "Schedules and MCP list: a job set to Reopen the chat tab empty now lists its earlier messages in History. `kirocrew cron add` and `kirocrew cron update` take `--header TEXT`, `--no-header` and `--header=` for the Cron: <name> caption. A schedule whose cron expression matches no date, such as `0 0 31 2 *`, shows a Never runs badge. In the MCP Servers list, Switch all offers All off or the new All on, and the Sharing view's Details says whether a server runs through the gateway as shared."
+        },
+        "evidence_refs": [
+          "r20"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro Agent での MCP: エンジンが自動接続するサーバー(URL ベースのサーバー、エージェント自身の MCP 設定、Powers を含む)で、設定不要のまま MCP Apps が描画されます。アプリ自身の呼び出し中にサーバーが質問すると、質問はチャット末尾のカードとして表示されます。セキュリティポリシーの最上位 `mcp_registry_mode: true` は、そのポリシーを読むすべてのマシンで MCP レジストリモードをオンにし、マシン自身の `agent.mcp_registry_mode` ではオフにできません。サインイン待ちのサーバーには、セッションメニューの MCP 一覧に Sign in 項目が表示されます。",
+          "en": "MCP on Kiro Agent: MCP Apps render for servers the engine connects to on its own, including URL-based servers, the agent's own MCP config and Powers, with nothing to turn on. A question from a server during an app's call appears as a card at the end of the chat. A top-level `mcp_registry_mode: true` in the security policy turns MCP registry mode on for every machine reading the policy, and a machine's own `agent.mcp_registry_mode` cannot turn it off. A Sign in item appears in the session menu's MCP list for a server waiting for sign-in."
+        },
+        "evidence_refs": [
+          "r21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アカウントとシークレット: Settings > Kiro account の Change Kiro profile は、会社サインインの複数の Kiro プロファイルを再サインインなしで切り替えます。そのサインインのチャットは、次のターンの前に新しいプロファイルで新しいエージェントを起動します。シークレットには任意の Rotate by 日付を設定でき、日付を過ぎると Rotation due チップが表示されます。Feishu と Webex は許可ユーザーが未設定のとき、Add your Feishu open_id または Add your Webex email を提示します。",
+          "en": "Accounts and secrets: Change Kiro profile on Settings > Kiro account switches between several Kiro profiles of a company sign-in without signing in again, and chats start a new agent on the new profile before their next turn. A secret can carry an optional Rotate by date, and a Rotation due chip appears after the date passes. Feishu and Webex offer Add your Feishu open_id or Add your Webex email when no allowed user is set."
+        },
+        "evidence_refs": [
+          "r22",
+          "r21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings > Browser でエディションのサインインをオンにすると、エージェントのブラウザは、ページが独自のサインインを始めたり別のサイトへ移ったりしてもサインインを完了し、元のページまたはサインイン後のランディングページを1回だけ開きます。エディションがサイトにサインインできない場合、ブラウザは 0.13 と同様に、ブロックされたページで止まらず、エディションが与えたセッションでサインインページへ進みます。サインインを更新した後やサインインのクッキーが失効したときも、ブラウザは新しいセッションを取得します。",
+          "en": "When the edition's sign in is enabled under Settings > Browser, the agent's browser completes sign-in even if a page begins its own sign-in or redirects to a different site, and it then opens the original page or the post-sign-in landing page a single time. If the edition cannot sign a site in, the browser proceeds to the sign-in page using the session the edition supplied, as in 0.13, rather than halting on a blocked page. A new session is also fetched after sign-in is renewed or a sign-in cookie expires."
+        },
+        "evidence_refs": [
+          "r23"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Slack と Discord: Slack のオプションカードは末尾に Choose several… を持ち、Slack 設定は実際に使われている値を表示して Save 待ちの項目に Not saved yet を付け、Slack コードチャンネルでは最大10件のオープンなプルリクエストに PR タブが付きます。Discord では、`applications.commands` スコープをインストールすると `allowed_user_ids` の人がメッセージで Apps、続いて Ask Kiro about this を選べ、オプションカードの Choose several… は合計で最大125件の選択肢を扱えます。",
+          "en": "Slack and Discord: Slack options cards end with Choose several…, Slack settings show values in use and mark controls waiting for Save with Not saved yet, and up to 10 open pull requests in a Slack code channel get a PR tab. In Discord, once the `applications.commands` scope is installed, people in `allowed_user_ids` can choose Apps, then Ask Kiro about this on a message, and options cards offer Choose several… with up to 125 choices in total."
+        },
+        "evidence_refs": [
+          "r24"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Settings > About に Installed app updates が加わり、Update apps automatically(既定はオフ)が6時間ごとに確認し、アプリがアイドルになったら新バージョンをインストールします。新しい権限を求める更新はユーザーの承認を待ちます。アプリのページで設定を上書きでき、`kirocrew app update <name>` で端末から1つのアプリを更新できます。アプリのページには起動コードが Enabled、Approval needed、Not running のどれかも表示され、承認には `kirocrew app startup <name>`、承認の取り消しには同じコマンドに `--revoke` を付けます。",
+          "en": "Settings > About gains Installed app updates with Update apps automatically (off by default), which checks every 6 hours and installs a new version once the app is idle. An update that asks for new permissions waits for you. An app's page can override the setting, and `kirocrew app update <name>` updates one app from the terminal. An app's page also shows whether its startup code is Enabled, Approval needed or Not running, with `kirocrew app startup <name>` to approve it and the same command with `--revoke` to withdraw approval."
+        },
+        "evidence_refs": [
+          "r25",
+          "e143"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アプリの権限: 信頼プロンプトは、アプリがユーザーの gh サインインで実行する GitHub コマンドと、AWS プロファイルで実行する AWS コマンドを一覧し、更新で追加されたコマンドはアプリのページで承認を待ちます。費用の発生する AWS コマンドは、そのアカウントでそのサービスを確認した後にのみ実行されます。権限が承認待ちのアプリには Permissions waiting for approval が表示され、`kirocrew app list` の PERMISSIONS 列に waiting が出ます。ツールを追加または変更する更新は、そのツールだけを再承認まで保留します。`permissions.mcpInventory`(App SDK レベル 25)と `permissions.workflows`(レベル 35)が新設されました。",
+          "en": "App permissions: the trust prompt lists the GitHub commands an app runs with your gh sign-in and the AWS commands it runs with your AWS profiles, and a command an update adds waits for approval on the app's page. An AWS command that costs money runs only after you confirm that service for that account. Apps with permissions waiting show Permissions waiting for approval, and `kirocrew app list` shows waiting in its PERMISSIONS column. An update that adds or changes a tool holds back only that tool until approved again. `permissions.mcpInventory` (App SDK level 25) and `permissions.workflows` (level 35) are new."
+        },
+        "evidence_refs": [
+          "r26",
+          "r27",
+          "e148"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "App SDK: レベル 21 から 58 で、ゲートウェイのファイルヘルパー、チャットスロット、指名した人に課金される単発の AI リクエスト、`ChatPanel` と ChatEmbed のコールバック、stdio MCP ツール、`permissions.sandboxedChildren`、アプリ自身の Bot 用 `permissions.members`、`ctx.turns.pool()` のターンプール、`permissions.hostData`、`permissions.slack`、`ctx.slack.link_thread`、`permissions.unattended`、`ctx.sealed_record`、`kirocrew pod` の JSON とチェックアウトのオプションが加わりました。`permissions.api` のパスは `*` を1つのパスセグメントとして使えます。アプリは `permissions.api` の許可なしに `DELETE /api/apps/{name}/artifacts/{slug}` で自分のアーティファクトを削除できます。",
+          "en": "App SDK: levels 21 to 58 add gateway file helpers, chat slots, single AI requests billed to a named person, `ChatPanel` and ChatEmbed callbacks, stdio MCP tools, `permissions.sandboxedChildren`, `permissions.members` for an app's own Bots, `ctx.turns.pool()` turn pools, `permissions.hostData`, `permissions.slack`, `ctx.slack.link_thread`, `permissions.unattended`, `ctx.sealed_record`, and `kirocrew pod` JSON and checkout options. `permissions.api` paths can use `*` as one path segment. An app can delete its own artifacts through `DELETE /api/apps/{name}/artifacts/{slug}` without a `permissions.api` grant."
+        },
+        "evidence_refs": [
+          "r28",
+          "r29",
+          "r30"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アプリは自分の範囲に留まります: アプリのエージェントターンはそのアプリ自身のエージェントだけを実行し、そのアプリが開いた会話だけを再開します。アプリのエージェントを指定しないモデルターンの cron ジョブは保存も実行も拒否され、拒否されたワークフロー呼び出しは `ctx.workflows` を案内します。Files、Papyrus、Spec Builder、Research Lab、Code Review Sage は、Kiro Crew に同梱される代わりに他のアプリと同様に App Store から更新されるようになり、アプリデータは保持されます。",
+          "en": "Apps stay in their lane: an app's agent turns run only that app's own agents and resume only conversations the app opened, Kiro Crew refuses to save or run an app's model-turn cron job that does not name one of the app's agents, and a refused workflow call points to `ctx.workflows`. Files, Papyrus, Spec Builder, Research Lab and Code Review Sage now update from the App Store like any other app instead of shipping inside Kiro Crew, and app data is kept."
+        },
+        "evidence_refs": [
+          "r31",
+          "e185"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "性能とデスクトップ: 長いチャットのトランスクリプトを開いても止まらなくなり、数千件のメッセージがあるチャットでもストリーミング中の返信が表示されます。16 MiB を超えるトランスクリプトのチャットを再開、リプレイ、キャンセル、終了しても、ゲートウェイのメモリが数百メガバイト跳ね上がらなくなりました。多コアのコンピューターでは、`OPENBLAS_NUM_THREADS`、`GOTO_NUM_THREADS`、`OMP_NUM_THREADS` が設定されていない限り、ビジー状態のゲートウェイが検索中にほとんどのコアを回し続けなくなりました。Linux ではゲートウェイの負荷時メモリが、`KIROCREW_MALLOC_ARENA_MAX` が設定されていない限り、約 100〜170 MiB 減ります。ユニバーサル DMG から入れた macOS デスクトップアプリは自分の Mac 向けのビルドへ更新され、各 Remote Crew に独自のアイコンが付きます。",
+          "en": "Performance and desktop: opening a long chat transcript no longer stalls, a streaming reply shows in a chat with thousands of messages, and resuming, replaying, cancelling or ending a chat with a transcript over 16 MiB no longer makes gateway memory jump by hundreds of megabytes. On a many-core computer a busy gateway no longer keeps most cores spinning during search unless `OPENBLAS_NUM_THREADS`, `GOTO_NUM_THREADS` or `OMP_NUM_THREADS` is set, and on Linux the gateway holds about 100 to 170 MiB less memory under load unless `KIROCREW_MALLOC_ARENA_MAX` is set. A macOS desktop app installed from the universal DMG updates to the build for its own Mac, and each Remote Crew gets its own icon."
+        },
+        "evidence_refs": [
+          "r32",
+          "r33"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チーム Crew: `kiro-crew` Helm チャートが、安定版リリースごとにプロジェクトの GitHub コンテナレジストリへ公開され、ワークロード ID を Kiro 認証情報として Amazon EKS 上でチーム Crew を動かします。ゲートウェイの Docker イメージは、ダイジェスト固定された public.ecr.aws の Amazon Linux 2023 から始まるようになりました。使用状況データの共有がオンの間は、新規ユーザーが終えた初回セットアップの各手順が匿名のプロダクトメトリクスとして1件数えられ、オフのときは何も記録されません。",
+          "en": "Team Crews: a `kiro-crew` Helm chart, published to the project's GitHub container registry with each stable release, runs a team Crew on Amazon EKS with its workload identity as its Kiro credential. The gateway Docker image now starts from Amazon Linux 2023 on public.ecr.aws, pinned by digest. While usage data sharing is on, each first-run step a new person finishes is counted as one anonymous product metric, and nothing is recorded with usage data off."
+        },
+        "evidence_refs": [
+          "r34",
+          "e199",
+          "e200"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Bot とハーネスの主な修正: Kiro CLI ハーネスでは、エージェントモードが利用できないというエラーで失敗せず Bot チャットが再び開始し、Claude Code ハーネスでは thinking が再び表示されます。Kiro Crew は claude-agent-acp 0.113.0 をインストールしてテストし、テスト範囲外のリリースを使うとインストールコマンドを含むエラーを表示します。ほかに Codex、DeepSeek、OpenCode、Google Antigravity の各ハーネスの動作、`agent.acp_failover` による利用上限時のフェイルオーバー、conductor と Bot チャットの動作、Bot のモデル、ダッシュボード通知、セッション一覧の表示に関する修正があります。",
+          "en": "Notable fixes for Bots and harnesses: Bot chats on the Kiro CLI harness start again instead of failing with an unavailable agent mode error, thinking shows again on the Claude Code harness, and Kiro Crew installs and tests claude-agent-acp 0.113.0 with an error message that gives the install command when a release outside the tested range is used. Other fixes cover Codex, DeepSeek, OpenCode and Google Antigravity harness behavior, usage-limit failover through `agent.acp_failover`, conductor and Bot chat behavior, and Bot model, dashboard notice and session-list display."
+        },
+        "evidence_refs": [
+          "r35"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "通知と MCP の主な修正: Bot が起動するセッション、スケジュールジョブ、モニターの起床、サブエージェントのレポートなど、手動で開始されていない実行は、完了時に音もトーストも出さなくなり、定型の通知は音なしでベルに表示されます。MCP サーバーの共有をオンにする操作は複数サーバーでも MCP ブローカーを1回だけ再起動し、エントリに `\"x-kirocrew-session-label\": true` を設定したサーバーは共有されません。`timeout` が 1000 未満のサーバーは、60ms でタイムアウトする代わりに既定の待ち時間を使います。ほかにサーバー起動失敗、MCP Servers ページ、チャットの再試行とフォールバックモデル、Git パネルの修正があります。",
+          "en": "Notable fixes for notifications and MCP: runs nobody started by hand, such as sessions a Bot dispatches, scheduled jobs, monitor wakes and sub-agent reports, no longer chime or toast when they finish, and routine notifications show in the bell without sound. Sharing MCP servers restarts the MCP broker once for several servers, a server whose entry sets `\"x-kirocrew-session-label\": true` is never shared, and a server `timeout` below 1000 gets the default wait instead of timing out after 60ms. Other fixes cover server start failures, the MCP Servers page, chat retries and fallback model use, and the Git panel."
+        },
+        "evidence_refs": [
+          "r36",
+          "e216"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "チャットとセッションの主な修正: Kiro CLI では、エージェントのステップ上限で止まったターンがそれを表示して Continue を提案し、Stop は以前の停止やタイムアウト後も動き続けたターンを終了させ、計画的な再起動や更新で中断したサブエージェントの実行は、親チャットの復元後に続行されます。ほかにコンポーザー、トランスクリプトのスクロール、ライブ返信、Split View、Escape キーの扱い、未保存の編集の確認、サイドバーとセッション一覧の表示、`agent.session_start_timeout_secs` による待機に関する修正があります。",
+          "en": "Notable fixes for chat and sessions: on Kiro CLI a turn that stops at the agent's step limit says so and offers Continue, Stop ends a turn that kept running after an earlier stop or timeout, and sub-agent runs cut off by a planned restart or an update continue once the parent chat is restored. Other fixes cover composer, transcript scrolling, live replies, Split View, keyboard Escape handling, unsaved-edit prompts, sidebar and session-list display, and the `agent.session_start_timeout_secs` wait."
+        },
+        "evidence_refs": [
+          "r37"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "aws_developer_impact": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`kiro-crew` Helm チャートは、ワークロード ID を Kiro 認証情報として Amazon EKS 上でチーム Crew を動かし、安定版リリースごとにプロジェクトの GitHub コンテナレジストリへ公開されます。",
+          "en": "The `kiro-crew` Helm chart runs a team Crew on Amazon EKS with its workload identity as the Kiro credential, and it is published to the project's GitHub container registry with each stable release."
+        },
+        "evidence_refs": [
+          "r34",
+          "e199"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "perspectives": [
+          "IAC",
+          "CI_CD"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro Crew ゲートウェイの Docker イメージは、ダイジェスト固定された public.ecr.aws の Amazon Linux 2023 から始まるようになりました。",
+          "en": "The Kiro Crew gateway Docker image now starts from Amazon Linux 2023 on public.ecr.aws, pinned by digest."
+        },
+        "evidence_refs": [
+          "e200"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "PRODUCT_AWS_DEPENDENCY",
+        "perspectives": [
+          "REPRODUCIBILITY"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アプリのインストール時、信頼プロンプトはアプリが AWS プロファイルで実行する AWS コマンドを一覧します。更新で追加されたコマンドはアプリのページで承認を待ち、費用の発生する AWS コマンドは、そのアカウントでそのサービスを確認した後にのみ実行されます。",
+          "en": "When an app is installed, the trust prompt lists the AWS commands it runs with your AWS profiles. A command added by an update waits for approval on the app's page, and an AWS command that costs money runs only after you confirm that service for that account."
+        },
+        "evidence_refs": [
+          "r26",
+          "e148"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "perspectives": [
+          "HUMAN_GATE",
+          "SECURITY"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "App SDK レベル 33 は、アプリが実行する AWS コマンド用に `permissions.awsCli` を追加し、レベル 51 は、SDK 経由でアプリが作成した S3 バケットを保護する `ctx.aws_cli.harden_bucket` を追加します。App SDK レベル 39 の `permissions.hostData` は、承認後にアプリが AWS デプロイプロファイル一覧を読み取りまたは編集することも可能にします。",
+          "en": "App SDK level 33 adds `permissions.awsCli` for the AWS commands an app runs, and level 51 adds `ctx.aws_cli.harden_bucket`, which locks down an S3 bucket the app just created through the SDK. App SDK level 39 `permissions.hostData` also lets an app read or edit your AWS deploy profile list once approved."
+        },
+        "evidence_refs": [
+          "r29",
+          "e156",
+          "r30"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "DIRECT_USER_AWS_IMPACT",
+        "perspectives": [
+          "SECURITY",
+          "DEVELOPER_EXPERIENCE"
+        ]
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Claude Code では、Bedrock トークンなどの期限切れまたは読み取れない認証情報が、ダッシュボードの言語で1枚のエラーカードとして表示されるようになりました。",
+          "en": "On Claude Code, an expired or unreadable credential, such as a Bedrock token, now shows one error card in the dashboard language instead of repeated failures."
+        },
+        "evidence_refs": [
+          "e208",
+          "r35"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "classification": "DIRECT_IMPACT",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "perspectives": [
+          "DEVELOPER_EXPERIENCE"
+        ]
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Helm チャートとダイジェスト固定の Amazon Linux 2023 ゲートウェイイメージを組み合わせると、チームが EKS 上の Crew デプロイを再現しやすくなる可能性があり、ワークロード ID の認証情報により、長期的な Kiro シークレットをクラスターに保存せずに済む可能性があります。",
+          "en": "The Helm chart together with the digest-pinned Amazon Linux 2023 gateway image may help a team reproduce a Crew deployment on EKS, and the workload identity credential may avoid storing a long-lived Kiro secret in the cluster."
+        },
+        "evidence_refs": [
+          "r34",
+          "e199",
+          "e200"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "basis": "Basis: the Helm chart and gateway image lines of the 0.15.0 CHANGELOG. Premises: the team runs EKS and treats image digests and workload identity as controls. Reasoning: a fixed digest and a chart published with each stable release give a repeatable deployment input, and a workload identity credential is not a stored secret. Scope: team Crew deployments on EKS only. Unverified: chart values, IAM setup and cluster permissions are not described.",
+        "basis_i18n": {
+          "ja": "根拠: 0.15.0 の CHANGELOG の Helm チャートとゲートウェイイメージの行。前提: チームが EKS を使い、イメージのダイジェストとワークロード ID を統制手段として扱う。推論: 固定ダイジェストと安定版リリースごとに公開されるチャートは再現可能なデプロイ入力になり、ワークロード ID の認証情報は保存されたシークレットではない。適用範囲: EKS 上のチーム Crew のデプロイに限る。未確認: チャートの値、IAM の設定、クラスターの権限は記述されていない。",
+          "en": "Basis: the Helm chart and gateway image lines of the 0.15.0 CHANGELOG. Premises: the team runs EKS and treats image digests and workload identity as controls. Reasoning: a fixed digest and a chart published with each stable release give a repeatable deployment input, and a workload identity credential is not a stored secret. Scope: team Crew deployments on EKS only. Unverified: chart values, IAM setup and cluster permissions are not described."
+        },
+        "classification": "CONTEXTUAL_IMPACT",
+        "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+        "perspectives": [
+          "IAC",
+          "REPRODUCIBILITY",
+          "SECURITY"
+        ],
+        "contextual": {
+          "reasoning": {
+            "ja": "固定ダイジェストのイメージと、リリースごとに公開されるチャートは、デプロイ入力を固定でき、ワークロード ID は認証情報を保存しない運用を示唆します。",
+            "en": "A pinned image digest and a chart published with each release fix the deployment inputs, and a workload identity suggests a deployment that does not store a credential."
+          },
+          "assumed_aws_context": {
+            "ja": "チームが Amazon EKS 上で Kiro Crew をチーム Crew として運用している。",
+            "en": "The team runs Kiro Crew as a team Crew on Amazon EKS."
+          },
+          "applicability_conditions": [
+            {
+              "ja": "Amazon EKS 上のチーム Crew のデプロイであること。",
+              "en": "The deployment is a team Crew on Amazon EKS."
+            },
+            {
+              "ja": "チャートのバージョンが安定版リリースと対応していること。",
+              "en": "The chart version matches a stable release."
+            }
+          ],
+          "unverified_items": [
+            {
+              "ja": "チャートの値、IAM ロールの設定、クラスターの権限は CHANGELOG に記述がなく、実際の AWS 環境では検証していません。",
+              "en": "Chart values, IAM role setup and cluster permissions are not in the CHANGELOG and were not verified in any AWS environment."
+            }
+          ]
+        }
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "バンドルの CHANGELOG の行には、`kiro-crew` Helm チャートやアプリの AWS コマンド承認リストが必要とする AWS サービスや IAM 権限は記述されていません。",
+          "en": "The CHANGELOG lines in the bundle do not say which AWS services or IAM permissions the `kiro-crew` Helm chart or the app AWS command approval list require."
+        },
+        "classification": "UNKNOWN",
+        "aws_impact_class": "UNDETERMINED",
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ],
+    "use_cases": [
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Bot の一時停止と Bot ごとの Usage カードを使うと、想定外に支出している Bot を止め、再開前にモデル別のクレジットを確認できる可能性があります。`telemetry.day_spike_factor` のアラートは急増を早く知らせる可能性があります。",
+          "en": "Bot pause plus the per-Bot Usage card may help a team stop a Bot that spends unexpectedly and then check its credits by model before resuming, and the `telemetry.day_spike_factor` alert may flag a spike earlier."
+        },
+        "evidence_refs": [
+          "r9",
+          "r10",
+          "r19"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "basis": "Basis: the Pause, Usage card and `telemetry.day_spike_factor` lines. Premises: the user runs several Bots with credit billing. Reasoning: pause stops the turn and workers, the card breaks spend down by model, the alert compares today with the recent average. Scope: Bots on one Kiro Crew instance. Unverified: no measured saving and how the alert behaves with little history.",
+        "basis_i18n": {
+          "ja": "根拠: Pause、Usage カード、`telemetry.day_spike_factor` の行。前提: ユーザーが複数の Bot をクレジット課金で運用している。推論: 一時停止はターンとワーカーを止め、カードはモデル別に支出を示し、アラートは当日と直近平均を比較する。適用範囲: 1つの Kiro Crew インスタンス上の Bot。未確認: 節約効果は測定されておらず、履歴が少ない場合のアラートの挙動も不明。",
+          "en": "Basis: the Pause, Usage card and `telemetry.day_spike_factor` lines. Premises: the user runs several Bots with credit billing. Reasoning: pause stops the turn and workers, the card breaks spend down by model, the alert compares today with the recent average. Scope: Bots on one Kiro Crew instance. Unverified: no measured saving and how the alert behaves with little history."
+        }
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "Crew API のキャンセルルート、インスタンス全体のイベントストリーム、`approval.requested` イベント、`Idempotency-Key` ヘッダーにより、外部アプリが Kiro Crew のターンを操作し、ポーリングなしで承認に反応し、安全に再試行できる可能性があります。",
+          "en": "The Crew API cancel route, the instance event stream, `approval.requested` events and the `Idempotency-Key` header may let an external app drive Kiro Crew turns, react to approvals without polling and retry safely."
+        },
+        "evidence_refs": [
+          "r12",
+          "r13"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "basis": "Basis: the Crew API cancel, events, approvals and `Idempotency-Key` lines. Premises: an external client holds owner access or an app grant with the needed scopes. Reasoning: the routes cover cancel, notification and retry that integrations usually need. Scope: Crew API clients. Unverified: client libraries, rate limits and error behavior beyond the described cases.",
+        "basis_i18n": {
+          "ja": "根拠: Crew API のキャンセル、イベント、承認、`Idempotency-Key` の行。前提: 外部クライアントがオーナー権限または必要なスコープ付きのアプリ権限を持つ。推論: これらのルートは連携で通常必要になるキャンセル、通知、再試行を網羅する。適用範囲: Crew API のクライアント。未確認: クライアントライブラリ、レート制限、記述された以外のエラー挙動。",
+          "en": "Basis: the Crew API cancel, events, approvals and `Idempotency-Key` lines. Premises: an external client holds owner access or an app grant with the needed scopes. Reasoning: the routes cover cancel, notification and retry that integrations usually need. Scope: Crew API clients. Unverified: client libraries, rate limits and error behavior beyond the described cases."
+        }
+      },
+      {
+        "kind": "INFERENCE",
+        "text": {
+          "ja": "ネイティブ Windows のチームは、サンドボックスが off でなければ、WSL なしで Kiro Crew の中から Codex、OpenCode、GitHub Copilot CLI を使える可能性があります。",
+          "en": "Teams on native Windows may now use Codex, OpenCode or GitHub Copilot CLI inside Kiro Crew without WSL, provided the sandbox is not off."
+        },
+        "evidence_refs": [
+          "r2",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION",
+        "basis": "Basis: the native Windows harness line. Premises: the team runs Kiro Crew on native Windows with `agent.sandbox` on. Reasoning: the line says the harnesses can be chosen in `agent.acp_backend` there and names WSL only as an alternative. Scope: those three harnesses. Unverified: feature parity with Linux and macOS, and tool behavior under the Windows sandbox.",
+        "basis_i18n": {
+          "ja": "根拠: ネイティブ Windows のハーネスの行。前提: チームがネイティブ Windows で `agent.sandbox` を有効にして Kiro Crew を動かしている。推論: この行は `agent.acp_backend` でハーネスを選べると述べ、WSL は代替案としてのみ挙げている。適用範囲: この3つのハーネス。未確認: Linux や macOS との機能差、Windows のサンドボックス下でのツールの挙動。",
+          "en": "Basis: the native Windows harness line. Premises: the team runs Kiro Crew on native Windows with `agent.sandbox` on. Reasoning: the line says the harnesses can be chosen in `agent.acp_backend` there and names WSL only as an alternative. Scope: those three harnesses. Unverified: feature parity with Linux and macOS, and tool behavior under the Windows sandbox."
+        }
+      }
+    ],
+    "how_to_use": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Pinned memory(Preview)を使うには、Settings > Memory の Settings タブで Pinned memory をオンにし、チャットでエージェントにメモリのピン留めを依頼します。ピンを読むには、チャットのサイドパネルの Pinned memory 項目を開きます。",
+          "en": "To use Pinned memory (Preview), turn on Pinned memory in the Settings tab of Settings > Memory, then ask the agent in a chat to pin memories. Open the Pinned memory item in the chat side panel to read the pins."
+        },
+        "evidence_refs": [
+          "r3"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "フックスクリプトが Kiro ホームの hooks フォルダに独自のログや状態ファイルを書き込んでいる場合は、エージェントとそれが起動するプログラムがそこに書き込めなくなったため、別の場所へ書くように変更します。",
+          "en": "If a hook script writes its own log or state file into the hooks folder of your Kiro home, change it to write elsewhere, because an agent and the programs it starts can no longer write there."
+        },
+        "evidence_refs": [
+          "e18",
+          "r5"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Files、Papyrus、Spec Builder、Research Lab、Code Review Sage の同梱コピーを使っていた場合は、Kiro Crew を1回再起動すると App Store からアプリが戻ります。",
+          "en": "If you were still using a built-in copy of Files, Papyrus, Spec Builder, Research Lab or Code Review Sage, restart Kiro Crew once to get the app back from the App Store."
+        },
+        "evidence_refs": [
+          "e185",
+          "r31"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "インストール済みアプリの起動コードを承認または取り消すには、`kirocrew app startup <name>` か、同じコマンドに `--revoke` を付けて使います。端末から1つのアプリを更新するには `kirocrew app update <name>` を使います。",
+          "en": "To approve or withdraw an installed app's startup code, use `kirocrew app startup <name>` or the same command with `--revoke`. To update one app from the terminal, use `kirocrew app update <name>`."
+        },
+        "evidence_refs": [
+          "r25"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "記録済みのチャットを eval シナリオとして保存するには `kirocrew eval capture <chat key>` を実行します。保存先は `./evals/` で、`--out` でファイルを指定し、`--force` で既存のファイルを置き換えます。",
+          "en": "To save a recorded chat as an eval scenario, run `kirocrew eval capture <chat key>`. It writes into `./evals/`, `--out` picks the file and `--force` replaces an existing one."
+        },
+        "evidence_refs": [
+          "r19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "MCP レジストリモードをフリート全体に展開するには、マシンが読むセキュリティポリシーの最上位に `mcp_registry_mode: true` を設定します。",
+          "en": "To roll out MCP registry mode to a fleet, set a top-level `mcp_registry_mode: true` in the security policy that the machines read."
+        },
+        "evidence_refs": [
+          "r21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Bot の支出を確認するには、Bot の Profile タブで Credits used をタップし、Usage カードで Today、7 days、30 days のいずれかを選びます。",
+          "en": "To check what a Bot spends, open a Bot's Profile tab, tap Credits used, and choose Today, 7 days or 30 days on the Usage card."
+        },
+        "evidence_refs": [
+          "r9"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "applicability": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Windows ハーネスの変更は、`agent.sandbox` が off でないネイティブ Windows にのみ適用され、対象のハーネスは Codex、OpenCode、GitHub Copilot CLI です。",
+          "en": "The Windows harness change applies only to native Windows with `agent.sandbox` not off, and the harnesses are Codex, OpenCode and GitHub Copilot CLI."
+        },
+        "evidence_refs": [
+          "r2",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Auto mode スイッチは、Claude Code でチャットが auto mode で動いている間にのみ適用され、Ergo 1.0 は Kiro バックエンドが提供する場合にのみ表示されます。",
+          "en": "The Auto mode switch applies only on Claude Code while a chat runs in auto mode, and Ergo 1.0 appears only when the Kiro backend offers it."
+        },
+        "evidence_refs": [
+          "r4",
+          "r6"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Pinned memory(Preview)、Update apps automatically、Compact Idle Chats Before Cache Expiry、`memory.defer_unattended_consolidation` は既定でオフのため、有効にした場合にのみ効果があります。",
+          "en": "Pinned memory (Preview), Update apps automatically, Compact Idle Chats Before Cache Expiry and `memory.defer_unattended_consolidation` are off by default, so each takes effect only after you turn it on."
+        },
+        "evidence_refs": [
+          "r3",
+          "e143",
+          "r14",
+          "r17"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Crew API のオーナー向けルートにはマシンオーナーが必要です。アプリには `bots:read`、`artifacts:read`、`artifacts:write` などのスコープが必要で、アプリは自分のアーティファクトだけを見られます。停止中のアプリのリクエストは `grant_paused` で拒否されます。",
+          "en": "Crew API owner routes need the machine owner. Apps need scopes such as `bots:read`, `artifacts:read` or `artifacts:write`, and an app sees only its own artifacts. A paused app's requests are refused with `grant_paused`."
+        },
+        "evidence_refs": [
+          "r12",
+          "r13"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Linux のメモリとスレッドの変更は、`KIROCREW_MALLOC_ARENA_MAX`、`OPENBLAS_NUM_THREADS`、`GOTO_NUM_THREADS`、`OMP_NUM_THREADS` が設定されていない場合に適用され、エージェントランタイムの優先度低下は systemd ユーザースライスに CPU コントローラーがない Linux にのみ適用されます。",
+          "en": "The Linux memory and thread changes apply unless `KIROCREW_MALLOC_ARENA_MAX`, `OPENBLAS_NUM_THREADS`, `GOTO_NUM_THREADS` or `OMP_NUM_THREADS` is set, and the lower agent runtime priority applies only on Linux without a CPU controller in the systemd user slice."
+        },
+        "evidence_refs": [
+          "r32"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Helm チャートと Amazon Linux 2023 のゲートウェイイメージは、チーム Crew をデプロイする、またはゲートウェイイメージをビルドするチームに関係し、チャートは安定版リリースごとにのみ公開されます。",
+          "en": "The Helm chart and the Amazon Linux 2023 gateway image matter to teams that deploy a team Crew or build the gateway image, and the chart is published only with each stable release."
+        },
+        "evidence_refs": [
+          "r34",
+          "e199",
+          "e200"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "constraints": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Ergo 1.0 はテキストのみを読むため画像を受け取りません。キャンバスの画像は 10 MiB までの PNG、JPEG、WebP、GIF に限られ、Thinking のヒントは英語のみで表示されます。",
+          "en": "Ergo 1.0 receives no pictures because it reads text only, canvas pictures are limited to PNG, JPEG, WebP or GIF up to 10 MiB, and the Thinking tip appears in English only."
+        },
+        "evidence_refs": [
+          "r6",
+          "r7",
+          "r8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`Idempotency-Key` による再試行が元の結果を返すのは24時間以内に限られ、Title Instructions は最大1,000文字、`agent.optimizer_instructions` は最大4,000文字です。",
+          "en": "An `Idempotency-Key` retry returns the original result only within 24 hours, and Title Instructions allow up to 1,000 characters while `agent.optimizer_instructions` allows up to 4,000."
+        },
+        "evidence_refs": [
+          "r13",
+          "r17",
+          "r18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "組織のセキュリティポリシーが Reads をブロックしている場合、Approval Mode for New Chats は Normal を表示して変更できず、マシン自身の `agent.mcp_registry_mode` では、ポリシーの `mcp_registry_mode: true` をオフにできません。",
+          "en": "When the organization's security policy blocks Reads, Approval Mode for New Chats shows Normal and cannot be changed, and a machine's own `agent.mcp_registry_mode` cannot turn off a policy `mcp_registry_mode: true`."
+        },
+        "evidence_refs": [
+          "r17",
+          "r21"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エントリに `\"x-kirocrew-session-label\": true` を設定したサーバーは共有されず、新しいアプリ権限を求める更新は自動インストールされずにユーザーを待ちます。",
+          "en": "A server whose entry sets `\"x-kirocrew-session-label\": true` is never shared, and an update that asks for new app permissions waits for the user instead of installing automatically."
+        },
+        "evidence_refs": [
+          "r36",
+          "r25"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "この項目の CHANGELOG 見出しの日付は 2026-11-30 ですが、リリース日ではありません。パイプラインは v0.15.0 を、正式リリースのないタグである TAG_ONLY に分類しています。",
+          "en": "The CHANGELOG heading of this item is dated 2026-11-30 but that date is not a release date. The pipeline classifies v0.15.0 as TAG_ONLY, a tag without a formal release."
+        },
+        "evidence_refs": [
+          "e1",
+          "e3"
+        ]
+      }
+    ],
+    "compatibility": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "既定の挙動が変わりました。Memory Index Mode は、オフだった環境からのアップグレード後も含めてオンになり、Since you left briefs は既定でオフになり、手動で開始されていない実行は完了時に音もトーストも出さなくなりました。",
+          "en": "Behavior defaults changed: Memory Index Mode is now on including after an upgrade from an install where it was off, Since you left briefs is now off by default, and runs nobody started by hand no longer chime or toast when they finish."
+        },
+        "evidence_refs": [
+          "e70",
+          "e88",
+          "e216"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro ホームの hooks フォルダはエージェントとそれが起動するプログラムに対して書き込み不可になり、そこへ状態を書いていたフックスクリプトの挙動が変わります。",
+          "en": "The hooks folder of the Kiro home is read-only to agents and the programs they start, which changes behavior for hook scripts that wrote state there."
+        },
+        "evidence_refs": [
+          "e18"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エディションがサイトにサインインできない場合、エージェントのブラウザは 0.13 と同様に、エディションが与えたセッションにフォールバックします。",
+          "en": "The agent's browser sign-in falls back to the session the edition gave it, as it did in 0.13, when the edition cannot sign a site in."
+        },
+        "evidence_refs": [
+          "r23"
+        ],
+        "scope": "EXISTING_CONTEXT"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Files、Papyrus、Spec Builder、Research Lab、Code Review Sage の同梱コピーは Kiro Crew に含まれなくなり、App Store から更新してもアプリデータは保持されます。",
+          "en": "Built-in copies of Files, Papyrus, Spec Builder, Research Lab and Code Review Sage no longer ship inside Kiro Crew, and app data is kept when they update from the App Store."
+        },
+        "evidence_refs": [
+          "e185",
+          "r31"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Kiro Crew は claude-agent-acp 0.113.0 をインストールしてテストし、テスト範囲外の claude-agent-acp リリースでは、テスト済みのものをインストールするコマンドを含むエラーを表示します。",
+          "en": "Kiro Crew installs and tests claude-agent-acp 0.113.0, and a claude-agent-acp release outside the tested range opens its error with the command that installs the tested one."
+        },
+        "evidence_refs": [
+          "r35"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "security_considerations": [
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "`agent.sandbox` が off でない状態で起動したネイティブ Windows 上の Codex、OpenCode、GitHub Copilot CLI ハーネスは、認証情報ファイルを読めず、プロジェクトとその作業フォルダの外に書き込めません。",
+          "en": "On native Windows, a Codex, OpenCode or GitHub Copilot CLI harness started with `agent.sandbox` not off cannot read your credential files or write outside the project and its working folders."
+        },
+        "evidence_refs": [
+          "r2",
+          "e8"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エージェントとそれが起動するプログラムは、Kiro ホームの hooks フォルダでフックを変更できなくなり、提案されたフックは Create を押す前にコマンド全体と実行場所を確認できます。",
+          "en": "Agents and the programs they start can no longer change hooks in the hooks folder of your Kiro home, and a proposed hook shows its whole command and lets you choose where it runs before you press Create."
+        },
+        "evidence_refs": [
+          "e18",
+          "r5"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "エージェントのブラウザがサインインを求めるとき、サインインシートの Save to Secrets store ボックスは既定でオンのため、解除しない限りログインが保持されます。シークレットには Rotate by 日付を設定でき、日付を過ぎると Rotation due チップが表示されます。",
+          "en": "The sign-in sheet's Save to Secrets store box is ticked by default when the agent's browser asks you to sign in, so the login is kept unless you clear it. A secret can carry a Rotate by date with a Rotation due chip after the date passes."
+        },
+        "evidence_refs": [
+          "e128",
+          "r22"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "アプリの権限は承認で制御されます。新しい GitHub または AWS コマンド、新しいツール、`permissions.unattended`(App SDK レベル 44)は、更新後もアプリのページで承認されるまで有効にならず、費用の発生する AWS コマンドにはサービスごとの確認が必要です。",
+          "en": "App permissions are gated by approval: new GitHub or AWS commands, new tools and `permissions.unattended` (App SDK level 44) wait for approval on the app's page before an update takes effect for them, and an AWS command that costs money needs a per-service confirmation."
+        },
+        "evidence_refs": [
+          "r26",
+          "r27",
+          "r30",
+          "e148"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      },
+      {
+        "kind": "FACT",
+        "text": {
+          "ja": "Crew API のターンをキャンセルすると、そのターンで承認待ちのツール呼び出しは承認できなくなり、一時停止したアプリの権限付与はアプリのリクエストを `grant_paused` で拒否します。`kirocrew eval capture` の出力では認証情報が伏せ字化され、incognito チャットは取得されません。",
+          "en": "Cancelling a Crew API turn blocks approval of its waiting tool call, and a paused app grant refuses the app's requests with `grant_paused`. Credentials are redacted in `kirocrew eval capture` output, and incognito chats are never captured."
+        },
+        "evidence_refs": [
+          "r12",
+          "r19"
+        ],
+        "scope": "CHANGED_IN_VERSION"
+      }
+    ],
+    "unknowns": [
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "0.15.0 の CHANGELOG セクションの 408〜548 行目は、入力サイズの上限を超えたため分析していません。バンドルは 406 行目で終わっており、この分析はそれらの行の内容に触れず、そこに記載された変更については何も述べません。",
+          "en": "Lines 408-548 of the 0.15.0 CHANGELOG section were not analysed because they fall outside the input size limit. The bundle ends at line 406, so this analysis does not describe those lines and says nothing about changes listed there."
+        },
+        "unknown_reason": "OUT_OF_SCOPE",
+        "checked_sources": [
+          "changelog"
+        ]
+      },
+      {
+        "kind": "UNKNOWN",
+        "text": {
+          "ja": "ここで読んだ CHANGELOG の行は、0.15.0 のどの項目が互換性を壊すのかを示さず、Memory Index Mode の既定値や hooks フォルダの変更について、上で引用または言い換えた個々の文以上の移行手順も示していません。",
+          "en": "The CHANGELOG lines read here do not say which of the 0.15.0 items are breaking, nor give a migration order for the Memory Index Mode default or the hooks folder change beyond the single sentences quoted or paraphrased above."
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+        "checked_sources": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    "kiro-crew-git-files",
+    "kiro-crew-git-tags"
+  ],
+  "coverage": {
+    "chunks": [
+      {
+        "chunk_id": "c1",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c2",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c3",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c4",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c5",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c6",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c7",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c8",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c9",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c10",
+        "status": "ANALYZED"
+      },
+      {
+        "chunk_id": "c11",
+        "status": "ANALYZED"
+      }
+    ],
+    "integration": {
+      "performed": true,
+      "chunks": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "note": {
+        "ja": "11 チャンク(c1〜c11)を個別に読み、テーマ別に統合しました。408〜548 行目はバンドルにありません。",
+        "en": "The 11 chunks c1 to c11 were read one by one and merged by theme. Lines 408-548 are not in the bundle."
+      }
+    }
+  }
+}
