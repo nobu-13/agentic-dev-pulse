@@ -1,9 +1,11 @@
 """kiro-run --max-input-chars (WP10 Step 2): passed through to the bundle builder, range checked, default unchanged. Fakes only, no network."""
+import json
+
 import pytest
 from adp import cli
 from adp import kiro_cli as KC
 from adp import agentic as AG
-from kiro_flow_fx import World, kiro_run
+from kiro_flow_fx import World, kiro_run, NOW, DEFN
 from wp8a_nonet import no_real_socket  # noqa: F401  (autouse fixture)
 
 VERSIONS = ("1.4.0", "1.3.0")
@@ -64,3 +66,36 @@ def test_out_of_range_value_is_refused_with_exit_code_2(value, capsys):
 def test_range_bounds_are_accepted_by_the_check(value, capsys):
     rc = cli.main(["kiro-run", "--plan", "/nonexistent/p", "--state-root", "s", "--scheduled-definition", "d", "--out", "o", "--manual-run", "--max-input-chars", str(value)])
     assert "--max-input-chars must be between" not in capsys.readouterr().err
+
+
+def test_the_command_line_value_reaches_the_bundle_builder_through_cli_main(tmp_path, monkeypatch):
+    """Real cli.main (parser, range check, manual-run rule) up to AG.prepare; only the transport, registry and loader are the fakes."""
+    seen = []
+    real_prepare = AG.prepare
+
+    def spy(*args, **kw):
+        seen.append(kw.get("max_input_chars", "ABSENT"))
+        return real_prepare(*args, **kw)
+
+    monkeypatch.setattr(KC.AG, "prepare", spy)
+    w = World(tmp_path, versions=VERSIONS)
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_text(json.dumps(w.plan()))
+    real_run = KC.run
+
+    def run(a, verify, use_gh=False, gh_max_launches=None):
+        return real_run(a, verify, w.reg, NOW, w.client, w.loader)
+
+    monkeypatch.setattr(KC, "run", run)
+    out = tmp_path / "out"
+    with w.scope():
+        rc = cli.main(["kiro-run", "--plan", str(plan_path), "--state-root", str(tmp_path / "kiro-state"), "--scheduled-definition", DEFN,
+                       "--out", str(out), "--mode", "DRY_RUN", "--manual-run", "--max-input-chars", "45000"])
+    assert rc == 0
+    assert seen and set(seen) == {45000}
+
+
+def test_a_scheduled_run_may_not_pass_the_option(capsys):
+    rc = cli.main(["kiro-run", "--plan", "p", "--state-root", "kiro-state", "--scheduled-definition", DEFN, "--out", "o", "--request-budget", "40", "--max-input-chars", "45000"])
+    assert rc == 2
+    assert "--max-input-chars needs --manual-run" in capsys.readouterr().err

@@ -261,7 +261,7 @@ Design (`adp.cli deliver --package kiro --batch [--update-id ID ...]`, Kiro only
 
 ### Method
 
-- One shared plan, 24 batches: `s01` to `s20`, `s24` and the rework batches `r01` to `r04`, of 10 to 22 items each.
+- One shared plan, 25 batches: `s01` to `s20`, `s24` and the rework batches `r01` to `r04`, of 10 to 22 items each. `s01` to `s04` were wave 1.
 - Per batch three independent agent launches: Agent A, Agent B and Integration. Each launch handled all ids of its batch.
 - Validator-feedback revisions per role: Agent A one launch (`r01`), Agent B one launch (`r01`), Integration three launches (`r02`, `r03`, `r04`).
 - DONE means analysed and ingested. The Quality Gate verdict was REVIEW in every case, no BLOCK was persisted and nothing was delivered.
@@ -293,7 +293,8 @@ Design (`adp.cli deliver --package kiro --batch [--update-id ID ...]`, Kiro only
 
 - Every launch carried a COPYING LIMIT paragraph: paraphrase, no copied source sentence above 200 chars. Integration was told to paraphrase.
 - `copycheck` found copied sentences above 200 chars in the intermediate outputs of Agent A and Agent B.
-- Copies remaining in published records (Human Gate note): `kiro-changelog-cli-2-29` (record claim, 212 chars) and `kiro-changelog-ide-0-11` (226 chars), plus the ones that already existed from Step 1.
+- Copies remaining in published records (Human Gate note, accepted): `kiro-changelog-cli-2-29` (`claims[1].text.en`, 212 chars) and `kiro-changelog-ide-0-11` (226 chars) overlap the raw source by more than 200 contiguous characters after whitespace normalization. This was measured by the `copycheck` of the private corpus (the raw source is not in this repository). Each is a single sentence in an analysis claim. Both are hash-bound run states and are not edited. Further ones already existed from Step 1.
+- ja/en mismatches (Human Gate list, run states not edited): a mechanical comparison of backticked identifiers and numbers over all 245 new records found 6 of 5349 claims. Real omissions in ja: `kiro-tag-v0.10.0` `how-to-use-4` (`HTTPS_PROXY`, `NODE_EXTRA_CA_CERTS`), `kiro-changelog-ide-1-0-89` `how-to-use-3` (the year 2026), `kiro-changelog-ide-1-3-11` `unknowns-2` (version 1.3.11, ja says "this version"), `kiro-changelog-models-glm-5-now-available-in-kiro` `unknowns-2` (the name GLM-5, ja refers to the explanation). Not a mismatch in meaning: `kiro-changelog-cli-3-7` `specific-changes-9` (`:<digits>` written as `:<数字>`), `kiro-tag-v0.12.1` `compatibility-2` ("more than 20" and "21 件以上").
 - Common Quality Gate REVIEW reasons are certainty parity, unknowns and `aws_impact_class_mismatch`. They go to the Human Gate.
 
 ### Restore

@@ -402,6 +402,9 @@ def main(argv=None):
             return 2
         print(json.dumps({k: v for k, v in res.items() if k not in ("agent_prompt", "integration_prompt")}, indent=2, sort_keys=True))
         return 0
+    if a.cmd == "kiro-run" and a.max_input_chars is not None and not a.manual_run:
+        print("--max-input-chars needs --manual-run: a scheduled run keeps the daily input budget", file=sys.stderr)
+        return 2
     if a.cmd in ("plan", "analyze-prepare", "kiro-run") and getattr(a, "package", "kiro") == "kiro":
         rc = _enforce_params(a)
         if rc:
