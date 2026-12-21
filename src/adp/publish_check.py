@@ -54,8 +54,9 @@ import re
 from . import metadata_only as MO
 from . import record as Rec
 from . import urlcheck as U
+from .identity import article_scope, identity_key
 from .registry import Registry
-from .util import REPO_ROOT, canonical_json, sha256_text
+from .util import REPO_ROOT, canonical_json, canonical_key, sha256_text
 
 SITE_SUBDIR = "site-data"
 SCHEMA = "adp-site-data/v1"
@@ -213,6 +214,21 @@ def _check_withdrawal(index, site, previous_index=None):
     return errs
 
 
+def duplicate_key(rec):
+    """Key under which two published items count as covering the same thing (DUPLICATE_VERSION).
+    A versioned item keeps ("version", package, version); where the article URL names a product segment the segment is part of
+    the key (the same number under two products is two articles). An item without a version is keyed by its normalized
+    canonical identity, so the same article under another update_id is still a duplicate and different articles never collide."""
+    pkg, version = rec.get("package"), rec.get("version")
+    src = rec.get("official_source")
+    ref = rec.get("canonical_key") or rec.get("source_url") or (src.get("url") if isinstance(src, dict) else None)
+    ref = canonical_key(ref) if isinstance(ref, str) and ref else None
+    if version:
+        scope = article_scope(ref) if ref else None
+        return ("version", pkg, version, scope) if scope else ("version", pkg, version)
+    return ("identity", pkg, identity_key(ref) if ref else rec.get("update_id"))
+
+
 def check_published(data_dir, registry=None, allow_any_dir=False, previous_index=None, inventory_snapshot=None, merge_context=None):
     """Returns a list of (code, detail). Empty means the tree is publishable.
     previous_index: optional dict of the index that is currently deployed; a withdrawal must list exactly its items.
@@ -346,9 +362,9 @@ def _check_item(site, it, pos, registry, seen, snapshot=None, merge_context=None
         bad("EXTERNAL_URL_NOT_HTTPS", prob)
     if rec.get("update_id") != uid:
         bad("ID_MISMATCH", "detail record update_id differs")
-    key = ("version", rec.get("package"), rec.get("version"))
+    key = duplicate_key(rec)
     if key in seen:
-        bad("DUPLICATE_VERSION", "another published item covers %s %s" % (rec.get("package"), rec.get("version")))
+        bad("DUPLICATE_VERSION", "another published item covers %s %s" % (rec.get("package"), rec.get("version") or rec.get("canonical_key") or rec.get("source_url")))
     seen.add(key)
     _check_tag_only(it, d, rec, bad)
     if rec.get("synthetic"):
@@ -448,9 +464,9 @@ def _check_metadata_only(it, d, registry, seen, bad, snapshot=None, site=None):
             exp = MO.site_detail(mo, lv)
             if d.get("record") != exp["record"] or d.get("labels") != exp["labels"]:
                 bad("MO_DETAIL_DIFFERS_FROM_RECORD", "the detail record or labels are not what the record produces")
-        key = ("version", mo.get("package"), mo.get("version"))
+        key = duplicate_key(mo)
         if key in seen:
-            bad("DUPLICATE_VERSION", "another published item covers %s %s" % (mo.get("package"), mo.get("version")))
+            bad("DUPLICATE_VERSION", "another published item covers %s %s" % (mo.get("package"), mo.get("version") or mo.get("canonical_key") or mo.get("official_source", {}).get("url")))
         seen.add(key)
     if snapshot is not None:
         for code, detail in MO.verify_against_snapshot(mo, snapshot):

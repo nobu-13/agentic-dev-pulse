@@ -84,6 +84,8 @@ const pinnedFiles = [...new Set(rec.evidence_references.map((e) => e as PinnedRe
 // Standalone reading: the verified official one-line definition of the product, so a first-time reader knows what the article is about. Absent when the glossary has no verified entry.
 const overviewEntry = hasGlossary ? glossaryAll.find((g) => g.term === pkgName) ?? null : null;
 const overviewText = overviewEntry ? glossaryText(overviewEntry, lang) : null;
+// Packages without a verified glossary entry (Kiro): the overview uses only the approved package.json text (product, repository_note and its Japanese text).
+const pkgOverview = !overviewEntry && pkg && pkg.product && pkg.product !== pkg.id ? { heading: lang === "ja" ? `${pkgName} とは` : `What ${pkgName} is`, product: pkg.product, note: lang === "ja" && pkg.repositoryNoteJa ? pkg.repositoryNoteJa : pkg.repositoryNote, noteLang: lang === "ja" && pkg.repositoryNoteJa ? "ja" : "en" } : null;
 const review = reviewKind(rec.review_status);
 const reviewText = review === "pending" ? a.reviewPending : review === "approved" ? (metaOnly ? a.reviewApprovedMetadata : a.reviewApproved) : review === "published" ? a.reviewPublished : rec.review_status;
 const stated = site.items.find((i) => i.update_id === id)?.awsImpactStated === true;
@@ -205,6 +207,13 @@ const crumbs = [
             {lang === "ja" && !overviewText!.fallback && !overviewEntry.jaReviewed && <span class="meta"> {d.ui.pkg.jaUnreviewed}</span>}
             {" "}<a class="text-link" href={overviewEntry.sourceUrl} rel="noopener noreferrer">{d.ui.pkg.glossarySource}</a></p>
           <p class="meta">{a.aboutProductNote}</p>
+        </section>
+      )}
+      {agentic && pkgOverview && (
+        <section class="card section-card" id="about-product" aria-labelledby="about-h" data-section="product-overview">
+          <h2 id="about-h" class="card-title"><Icon name="book" size={20} />{pkgOverview.heading}</h2>
+          <p><span lang="en">{pkgOverview.product}</span>{lang === "ja" && <span class="meta" data-lang-fallback> ({d.detail.englishOriginal})</span>}</p>
+          {pkgOverview.note && <p class="meta"><span lang={pkgOverview.noteLang}>{pkgOverview.note}</span></p>}
         </section>
       )}
       {agentic && quick.length > 0 && (

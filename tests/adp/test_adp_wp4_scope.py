@@ -225,9 +225,8 @@ def test_t8_declared_unsupported_item_counted_as_covered_fails():
 
 def test_t9_aidlc_package_unchanged_golden():
     rows = []
-    d = os.path.join(str(REPO_ROOT), "data", "site-data", "updates")
-    for fn in sorted(os.listdir(d)):
-        x = read_json(os.path.join(d, fn))
+    from adp_helpers import aidlc_details
+    for x in aidlc_details():  # the AI-DLC records only; records of other packages are validated generically
         r = x["record"]
         rows.append([r["update_id"], r["source_url"], r.get("canonical_key"), r.get("content_sha256"), x["human_review"].get("reviewed_content_sha256")])
     assert len(rows) == 34

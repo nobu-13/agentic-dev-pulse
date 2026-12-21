@@ -78,7 +78,10 @@ def test_P_migration_every_stored_claim_is_placed_for_all_analyzed_records():
         v = R.build_view(rec, g)
         assert v["migration_gaps"] == [], name
         assert set(v["sections"]) == set(R.READER_SECTIONS)
-        assert v["product_overview"]["term"] == "AI-DLC" and v["product_overview"]["ja_status"]
+        if rec.get("package") == "aidlc":
+            assert v["product_overview"]["term"] == "AI-DLC" and v["product_overview"]["ja_status"]
+        else:
+            assert v["product_overview"] is None  # the AI-DLC glossary is never applied to another package
         placed = {c for k, ids in v["sections"].items() if k not in ("evidence",) for c in ids}
         stored = {c for ids in rec["source_metadata"]["analysis"]["sections"].values() for c in ids}
         assert stored <= placed, name
@@ -109,3 +112,16 @@ def test_R_view_is_read_only():
     before = json.dumps(rec, sort_keys=True)
     R.build_view(rec, G.load("aidlc"))
     assert json.dumps(rec, sort_keys=True) == before
+
+
+def test_N_package_without_a_glossary_loads_as_none_and_the_view_still_builds():
+    assert G.load("kiro") is None
+    assert G.load("no-such-package") is None
+    rec = next(r for _, r in _recs() if r.get("claims"))
+    assert R.build_view(rec, G.load("kiro"))["product_overview"] is None
+
+
+def test_N_aidlc_glossary_is_not_applied_to_another_package():
+    rec = copy.deepcopy(next(r for _, r in _recs() if r.get("claims")))
+    rec["package"] = "kiro"
+    assert R.build_view(rec, G.load("aidlc"))["product_overview"] is None

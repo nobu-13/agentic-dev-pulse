@@ -5,12 +5,13 @@ version, in the same form Release and Tag candidates use: https://github.com/<ow
 The key includes host, owner, repo and tag, so the same version in another repository never collides.
 """
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from .util import canonical_key
 
 METADATA_ONLY = "METADATA_ONLY"
 _TAG_PATH = re.compile(r"^/([^/]+)/([^/]+)/releases/tag/(.+)$")
+_KIRO_PATH = re.compile(r"^/(changelog|blog)/.+")
 _COMMIT_PATH = re.compile(r"^/([^/]+)/([^/]+)/commit/([0-9a-f]{40})$")
 RELEASE_CLASS = {"stable": "FORMAL_RELEASE", "prerelease": "PRERELEASE", "draft": "DRAFT"}
 
@@ -23,12 +24,24 @@ class IdentityError(ValueError):
         self.code = code
 
 
+def article_scope(key):
+    """Product segment of a kiro.dev article URL (/changelog/<product>/<slug>), else None. Two versions of the same number under
+    different products are different articles."""
+    try:
+        p = urlsplit(identity_key(key))
+    except (ValueError, TypeError, AttributeError):
+        return None
+    seg = [x for x in p.path.split("/") if x]
+    return seg[1] if p.netloc == "kiro.dev" and len(seg) > 2 else None
+
+
 def _ambiguous(rec, why):
     return IdentityError("AMBIGUOUS_IDENTITY", "%s (%s)" % (rec.get("update_id"), why))
 
 
 def identity_key(key):
-    """Comparison form of a canonical_key: GitHub owner and repository names are case-insensitive, so they are lower-cased
+    """Comparison form of a canonical_key. kiro.dev changelog and blog URLs compare equal with and without a trailing ".md".
+    GitHub owner and repository names are case-insensitive, so they are lower-cased
     for matching only. The tag stays case-sensitive. Stored keys and update ids are never rewritten."""
     if not isinstance(key, str):
         return key
@@ -36,6 +49,11 @@ def identity_key(key):
         p = urlsplit(key)
     except ValueError:
         return key
+    if p.scheme == "https" and p.netloc.lower() == "kiro.dev" and _KIRO_PATH.match(p.path):
+        # kiro.dev articles: the advertised Markdown page (.md) and the article URL are the same article.
+        path = p.path.rstrip("/")
+        path = path[:-3].rstrip("/") if path.endswith(".md") else path
+        return urlunsplit(("https", "kiro.dev", path, p.query, ""))
     m = _TAG_PATH.match(p.path) if p.scheme == "https" and p.netloc.lower() == "github.com" else None
     if not m:
         return key

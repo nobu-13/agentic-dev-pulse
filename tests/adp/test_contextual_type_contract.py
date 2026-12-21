@@ -202,7 +202,9 @@ def test_all_27_candidates_and_34_approved_records_pass_the_type_contract():
         with open(p, encoding="utf-8") as f:
             assert Q.contextual_type_findings(json.load(f)) == [], p
     approved = glob.glob(os.path.join(ROOT, "data/site-data/updates/*.json"))
-    assert len(approved) == 34
+    from adp_helpers import aidlc_ids
+    assert len(aidlc_ids()) == 34  # the AI-DLC approved records; any other package's approved record must pass the same contract
+    assert len(approved) >= 34
     for p in approved:
         with open(p, encoding="utf-8") as f:
             assert Q.contextual_type_findings(json.load(f)["record"]) == [], p

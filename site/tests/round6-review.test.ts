@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { SITE_ROOT, build, read, type BuildResult } from "./helpers";
+import { SITE_ROOT, aidlcIds, build, read, type BuildResult } from "./helpers";
 
 // Independent review round 6 (docs/design/phase-1.1/content-quality-hardening/independent-review-response-r6.md).
 // English and Japanese pages must show the same structure: the same key points, the same lead, the same term cards, the same undefined-term note.
@@ -41,7 +41,8 @@ describe("round 6: English and Japanese pages show the same structure", () => {
   for (const [label, get] of [["candidate", () => cand], ["official", () => official]] as const) {
     it(`${label}: every article has the same number of key points, the same lead presence and the same term cards in both languages`, () => {
       const b = get();
-      const list = ids(b);
+      const aidlc = new Set(aidlcIds());
+      const list = ids(b).filter((id) => aidlc.has(id)); // the AI-DLC articles; pages of other packages are not part of this contract
       expect(list.length).toBe(34);
       for (const id of list) {
         const en = read(b.out, `updates/${id}/index.html`);

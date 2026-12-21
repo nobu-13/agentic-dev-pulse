@@ -19,8 +19,9 @@ _SHA1 = re.compile(r"^[0-9a-f]{40}$")
 
 
 def load(package_id):
-    """packages/<package_id>/glossary.json"""
-    return read_json(REPO_ROOT / "packages" / package_id / "glossary.json")
+    """packages/<package_id>/glossary.json, or None for a package that has no glossary (only AI-DLC has one)."""
+    path = REPO_ROOT / "packages" / package_id / "glossary.json"
+    return read_json(path) if path.is_file() else None
 
 
 def validate(doc, required=REQUIRED_TERMS):

@@ -58,7 +58,8 @@ def test_registered_data_passes_publish_check(era):
     assert PC.check_published(era, allow_any_dir=True) == []
     assert PC.check_published(DATA, merge_context="main") == []
     idx = rj(os.path.join(DATA, "site-data/index.json"))
-    assert len(idx["items"]) == 34 and {i["review_status"] for i in idx["items"]} == {"APPROVED"}
+    assert len([i for i in idx["items"] if i.get("package") == "aidlc"]) == 34
+    assert {i["review_status"] for i in idx["items"]} == {"APPROVED"}
 
 
 def test_cli_publish_check_passes_on_the_repository():

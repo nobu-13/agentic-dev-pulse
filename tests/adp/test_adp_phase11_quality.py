@@ -149,7 +149,8 @@ def test_R_approved_records_use_only_approved_sources():
     # the content updates also cite README at a pinned commit (aidlc-pinned-files, GRANTED in sources.json on 2026-12-14)
     for f in sorted((REPO_ROOT / "data/site-data/updates").glob("*.json")):
         rec = json.loads(f.read_text(encoding="utf-8"))["record"]
-        assert Q.source_use_findings(rec, APPROVED | {"aidlc-pinned-files"}) == [], f.name
+        approved = APPROVED | {"aidlc-pinned-files"} if rec.get("package") == "aidlc" else Q.package_approved_source_ids(rec.get("package"))
+        assert Q.source_use_findings(rec, approved) == [], f.name
 
 
 # --- evidence mutation
@@ -232,3 +233,23 @@ def test_report_mode_runs_phase11_findings_over_all_candidates_without_blocking(
             fh.write(text)
     with open(out, encoding="utf-8") as fh:
         assert json.load(fh)["candidates_checked"] == manifest["article_count"]
+
+
+# --- registry-driven approved set per package (Collection-first, no formal-permission condition)
+def test_P_kiro_approved_set_is_registry_driven():
+    ids = Q.package_approved_source_ids("kiro")
+    assert {"kiro-changelog-md", "kiro-changelog-ide-md", "kiro-changelog-cli-md", "kiro-changelog-web-md"} <= ids
+    assert not ids & {"aidlc-git-files", "aidlc-tags"}
+
+
+def test_N_kiro_disabled_unknown_and_foreign_sources_stay_unapproved():
+    ids = Q.package_approved_source_ids("kiro")
+    assert "kiro-docs" not in ids and "kiro-changelog-page" not in ids  # registered but disabled
+    for sid in ("kiro-not-registered", "aidlc-git-files"):  # unregistered / another package's source
+        r = _min()
+        r["evidence_references"][0]["source_id"] = sid
+        assert _codes(Q.source_use_findings(r, ids)) == ["UNAPPROVED_SOURCE_USE"]
+
+
+def test_B_unknown_package_has_an_empty_approved_set():
+    assert Q.package_approved_source_ids("no-such-package") == set()

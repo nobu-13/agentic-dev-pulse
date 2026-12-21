@@ -72,7 +72,7 @@ def test_official_data_and_prior_evidence_unchanged_since_base():
 
 def test_manifest_lists_all_34_candidates_as_review_required():
     m = rj(MANIFEST)
-    official = {i["update_id"] for i in rj(os.path.join(DATA, "site-data", "index.json"))["items"]}
+    official = {i["update_id"] for i in rj(os.path.join(DATA, "site-data", "index.json"))["items"] if i.get("package") == "aidlc"}
     assert len(official) == 34
     assert {a["update_id"] for a in m["articles"]} == official
     assert m["article_count"] == 34 and m["human_approved"] is False and m["registered"] is False
