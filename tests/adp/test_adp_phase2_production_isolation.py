@@ -199,14 +199,32 @@ def test_only_kiro_modules_and_tests_use_the_stub_agents():
 # ---- Kiro synthetic data stays out of the default production build -------------------------------------------------------------------------------
 
 def test_default_production_data_holds_only_aidlc_and_no_synthetic_or_kiro_record():
+    # The AI-DLC records are exactly the 34 registered ones. Any other record in data/ must belong to a registered package (packages/<id>/),
+    # be REAL and approved, and no synthetic or preview artefact may reach data/ (the original "no Kiro id" rule became "no unregistered
+    # or synthetic record" when Kiro records were published as a registered package).
+    from adp import publish_check as PC
+    from adp_helpers import aidlc_ids, non_aidlc_records
     idx = json.loads((ROOT / "data" / "site-data" / "index.json").read_text(encoding="utf-8"))
-    assert len(idx["items"]) == 34 and all(i["update_id"].startswith("aidlc-") for i in idx["items"])
-    assert idx["data_origin"] == "REAL"
+    aidlc = [i for i in idx["items"] if i.get("package") == "aidlc"]
+    assert len(aidlc) == 34 and all(i["update_id"].startswith("aidlc-") for i in aidlc)
+    assert sorted(i["update_id"] for i in aidlc) == sorted(aidlc_ids())
+    assert idx["data_origin"] == "REAL" and all(i["data_origin"] == "REAL" for i in idx["items"])
+    packages = {p.parent.name for p in (ROOT / "packages").glob("*/package.json")}
+    others = non_aidlc_records()
+    assert {i["update_id"] for i in idx["items"]} == set(aidlc_ids()) | {r["update_id"] for r in others}
+    for r in others:
+        assert r["package"] in packages and not r.get("synthetic") and r["review_status"] == "APPROVED", r["update_id"]
+        assert not r["update_id"].startswith("aidlc-"), r["update_id"]
+    registered_ids = set(aidlc_ids()) | {r["update_id"] for r in others}
     for p in sorted((ROOT / "data").rglob("*.json")):
         text = p.read_text(encoding="utf-8")
         assert not re.search(r'"synthetic":\s*true|kiro-run-state|adp-kiro-', text), p.relative_to(ROOT)
-        assert "/kiro-" not in p.as_posix(), p
-    assert not list((ROOT / "data").glob("**/kiro*"))
+        assert "kiro_synthetic" not in p.as_posix() and "preview" not in p.relative_to(ROOT / "data").parts, p
+        if "/kiro-" in p.as_posix():  # only the files of registered package records carry a kiro- name
+            rel = p.relative_to(ROOT / "data").parts
+            uid = rel[1] if rel[0] == "updates" else rel[2][:-5]
+            assert rel[0] in ("updates", "site-data") and uid in registered_ids, p
+    assert PC.check_published(str(ROOT / "data"), merge_context="main") == []
 
 
 def test_kiro_fixtures_and_synthetic_registries_live_under_tests_only():

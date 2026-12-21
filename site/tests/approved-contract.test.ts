@@ -8,7 +8,7 @@ import { ANALYTICS_SUSPENDED, decideAnalytics, type EnableInput } from "../src/l
 import { loadSiteData, publishedProblems } from "../src/lib/load";
 import { previewProblems } from "../src/lib/preview";
 import { reviewKind } from "../src/lib/view";
-import { build, htmlFiles, SITE_ROOT, type BuildResult } from "./helpers";
+import { aidlcIds, build, htmlFiles, SITE_ROOT, type BuildResult } from "./helpers";
 
 const FAKE_ID = "G-FAKETEST01";
 const REPO_DATA = path.resolve(SITE_ROOT, "..", "data", "site-data");
@@ -55,8 +55,24 @@ const rw = (f: string, fn: (d: any) => void) => {
 describe.skipIf(!hasData)("loader secondary gate on the registered data", () => {
   it("accepts the registered APPROVED data", () => {
     const data = loadSiteData(REPO_DATA, { strict: true });
-    expect(data.index.items.length).toBe(34);
+    // the AI-DLC records are exactly the 34 registered ones; items of other packages are validated by publishedProblems like any other
+    const aidlc = aidlcIds(REPO_DATA);
+    expect(aidlc.length).toBe(34);
+    expect(data.index.items.filter((i: any) => i.package === "aidlc").map((i: any) => i.update_id).sort()).toEqual(aidlc);
+    expect(data.index.items.length).toBeGreaterThanOrEqual(34);
     expect(publishedProblems(REPO_DATA, data)).toEqual([]);
+  });
+  it("detects a removed AI-DLC detail, and does not count an added record of another package as AI-DLC", () => {
+    const dir = copyData();
+    const before = aidlcIds(dir);
+    const extra = JSON.parse(fs.readFileSync(path.join(dir, "updates", `${before[0]}.json`), "utf8"));
+    extra.record.package = "kiro";
+    extra.record.update_id = "kiro-synthetic-extra";
+    fs.writeFileSync(path.join(dir, "updates", "kiro-synthetic-extra.json"), JSON.stringify(extra));
+    expect(aidlcIds(dir)).toEqual(before);
+    fs.rmSync(path.join(dir, "updates", `${before[0]}.json`));
+    expect(aidlcIds(dir).length).toBe(33);
+    expect(() => loadSiteData(dir, { strict: true })).toThrow(); // the index still lists the removed AI-DLC item
   });
   it("refuses an APPROVED item whose marker lacks approved_review_digest", () => {
     const dir = copyData();

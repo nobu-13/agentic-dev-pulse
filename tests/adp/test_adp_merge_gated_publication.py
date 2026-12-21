@@ -101,8 +101,10 @@ def test_existing_approved_items_pass_unchanged():
     # the 7 metadata-only items keep their registered approval. The default context refuses the merge mode, main accepts it.
     registered_approval_only()
     idx = json.loads((Path(__file__).resolve().parents[2] / "data" / "site-data" / "index.json").read_text(encoding="utf-8"))
-    merge = [i for i in idx["items"] if PC.is_merge_marker(i.get("human_review"))]
-    assert len(idx["items"]) == 34 and len(merge) == 27 and all(i.get("record_kind") != "METADATA_ONLY" for i in merge)
+    # scoped to the AI-DLC items: data/ may also hold records of other packages (their approval is checked generically)
+    aidlc = [i for i in idx["items"] if i.get("package") == "aidlc"]
+    merge = [i for i in aidlc if PC.is_merge_marker(i.get("human_review"))]
+    assert len(aidlc) == 34 and len(merge) == 27 and all(i.get("record_kind") != "METADATA_ONLY" for i in merge)
     assert cli.main(["publish-check"]) == 1
     assert cli.main(["publish-check", "--merge-context", "main"]) == 0
 

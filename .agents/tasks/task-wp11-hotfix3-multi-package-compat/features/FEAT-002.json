@@ -1,7 +1,7 @@
 {
   "id": "FEAT-002",
   "type": "refactor",
-  "status": "pending",
+  "status": "completed",
   "description": "Scope the 24 python + 3 vitest tests that assume data == AI-DLC 34 so they protect AI-DLC records specifically and validate any other package generically. Independent of FEAT-001 except wp3 canonical test and quality/glossary tests (overlap: coordinate).",
   "steps": [
     "Add shared helpers in tests/adp/adp_helpers.py (and site/tests helper): aidlc_ids() = records whose package == 'aidlc' (read from data/site-data/updates/*.json record.package or id prefix), non_aidlc_records(), and 'protected AI-DLC paths' = data/updates/<aidlc id>/**, data/site-data/updates/<aidlc id>.json, and the index.json entries for AI-DLC ids.",
@@ -21,5 +21,5 @@
     "cd site && npm test"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Helpers in tests/adp/adp_helpers.py: site_details, aidlc_ids, aidlc_details, non_aidlc_records, aidlc_index_items, protected_aidlc_paths; registered_era_ref/data_changes_beyond_content_updates take an optional root. data_changes_beyond_content_updates allows only added files of non-AI-DLC records whose id the era does not hold, and compares AI-DLC index entries (id, url, order) with the era; registered_era_details and the era ref are AI-DLC scoped. The six git-diff tests needed no edit (they use the helper). Count tests now use the AI-DLC subset (package=='aidlc', exactly 34). Isolation test rewritten: others must be registered packages, approved, non-synthetic, no preview paths, publish-check main passes. New tests/adp/test_adp_multi_package_publication.py (16 tests: generic checks, synthetic versionless duplicates, negative tests on a temp git repo for modified/deleted/added AI-DLC file and index entry). Vitest: helpers.ts aidlcIds, approved-contract and round6-review scoped, plus a negative test. Results: adp-main full pytest 6678 passed 1 skipped (allowed skip); stateA 6678 passed 1 skipped; npm test main 841 passed (8 skipped, pre-existing), stateA 850 passed; stateA publish-check PASSED. No remaining failures. /tmp is not persistent between calls; sync script at /projects/sandbox/wp11-hf3/sync.sh."
 }

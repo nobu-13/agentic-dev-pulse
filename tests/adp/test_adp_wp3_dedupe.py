@@ -305,10 +305,10 @@ def test_github_tag_only_vs_changelog_related_not_merged():
 # ------------------------------------------------------------------------------------ AI-DLC 34 golden
 
 def aidlc_rows():
+    """The AI-DLC records only (record.package == 'aidlc'); records of other packages in data/ are validated generically elsewhere."""
+    from adp_helpers import aidlc_details
     rows = []
-    for f in sorted(glob.glob(os.path.join(REPO_ROOT, "data", "site-data", "updates", "*.json"))):
-        with open(f, encoding="utf-8") as fh:
-            d = json.load(fh)
+    for d in aidlc_details():
         r = d["record"]
         rows.append([r["update_id"], r["source_url"], r.get("canonical_key"), r.get("content_sha256"),
                      d["human_review"].get("reviewed_content_sha256")])
