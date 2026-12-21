@@ -1044,7 +1044,7 @@ def _deliver(a, now):
     write_json(os.path.join(a.out, "delivery-result.json"), res)
     for r in res["results"]:
         print("deliver update_id=%s state=%s reason_code=%s branch=%s pr=%s" % (
-            r["update_id"], r["state"], r["reason_code"], r["branch"], r.get("pr_url")))
+            r["update_id"], r["state"], r["reason_code"], r["branch"], r.get("pr_url")) + (" detail=%s" % r["detail"] if r.get("detail") else ""))
     print("package=%s mode=%s delivery=%s gate=%s results=%d" % (a.package, res["mode"], res["overall"], res["gate_verdict"], len(res["results"])))
     return res["exit_code"]
 

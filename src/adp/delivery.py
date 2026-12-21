@@ -23,14 +23,41 @@ STATES = ("DRY_RUN_OK", "DELIVERED", "REFUSED_GATE", "REFUSED_INPUT", "STOPPED_A
 
 
 class DeliveryError(Exception):
-    def __init__(self, code):
+    def __init__(self, code, detail=None):
         super().__init__(code)
         self.code = code
+        self.detail = detail  # optional sanitized diagnostic (step, HTTP status, short message); never headers, tokens or bodies
 
 
 def guard_branch(name):
     if name in PROTECTED or not BRANCH_RE.match(name or ""):
         raise DeliveryError("BRANCH_NOT_ALLOWED")
+
+
+_HTTP_RE = re.compile(r"\(HTTP (\d{3})\)")
+
+
+def _step_name(method, path):
+    seg = path.split("?")[0].split("/")
+    if method != "GET" and seg[0] == "pulls":
+        return "create_pr"
+    if method != "GET" and seg[:2] == ["git", "refs"]:
+        return "create_branch"
+    if method != "GET" and seg[0] == "contents":
+        return "write_file"
+    return "%s %s" % (method, seg[0])
+
+
+def _failure_detail(method, path, err):
+    """`<step> HTTP <status> <short message>` from the first line of gh's stderr, redacted and cut to 200 characters."""
+    from .net_transport import _diag_text
+    from .oplog import redact
+    text = (err or b"").decode("utf-8", "replace")
+    m = _HTTP_RE.search(text)
+    first = text.strip().splitlines()[0] if text.strip() else ""
+    msg = _HTTP_RE.sub("", first).replace("gh:", "", 1).strip()
+    head = "%s%s" % (_step_name(method, path), " HTTP " + m.group(1) if m else "")
+    return _diag_text(redact("%s %s" % (head, msg)), 200)
 
 
 class SimulatedRemote:
@@ -154,7 +181,7 @@ class GhApiRemote:
             # pre-publication re-check pass although the remote could not be read).
             if not write and (b"HTTP 404" in (err or b"") or b"Not Found" in (err or b"")):
                 return None
-            raise DeliveryError("REMOTE_READ_FAILED" if method == "GET" else "REMOTE_WRITE_FAILED")
+            raise DeliveryError("REMOTE_READ_FAILED" if method == "GET" else "REMOTE_WRITE_FAILED", _failure_detail(method, path, err))
         return json.loads(out.decode("utf-8")) if out.strip() else {}
 
     def main_tip(self):

@@ -23,6 +23,7 @@ ALLOWED_KIRO = {
     "gate.py": "'kiro-agent' agent identity",
     "identity.py": "the kiro.dev host rule of the identity comparison form (.md page and article URL are one article); an official-site host, not a package id",
     "backfill_kiro.py": "WP10: the Historical Backfill (adp.backfill) for the Kiro package: inventory of a Kiro plan, batch, completion from the committed run state",
+    "delivery_run.py": "WP11 hotfix: batch_title derives the category label from the Kiro update id prefixes (kiro-changelog-<category>-, kiro-blog-, kiro-tag-); batch delivery is Kiro-only",
     "kiro_web.py": "WP9: the kiro.dev Markdown index and feed adapter of the Kiro package",
     "input_manifest.py": "WP10: the text-free manifest of a web entry page bundle names its generator (adp.kiro_web.build_entry_input, source read with ast, no import); dispatch is by pin_status WEB_PAGE, never by package id",
     "package.py": "OFFICIAL_SITE_HOSTS = ('kiro.dev',)",
