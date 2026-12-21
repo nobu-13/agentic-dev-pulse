@@ -178,15 +178,77 @@ def registered_approval_only():
 # approved revisions (data/updates/<id>/<parent8>/data.json stays). Tests of the registered-approval mechanics (and audits of the
 # registered revisions) run on the data/ tree of the last commit before the first content update.
 
-def registered_era_ref():
-    """Git ref of the newest commit whose data/ holds only registered approved revisions (HEAD while the update is not committed)."""
+# ------------------------------------------------------------------------------------------------ package scoping
+# data/ may hold records of more than one package (AI-DLC and Kiro). The protective tests of the AI-DLC records (registered revisions,
+# approval history, content-update lineage) are scoped to the AI-DLC records; records of other packages may be added and are validated
+# generically (tests/adp/test_adp_multi_package_publication.py). A modified or deleted AI-DLC file still fails every one of them.
+
+AIDLC = "aidlc"
+
+
+def _data_root(root=None):
+    from adp.util import REPO_ROOT
+    return str(REPO_ROOT) if root is None else str(root)
+
+
+def _record_package(rec):
+    return (rec or {}).get("package") or str((rec or {}).get("update_id", "")).split("-", 1)[0]
+
+
+def site_details(root=None):
+    """[(update_id, site-data detail)] of the current working tree data/site-data/updates, sorted by file name, every package."""
+    import glob
+    import json
+    out = []
+    for f in sorted(glob.glob(os.path.join(_data_root(root), "data", "site-data", "updates", "*.json"))):
+        with open(f, encoding="utf-8") as fh:
+            d = json.load(fh)
+        out.append((os.path.basename(f)[:-5], d))
+    return out
+
+
+def aidlc_ids(root=None):
+    """update ids of the AI-DLC records in the current data/ (record.package == 'aidlc'), in file name order."""
+    return [u for u, d in site_details(root) if _record_package(d["record"]) == AIDLC]
+
+
+def aidlc_details(root=None):
+    return [d for u, d in site_details(root) if _record_package(d["record"]) == AIDLC]
+
+
+def non_aidlc_records(root=None):
+    """Records (not details) of every package other than AI-DLC in the current data/."""
+    return [d["record"] for u, d in site_details(root) if _record_package(d["record"]) != AIDLC]
+
+
+def aidlc_index_items(root=None):
+    import json
+    with open(os.path.join(_data_root(root), "data", "site-data", "index.json"), encoding="utf-8") as f:
+        return [i for i in json.load(f)["items"] if _record_package(i) == AIDLC]
+
+
+def protected_aidlc_paths(root=None):
+    """data/ paths of the AI-DLC records: data/updates/<id>/ and data/site-data/updates/<id>.json (the AI-DLC items of index.json are
+    compared by data_changes_beyond_content_updates)."""
+    out = []
+    for u in aidlc_ids(root):
+        out += ["data/updates/%s/" % u, "data/site-data/updates/%s.json" % u]
+    return out
+
+
+def registered_era_ref(root=None):
+    """Git ref of the newest commit whose data/ holds only registered approved revisions of AI-DLC (HEAD while the update is not committed)."""
+    import json
     import subprocess
     from adp import publish_check as PC
-    from adp.util import REPO_ROOT
-    root = str(REPO_ROOT)
+    root = _data_root(root)
     data = os.path.join(root, "data")
     allp = sorted(p for p in __import__("glob").glob(os.path.join(data, "updates", "*", "*", "data.json")))
-    upd = sorted(set(allp) - set(PC.registered_revision_paths(data)))
+
+    def _aidlc(p):
+        with open(p, encoding="utf-8") as f:
+            return _record_package(json.load(f)) == AIDLC
+    upd = sorted(p for p in set(allp) - set(PC.registered_revision_paths(data)) if _aidlc(p))
     if not upd:
         return "HEAD"
     rel = os.path.relpath(upd[0], root)
@@ -222,24 +284,49 @@ class RegisteredGlob:
         return [p for p in got if p not in merge_gated]
 
 
-def data_changes_beyond_content_updates():
+def data_changes_beyond_content_updates(root=None):
     """Changes of data/ (working tree) against the registered revision era other than merge-gated content updates: an added
     data/updates/<id>/<hash8>/data.json that is a PR_MERGE record superseding the era record of <id>, the site-data detail of such an id
-    and the index. Returns a list of 'STATUS path' strings; empty means every registered revision and every other file is unchanged."""
+    and the index. Added records of another package (a file under data/updates/<id>/ or data/site-data/updates/<id>.json whose record is not
+    AI-DLC and whose id the era does not hold) are allowed, and so are index items of other packages. Returns a list of 'STATUS path'
+    strings; empty means every AI-DLC revision, approval history and file is unchanged, the AI-DLC index entries keep id, URL and order."""
     import json
     import subprocess
     from adp import publish_check as PC
-    from adp.util import REPO_ROOT
-    root = str(REPO_ROOT)
-    era = registered_era_ref()
+    root = _data_root(root)
+    era = registered_era_ref(root)
+    era_ids = {n.rsplit("/", 1)[1][:-5] for n in subprocess.run(
+        ["git", "ls-tree", "--name-only", era, "data/site-data/updates/"], cwd=root, capture_output=True, text=True, check=True).stdout.split()
+        if n.endswith(".json")}
     out = subprocess.run(["git", "diff", "--name-status", "--no-renames", era, "--", "data/"], cwd=root, capture_output=True, text=True,
                          check=True).stdout.splitlines()
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", "data/"], cwd=root, capture_output=True, text=True,
                                check=True).stdout.splitlines()
     rows = [ln.split("\t", 1) for ln in out] + [["A", p] for p in untracked]
     updated, bad = set(), []
+
+    def _added_other_package(p):
+        # an added file of a record the era does not hold, whose record is not AI-DLC
+        parts = p.split("/")
+        if parts[:2] == ["data", "updates"] and len(parts) >= 4:
+            uid = parts[2]
+        elif parts[:3] == ["data", "site-data", "updates"] and len(parts) == 4 and p.endswith(".json"):
+            uid = parts[3][:-5]
+        else:
+            return False
+        if uid in era_ids:
+            return False
+        try:
+            with open(os.path.join(root, p), encoding="utf-8") as f:
+                doc = json.load(f)
+        except (OSError, ValueError):
+            return False
+        return isinstance(doc, dict) and _record_package(doc.get("record", doc)) != AIDLC
+
     for st, p in rows:
         parts = p.split("/")
+        if st == "A" and _added_other_package(p):
+            continue
         if st == "A" and len(parts) == 5 and parts[:2] == ["data", "updates"] and parts[4] == "data.json":
             with open(os.path.join(root, p), encoding="utf-8") as f:
                 rec = json.load(f)
@@ -254,6 +341,11 @@ def data_changes_beyond_content_updates():
     for st, p in rows:
         if st == "M" and p.startswith("data/site-data/updates/") and p[len("data/site-data/updates/"):-5] not in updated:
             bad.append("%s %s" % (st, p))
+    # the AI-DLC entries of index.json: same ids, URLs and order as the era (content updates change hashes, never identity)
+    era_idx = json.loads(subprocess.run(["git", "show", "%s:data/site-data/index.json" % era], cwd=root, capture_output=True, check=True).stdout)
+    cur = [(i["update_id"], i["source_url"]) for i in aidlc_index_items(root)]
+    if cur != [(i["update_id"], i["source_url"]) for i in era_idx["items"] if _record_package(i) == AIDLC]:
+        bad.append("M data/site-data/index.json (AI-DLC entries)")
     return bad
 
 
@@ -265,15 +357,16 @@ def registered_era_tree(path="data"):
 
 
 def registered_era_details():
-    """[(file name, site-data detail)] of data/site-data/updates at the registered revision era, read from git (sorted by name)."""
+    """[(file name, site-data detail)] of the AI-DLC records in data/site-data/updates at the registered revision era, read from git (sorted by name)."""
     import json
     import subprocess
     from adp.util import REPO_ROOT
     ref, root = registered_era_ref(), str(REPO_ROOT)
     names = subprocess.run(["git", "ls-tree", "--name-only", ref, "data/site-data/updates/"], cwd=root, capture_output=True, text=True,
                            check=True).stdout.split()
-    return [(os.path.basename(n), json.loads(subprocess.run(["git", "show", "%s:%s" % (ref, n)], cwd=root, capture_output=True, check=True).stdout))
-            for n in sorted(names) if n.endswith(".json")]
+    got = [(os.path.basename(n), json.loads(subprocess.run(["git", "show", "%s:%s" % (ref, n)], cwd=root, capture_output=True, check=True).stdout))
+           for n in sorted(names) if n.endswith(".json")]
+    return [(n, d) for n, d in got if _record_package(d["record"]) == AIDLC]
 
 
 def registered_era_record(uid):
@@ -331,10 +424,7 @@ def aidlc_34_contract_problems(golden_sha256):
         out.append("registered era does not hold 34 distinct items: %d" % len(era))
     if hashlib.sha256(json.dumps(era, separators=(",", ":")).encode()).hexdigest() != golden_sha256:
         out.append("registered revisions differ from the golden")
-    cur_details = []
-    for f in sorted(glob.glob(os.path.join(str(REPO_ROOT), "data", "site-data", "updates", "*.json"))):
-        with open(f, encoding="utf-8") as fh:
-            cur_details.append(json.load(fh))
+    cur_details = aidlc_details()
     cur = [aidlc_row(d) for d in cur_details]
     if [r[:3] for r in cur] != [r[:3] for r in era]:
         out.append("ids, URLs or canonical keys changed")

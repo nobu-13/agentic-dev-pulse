@@ -31,9 +31,12 @@ def test_registry_has_34_unique_ids_split_27_and_7():
 
 def test_index_lists_exactly_the_34_ids_once_with_stable_urls():
     index = json.loads((DATA / "site-data" / "index.json").read_text(encoding="utf-8"))
-    ids = [i["update_id"] for i in index["items"]]
+    from adp_helpers import aidlc_ids
+    ids = [i["update_id"] for i in index["items"] if i.get("package") == "aidlc"]  # other packages' items are validated generically
+    assert sorted(ids) == sorted(aidlc_ids())
     assert sorted(ids) == sorted(uid for uid, _, _ in _rows()) and len(ids) == len(set(ids))
     for it in index["items"]:
+        assert it["update_id"] in ids or it.get("package") != "aidlc"
         d = _site(it["update_id"])
         rec = d["record"]
         assert it["source_url"] == rec["source_url"] and rec["update_id"] == it["update_id"]

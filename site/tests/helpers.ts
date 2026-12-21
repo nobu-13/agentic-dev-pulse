@@ -6,6 +6,17 @@ export const SITE_ROOT = path.resolve(__dirname, "..");
 export const FIXTURES = path.join(__dirname, "fixtures");
 export const SITE_URL = "https://example.test";
 
+/** update ids of the published records whose package is "aidlc" (data/site-data/updates/*.json record.package), sorted. Records of other packages are not counted. */
+export function aidlcIds(dataDir: string = path.resolve(SITE_ROOT, "..", "data", "site-data")): string[] {
+  const dir = path.join(dataDir, "updates");
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .filter((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).record?.package === "aidlc")
+    .map((f) => f.slice(0, -".json".length))
+    .sort();
+}
+
 export interface BuildResult {
   out: string;
   status: number | null;

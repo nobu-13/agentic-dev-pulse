@@ -7,6 +7,7 @@ import socket
 
 import pytest
 from adp import kiro_dedupe as D
+from adp.identity import identity_key
 from adp.kiro_feed import Entry
 from adp.util import REPO_ROOT, canonical_key, make_update_id
 
@@ -304,10 +305,10 @@ def test_github_tag_only_vs_changelog_related_not_merged():
 # ------------------------------------------------------------------------------------ AI-DLC 34 golden
 
 def aidlc_rows():
+    """The AI-DLC records only (record.package == 'aidlc'); records of other packages in data/ are validated generically elsewhere."""
+    from adp_helpers import aidlc_details
     rows = []
-    for f in sorted(glob.glob(os.path.join(REPO_ROOT, "data", "site-data", "updates", "*.json"))):
-        with open(f, encoding="utf-8") as fh:
-            d = json.load(fh)
+    for d in aidlc_details():
         r = d["record"]
         rows.append([r["update_id"], r["source_url"], r.get("canonical_key"), r.get("content_sha256"),
                      d["human_review"].get("reviewed_content_sha256")])
@@ -326,7 +327,10 @@ def test_aidlc_34_ids_urls_and_hashes_unchanged():
 
 def test_existing_canonical_key_and_id_derivation_reproduce_aidlc_records():
     for uid, url, ck, _h, _r in aidlc_rows():
-        if ck:
+        if ck and uid.startswith("kiro-"):
+            # Kiro keeps the stored key without ".md" and the source URL with it: they are the same article by the identity rule.
+            assert identity_key(canonical_key(url)) == identity_key(ck)
+        elif ck:
             assert canonical_key(url) == ck
         if uid.startswith("aidlc-release-") or uid.startswith("aidlc-tag-"):
             kind = uid.split("-")[1]

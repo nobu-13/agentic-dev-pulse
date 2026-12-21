@@ -1127,6 +1127,19 @@ def summary_reference_findings(rec):
     return out
 
 
+def package_approved_source_ids(package_id, registry=None, now=None):
+    """Source ids a record of `package_id` may cite: listed in packages/<id>/package.json source_ids and allowed by the Collection-first
+    PUBLISH decision (registered, enabled, eligible, in scope, no known prohibition). Unknown, disabled or excluded sources are not
+    in the set, so source_use_findings reports them. A formal permission is not a condition (Collection-first). Empty for an unknown package."""
+    from . import permission_gate as PG
+    from .util import REPO_ROOT, read_json
+    try:
+        ids = read_json(REPO_ROOT / "packages" / package_id / "package.json").get("source_ids") or []
+    except (OSError, ValueError, TypeError):
+        return set()
+    return {sid for sid in ids if PG.publish_allowed(sid, registry, now).allowed}
+
+
 def source_use_findings(rec, approved_source_ids, allowed_paths=None):
     """BLOCK: an evidence reference or source reference from a source that is not approved (UNAPPROVED_SOURCE_USE), or a path outside the
     package allowlist (SOURCE_SCOPE_VIOLATION). approved_source_ids: ids whose automation and publication permission are GRANTED in

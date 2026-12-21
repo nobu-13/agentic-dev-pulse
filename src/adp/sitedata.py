@@ -7,6 +7,7 @@ import os
 import re
 
 from . import record as Rec
+from .identity import identity_key
 from .util import iso, write_json
 
 SCHEMA = "adp-site-data/v1"
@@ -77,9 +78,10 @@ def export_site_data(records, out_dir, now, states=PUBLIC_STATES, preview=False,
         if uid in details:
             warnings.append({"code": "DUPLICATE_UPDATE_ID", "update_id": uid})
             continue
-        if r["canonical_key"] in seen_keys:
-            warnings.append({"code": "DUPLICATE_CANONICAL_KEY", "update_id": uid, "other": seen_keys[r["canonical_key"]]})
-        seen_keys[r["canonical_key"]] = uid
+        ik = identity_key(r["canonical_key"])
+        if ik in seen_keys:
+            warnings.append({"code": "DUPLICATE_CANONICAL_KEY", "update_id": uid, "other": seen_keys[ik]})
+        seen_keys[ik] = uid
         analysis = (r.get("source_metadata") or {}).get("analysis") or {"origin": "UNKNOWN", "ai_generated": None, "accuracy": "NOT_MEASURED"}
         items.append({"update_id": uid, "package": r["package"], "title": r["title"], "summary": r["summary"],
                       "version": r["version"], "release_status": r["release_status"], "published_date": r["published_date"],
