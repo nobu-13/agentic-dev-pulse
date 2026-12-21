@@ -10,6 +10,8 @@ Rules (no package-specific logic here; packages are plain ids):
 """
 import copy
 
+from .identity import identity_key
+
 RELATION_KINDS = ("related", "same_topic")
 
 
@@ -38,12 +40,13 @@ def resolve(records, declarations=None, known_packages=None):
     review_ids = {f["update_id"] for f in findings}
     decl = {}
     for d in declarations:
-        if d["canonical_key"] in decl:
+        dk = identity_key(d["canonical_key"])
+        if dk in decl:
             findings.append(_finding("DUPLICATE_DECLARATION", canonical_key=d["canonical_key"]))
-        decl.setdefault(d["canonical_key"], d)
+        decl.setdefault(dk, d)
     groups = {}
     for r in by_id.values():
-        groups.setdefault(r["canonical_key"], []).append(r)
+        groups.setdefault(identity_key(r["canonical_key"]), []).append(r)
     for key, grp in sorted(groups.items()):
         pkgs = sorted({r["package"] for r in grp})
         d = decl.get(key, {})

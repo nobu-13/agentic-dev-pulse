@@ -1,0 +1,32 @@
+{
+  "project_type": "Python 3.11 CLI/pipeline (src/adp) + Astro 5 static site (site/) with vitest; data under data/ (published records) and evidence/",
+  "language": "Python, TypeScript/Astro",
+  "build_system": "no Makefile. CI = .github/workflows/build.yml: publication-check (protected-files git diff vs BASE_REF + `PYTHONPATH=src python3 -m adp.cli publish-check --dir data --merge-context pr --base-ref origin/main` + `python3 -m adp.cli approval-check`), python (pytest -q, ADP_FAIL_ON_SKIP=1, ~7.5 min), site (cd site; npm ci; npm run build; npx astro check; npm test; then ADP_REQUIRE_PREVIEW_BUILD=1 ADP_FAIL_ON_SKIP=1 PYTHONPATH=src pytest -q tests/adp/test_preview_artifact.py)",
+  "test_framework": "pytest (tests/adp, conftest.py, tests/adp/adp_helpers.py), vitest in site/tests",
+  "build_command": "cd site && ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp/xdg npm run build",
+  "test_command": "PYTHONDONTWRITEBYTECODE=1 ADP_FAIL_ON_SKIP=1 python3 -m pytest -q ; cd site && npm test",
+  "verification_instructions": "Run the three CI jobs locally. Baseline on main (34 AI-DLC records) is fully green (6624+ passed). site/node_modules is installed.",
+  "snapshot_or_generated_files": "data/site-data/index.json and data/site-data/updates/*.json are generated/published data; do not change AI-DLC ones.",
+  "setup_instructions": "npm ci done in site/. PYTHONPATH=src for CLI.",
+  "environment_constraints": "No push/PR; commit locally on branch fix/production-multi-package-compat. Never open files named like access_token. No raw source text in commits. Tests use fake runners; no real gh writes. Foreground long commands with timeout 1800. PYTHONDONTWRITEBYTECODE=1.",
+  "contribution_requirements": "No new gate/ledger/receipt/trust anchor/audit mechanism. Do not weaken dedup or AI-DLC protection. Do not bump 34 to 43. Do not disable tests/CI steps; no new skips.",
+  "key_patterns": "identity: src/adp/identity.py identity_key/record_canonical_key, util.canonical_key; kiro_web.py stores canonical_key WITHOUT .md and url WITH .md; publish_check.py line ~349 and ~451 DUPLICATE_VERSION key ('version', package, version); quality.source_use_findings(rec, approved_ids); reader_view.build_view (AI-DLC glossary only); site/src/components/DetailPage.astro data-section=product-overview; packages/<id>/package.json; sources.json registry + permission_gate.permit (Collection-first)",
+  "relevant_files": [
+    "src/adp/identity.py",
+    "src/adp/util.py",
+    "src/adp/publish_check.py",
+    "src/adp/plan.py",
+    "src/adp/remote_state.py",
+    "src/adp/kiro_web.py",
+    "src/adp/kiro_dedupe.py",
+    "src/adp/quality.py",
+    "src/adp/reader_view.py",
+    "src/adp/glossary.py",
+    "src/adp/sitedata.py",
+    "site/src/components/DetailPage.astro",
+    "packages/kiro/package.json",
+    "packages/aidlc/glossary.json",
+    "tests/adp/adp_helpers.py"
+  ],
+  "directory_structure": "src/adp python; tests/adp; site/{src,tests}; data/updates/<id>/<c8>/data.json; data/site-data/{index.json,updates/<id>.json}; evidence/runs/kiro/**; docs/ops/wp10-results/delivery-groups.json"
+}

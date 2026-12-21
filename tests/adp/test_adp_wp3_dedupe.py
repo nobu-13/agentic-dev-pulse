@@ -7,6 +7,7 @@ import socket
 
 import pytest
 from adp import kiro_dedupe as D
+from adp.identity import identity_key
 from adp.kiro_feed import Entry
 from adp.util import REPO_ROOT, canonical_key, make_update_id
 
@@ -326,7 +327,10 @@ def test_aidlc_34_ids_urls_and_hashes_unchanged():
 
 def test_existing_canonical_key_and_id_derivation_reproduce_aidlc_records():
     for uid, url, ck, _h, _r in aidlc_rows():
-        if ck:
+        if ck and uid.startswith("kiro-"):
+            # Kiro keeps the stored key without ".md" and the source URL with it: they are the same article by the identity rule.
+            assert identity_key(canonical_key(url)) == identity_key(ck)
+        elif ck:
             assert canonical_key(url) == ck
         if uid.startswith("aidlc-release-") or uid.startswith("aidlc-tag-"):
             kind = uid.split("-")[1]

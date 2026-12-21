@@ -31,7 +31,8 @@ describe("official build", () => {
       const html = read(off.out, `${lang}updates/${id}/index.html`);
       expect(html, `${lang}${id} scope note`).toContain("data-source-scope-note");
       expect(html, `${lang}${id} overview`).toContain("data-section=\"product-overview\"");
-      expect(text(html), `${lang}${id} official link`).toContain(lang ? "AI-DLC とは" : "What AI-DLC is");
+      const name = id.startsWith("kiro-") ? "Kiro" : "AI-DLC";
+      expect(text(html), `${lang}${id} overview heading`).toContain(lang ? `${name} とは` : `What ${name} is`);
     }
   });
   it("Japanese glossary headings carry the reading and the English page does not", () => {
