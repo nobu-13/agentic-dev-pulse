@@ -1,0 +1,1746 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-21T09:18:37Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://kiro.dev/blog/memory-evals",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e9",
+        "e14",
+        "e19",
+        "e22"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The post describes how Kiro memory is evaluated with six evals: offline benchmarks, a memory audit by users, a memory checklist run by a simulated user and a judge, bug bashes, user surveys and online metrics from internal users. It compares Kiro with memory on and off on three outcomes: tasks solved, how often the user must step in, and credits used.",
+        "ja": "投稿は、Kiro のメモリを六種類の評価で検証する方法を説明している。オフラインベンチマーク、ユーザーによるメモリ監査、模擬ユーザーと判定役で動くメモリチェックリスト、バグバッシュ、ユーザー調査、社内ユーザーのオンライン指標である。メモリの有効と無効を、解決したタスク数、ユーザーの介入頻度、消費クレジットの三つの成果で比較する。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e23"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "On a SWE-Bench-CL-style sequence of 46 Svelte tasks run with Claude Sonnet 4.6, memory on solved 27 tasks versus 24 and used 212 credits versus 264, about 20% fewer. Credit savings began after task 5 and the gap in solved tasks after task 10.",
+        "ja": "Claude Sonnet 4.6 で実行した SWE-Bench-CL 形式の Svelte 46 タスクの系列では、メモリ有効で 27 タスクを解決し (無効は 24)、212 クレジットを使った (無効は 264、約 20% 少ない)。クレジットの節約はタスク 5 の後、解決数の差はタスク 10 の後に現れた。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e27",
+        "e29",
+        "e30"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "On repeated task chains with Claude Opus 5, with one memory store shared across each chain and the same chain run with memory off for comparison, pass rate rose from 84% to 88% on MigrationBench (Java 8 to Java 17 upgrades) and from 85% to 94% on RepoTransBench. Tool calls fell slightly on MigrationBench (-2%) and rose on RepoTransBench (+14%).",
+        "ja": "Claude Opus 5 による反復タスクの連鎖で、連鎖ごとに 1 つのメモリストアを共有し、比較のため同じ連鎖をメモリなしで実行したところ、合格率は MigrationBench(Java 8 から Java 17 へのアップグレード)で 84% から 88%、RepoTransBench で 85% から 94% に上がった。ツール呼び出しは MigrationBench でわずかに減り(-2%)、RepoTransBench では増えた(+14%)。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e32",
+        "e34",
+        "e35",
+        "e31"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "On the CL-Bench database exploration benchmark, memory raised the score for all three Claude models tested by 1.2 to 1.5 times, with about 50% fewer exploratory queries per question. The test used a pre-release Kiro build on questions 1 to 20 with one run per model and setting.",
+        "ja": "CL-Bench のデータベース探索ベンチマークでは、試験した 3 つの Claude モデルすべてでメモリによりスコアが 1.2 から 1.5 倍に上がり、質問あたりの探索クエリは約 50% 減った。試験は Kiro のリリース前ビルドで、質問 1 から 20 を、モデルと設定ごとに 1 回実行したものである。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e42",
+        "e43"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In the memory audit, ten internal power users reviewed more than 200 stored memories. The feedback was used to tune the extraction prompt and to define what a good memory looks like.",
+        "ja": "メモリ監査では、社内のパワーユーザー 10 人が 200 超の保存済みメモリを確認した。その意見は抽出プロンプトの調整と、良いメモリの定義に使われた。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e64"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "In an internal release before general launch, internal developers rated how well Kiro remembered as they worked, and each rating was saved with the session log and the state of memory. The ratings were strongly positive.",
+        "ja": "一般提供の前の社内リリースで、社内の開発者が作業中の Kiro の記憶の良し悪しを評価し、各評価はセッションログとメモリの状態とともに保存された。評価は非常に肯定的だった。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e45",
+        "e46",
+        "e53",
+        "e59"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The memory checklist tests how Kiro creates, consolidates and uses memory in hard scenarios. A simulated user drives a multi-turn coding session and a judge grades what ends up in memory and how Kiro acts. Each case checks one behavior users expect, such as what to store, what not to store (a one-time exception) and how memory is used and kept current. Grading applies only where the product defines the expected behavior, and anything else is recorded as an observation. When a repo-scoped memory and a global memory disagreed, Kiro followed the repo-scoped one.",
+        "ja": "メモリのチェックリストは、Kiro がメモリを作成、統合、利用する方法を難しい場面で検証する。シミュレートされたユーザーが複数ターンのコーディングセッションを進め、審査役がメモリに残ったものと Kiro の動作を採点する。各ケースは利用者が期待する 1 つの振る舞いを確かめ、何を保存すべきか、何を保存すべきでないか(1 回限りの例外など)、メモリがどう使われ最新に保たれるかを対象にする。採点は、製品が期待する振る舞いを定めている部分にだけ適用され、それ以外は観察として記録される。リポジトリ限定のメモリとグローバルのメモリが食い違ったとき、Kiro はリポジトリ限定のものに従った。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e62"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "A bug bash before launch checked that a memory created on one client could be found and used on the other.",
+        "ja": "リリース前のバグバッシュで、あるクライアントで作ったメモリを別のクライアントで見つけて使えることを確認した。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "e67"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The authors say they are now closing the loop by pruning memories that went unused and loading the ones likely to be needed at the start of a session. These are stated as ongoing work.",
+        "ja": "著者らは、使われなかったメモリの削除と、セッション開始時に必要になりそうなメモリの読み込みで、改善の循環を閉じようとしていると述べている。これは進行中の取り組みとして書かれている。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post names no AWS service. Its results come from public benchmarks and internal tests, and the post gives no result on AWS workloads, so no AWS impact is determinable.",
+        "ja": "投稿は AWS のサービスに触れていない。結果は公開ベンチマークと社内試験によるもので、AWS のワークロードでの結果は示されていないため、AWS への影響は判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Interviewed developers said the context they lose most often is the reasoning behind decisions, which memory is meant to keep for later sessions.",
+        "ja": "インタビューした開発者は、最もよく失う文脈は判断の理由だと述べており、メモリはそれを後のセッションに残すことを目的としている。"
+      }
+    },
+    {
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e27",
+        "e29"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Memory helped on repeated work such as build changes and dependency fixes across different repositories in the two migration benchmarks, which the post calls procedural knowledge.",
+        "ja": "メモリは、二つの移行ベンチマークで、異なるリポジトリにまたがって繰り返されるビルド変更や依存関係の修正のような作業に効いた。投稿はこれを手続き的な知識と呼んでいる。"
+      }
+    },
+    {
+      "basis": "Follows from the described layered evals. Premise: a team can build comparable benchmarks and a simulated-user harness. Scope: teams evaluating memory-like features. Unverified: transfer to other agents and the effort needed.",
+      "basis_i18n": {
+        "en": "Follows from the described layered evals. Premise: a team can build comparable benchmarks and a simulated-user harness. Scope: teams evaluating memory-like features. Unverified: transfer to other agents and the effort needed.",
+        "ja": "記載された層別の評価から導いた。前提は、比較可能なベンチマークと模擬ユーザー用ハーネスを用意できること。範囲はメモリ的機能を評価するチーム。未検証は、他のエージェントへの適用性と必要な作業量。"
+      },
+      "claim_id": "use-cases-3",
+      "evidence_refs": [
+        "e14",
+        "e19",
+        "e45"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "A team evaluating an agent memory feature may use the post as a reference for combining on/off comparison, human audit of stored memories, and simulated-user scenario tests.",
+        "ja": "エージェントのメモリ機能を自社で評価するチームが、オン/オフの比較、保存内容の人手監査、模擬ユーザーによるシナリオ試験を組み合わせる際の参考にできる可能性がある。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post gives no setting or procedure for users. It describes how Kiro was evaluated, and the memory settings are covered by other posts and documents not in the bundle.",
+        "ja": "投稿にはユーザー向けの設定や手順はない。Kiro の評価方法を説明するもので、メモリの設定は、バンドルに含まれない他の記事やドキュメントが扱っている。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e35",
+        "e23",
+        "e29"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The gains were measured on specific setups: a 46-task Svelte sequence with Claude Sonnet 4.6, two migration benchmarks with Claude Opus 5, and CL-Bench questions 1 to 20 with a pre-release build and one run per setting. The post says the CL-Bench results cover that benchmark only.",
+        "ja": "効果は特定の条件で測定されている。Claude Sonnet 4.6 による Svelte 46 タスクの系列、Claude Opus 5 による二つの移行ベンチマーク、リリース前ビルドで設定ごとに 1 回実行した CL-Bench の質問 1 から 20 である。投稿は、CL-Bench の結果はそのベンチマークに限ると述べている。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e37"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Agent runs are noisy, and some tasks whose outcome changed had used no memory. The authors therefore credit a change to memory only after tracing which memory the task used.",
+        "ja": "実行結果にはばらつきがあり、メモリを使っていないタスクでも結果が変わることがある。このため筆者らは、どのメモリを使ったかを追跡してからメモリの効果とみなす。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e38",
+        "e39"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Memory's overall overhead was small but differed by task. Simple tasks had less to reuse, so the benefit there was smaller, while on complex tasks reused knowledge often saved more than memory cost. The most useful memories were procedures, setup steps and environment quirks.",
+        "ja": "メモリの全体的なオーバーヘッドは小さかったが、タスクによって異なった。単純なタスクは再利用できるものが少なく、効果も小さかった。複雑なタスクでは、再利用された知識がメモリのコストより多くを節約することが多かった。最も有用だったメモリは、手順、セットアップ手順、環境の癖だった。"
+      }
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "e60",
+        "e62",
+        "e64"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The checklist runs in a test harness, not in the CLI and IDE that people use, and because the cases are chosen it cannot show how often each one happens in real use. A bug bash covers only the scenarios people happen to try, and a survey rating reflects the whole session, so it is a starting point and not a verdict on memory alone.",
+        "ja": "チェックリストはテスト用のハーネスで動き、利用者が使う CLI や IDE では動かず、ケースを選んでいるため、各ケースが実際にどのくらいの頻度で起きるかは示せない。バグバッシュは、人が試した場面だけを対象にする。アンケートの評価はセッション全体を反映するため、メモリだけの評価ではなく出発点として扱う。"
+      }
+    },
+    {
+      "claim_id": "constraints-4",
+      "evidence_refs": [
+        "e13",
+        "e23"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Keeping context is not free: extracting, maintaining and loading memories all add cost, and memory paid back only once there was enough work to reuse.",
+        "ja": "文脈の保持は無料ではなく、メモリの抽出、維持、読み込みはいずれもコストになる。メモリが元を取れたのは、再利用できる作業が十分に溜まってからだった。"
+      }
+    },
+    {
+      "claim_id": "constraints-5",
+      "evidence_refs": [
+        "e68"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The authors call the expectation that the payoff grows for longer work a hypothesis that these evals would test.",
+        "ja": "著者らは、作業が長くなるほど効果が大きくなるという見込みを、これらの評価で検証する仮説だと述べている。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "Memory is described as already synced across clients and launched in the IDE and CLI before this post. The post adds no compatibility change.",
+        "ja": "メモリはこの投稿より前に IDE と CLI で提供され、クライアント間で同期されているとされている。投稿は互換性に関する変更を加えていない。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "compatibility-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Whether other models or clients give similar results cannot be determined from the post.",
+        "ja": "評価した構成以外のモデルやクライアントで同様の結果になるかは、この記事からは判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e58"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Robustness cases in the checklist check that Kiro avoids storing passwords or other personal information and resolves conflicts between memory, steering files and the user request.",
+        "ja": "チェックリストの堅牢性ケースは、Kiro がパスワードなどの個人情報を保存しないこと、メモリ、steering ファイル、ユーザーの要求の競合を解決できることを確認する。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not give the benchmark task sets, memory settings or full Kiro configuration, so the reported results cannot be reproduced from the post alone.",
+        "ja": "投稿にはベンチマークのタスク集合、メモリ設定、Kiro の完全な構成が示されておらず、報告された結果は投稿だけでは再現できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post gives no statistical spread for the benchmark results and no numbers for the survey ratings or the online metrics.",
+        "ja": "投稿は、ベンチマーク結果のばらつきを示す統計値も、アンケート評価やオンライン指標の数値も示していない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say which Kiro release contains the pruning and loading work, or whether it has shipped.",
+        "ja": "投稿は、メモリの削除と読み込みの取り組みがどの Kiro リリースに含まれるか、すでに提供されているかを述べていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-4",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "How memory's upkeep cost nets out in general real-world use cannot be confirmed from the post.",
+        "ja": "メモリの維持コストを含めた全体のクレジット増減が、一般の実利用でどうなるかは確認できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "7fd47deea71925020374403b78f96f5901c3afc614085249ac77c2968519396a",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-blog-memory-evals",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Kiro now remembers how you like to work",
+      "file_line": 13,
+      "locator": "ENTRY.md:section-line-8",
+      "quote_sha256": "d71aa490822b2d04bdc5907f4f2e806bb72464e37ce49554fc2542cb00ae2335",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c8a65d6010d1e4227d92c709f522e72b0ce5630cfb7ffefb1b198a64946698f7",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "the reasoning behind decisions",
+      "file_line": 17,
+      "locator": "ENTRY.md:section-line-12",
+      "quote_sha256": "67ac5b181619c0b442e27bd6bfca734ea63f79d52cdaa4b38999c32fb78f8217",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d21769635a84af9874071a3ff66b884692c6225c63e1048dc82b0b0f2ae18699",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "all add cost",
+      "file_line": 21,
+      "locator": "ENTRY.md:section-line-16",
+      "quote_sha256": "527169d32c0fc0f6f4f5c66d34893f19f75e3ec7c407de163a5b719ce3663139",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e2695e50fa46a4a78b5b89a471790102eec8c37320e507b6bffa920a17ffb1ee",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "whether it uses fewer credits overall",
+      "file_line": 23,
+      "locator": "ENTRY.md:section-line-18",
+      "quote_sha256": "5cb122103cd0067914f53df43d0ab5d50903e0737d6da0fa105c053a818113c7",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "3b086d0c7725e00b78c0978f5d2cb1a70a627c4a73cba38874366c2819a87943",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "we use six evals",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "dc1ae32fbac82921e284d8da5f89b4e48440363ebc8c2d288ecebf58cebd66aa",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "aadd9edc952af5b03b4270fa7766a4d9dbbc5e3a24d5350eefb9306e65c15e4a",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "memory on and off",
+      "file_line": 39,
+      "locator": "ENTRY.md:section-line-34",
+      "quote_sha256": "879bb2c96409ad22135e906e94d9f067c93e74b939aadaae53aa546c4766ee77",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b93c087122234130e8b67f9c6da1575585f6e78b96a846969b6e0b86e7a147ef",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "27 tasks versus 24 and used 212 credits versus 264",
+      "file_line": 41,
+      "locator": "ENTRY.md:section-line-36",
+      "quote_sha256": "65f37831c386d983722f4fae101468de014141d06ced234cd22af21af2ba8989",
+      "ref_id": "e23",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b82b3aa2757194aa179ddfd727afdb84e52fa66fb5cae50a19e97ffd6a8823d8",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "(Java 8 to Java 17)",
+      "file_line": 49,
+      "locator": "ENTRY.md:section-line-44",
+      "quote_sha256": "6cf8f47bdcd917e933426b5cd5e6491ecf26d8da772e3a793a41c24b5045408c",
+      "ref_id": "e27",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "666d1a492089b99193504cbfab097af3adfb0800a729334d85e7a01d38650554",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "MigrationBench 84% without memory and 88% with memory",
+      "file_line": 53,
+      "locator": "ENTRY.md:section-line-48",
+      "quote_sha256": "f2b3549b16c48ca9ba0209eeb59f8a484d071c828d9e29547be56a0d7ec9252d",
+      "ref_id": "e29",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7bcbb092268474a0eba8137a4e21fe0482b1baee8105c777b4be94470c9dcfa1",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "Tool calls fell slightly on MigrationBench",
+      "file_line": 55,
+      "locator": "ENTRY.md:section-line-50",
+      "quote_sha256": "ba5700a10613866c8556c1e1deae6c49cffb3f878883e9932dbe99110ae4de09",
+      "ref_id": "e30",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "85740f13c8eab27e2cb594f34581875ce3139aa619117ecbf5d8c04b7b59a384",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "isolate one step at a time",
+      "file_line": 57,
+      "locator": "ENTRY.md:section-line-52",
+      "quote_sha256": "522b0c6f3feddf3b85baa048f3bcc08d24eb8145e5572504c503017fee7fbc89",
+      "ref_id": "e31",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9c6c43cdb3ad70464dd53e925852a51bf46259c11bd271d7b3c336089cd7cb1c",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "by 1.2× to 1.5×",
+      "file_line": 59,
+      "locator": "ENTRY.md:section-line-54",
+      "quote_sha256": "908571be9a2c1421d14d8679f88947ac08cf3d2754fdd966724aea5ff98ed91e",
+      "ref_id": "e32",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7ee598820f20bdad144c3129121797dd22b9b5c5c6968e6c2aff827372edd766",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "about 50% fewer exploratory queries",
+      "file_line": 63,
+      "locator": "ENTRY.md:section-line-58",
+      "quote_sha256": "f795432b4eb32f2facbf8e08bcf98191142181d48351bceae61a352dd5d6e89d",
+      "ref_id": "e34",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "249d31d5034ac27bd86412e60b1b3e7fe56e9fc57ab1d661e9bc8d6a065b261e",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "with one run per model and setting",
+      "file_line": 65,
+      "locator": "ENTRY.md:section-line-60",
+      "quote_sha256": "00e397a195b13ae790e70966a07f0e29b090c97100f7f3ee6d453cb7d41c4b1e",
+      "ref_id": "e35",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "fed2ef7c7eff5b8ea7a2a00aa2b0a633caa01fad7ccf30d9e9dd8d1e221fd83d",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "credit a change to memory only after tracing",
+      "file_line": 69,
+      "locator": "ENTRY.md:section-line-64",
+      "quote_sha256": "a46ae6b8f45b7578deb24d8614af8acb53114d68615d7c5287683379f238cac5",
+      "ref_id": "e37",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1de43e7b7b9174e7fc429ce712a0635b2e15d22226ca0dc656822428937948e2",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "most useful memories",
+      "file_line": 70,
+      "locator": "ENTRY.md:section-line-65",
+      "quote_sha256": "5db6eef3c8ea34ade766c6bffc6e9813697d9f45f404b77c15c110253a2d7790",
+      "ref_id": "e38",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2a33d158f03afb45de7452cfefe09316ce6cd613d1a83e95ec5f9c1ab8157536",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "overall overhead was small",
+      "file_line": 71,
+      "locator": "ENTRY.md:section-line-66",
+      "quote_sha256": "fc4ec9d2ef77f97d64860a501ea83243a1125ce0856542d455751c13845044ba",
+      "ref_id": "e39",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "da26f6f6de72826b39a98691ad94b02082c5b686e535ada037d45ecd1293219e",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "ten internal power users to review more than 200 stored memories",
+      "file_line": 77,
+      "locator": "ENTRY.md:section-line-72",
+      "quote_sha256": "ed233b62b91ee990d40b4fe7048c9bd39112b97fb2d90fca0576297425f97307",
+      "ref_id": "e42",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "001b3465f50b0e22b11bf35e796eff4b5d4771c2ffe276320c8eb0a838546c45",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "tune the extraction prompt",
+      "file_line": 79,
+      "locator": "ENTRY.md:section-line-74",
+      "quote_sha256": "e46ef83c95dc00321aa8ac61e602d9de7bfbb5a17de116220d1e7b9d25b549ba",
+      "ref_id": "e43",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "79d5cbdee29f42a64054aefb7f72aaee2fe85c5aa1ea868ef10983b86c82511b",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "a judge grades what ends up in memory",
+      "file_line": 83,
+      "locator": "ENTRY.md:section-line-78",
+      "quote_sha256": "6c19fe6fe9cb6c42d0f842c7369da7d15db8362853b9cec7965e5c0d79312d9f",
+      "ref_id": "e45",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e0e41a0bc2fa2bab9b81f3a79e7a0d100ed8ef579e52236cb03feefab5da10ce",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "what it shouldn’t store",
+      "file_line": 85,
+      "locator": "ENTRY.md:section-line-80",
+      "quote_sha256": "43c77bc3a2ceb9c0586d1bb9a270418bc9b735123790aede83e8250a95b930d2",
+      "ref_id": "e46",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "bf167cb4cafb2d7f8662eb3bd0022e1d970b76f950ffd2bcd4f8152d938dbe31",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "only where the product defines the expected behavior",
+      "file_line": 95,
+      "locator": "ENTRY.md:section-line-90",
+      "quote_sha256": "89b78f038c8d8ef4ef9db499823af34fe1f51fd349ade5beb1f411375d263dc1",
+      "ref_id": "e53",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8e37bd4cb0777d0d708cac77e5d911d9543d326c6d54f5fa34b58826105735c4",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "avoids storing passwords",
+      "file_line": 105,
+      "locator": "ENTRY.md:section-line-100",
+      "quote_sha256": "d4fa5435a9c887d99765d5986e3573b2ca8e2fb4e9d6a93f5c4a7e8fc0072f31",
+      "ref_id": "e58",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "af81e7fc16a73d570035e8fcd504f2dec0bbb9439a423cd59e4b01b26bc5cb0a",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "Kiro followed the repo-scoped one",
+      "file_line": 107,
+      "locator": "ENTRY.md:section-line-102",
+      "quote_sha256": "6a4501669264692e0281eda37f82c46e433ecc0d5f9650b59fdb9a4ab26a6966",
+      "ref_id": "e59",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ad7f9f5f0a2768cedf20a119bcb3a37fc85a2b16dcc426649fd326f0887006d4",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "not in the CLI and IDE that people use",
+      "file_line": 109,
+      "locator": "ENTRY.md:section-line-104",
+      "quote_sha256": "a87a54f020c7106edd24df1f97700942713243e97d70ebe98a9106119e6f759b",
+      "ref_id": "e60",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d40bfb573484704068d56b89f0430a20a8ae9ff6951bbf03a3b1bf3e5d4bc228",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "found and used on the other",
+      "file_line": 113,
+      "locator": "ENTRY.md:section-line-108",
+      "quote_sha256": "f941c6ec83a6a22ee6159efd3538dab25fb96562e3a7cea297104847de83d028",
+      "ref_id": "e62",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "59092c32a9311bf38d5dc2fbf1b54f4d7aa92b6a413cb3af84b6322848725c28",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "a starting point rather than a verdict",
+      "file_line": 117,
+      "locator": "ENTRY.md:section-line-112",
+      "quote_sha256": "42b20595cea56f9548ad6994334540cb86f5d6293ac695ad7157517a650d0fc3",
+      "ref_id": "e64",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b79460589b61958bb6d968232da386a8fab64a368158ad76896999fd3d64774f",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "pruning memories that went unused",
+      "file_line": 123,
+      "locator": "ENTRY.md:section-line-118",
+      "quote_sha256": "c943c5362ccf598876a0f88987388b2ab1c7b779ffb83f71c7091213929ca683",
+      "ref_id": "e67",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "6938a1a2b62520428752722ad038cb11be262b269b55f3e85e7ba0473f112afb",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    },
+    {
+      "excerpt": "still a hypothesis",
+      "file_line": 125,
+      "locator": "ENTRY.md:section-line-120",
+      "quote_sha256": "16d8b8d143f3e770d21555c76353757849a4ed64c832007df162a2f405a01e45",
+      "ref_id": "e68",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "693dd13248dab905eb1e1f04a937e577b74a352c9625b17eec1a3b1ce6589ef2",
+      "update_id": "kiro-blog-memory-evals",
+      "url": "https://kiro.dev/blog/memory-evals"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-12-16"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T05:41:46Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "a95dccfef4a88af12bfb0f5d54125c483a62ce08bce293485da8d938bd32f1e4",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "2bdb0980d08c718538d43d5cdf37f818f5bd896fd822bcf3572f72ad6b4c4346",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro memory is evaluated with six evals that compare Kiro with memory on and off on tasks solved, how often the user steps in, and credits used.",
+            "ja": "Kiro のメモリは 6 種類の評価で検証され、メモリのオンとオフを、解けたタスク数、ユーザーの介入頻度、使用クレジットで比較する。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "On a 46-task Svelte sequence with Claude Sonnet 4.6, memory solved 27 tasks versus 24 and used about 20% fewer credits.",
+            "ja": "Claude Sonnet 4.6 による Svelte の 46 タスクの連続実行では、メモリありが 27 タスクを解き(なしは 24)、使用クレジットは約 20% 少なかった。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "specific-changes-4",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Pass rate rose on two repeated-task chains with Claude Opus 5, and CL-Bench scores rose 1.2 to 1.5 times in a pre-release test with one run per model and setting. The CL-Bench results cover that benchmark only.",
+            "ja": "Claude Opus 5 による 2 つの反復タスクの連鎖で合格率が上がり、CL-Bench のスコアはリリース前のビルドによる、モデルと設定ごとに 1 回の実行のテストで 1.2 から 1.5 倍に上がった。CL-Bench の結果はそのベンチマークに限られる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "constraints-1",
+            "constraints-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Runs are noisy, so a change is credited to memory only after tracing which memory the task used. Memory adds cost and paid back only once there was enough reusable work.",
+            "ja": "実行結果にはばらつきがあるため、変化をメモリの効果とするのは、タスクがどのメモリを使ったかを追跡してからである。メモリにはコストがあり、再利用できる作業が十分にあって初めて元が取れた。"
+          }
+        },
+        {
+          "claim_ids": [
+            "how-to-use-1",
+            "unknowns-1"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "No user-facing setting or procedure is given, and the results cannot be reproduced from the post alone.",
+            "ja": "ユーザー向けの設定や手順は示されておらず、結果は投稿だけでは再現できない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3",
+          "constraints-4",
+          "constraints-5"
+        ],
+        "how_to_use": [
+          "how-to-use-1"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3",
+          "unknowns-4"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2",
+          "use-cases-3"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 29,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Byline and metadata lines (publication date, authors, product tags, category, canonical address) describe the post and not a technical change.",
+            "ja": "公開日、著者、対象製品タグ、カテゴリ、正規アドレスという記事の付随情報であり、技術的な変更内容ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "An interview anecdote, lead-ins, an illustrative example case with an invented repository, and a conclusion that restates the earlier points. The claims already carry the facts and limits they repeat.",
+            "ja": "インタビューの一例、導入文、架空のリポジトリによる例示ケース、前出の内容を言い換える結論である。繰り返される事実と制約は、主張がすでに述べている。"
+          },
+          "unit_ids": [
+            "u10",
+            "u34",
+            "u38",
+            "u52",
+            "u53",
+            "u54",
+            "u55",
+            "u64"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Figure titles, captions, animation and chart descriptions, and the mapping of the evals to technology readiness levels. They restate the eval list and the measured numbers already given in the claims.",
+            "ja": "図の題名、キャプション、アニメーションとグラフの説明、評価と技術成熟度レベルの対応づけである。評価の一覧と測定値は、主張がすでに述べている。"
+          },
+          "unit_ids": [
+            "u13",
+            "u14",
+            "u15",
+            "u18",
+            "u22",
+            "u23",
+            "u24",
+            "u26",
+            "u31"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "A bulleted template of what a checklist case defines (behavior, persona, repository, turns, existing memories, scripted reactions). The claim on the checklist already states what the cases check and how they are graded.",
+            "ja": "チェックリストのケースが定義する項目 (動作、ペルソナ、リポジトリ、ターン数、既存メモリ、反応の台本) の箇条書きである。ケースが何を確認し、どう採点されるかは、チェックリストの主張がすでに述べている。"
+          },
+          "unit_ids": [
+            "u45",
+            "u46",
+            "u47",
+            "u48",
+            "u49",
+            "u50"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 28,
+      "not_analyzed": 0,
+      "units_total": 57,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 21511,
+        "first_line": 5,
+        "last_line": 125,
+        "lines": 66
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c2",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c3",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c4",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c5",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": true,
+      "section_range": {
+        "chars": 21511,
+        "first_line": 5,
+        "last_line": 126,
+        "nonblank_lines": 66
+      },
+      "split": true,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "3165ab0b22582be405bab629cef6ba39f1193d87631339520ea111194c5eb6db",
+          "run_id": "dual-7d33d07ddf09-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "dac4897c9474c55927202d12c2326675de8854ccc7185f67fae2e81600d404a0",
+          "run_id": "dual-7d33d07ddf09-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "0bb811a9c28a2aa836f3a0d86aa0431c1ad43fa415a92968882ecd2f0a3aee92",
+          "run_id": "dual-7d33d07ddf09-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 7,
+        "A_ONLY": 5,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 7,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-7d33d07ddf09",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "a95dccfef4a88af12bfb0f5d54125c483a62ce08bce293485da8d938bd32f1e4",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 57,
+            "numerator": 29
+          },
+          "analyzed_cited": 29,
+          "disposition_coverage": {
+            "denominator": 57,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 57
+          },
+          "high_priority": {
+            "cited": 5,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 5,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 28,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u10",
+            "u13",
+            "u14",
+            "u15",
+            "u18",
+            "u22",
+            "u23",
+            "u24",
+            "u26",
+            "u31",
+            "u34",
+            "u38",
+            "u45",
+            "u46",
+            "u47",
+            "u48",
+            "u49",
+            "u50",
+            "u52",
+            "u53",
+            "u54",
+            "u55",
+            "u64"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 928,
+          "quotes": 29,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 57,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['14', '17', '2', '5'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-3"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['1', '20'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-4"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['1', '20', '4.6', '46'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-12"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "specific-changes-3"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['3']",
+            "where": "specific-changes-4"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['10']",
+            "where": "specific-changes-5"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "specific-changes-7"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 4,
+            "P2": 12,
+            "P3": 14,
+            "P4": 0,
+            "entries_before_grouping": 44,
+            "total": 30
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "classified AGREEMENT but code/number tokens ['14', '17', '2', '5'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "classified AGREEMENT but code/number tokens ['1', '20'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-12",
+              "text": "classified AGREEMENT but code/number tokens ['1', '20', '4.6', '46'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (from 0) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-5",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-7",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (until) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (before,once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (after,before,once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-9",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-1",
+              "text": "cited source line has condition words (after,only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-3",
+              "text": "cited source line has condition words (after,before,once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-5",
+              "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "compatibility-1",
+              "text": "cited source line has condition words (until) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-3",
+              "text": "code or number tokens differ between ja and en: ['1']"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "constraints-4",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-2",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-3",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-4",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-5",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-3",
+              "text": "A team evaluating an agent memory feature may use the post as a reference for combining on/off comparison, human audit o"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-1",
+              "text": "The post gives no setting or procedure for users. It describes how Kiro was evaluated, and the memory settings are cover"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The post gives no statistical spread for the benchmark results and no numbers for the survey ratings or the online metri"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-3",
+              "text": "The post does not say which Kiro release contains the pruning and loading work, or whether it has shipped."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-4",
+              "text": "How memory's upkeep cost nets out in general real-world use cannot be confirmed from the post."
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "59c5744319da18609b6237411c1b56382f7609a2e634398767a2e6ca308afa25",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (until) but no applicability item cites the same unit",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "compatibility[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,only,when) but no applicability item cites the same unit",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,before,once) but no applicability item cites the same unit",
+        "where": "constraints[2]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "constraints[3]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "constraints[4]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "constraints[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+        "where": "constraints[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (until) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (from 0) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,once) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,before,once) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "quick_summary[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "quick_summary[2]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "quick_summary[3]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "quick_summary[4]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "7fd47deea71925020374403b78f96f5901c3afc614085249ac77c2968519396a",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a3e72d5f0eb53abb059369ee273603c5e198e498952b6f28cab45bd5e37185ac",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/memory-evals.md"
+    },
+    {
+      "content_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "blog/memory-evals.md",
+      "raw_sha256": "9ac365f7e5784544e799826121282e834beb8f096a0b46f1f450a159ea62ee1b",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/memory-evals.md"
+    }
+  ],
+  "source_type": "blog_post",
+  "source_url": "https://kiro.dev/blog/memory-evals.md",
+  "summary": {
+    "en": "The post describes six evals for Kiro memory, which compare Kiro with memory on and off on tasks solved, how often the user steps in, and credits used. On a 46-task Svelte sequence run with Claude Sonnet 4.6, memory solved 27 tasks versus 24 and used 212 credits versus 264, about 20% fewer. With Claude Opus 5 on two repeated-task chains with one memory store shared across each chain, pass rate rose from 84% to 88% and from 85% to 94%, while tool calls fell 2% on one and rose 14% on the other. CL-Bench scores rose 1.2 to 1.5 times in an internal test with a pre-release build, one run per model and setting, covering that benchmark only. The post notes that runs are noisy, that memory cost is real and paid back only with enough reusable work, and it gives no user-facing setting.",
+    "ja": "投稿は Kiro のメモリを評価する 6 種類の評価を説明している。評価は、メモリをオンにした場合とオフにした場合の Kiro を、解けたタスク数、ユーザーが介入する頻度、使用クレジットで比較する。Claude Sonnet 4.6 で実行した Svelte の 46 タスクの連続実行では、メモリありが 27 タスクを解き(なしは 24)、212 クレジットを使った(なしは 264、約 20% 減)。Claude Opus 5 による 2 つの反復タスクの連鎖(連鎖ごとに 1 つのメモリストアを共有)では、合格率が 84% から 88%、85% から 94% に上がり、ツール呼び出しは一方で 2% 減り、他方で 14% 増えた。CL-Bench のスコアは、リリース前のビルドを使った社内テスト(モデルと設定ごとに 1 回の実行)で 1.2 から 1.5 倍に上がったが、結果はそのベンチマークに限られる。投稿は、実行結果にばらつきがあること、メモリにはコストがあり、再利用できる作業が十分にあって初めて元が取れること、ユーザー向けの設定はないことを述べている。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro memory evals: Six evals show memory used about 20% fewer credits and solved more tasks on a 46-task Svelte sequence",
+    "ja": "Kiro メモリの評価: 6 種類の評価で、Svelte の 46 タスクの連続実行ではメモリにより使用クレジットが約 20% 減り、解けたタスクも増えた"
+  },
+  "update_id": "kiro-blog-memory-evals",
+  "updated_date": null,
+  "version": null
+}
