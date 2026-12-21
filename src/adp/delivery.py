@@ -127,13 +127,18 @@ class GhApiRemote:
         if "graphql" in path.lower():
             raise DeliveryError("GRAPHQL_REFUSED")
         args = ["gh", "api", "--method", method, "repos/%s/%s" % (self.repo, path)]
-        for k, v in (fields or {}).items():
-            if isinstance(v, bool):
-                args += ["-F", "%s=%s" % (k, "true" if v else "false")]  # typed field: a JSON boolean, not the string "true"
-            else:
-                args += ["-f", "%s=%s" % (k, v)]
+        body = None
+        if fields:
+            # The JSON body goes to the child's stdin (`--input -`), never into argv: one argument is limited to
+            # 131,072 bytes on Linux (E2BIG) and base64 file content exceeds that. Types are as before: booleans are
+            # JSON booleans, every other value is sent as a string.
+            args += ["--input", "-"]
+            body = json.dumps({k: (v if isinstance(v, bool) else str(v)) for k, v in fields.items()}).encode("utf-8")
         self.api_calls += 1
-        code, out, err = self.runner(args)
+        try:
+            code, out, err = self.runner(args, input=body) if body is not None else self.runner(args)
+        except OSError:
+            raise DeliveryError("REMOTE_READ_FAILED" if method == "GET" else "REMOTE_WRITE_FAILED")
         if code != 0:
             # Only a 404 means "does not exist". Any other failure must not look like absence (it would let the
             # pre-publication re-check pass although the remote could not be read).
