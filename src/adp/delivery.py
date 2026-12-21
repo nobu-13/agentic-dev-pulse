@@ -67,7 +67,7 @@ class SimulatedRemote:
 
     def branch_resumable(self, name, files):
         """An unfinished branch written by this simulation (no PR, only files of this delivery) can be resumed."""
-        return name in self.branches and self._prs.get(name, 0) == 0 and set(self.branches[name]) <= set(files)
+        return name in self.branches and self._prs.get(name, 0) == 0 and set(self.changed_paths(name)) <= set(files)
 
     def write_branch(self, name, files, resume=False):
         guard_branch(name)
@@ -89,8 +89,18 @@ class SimulatedRemote:
             data[k] = data[k] + b" "
         return data
 
+    def read_branch_files(self, name, paths):
+        """Content of `paths` on the branch: written files, otherwise main (the branch is main plus its writes)."""
+        out = {}
+        for p in paths:
+            data = self.branches[name].get(p, self.main_files.get(p))
+            if data is not None:
+                out[p] = data
+        return out
+
     def changed_paths(self, name):
-        return sorted(self.branches[name])
+        """Like GitHub compare: a path whose content equals main is not part of the diff."""
+        return sorted(p for p, d in self.branches[name].items() if self.main_files.get(p) != d)
 
     def create_pr(self, name, title, body):
         self.log.append("create_pr")
@@ -217,6 +227,16 @@ class GhApiRemote:
         for path in self.changed_paths(name):
             d = self._call("GET", "contents/%s?ref=%s" % (path, name))
             out[path] = base64.b64decode(d["content"])
+        return out
+
+    def read_branch_files(self, name, paths):
+        """Content of `paths` on the branch ref (files the diff does not list equal main). Missing paths are omitted."""
+        guard_branch(name)
+        out = {}
+        for path in paths:
+            d = self._call("GET", "contents/%s?ref=%s" % (path, name))
+            if isinstance(d, dict) and d.get("content") is not None:
+                out[path] = base64.b64decode(d["content"])
         return out
 
     def changed_paths(self, name):
@@ -362,11 +382,24 @@ def deliver(remote, update_id, content_sha256, files, gate_result, title, body, 
     for uid, sha in members:
         if remote.run_on_main("%s/%s" % (uid, content8(sha))):
             return stop("STOPPED_ALREADY_PUBLISHED", "ALREADY_ON_MAIN")
+    # Files byte-identical to main are not written (GitHub's diff would not list them either). A file is skipped only
+    # when its main content was read successfully and equals the planned bytes; any read problem means "not identical".
+    to_write, skipped = dict(files), {}
+    if hasattr(remote, "read_main_file") and hasattr(remote, "read_branch_files"):
+        for path in sorted(files):
+            try:
+                cur = remote.read_main_file(path)
+            except DeliveryError:
+                return stop("REFUSED_INPUT", "MAIN_READ_FAILED")
+            if cur is not None and sha256_bytes(cur) == sha256_bytes(files[path]):
+                skipped[path] = to_write.pop(path)
+        if not to_write:
+            return stop("STOPPED_ALREADY_PUBLISHED", "ALL_FILES_IDENTICAL_TO_MAIN")
     resume = False
     if remote.branch_exists(name):
         # An earlier run may have stopped after creating the branch and before opening the PR. That unfinished branch is
         # completed instead of being left behind (a duplicate PR or a half-written candidate is never created).
-        resume = hasattr(remote, "branch_resumable") and remote.branch_resumable(name, files)
+        resume = hasattr(remote, "branch_resumable") and remote.branch_resumable(name, to_write)
         if not resume:
             return stop("STOPPED_BRANCH_EXISTS", "BRANCH_EXISTS")
         steps.append("resume")
@@ -381,14 +414,19 @@ def deliver(remote, update_id, content_sha256, files, gate_result, title, body, 
         return stop("REFUSED_INPUT", "DELIVERY_NOT_ENABLED")
     steps.append("resume_branch" if resume else "write_branch")
     if resume:
-        remote.write_branch(name, files, resume=True)
+        remote.write_branch(name, to_write, resume=True)
     else:
-        remote.write_branch(name, files)
+        remote.write_branch(name, to_write)
     steps.append("read_back")
     back = remote.read_branch(name)
-    if set(back) != set(files) or any(sha256_bytes(back[p]) != sha256_bytes(files[p]) for p in files):
+    if set(back) != set(to_write) or any(sha256_bytes(back[p]) != sha256_bytes(to_write[p]) for p in to_write):
         return stop("FAILED_READBACK", "READBACK_MISMATCH")
-    if sorted(remote.changed_paths(name)) != sorted(files):
+    if skipped:
+        # The final branch content of every skipped file must still equal the planned bytes.
+        kept = remote.read_branch_files(name, sorted(skipped))
+        if set(kept) != set(skipped) or any(sha256_bytes(kept[p]) != sha256_bytes(skipped[p]) for p in skipped):
+            return stop("FAILED_READBACK", "READBACK_MISMATCH")
+    if sorted(remote.changed_paths(name)) != sorted(to_write):
         return stop("FAILED_UNEXPECTED_PATHS", "CHANGED_PATHS_MISMATCH")
     steps.append("create_pr")
     pr = remote.create_pr(name, title, body)
