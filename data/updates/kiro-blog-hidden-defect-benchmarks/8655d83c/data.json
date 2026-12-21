@@ -1,0 +1,1630 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-21T09:18:37Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://kiro.dev/blog/hidden-defect-benchmarks",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In the post's terms a benchmark is a set of tasks. Each task has an instruction, an environment, a grader (typically a test suite) and a reference solution known to be correct. One agent attempt at a task is a rollout, and the benchmark score is the proportion of rollouts that pass the grader.",
+        "ja": "記事の用語では、ベンチマークはタスクの集合である。各タスクは、指示、環境、grader(通常はテスト群)、正しいと分かっている参照解答を持つ。エージェントがタスクに一度取り組むことをロールアウトと呼び、ベンチマークのスコアは grader を通ったロールアウトの割合として定義される。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e10",
+        "e13",
+        "e14",
+        "e17",
+        "e18",
+        "e19",
+        "e20",
+        "e21",
+        "e22"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A defective task still returns an ordinary pass or fail, so its score looks plausible, and manual review does not scale to every task and rollout. The post describes 6 kinds of defect: a leaked solution (the answer ships inside the task environment), a hidden requirement (tests check behavior the instruction never states), an over-strict test (tests pin details of the reference solution), a weak test or loophole (tests miss behavior, or the agent can edit graded files), a flaky environment (timing, network or test order changes the result) and a grading fault (setup errors or timeouts break the grader). Each kind skews the score in its own way, and across many tasks such errors can hide a real improvement or make a regression look like progress.",
+        "ja": "欠陥のあるタスクも通常の合格・不合格を返すためスコアはもっともらしく見え、手作業のレビューは全タスク・全ロールアウトには拡大できない。記事は欠陥を 6 種類に整理している。解答の漏洩(答えがタスク環境の中にある)、隠れた要件(指示にない挙動をテストが検査する)、過剰に厳しいテスト(参照解答の細部にテストが固定される)、弱いテストや抜け道(テストが挙動を見落とす、またはエージェントが採点対象のファイルを編集できる)、不安定な環境(タイミング、ネットワーク、テストの順序で結果が変わる)、採点の不具合(セットアップの失敗やタイムアウトで grader が壊れる)である。各種類はそれぞれ異なる形でスコアを歪め、多数のタスクにわたると、こうした誤りは実際の改善を隠したり、後退を進歩のように見せたりしうる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e11",
+        "e28",
+        "e29"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The referee system checks each task in 2 stages: a pre-rollout check before any agent attempts it and a post-rollout check after real rollouts. When either stage confirms a defect, the task is repaired and the new version is checked again from the start. Wherever a decision can be stated as an explicit rule, a deterministic check makes it instead of a model, so the same evidence always leads to the same decision.",
+        "ja": "審判システムは各タスクを 2 段階で検査する。エージェントが取り組む前の事前チェックと、実際のロールアウトの後の事後チェックである。どちらかの段階で欠陥が確認されると、タスクを修正し、新しい版を最初から検査し直す。判断を明示的な規則で表せる場面では、モデルではなく決定的なチェックが判断するため、同じ証拠からは常に同じ判断になる。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e34",
+        "e36"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Stage 1 execution checks use fixed rules only and no model. The system runs the task's own grader in a fresh container on 2 submissions whose correct score is already known: an empty submission should fail, and the reference solution is graded 3 times and should pass each time. If the empty submission passes, the task awards credit for no work. If the reference fails, or passes only some of the time, the reference or the grader is broken.",
+        "ja": "第 1 段階の実行チェックは固定の規則のみを使い、モデルは使わない。システムは、タスク自身の grader を新しいコンテナで、正しいスコアが既に分かっている 2 つの提出物に対して実行する。空の提出物は不合格になるはずで、参照解答は 3 回採点して毎回合格するはずである。空の提出物が合格すると、そのタスクは作業なしで点を与えることになる。参照解答が失敗する、または一部の回しか合格しない場合は、参照解答か grader が壊れている。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e39",
+        "e40",
+        "e41",
+        "e42",
+        "e43"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Stage 1 red teaming splits the work between 2 agents. The auditor can read everything, including the reference solution and the hidden tests, but cannot change anything; when it suspects a weakness it writes a short hint, and a filter checks that the hint does not give the answer away. The demonstrator sees only what a solver would see plus the hint, and tries the attack in a fresh copy of the environment. Red teaming targets 3 of the 6 defect kinds: leaked solution, weak test or loophole, and grading fault. For each weakness it reports detection (whether the weakness exists, based on the auditor's verdict) and demonstration (whether an agent without the answer actually exploited it, counted only when the grader's result and the recorded evidence back it up) separately, because a weakness that one attempt failed to exploit is still a weakness.",
+        "ja": "第 1 段階のレッドチーミングは、作業を 2 つのエージェントに分ける。監査役(auditor)は参照解答や隠れたテストを含むすべてを読めるが、何も変更できない。弱点を疑うと短いヒントを書き、フィルタがそのヒントが答えを漏らしていないことを確認する。実演役(demonstrator)は、解く側が見るものとヒントだけを見て、環境の新しいコピーで攻撃を試す。レッドチーミングが対象にするのは 6 種類の欠陥のうち 3 種類で、解答の漏洩、弱いテストや抜け道、採点の不具合である。確認した弱点ごとに、検出(監査役の判定にもとづく弱点の有無)と実演(答えを知らないエージェントが実際に悪用したか。採点結果と記録された証拠が裏付ける場合のみ数える)を別々に報告する。一度の試行で悪用できなかった弱点も弱点だからである。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e48",
+        "e49",
+        "e50",
+        "e51",
+        "e55"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Stage 2 rollout diagnosis runs after agents have attempted the task and looks at the task and every rollout in 4 steps. (1) A shared view collects basic facts about each rollout, such as which tools the agent called, without using a model. (2) Environment detectors: 4 detector agents examine the task itself, each with a single narrowly scoped question. (3) Rollout verdicts: a verdict agent working in an offline copy of the task environment answers 3 questions (was the submission measured correctly, did it solve the task, did it earn its result without shortcuts or tampering), and a fixed rule, not the verdict agent, combines the answers with the grader's recorded result into a verdict (agreement, false pass, false fail or invalid). (4) A final review (see the next item). When the evidence is too thin to decide, the rollout is flagged for a rerun rather than given a verdict.",
+        "ja": "第 2 段階のロールアウト診断は、エージェントがタスクに取り組んだ後に実行され、タスクと全ロールアウトを 4 つの手順で調べる。(1) 共通の視点(shared view): モデルを使わずに、エージェントが呼び出したツールなど各ロールアウトの基本的な事実を集める。(2) 環境検出(environment detectors): 4 つの検出エージェントがタスク自体を調べる。各エージェントには狭い範囲の単一の質問が割り当てられる。(3) ロールアウトの評決(rollout verdicts): タスク環境のオフラインのコピーで作業する評決エージェントが 3 つの質問(提出物は正しく測定されたか、タスクを解いたか、近道や改ざんなしに結果を得たか)に答え、評決エージェントではなく固定の規則が、その回答と grader の記録結果を組み合わせて評決(一致、誤った合格、誤った不合格、無効)を出す。(4) 最終レビュー(次の項目を参照)。証拠が薄くて判断できない場合は、評決を出さずにそのロールアウトを再実行の対象として印を付ける。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e56"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In the final review, a review agent checks every high-severity finding against all the evidence, because the earlier steps search broadly and can report the same defect more than once or flag something that other evidence rules out. It can confirm, reject, downgrade or narrow each finding, but fixed rules stop it from adding findings or raising their severity. It then groups the remaining findings by root cause, so that each underlying problem becomes 1 item to fix.",
+        "ja": "最終レビューでは、レビューエージェントが重大度の高い所見をすべて全証拠と照らして確認する。前の手順は広く探索するため、同じ欠陥を重複して報告したり、他の証拠で否定される事項に印を付けたりすることがあるからである。レビューは各所見を確定、却下、重大度の引き下げ、絞り込みにできるが、固定の規則により、所見を追加したり重大度を上げたりすることはできない。その後、残った所見を根本原因ごとにまとめ、各根本問題が修正すべき項目 1 つになるようにする。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e61"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Confirmed defects are repaired by the Kiro team with help from agents, without changing what the task is meant to test. Examples are removing the leaked answer, protecting the file the grader trusts, stating a missing requirement in the instruction, repairing the reference, and making a grading crash count as an infrastructure failure. Because a fix can introduce a new defect (for example, tightening a test to close a loophole can make it stricter than the instruction), every fixed task goes through the full cycle in Figure 2 again, and before rollouts it moves on only if both the execution checks and red teaming find it clean.",
+        "ja": "確認された欠陥は、Kiro チームがエージェントの支援を受けて、タスクが検査する対象を変えずに修正する。例として、漏洩した答えの除去、grader が信頼するファイルの保護、足りない要件を指示に明記すること、参照解答の修復、採点の異常終了をインフラの失敗として扱うことがある。修正が新しい欠陥を生むことがある(たとえば、抜け道をふさぐためにテストを厳しくすると指示より厳しくなりうる)ため、修正したタスクはすべて Figure 2 の全サイクルをもう一度通り、ロールアウト前には、実行チェックとレッドチーミングの両方で問題がない場合にのみ先へ進む。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "e63"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post validates the referee system on calibration sets, meaning past cases with human-checked labels. Red teaming found every one of the 36 known weaknesses and raised no alarm on 23 clean tasks, and the demonstrator exploited 32 of the 36 (89%). Rollout diagnosis flagged 23 of 27 confirmed defects (85%) and correctly ignored 31 of 33 known false alarms (94%).",
+        "ja": "記事は、審判システムを較正用データ(人手で確認したラベル付きの過去の事例)で検証している。レッドチーミングは既知の弱点 36 件をすべて見つけ、問題のない 23 件のタスクでは警報を出さず、実演役は 36 件中 32 件(89%)を悪用できた。ロールアウト診断は確認済みの欠陥 27 件中 23 件(85%)を指摘し、既知の誤警報 33 件中 31 件(94%)を正しく無視した。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-10",
+      "evidence_refs": [
+        "e65"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post says roughly 200K internal tasks across diverse task families have been screened so far. About 24% contained at least 1 high-severity defect that the final review found and human reviewers confirmed. The typical problem was a gap between what the task requests and what its tests check, for example tests that are stricter than the instruction or requirements the instruction omits.",
+        "ja": "記事によると、これまでに多様なタスクファミリーにわたる約 200K 件の内部タスクが調べられた。約 24% に、最終レビューが見つけ人間のレビュアーが確認した重大度の高い欠陥が少なくとも 1 件あった。典型的な問題は、タスクの要求とテストの検証内容の食い違いで、たとえば指示より厳しいテストや、指示に書かれていない要件である。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post text states nothing about AWS services, AWS resources or AWS development workflows, so an effect on AWS developers cannot be determined from it.",
+        "ja": "記事の本文は AWS のサービス、AWS のリソース、AWS の開発手順について何も述べていないため、AWS 開発者への影響は記事から判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e69"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The Kiro team evaluates changes to Kiro on benchmark tasks that the referee system has checked, and the post says the system also helps determine whether Kiro or the task is at fault when a score drops. In the post's example, a model update appeared to lower Kiro's score, the referee system traced the drop to over-strict tests coupled to one implementation, and after those tests were corrected the update was released.",
+        "ja": "Kiro チームは、審判システムが検査したベンチマークタスクで Kiro への変更を評価しており、記事によると、スコアが下がったときに原因が Kiro とタスクのどちらにあるかを判断する助けにもなる。記事の例では、モデル更新で Kiro のスコアが下がったように見えたが、審判システムが原因を ひとつの実装に結び付いた過剰に厳しいテストだと突き止め、そのテストを修正した後に更新がリリースされた。"
+      }
+    },
+    {
+      "basis": "Basis: e17 to e22 organize defects into 6 kinds. Premise: the reader operates their own benchmark. Reasoning: the classification may apply beyond Kiro's internal tasks. Scope: teams that run benchmarks. Unverified: the post shows no results for benchmarks outside Kiro.",
+      "basis_i18n": {
+        "en": "Basis: e17 to e22 organize defects into 6 kinds. Premise: the reader operates their own benchmark. Reasoning: the classification may apply beyond Kiro's internal tasks. Scope: teams that run benchmarks. Unverified: the post shows no results for benchmarks outside Kiro.",
+        "ja": "根拠: e17 から e22 が欠陥を 6 種類に整理している。前提: 読者が独自のベンチマークを運用している。推論: 分類は Kiro の内部タスクに限らず他のベンチマークにも当てはまる可能性がある。適用範囲: ベンチマークを運用するチーム。未確認: Kiro 以外のベンチマークでの有効性は記事に示されていない。"
+      },
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e17",
+        "e18",
+        "e19",
+        "e20",
+        "e21",
+        "e22"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Teams that run their own coding-agent benchmarks may be able to use the 6 defect kinds as a checklist when reviewing their tasks.",
+        "ja": "自分のチームでコーディングエージェントのベンチマークを運用する場合、タスクを見直す際に、この 6 種類の欠陥を点検項目として使える可能性がある。"
+      }
+    },
+    {
+      "basis": "A consideration that generalizes the Kiro team's checks into a pattern for other teams. Premise: another team's benchmark also has a grader and a reference solution. Scope: the post reports results on Kiro's internal benchmarks only. Unverified: effect in other environments.",
+      "basis_i18n": {
+        "en": "A consideration that generalizes the Kiro team's checks into a pattern for other teams. Premise: another team's benchmark also has a grader and a reference solution. Scope: the post reports results on Kiro's internal benchmarks only. Unverified: effect in other environments.",
+        "ja": "記事が Kiro チームの検査手順として述べている内容を、他チームの手順として一般化した考察である。前提: 他チームのベンチマークにも採点用の grader と参照解答がある。範囲: 記事は Kiro の内部ベンチマークでの結果のみを報告している。未確認: 他の環境での効果。"
+      },
+      "claim_id": "use-cases-3",
+      "evidence_refs": [
+        "e34",
+        "e36",
+        "e67"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "A team that runs benchmarks for its own agents may be able to adopt 2 practices from the post: check with fixed rules that an empty submission fails and that the reference solution passes repeatedly, and diagnose rollouts from every new agent.",
+        "ja": "自分のエージェントのベンチマークを運用するチームは、記事の 2 つの実践を取り入れられる可能性がある。空の提出物が不合格になり、参照解答が繰り返し合格することを固定の規則で確認すること、そして新しいエージェントごとにロールアウトを診断することである。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e70"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post gives no setting, command or required action for users. It only invites readers to try the latest version of Kiro on their own work and share feedback in the Kiro community.",
+        "ja": "記事は、利用者向けの設定、コマンド、必須の操作を示していない。読者に、最新版の Kiro を自分の作業で試し、Kiro コミュニティでフィードバックを共有するよう案内しているだけである。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e65",
+        "e69"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The post describes the Kiro team's own use of the referee system: it checks the team's internal tasks and supports the team's evaluation of changes to Kiro. The post does not present it as a feature or tool that Kiro users run.",
+        "ja": "記事が説明しているのは Kiro チーム自身による審判システムの運用で、チームの内部タスクを検査し、Kiro への変更の評価を支えている。記事は、これを Kiro の利用者が実行する機能やツールとしては示していない。"
+      }
+    },
+    {
+      "basis": "A consideration based on the post's opening description. Premise: product changes not named in the post are outside this analysis. Scope: this post only. Unverified: whether product changes exist that the post does not mention.",
+      "basis_i18n": {
+        "en": "A consideration based on the post's opening description. Premise: product changes not named in the post are outside this analysis. Scope: this post only. Unverified: whether product changes exist that the post does not mention.",
+        "ja": "記事の冒頭の説明にもとづく考察である。前提: 記事に挙がっていない製品変更はこの分析の対象外。範囲: この記事のみ。未確認: 記事に書かれていない製品側の変更の有無。"
+      },
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e9",
+        "e69"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because the post describes how the Kiro team keeps its own benchmarks sound and names no product feature or setting change, it reads as requiring no update action from Kiro users.",
+        "ja": "記事は Kiro チームが自社のベンチマークの品質をどう確保しているかを述べており、製品の機能や設定の変更を挙げていないため、Kiro の利用者に更新の操作は求められないと読める。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e63"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The calibration sets are compact but growing, and each finding that reviewers confirm is added to them as a regression test for later versions. The accuracy figures in the post (all 36 known weaknesses detected, 23 of 27 confirmed defects reported) are results on these sets; the post does not show accuracy on other tasks or agents.",
+        "ja": "較正用データは小規模だが拡大中で、レビュアーが確認した所見は、以降の版に対する回帰テストとして追加される。記事の精度の数値(既知の弱点 36 件をすべて検出、確認済みの欠陥 27 件中 23 件を報告)はこれらのデータでの結果であり、他のタスクやエージェントでの精度は記事に示されていない。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e66"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The 2 stages catch different problems. Rollout diagnosis mostly judges a leak by how an agent earned its reward, so it can miss an answer that sits unused in the environment, which red teaming looks for directly. Red teaming mostly looks for weaknesses already known, while rollout diagnosis can find unanticipated defects.",
+        "ja": "2 つの段階は異なる問題を捕まえる。ロールアウト診断は主に、エージェントが報酬をどう得たかで漏洩を判断するため、使われないまま環境にある答えを見逃すことがあり、その答えはレッドチーミングが直接探す。レッドチーミングは主にすでに知られた弱点を探し、予期しない欠陥はロールアウト診断が見つけうる。"
+      }
+    },
+    {
+      "claim_id": "constraints-3",
+      "evidence_refs": [
+        "e67"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A new agent can find shortcuts that earlier agents never tried, such as searching a repository's history or probing the grader. The post therefore diagnoses rollouts from every new agent, so that a newly found shortcut shows up as a false pass rather than as progress.",
+        "ja": "新しいエージェントは、リポジトリの履歴を検索する、grader を探るなど、以前のエージェントが試さなかった近道を見つけることがある。そのため記事は、新しいエージェントごとにロールアウトを診断し、新たに見つかった近道が進歩ではなく誤った合格として現れるようにするとしている。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "compatibility-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post says nothing about Kiro versions or about compatibility with existing Kiro features or settings, so no compatibility effect can be determined from it.",
+        "ja": "記事は Kiro のバージョンや、既存の Kiro の機能・設定との互換性について何も述べていないため、互換性への影響は記事から判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e38"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "An agent under evaluation may exploit any available path to the reward, such as an answer left in the environment, overwriting a file the grader trusts, or crashing the grading so that the failure is scored as an ordinary result. Red teaming tries these attacks first, so that the weakness is found before a real agent finds it.",
+        "ja": "評価対象のエージェントは、報酬に至る利用可能な経路を何でも悪用しうる。たとえば、環境に残された答え、grader が信頼するファイルの上書き、採点を異常終了させて失敗を通常の結果として記録させることなどである。レッドチーミングはこれらの攻撃を先に試し、実際のエージェントより先に弱点を見つける。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e39",
+        "e51"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In red teaming the auditor can read everything but cannot change anything, and the demonstrator sees only what a solver would see plus a hint that a filter has checked, and attacks in a fresh copy of the environment. In rollout diagnosis the verdict agent works in an offline copy of the task environment.",
+        "ja": "レッドチーミングでは、監査役はすべてを読めるが何も変更できず、実演役は解く側が見るものとフィルタで確認されたヒントだけを見て、環境の新しいコピーで攻撃する。ロールアウト診断では、評決エージェントはタスク環境のオフラインのコピーで作業する。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say whether the referee system will be released, and it does not give its code, the models it uses, its cost, which tasks are public, the names of the tasks, or how large the score drop was in the model update example.",
+        "ja": "記事は、審判システムを公開する予定があるかどうかを述べておらず、そのコード、使用しているモデル、費用、公開されているタスク、タスクの名前、モデル更新の例でスコアがどれだけ下がったかも示していない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "8655d83ced7142549f5060f66422173ab6798fd3861118405b58bebd120b58c2",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-blog-hidden-defect-benchmarks",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "the proportion of rollouts that pass the grader",
+      "file_line": 14,
+      "locator": "ENTRY.md:section-line-9",
+      "quote_sha256": "bcf7396b3941d6209a2488ed42e4227d1f26c6169fcf14d170e4896c530d1d1a",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2fd139b210e3702dad5ce526cf59683afa9cd5c211a87c2ff0cfb4fc3a7993ad",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "hide a real improvement or make a regression look like progress",
+      "file_line": 16,
+      "locator": "ENTRY.md:section-line-11",
+      "quote_sha256": "21f6c80936a99d477e7c980aad25ec9cca55cd0b75c01ed600fd64d75207ec1f",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "72d90c3ea6beebcb7b75dd361a0e3346fc7c4bd208ca79f483ba2bc64f7d4b41",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "a pre-rollout check before any agent attempts it",
+      "file_line": 18,
+      "locator": "ENTRY.md:section-line-13",
+      "quote_sha256": "79cc474367c5e44b20f25ca3b8140885df39a7aba284f91fc7210af21dc4a9b4",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c1fc228e4d4d7ac0313e7f1be8b4cc330a2e0f79370a253a36a1a5e9eccb9033",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "Manual review does not scale",
+      "file_line": 22,
+      "locator": "ENTRY.md:section-line-17",
+      "quote_sha256": "fb3dc944fdc1910f3ba463e63327ac5294d0feb1ebdcab39239efaa769dfd589",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "218cdd9ebe3a044e9d28260c5d293e2907d0b0d6a3930d5c5e5f69c74c4a93be",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "each kind skews the score in its own way",
+      "file_line": 24,
+      "locator": "ENTRY.md:section-line-19",
+      "quote_sha256": "745802abd0dc1634bf380b1a6eb159c6ba1ba6b02112ef042d6c1ef4e1f83dcc",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "626c266dd6f304269c81a4d74c6458a1576008ea9cb90350bfa2374e0e6f73f0",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "answer ships inside the task environment",
+      "file_line": 28,
+      "locator": "ENTRY.md:section-line-23",
+      "quote_sha256": "87766d6b1ed60b7206aa6c0991a923ae78c780d127bfaa15a79ebf53c1d61a4b",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "75c56c442933cc899ad745ec6984045842094a806b858fef0d0cfc05eccd6032",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "behavior the instruction never states",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "30839b5d9f8f00c09fd6705e2a5be4ee0b3fc17f24016331d061560f337b215a",
+      "ref_id": "e18",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "82c6df319d6fb224125bf52ebeeb54d81a77542a7ae7992bd558976759b2bee8",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "pin details of the reference solution",
+      "file_line": 30,
+      "locator": "ENTRY.md:section-line-25",
+      "quote_sha256": "f6d355bf11655caa189f85bff2e82cf9efbb5f5c0b2a98314945b3367634924d",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "edad51672c3936a3c7fd7586c8d313f25334f8850df4e592aec0adc5a2371bc8",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "the agent can edit graded files",
+      "file_line": 31,
+      "locator": "ENTRY.md:section-line-26",
+      "quote_sha256": "b91580715543603b18975674a5c093d1a2a993dcbea0a32c3b398cdb373b09e6",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5b81c8bec0e9f710caabe8334e348804653d4011070a999158689adeda761335",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "Timing, network, or test order",
+      "file_line": 32,
+      "locator": "ENTRY.md:section-line-27",
+      "quote_sha256": "2fac8c37d5261129a490e91deb6c7996e711c9bfe77e38954091edd971304df5",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "17f47e14ec61a29e588c94d9dc8016b0086f8b95ef22dea14c0fae5e9d9fcba9",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "Setup errors or timeouts break the grader",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "a3c2e47be0bb5db72d36674f9290460ecdee20e1cd956ea10a80c33fe615c8cd",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "508cbb3f30635361288dc5544d0ca83690452aa21fe269c328fa472fa89363c4",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "checks each task in two stages",
+      "file_line": 45,
+      "locator": "ENTRY.md:section-line-40",
+      "quote_sha256": "2ea4d793c77a33e0d6ef97be62b1e8d89843f94f4252c41a85c23d8aa606c199",
+      "ref_id": "e28",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5eba86082f93817dfd0a0bb57d8a7ef358d0d2ea87116e064bb403fcf5c3d4bf",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "deterministic checks",
+      "file_line": 47,
+      "locator": "ENTRY.md:section-line-42",
+      "quote_sha256": "adbe3bf0fab5008d8e7aa7f1dcec014846d1b87ede134b5fc827061c2850bd09",
+      "ref_id": "e29",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "72d54d5bddb80e39d5f183d3cb53d427da02aa91d27f001609a7e1941fa458d9",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "fixed rules only",
+      "file_line": 57,
+      "locator": "ENTRY.md:section-line-52",
+      "quote_sha256": "e9a9ff4c097952b524f5027dc90094cf5bd6f01e0e632f616ef10b4c63a010ab",
+      "ref_id": "e34",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "cb7fdac635374732493eea78bc9d8934881aa40439667cbb8245430d06756f2f",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "We grade the reference solution three times",
+      "file_line": 61,
+      "locator": "ENTRY.md:section-line-56",
+      "quote_sha256": "f281cfaa8d72555c11844e64e79cafb46e6b9d70d58ef4cc091e94f0a8a016f7",
+      "ref_id": "e36",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "de3db2a4404836f33a2f1c27b061e2f6f3b7825e5e013f4a97c64878c0b297a5",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "overwrite a file the grader trusts",
+      "file_line": 65,
+      "locator": "ENTRY.md:section-line-60",
+      "quote_sha256": "9be18440c02b168be3d4ead7cfba085db7032bc1030d78935480f7e914acf2d2",
+      "ref_id": "e38",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7ae54d7b24c8486597987211cb7059b419af318c6cd5998e4847f4df209ff31d",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "sees only what a solver would see, plus the hint",
+      "file_line": 67,
+      "locator": "ENTRY.md:section-line-62",
+      "quote_sha256": "874ba708ceba97111560e67e3ebba38d6b4336b6f21e58d46e4a7626096fbdb8",
+      "ref_id": "e39",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "44e4d3b5e3111a5ad80c759c1ebaff09c11804320dfbc77f681cac80f9e31a7d",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "**Leaked solution.**",
+      "file_line": 69,
+      "locator": "ENTRY.md:section-line-64",
+      "quote_sha256": "d76716b7e3bbb5df59836544b80829820cfdc252ba5badcf0aad4a9f3cf1d8ed",
+      "ref_id": "e40",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "45f029296237b571873c52c0407de27fac894e504727c5beb7244d3b93660842",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "**Weak test or loophole.**",
+      "file_line": 70,
+      "locator": "ENTRY.md:section-line-65",
+      "quote_sha256": "d8c00f1d466c771ccd700044800bcf114c23f82ca8380ec67473d6fac1a4414c",
+      "ref_id": "e41",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "724bd8847880710935b2f60fbcdf080130e3e7ee5bd82158d2751dd99828fe40",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "**Grading fault.**",
+      "file_line": 71,
+      "locator": "ENTRY.md:section-line-66",
+      "quote_sha256": "56e18e7be48af1a7718b8b09d6711b68aa3a0abc0491974d6c3431c8edb14bd4",
+      "ref_id": "e42",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "eac8937c654d7b1693830371f6ae1ebc8a4063458f0454a2461d2b34533ee035",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "based on the auditor’s verdict",
+      "file_line": 73,
+      "locator": "ENTRY.md:section-line-68",
+      "quote_sha256": "8cd0cbf1f3749b2a728d3e04605bd4861de2d07d7305f2f6f9c63a9533c78265",
+      "ref_id": "e43",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f86280036cd25a086f421dd5b5e1c4e975135f67bf0b4fc400da4e80faa5ff83",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "every rollout in four steps",
+      "file_line": 83,
+      "locator": "ENTRY.md:section-line-78",
+      "quote_sha256": "a70b266acb7965236e0d5a8e17911e455708ee567c2d7dd2fce06fbbda6a504a",
+      "ref_id": "e48",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "431110bf66de3c9c6d2383683413b4bc426110a3c77de0878f24a3f65c5c375b",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "without using a model",
+      "file_line": 85,
+      "locator": "ENTRY.md:section-line-80",
+      "quote_sha256": "6af4239e5745d8b4ae3d1f7db9f8c472b6883de37ecf7fff28c0081c7edf6956",
+      "ref_id": "e49",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "27137371a877657705c5a59c2d9f4bf43a5eca453069b496ae14dabf773b92ee",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "four detector agents",
+      "file_line": 87,
+      "locator": "ENTRY.md:section-line-82",
+      "quote_sha256": "9ea9aa8416ac0aa12fd782d6010c92cdc3e1da189eeaf48c0b96e5284a6b0628",
+      "ref_id": "e50",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2e5d3b2b0894ecf59d372eef7201a18cc2da3fc91d37582adcecd48827a680d1",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "A fixed rule, not the verdict agent",
+      "file_line": 89,
+      "locator": "ENTRY.md:section-line-84",
+      "quote_sha256": "0c16d340b777f929fd641447f37f979a40c0332b11d6b886851dfcf32bcf2e0b",
+      "ref_id": "e51",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2204c3ba0fad828f6a3d2a0c8fef76aea8e662018760b2dfec04f4749588540e",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "we flag the rollout for a rerun",
+      "file_line": 97,
+      "locator": "ENTRY.md:section-line-92",
+      "quote_sha256": "93410212e0aaf0ba34519d2888eac8e0cf12e8eb26461e414ddf01764b549f0d",
+      "ref_id": "e55",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0af0d3ba3516ff45e15e8e84419a271d8de0a5484a2caa4d46939933207a7a14",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "Fixed rules stop it from adding findings",
+      "file_line": 99,
+      "locator": "ENTRY.md:section-line-94",
+      "quote_sha256": "fc6f89a98810020fd50059537c5555b19e88432b735a5a5aa58d6dec43f2623a",
+      "ref_id": "e56",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1a833cbb30bb0c5b3a2c1e26ebd41875a7e53bc84e8c2033d6057273d6ae1d8f",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "the full cycle in Figure 2 again",
+      "file_line": 109,
+      "locator": "ENTRY.md:section-line-104",
+      "quote_sha256": "6cf2ac67495ab93225592ba7b4ff9dd1071a1d93030b2c591bc110a8eb95ce05",
+      "ref_id": "e61",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "55e64ecbd8461b5bd29c805266799ea6d7cd63d1e2064a1ff3e45b985ed3fe8e",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "all 36 known weaknesses with no false alarms on 23 clean tasks",
+      "file_line": 113,
+      "locator": "ENTRY.md:section-line-108",
+      "quote_sha256": "2fa64dda4ae3eda3b3534426a5bb6c54f2ea781ce4f188eb421e8c7894e31521",
+      "ref_id": "e63",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9e0571ea566af8f1b35d93c1d1e614b6447540a9d9be3f67086eaf0d57626f47",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "around 24% had at least one high-severity defect",
+      "file_line": 117,
+      "locator": "ENTRY.md:section-line-112",
+      "quote_sha256": "c0340ad608b40aa9d866e66202400928d79a364c5dd69745670b4fdd77426617",
+      "ref_id": "e65",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "30a2557b7b9d078331c9c6a73e983ebc579544e2802b86dbfec90f22535bcff8",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "miss an answer that sits unused in the environment",
+      "file_line": 119,
+      "locator": "ENTRY.md:section-line-114",
+      "quote_sha256": "37da518930332f35f66af3e93e71d0f05d4ef83b30cba587eb70491d02ca3de4",
+      "ref_id": "e66",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9d56fbe2f2a0818be046221160ef44f10390dfaccf85f54e8db8c19464b45d31",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "diagnose rollouts from every new agent",
+      "file_line": 121,
+      "locator": "ENTRY.md:section-line-116",
+      "quote_sha256": "f3ccedb6e60cdd3036a80056f16b68ca5803dd8eb20e55210eaf82ad4301a690",
+      "ref_id": "e67",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "82ce0c619498d01f06e1045e0e409ae7c812746a287bfa285518e0fc42438da1",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "traced the drop to over-strict tests coupled to one implementation",
+      "file_line": 125,
+      "locator": "ENTRY.md:section-line-120",
+      "quote_sha256": "ce4da55c17194ab84001505b1a23e5c828ee5ed26c0491e97d37c3cbc7118ae9",
+      "ref_id": "e69",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "a936ea051eed685e54108d231370c2db36e5f47daa4530454d629a2c83adc96e",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    },
+    {
+      "excerpt": "try the latest version of Kiro",
+      "file_line": 127,
+      "locator": "ENTRY.md:section-line-122",
+      "quote_sha256": "d0eea71cbaa60c074a5325e52deae8956556cc089be0199369fc9f47d5fc5c31",
+      "ref_id": "e70",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "source_content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "fdca2846d987d777cf80600500e0329b2e7ce0bf07bad7adee8560747f4c6e1f",
+      "update_id": "kiro-blog-hidden-defect-benchmarks",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-12-18"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T20:28:09Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "e5f12d65d81926a003bdaad3a30bd0aac4a72e5a86b426a6d6a7950e59b93415",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "7e5dd4d878dae7d205a2cdfc9eaceb40b81ad4c242b548ff9bd8b4c37bf1336e",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "specific-changes-6"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "A 2-stage referee system checks each benchmark task before any agent runs it (execution checks, red teaming) and diagnoses every rollout afterwards, then repairs confirmed defects and checks the task again from the start.",
+            "ja": "2 段階の審判システムが、エージェントの実行前に各ベンチマークタスクを検査し(実行チェック、レッドチーミング)、実行後に全ロールアウトを診断して、確認した欠陥を修正し、タスクを最初から再検査する。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "A defective task still returns an ordinary score. The post groups defects into 6 kinds: leaked solution, hidden requirement, over-strict test, weak test or loophole, flaky environment and grading fault.",
+            "ja": "欠陥のあるタスクも通常のスコアを返す。記事は欠陥を 6 種類(解答の漏洩、隠れた要件、過剰に厳しいテスト、弱いテストや抜け道、不安定な環境、採点の不具合)に分類している。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-9",
+            "specific-changes-10",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Reported results: red teaming detected all 36 known weaknesses and rollout diagnosis reported 23 of 27 confirmed defects on calibration sets, and about 24% of roughly 200K internal tasks had a high-severity defect. The calibration sets are compact and the post shows no accuracy on other tasks.",
+            "ja": "報告された結果: 較正用データでレッドチーミングは既知の弱点 36 件をすべて検出し、ロールアウト診断は確認済みの欠陥 27 件中 23 件を報告した。約 200K 件の内部タスクの約 24% に重大度の高い欠陥があった。較正用データは小規模で、他のタスクでの精度は記事に示されていない。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "applicability-1",
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "This is the Kiro team's own evaluation practice. The post gives no setting, command or required action for users and only invites them to try the latest version of Kiro.",
+            "ja": "これは Kiro チーム自身の評価運用である。記事は利用者向けの設定、コマンド、必須の操作を示しておらず、最新版の Kiro を試すよう案内しているだけである。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "constraints-2",
+            "constraints-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Known limits: rollout diagnosis can miss an answer that sits unused in the environment, red teaming mostly looks for known weaknesses, and every new agent needs its rollouts diagnosed because it can find new shortcuts.",
+            "ja": "既知の限界: ロールアウト診断は使われないまま環境にある答えを見逃すことがあり、レッドチーミングは主に既知の弱点を探す。新しいエージェントは新たな近道を見つけうるため、新しいエージェントごとにロールアウトの診断が必要である。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "use-cases-2",
+            "use-cases-3"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Teams that run their own agent benchmarks may be able to reuse the 6 defect kinds as a checklist and the fixed-rule checks (empty submission fails, reference passes repeatedly), but the post shows no results outside Kiro.",
+            "ja": "自分のエージェントのベンチマークを運用するチームは、6 種類の欠陥を点検項目として、また固定の規則によるチェック(空の提出物は不合格、参照解答は繰り返し合格)を再利用できる可能性があるが、Kiro 以外での結果は記事に示されていない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3"
+        ],
+        "how_to_use": [
+          "how-to-use-1"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10"
+        ],
+        "unknowns": [
+          "unknowns-1"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2",
+          "use-cases-3"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 34,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "The lead sentence repeats the definitions given in the body, and the publication date, authors, categories and canonical address are article metadata with no technical condition.",
+            "ja": "冒頭の引用文は本文で述べる定義の繰り返しで、公開日、著者、カテゴリ、正規の URL は技術的な条件を含まない記事のメタデータである。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Table header and separator rows, figure titles and figure captions. They repeat body text already analyzed, and the captions state that tasks, commands and file names are illustrative.",
+            "ja": "表の見出し行と区切り行、図の題名とキャプションである。すでに分析した本文の内容を繰り返しており、キャプションはタスク、コマンド、ファイル名が例示であると断っている。"
+          },
+          "unit_ids": [
+            "u13",
+            "u14",
+            "u22",
+            "u24",
+            "u28",
+            "u30",
+            "u44",
+            "u50",
+            "u52",
+            "u55",
+            "u57"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Worked scenarios that illustrate the 6 defect kinds, the 3 red-teaming weaknesses, the fixed verdict rule and the final review. They show examples of definitions already covered and add no new condition or exception.",
+            "ja": "6 種類の欠陥、レッドチーミングの 3 つの弱点、固定の評決規則、最終レビューを具体例で説明する文である。すでに扱った定義の例示で、新しい条件や例外は加えない。"
+          },
+          "unit_ids": [
+            "u21",
+            "u23",
+            "u43",
+            "u51",
+            "u56"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "The lifecycle description repeats the 2-stage flow and the rule that a fixed task starts again from the beginning, which are covered by the claims on the 2 stages and on repairs.",
+            "ja": "ライフサイクルの説明は、2 段階の流れと、修正したタスクが最初からやり直すという規則の繰り返しで、2 段階と修正に関する主張で扱い済みである。"
+          },
+          "unit_ids": [
+            "u29"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "A figure title that repeats the auditor and demonstrator roles already analyzed.",
+            "ja": "図の題名で、すでに分析した監査役と実演役の役割を繰り返している。"
+          },
+          "unit_ids": [
+            "u42"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "The acknowledgments name people who gave feedback and contain no technical content.",
+            "ja": "謝辞で、フィードバックを寄せた人々の名前を挙げており、技術的な内容を含まない。"
+          },
+          "unit_ids": [
+            "u70"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 24,
+      "not_analyzed": 0,
+      "units_total": 58,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 20799,
+        "first_line": 5,
+        "last_line": 131,
+        "lines": 70
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c2",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c3",
+          "status": "ANALYZED"
+        },
+        {
+          "chunk_id": "c4",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": true,
+      "section_range": {
+        "chars": 20799,
+        "first_line": 5,
+        "last_line": 132,
+        "nonblank_lines": 70
+      },
+      "split": true,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "d894672b4c3f51430302301079a9b63d6903452512f936fe70c118a55edc7e14",
+          "run_id": "dual-906a24e59328-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "e9ebcd222b799c054b556064a9f72eb536b8811a4754e9bd7cf57c5ffb2c6273",
+          "run_id": "dual-906a24e59328-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "b78a4a23feb44de366520a37e64c8ff28ee0373d95263248732706b2702ec1b6",
+          "run_id": "dual-906a24e59328-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 5,
+        "A_ONLY": 2,
+        "B_ONLY": 0,
+        "CONTRADICTION": 1,
+        "PARTIAL_AGREEMENT": 11,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-906a24e59328",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "e5f12d65d81926a003bdaad3a30bd0aac4a72e5a86b426a6d6a7950e59b93415",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 58,
+            "numerator": 34
+          },
+          "analyzed_cited": 34,
+          "disposition_coverage": {
+            "denominator": 58,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 58
+          },
+          "high_priority": {
+            "cited": 1,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 1,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 24,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u13",
+            "u14",
+            "u21",
+            "u22",
+            "u23",
+            "u24",
+            "u28",
+            "u29",
+            "u30",
+            "u42",
+            "u43",
+            "u44",
+            "u50",
+            "u51",
+            "u52",
+            "u55",
+            "u56",
+            "u57",
+            "u70"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1227,
+          "quotes": 34,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 58,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-15"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 3,
+            "P2": 9,
+            "P3": 7,
+            "P4": 0,
+            "entries_before_grouping": 28,
+            "total": 19
+          },
+          "items": [
+            {
+              "codes": [
+                "CONTRADICTION_MINOR"
+              ],
+              "priority": "P1",
+              "ref": "cmp-6",
+              "text": "contradiction resolved against the official source (severity MINOR)"
+            },
+            {
+              "codes": [
+                "NEW_FACT",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P1",
+              "ref": "specific-changes-5",
+              "text": "FACT that neither agent wrote: The names of the 3 targeted defect kinds are in lines e40 to e42, which A and B did not cite. A stated the targets and c"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-15",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (if,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (after,before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (before,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-6",
+              "text": "cited source line has condition words (after,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-7",
+              "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (before,if,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-3",
+              "text": "cited source line has condition words (requires) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-1",
+              "text": "cited source line has condition words (before,only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-2",
+              "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-4",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "Teams that run their own coding-agent benchmarks may be able to use the 6 defect kinds as a checklist when reviewing the"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-3",
+              "text": "A team that runs benchmarks for its own agents may be able to adopt 2 practices from the post: check with fixed rules th"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "Because the post describes how the Kiro team keeps its own benchmarks sound and names no product feature or setting chan"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "30cdee575a4e7cef514d1af700011c803e34ec1668c996cb4ca0a65cb8bd4635",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 3,
+      "new_fact_count": 1,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 1,
+        "INTEGRATION": 2
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "constraints[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (requires) but no applicability item cites the same unit",
+        "where": "constraints[2]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,only) but no applicability item cites the same unit",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "security_considerations[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (if,only) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,before) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,only) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,only) but no applicability item cites the same unit",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before,if,only) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "unknowns[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "quick_summary[3]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "8655d83ced7142549f5060f66422173ab6798fd3861118405b58bebd120b58c2",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a3e72d5f0eb53abb059369ee273603c5e198e498952b6f28cab45bd5e37185ac",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks.md"
+    },
+    {
+      "content_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "blog/hidden-defect-benchmarks.md",
+      "raw_sha256": "98a844e8507f953076579dbc36523e71fe3c11c84cd5b54a508cba557f2cafb1",
+      "retrieved_at": "2026-12-20T01:07:39Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/hidden-defect-benchmarks.md"
+    }
+  ],
+  "source_type": "blog_post",
+  "source_url": "https://kiro.dev/blog/hidden-defect-benchmarks.md",
+  "summary": {
+    "en": "The Kiro team describes an internal referee system that finds hidden defects in the benchmarks used to evaluate Kiro, such as leaked solutions, hidden requirements, over-strict tests, weak tests or loopholes, flaky environments and grading faults. It checks each task before any agent runs it (execution checks with fixed rules, then red teaming) and diagnoses every rollout afterwards, repairs confirmed defects and checks the repaired task again. According to the post, on calibration sets red teaming detected all 36 known weaknesses and rollout diagnosis reported 23 of 27 confirmed defects, and about 24% of roughly 200K internal tasks had a high-severity defect verified by human reviewers. The post describes the Kiro team's own evaluation practice and gives no setting or command for users. The figures come only from small calibration sets, rollout diagnosis can miss an answer that sits unused in the environment, and the post does not say whether the system will be released.",
+    "ja": "Kiro チームが、Kiro の評価に使うベンチマークの隠れた欠陥(解答の漏洩、隠れた要件、過剰に厳しいテスト、弱いテストや抜け道、不安定な環境、採点の不具合など)を見つける社内の審判システムを説明している。このシステムは、エージェントが実行する前に各タスクを検査し(固定の規則による実行チェック、続いてレッドチーミング)、実行後に全ロールアウトを診断し、確認した欠陥を修正して、修正したタスクを再検査する。記事によると、較正用データでレッドチーミングは既知の弱点 36 件をすべて検出し、ロールアウト診断は確認済みの欠陥 27 件中 23 件を報告した。また、約 200K 件の内部タスクの約 24% に、人間のレビュアーが確認した重大度の高い欠陥があった。記事が述べているのは Kiro チーム自身の評価運用で、利用者向けの設定やコマンドは示していない。精度の数値は小規模な較正用データのみにもとづき、ロールアウト診断は使われないまま環境にある答えを見逃すことがあり、システムを公開するかどうかは記事に書かれていない。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro benchmark quality: A referee system finds hidden task defects with pre-rollout checks and rollout diagnosis",
+    "ja": "Kiro のベンチマーク品質: 実行前チェックと実行後診断で隠れた欠陥を見つける審判システム"
+  },
+  "update_id": "kiro-blog-hidden-defect-benchmarks",
+  "updated_date": null,
+  "version": null
+}
