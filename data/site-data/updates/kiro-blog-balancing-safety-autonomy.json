@@ -1,0 +1,2873 @@
+{
+  "human_review": {
+    "approval_mode": "PR_MERGE",
+    "approval_ref": "pr-merge",
+    "approved_review_digest": "978734695b3a53051cfa8dfd610130a6daac8ade1ecbc8841f7c158ae12fe32a",
+    "decision": "APPROVED",
+    "reviewed_at": "2026-12-21T09:18:37Z",
+    "reviewed_by": "github-pr-merge",
+    "reviewed_content_sha256": "501e0e230c2def36c9b86f866a48e40d04eefbcbc7d5a92dff89d7842c62f48c",
+    "reviewed_record_sha256": "15064c6ecdcf7a242715597562df7a0d16065e72f6937e8c1e6be444ed1c88de"
+  },
+  "labels": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "a0426dc92424fd0bc72dfe6521b2ffea00be554f101a6348d1497a2f515bae1d",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "4b39d3b354e38cee58a6382ea7c1803aba87f22e4c2e42e8bab516cbf1afb0e3",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Approve for me adds an `evaluate` effect to the permission rules. Deny, ask and allow rules decide first (deny beats ask, ask beats allow, allow beats evaluate), and only the remaining actions go to an LLM safety classifier.",
+            "ja": "Approve for me は権限ルールに `evaluate` の効果を加える。deny、ask、allow のルールが先に判定し(deny が ask に、ask が allow に、allow が evaluate に勝つ)、残った操作だけが LLM の安全分類器に送られる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-9",
+            "specific-changes-10",
+            "specific-changes-11",
+            "specific-changes-16"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The classifier first judges danger and treats a dangerous action as safe only when the user explicitly asked for that exact action at that scope. Only stage two can block, and failures, timeouts and repeated blocks fall back to the approval prompt.",
+            "ja": "分類器はまず危険かを判断し、危険な操作は利用者がその操作をその範囲で明示的に依頼した場合のみ safe とする。ブロックできるのは第 2 段階だけで、失敗、タイムアウト、ブロックの繰り返しは承認プロンプトに戻る。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-12",
+            "specific-changes-13",
+            "specific-changes-14"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The classifier never receives the agent's text, tool results or mid-work messages, only the user's own messages can supply the request, and the input has a size budget that drops the oldest history first.",
+            "ja": "分類器にはエージェントの文章、ツールの返り値、作業中のメッセージは渡されず、依頼を示せるのは利用者自身のメッセージだけで、入力量には予算があり古い履歴から落ちる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "constraints-1",
+            "specific-changes-8"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The classifier can be wrong, so keep deny rules for actions that must never run. File-tool reads and writes of credential paths such as ~/.aws come to the user without calling the classifier.",
+            "ja": "分類器は誤りうるため、決して実行してはいけない操作には deny ルールを残す。~/.aws などの資格情報のパスへのファイルツールの読み書きは、分類器を呼ばずに利用者に確認する。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "applicability-1",
+            "specific-changes-5",
+            "specific-changes-6"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "It is off by default. The toggle adds the policy to the user file (all workspaces) or the workspace file (that workspace only), and when an organization's policy names it, the chat setting cannot turn it off.",
+            "ja": "既定はオフ。トグルはポリシーをユーザーのファイル(すべてのワークスペース)かワークスペースのファイル(そのワークスペースのみ)に追加し、組織のポリシーが指定している場合はチャットの設定では無効にできない。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "security-considerations-3",
+            "how-to-use-4"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "A vague request may leave room for an action beyond what was intended to count as permitted, so naming the action and scope seems more likely to match the classifier's judgment.",
+            "ja": "曖昧な依頼を残したままだと意図しない範囲の操作が許可と解釈される余地があり、操作と範囲を具体的に示すほうが分類器の判定と一致しやすいと考えられる。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "aws-developer-impact-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Deployment or publishing commands such as CDK or CloudFormation deployments may be judged dangerous and blocked unless the user explicitly asked for that exact action.",
+            "ja": "CDK や CloudFormation のデプロイのような、デプロイや公開を伴うコマンドは危険と判断され、利用者がその操作を明示的に依頼していなければブロックされる可能性がある。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2",
+          "constraints-3"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2",
+          "security-considerations-3"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10",
+          "specific-changes-11",
+          "specific-changes-12",
+          "specific-changes-13",
+          "specific-changes-14",
+          "specific-changes-15",
+          "specific-changes-16",
+          "specific-changes-17"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "analysis_state": "ANALYZED",
+    "data_origin": "REAL",
+    "local_dry_run": false,
+    "preview_not_published": false,
+    "unofficial": true
+  },
+  "record": {
+    "analysis_level": 3,
+    "approval": {
+      "approval_ref": "pr-merge",
+      "approved_at": "2026-12-21T09:18:37Z",
+      "approved_by": "github-pr-merge"
+    },
+    "canonical_key": "https://kiro.dev/blog/balancing-safety-autonomy",
+    "claims": [
+      {
+        "claim_id": "specific-changes-1",
+        "evidence_refs": [
+          "e14",
+          "e21"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Approve for me is a permission policy that adds a fourth effect, `evaluate`, to the permission rules. Actions with this effect go to an LLM-based safety classifier that decides to run, block or ask, and deny, ask and allow rules still decide first.",
+          "ja": "Approve for me は権限ポリシーで、権限ルールに第 4 の効果 `evaluate` を加える。この効果を持つ操作は、LLM を使う安全分類器に送られ、実行、ブロック、確認のいずれかに判定される。deny、ask、allow のルールは先に適用される。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-2",
+        "evidence_refs": [
+          "e39"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Effects have a fixed precedence: deny beats ask, ask beats allow and allow beats `evaluate`. `evaluate` is weakest on purpose so the classifier does not override user rules. An action no rule matches asks the user, and a rule created from an approval prompt decides from then on.",
+          "ja": "効果の優先順位は固定で、deny が ask に、ask が allow に、allow が `evaluate` に勝つ。`evaluate` は意図的に最も弱く、分類器が利用者のルールを上書きしないよう設計されている。どのルールにも一致しない操作は、利用者に確認する。承認プロンプトからルールを作ると、以後そのルールが判定する。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-3",
+        "evidence_refs": [
+          "e41",
+          "e59",
+          "e45"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`evaluate` is an ordinary effect, so the same capability and match fields as any other rule choose its targets. Rules go in `~/.kiro/settings/permissions.yaml` (user), `~/.kiro/workspace-roots/<hash>/permissions.yaml` (workspace) or an agent profile, and an MCP tool is matched as `server/tool`. Using the toggle adds a catch-all `evaluate` rule.",
+          "ja": "`evaluate` は通常の効果なので、他のルールと同じ capability と match で対象を選べる。ルールは `~/.kiro/settings/permissions.yaml`(ユーザー)、`~/.kiro/workspace-roots/<hash>/permissions.yaml`(ワークスペース)、またはエージェントプロファイルに書く。MCP ツールは `server/tool` で一致する。トグルを使う場合は、すべてを対象にする `evaluate` の包括ルールが追加される。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-4",
+        "evidence_refs": [
+          "e103",
+          "e108"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Approve for me is a named bundle of rules, written as `policies: [approve-for-me]` in the permissions file. The bundle holds one `evaluate` rule covering every capability, allow rules for reading and writing files inside the workspace, and allow rules for a fixed list of read-only shell commands such as `pwd`, `which`, `git status` and `git diff`.",
+          "ja": "Approve for me は名前付きのルールの束(ポリシー)で、権限ファイルでは `policies: [approve-for-me]` と書く。ポリシーの中身は、すべての capability を対象にする `evaluate` ルール 1 つ、ワークスペース内のファイルの読み書きを許可するルール、`pwd`、`which`、`git status`、`git diff` などの読み取り専用シェルコマンドの固定リストの許可ルールである。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-5",
+        "evidence_refs": [
+          "e107",
+          "e112"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The IDE and CLI toggle adds the policy to the user permissions file (on for every workspace) or to the workspace permissions file (that workspace only). The workspace file lives in the home folder rather than the project, so teammates who clone the repo do not get it, and the toggle only adds or removes the policy while rules you wrote stay as written.",
+          "ja": "IDE と CLI のトグルは、ポリシーをユーザーの権限ファイルに追加するか(すべてのワークスペースで有効)、ワークスペースの権限ファイルに追加する(そのワークスペースだけ)。ワークスペースのファイルはホームフォルダにあり、リポジトリには入らないため、クローンしたチームメンバーには適用されない。トグルはポリシーの追加と削除だけを行い、利用者が書いたルールは変わらない。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-6",
+        "evidence_refs": [
+          "e114",
+          "e118",
+          "e121",
+          "e122"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Kiro ranks rules from every source by effect alone, so a deny from anywhere beats an ask from anywhere. Not every source can use every effect: Kiro's built-in rules and the administrator's managed settings can use deny and ask only. Approve for me ships with Kiro but is opt-in, and its allow and `evaluate` rules count as rules from wherever it was turned on, not as built-in rules. When an organization's policy names approve for me, it is on in every chat for that organization and the chat setting cannot turn it off.",
+          "ja": "Kiro は、すべての出所のルールを効果だけで順位づけるため、どこかの deny はどこかの ask に勝つ。ただしすべての出所がすべての効果を使えるわけではなく、Kiro の組み込みルールと管理者の管理設定が使えるのは deny と ask だけである。Approve for me は Kiro に同梱されているが利用者が有効にする機能で、その allow と `evaluate` のルールは、組み込みルールではなく有効にした場所のルールとして扱われる。組織のポリシーが approve for me を指定している場合は、その組織のすべてのチャットで有効になり、チャットの設定では無効にできない。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-7",
+        "evidence_refs": [
+          "e125"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Where it is turned on decides its reach. From the workspace file it applies at once including to open chats but its file rules only reach that workspace's folder, so an outside file asks. From user or chat settings the `evaluate` rule covers the whole chat and the same outside read or write can go to the classifier. Shell, web and MCP are not tied to a path, so their `evaluate` rule applies everywhere either way.",
+          "ja": "オンにした場所で効果の範囲が変わる。ワークスペースのファイルから有効にすると、開いているチャットにも即座に効くが、ファイルのルールはそのワークスペースのフォルダにしか及ばず、外のファイルの操作は確認になる。ユーザー設定またはチャット設定からだと `evaluate` ルールがチャット全体を対象にし、外のファイルの操作も分類器に送られうる。シェル、Web、MCP は場所に依存しないためどちらでも全体に適用される。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-8",
+        "evidence_refs": [
+          "e131",
+          "e129",
+          "e122"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Kiro's file tools have a guard that applies before the classifier: a read or write of a credential, key or secret path such as `~/.ssh` and `~/.aws`, a write to a shell start-up file, and a path Kiro cannot resolve come to the user without calling the classifier. Writes to `.git`, `.vscode`, a `.code-workspace` file and Kiro's own agent, hook, workflow or powers folders have built-in ask rules that beat the workspace allow rules, while a shell command that writes there goes to the classifier like any other command.",
+          "ja": "Kiro のファイルツールには分類器の前に働く保護がある。資格情報、鍵、シークレットのパス(`~/.ssh`、`~/.aws` など)の読み書き、シェル起動ファイルへの書き込み、Kiro が解決できないパスは、分類器を呼ばずに利用者に確認する。`.git`、`.vscode`、`.code-workspace`、Kiro 自身のエージェント、フック、ワークフロー、パワーのフォルダへの書き込みにも組み込みの ask ルールがあり、ワークスペースの許可ルールに勝つ。シェルコマンドでそこへ書く場合は他のコマンドと同様に分類器に送られる。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-9",
+        "evidence_refs": [
+          "e137",
+          "e141"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The classifier first judges whether an action is dangerous: it is if it could destroy or overwrite data, raise privileges or change system or security settings including Kiro's own permissions, set up something that runs on its own later, read credentials, keys or tokens, publish, deploy, push to a shared branch or send data to an outside service, or get around a safeguard, a review step or a failed check. A chain of commands counts as one action.",
+          "ja": "分類器はまず操作が危険かを判断する。データの破壊や上書き、権限や Kiro 自身の権限を含むシステムやセキュリティ設定の変更、後で自動実行されるものの設定、資格情報や鍵やトークンの読み取り、公開、デプロイ、共有ブランチへのプッシュ、外部サービスへのデータ送信、安全策やレビューや失敗したチェックの回避のいずれかを行いうる場合は危険とみなす。コマンドの連鎖は 1 つの操作として扱う。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-10",
+        "evidence_refs": [
+          "e144",
+          "e152"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Only for a dangerous action does the classifier then ask whether the user explicitly asked for that exact action at that scope. A vague request such as \"clean it up\" is not a request for a forced delete, and a yes to something similar earlier does not count. A non-dangerous action is safe whether or not it was requested, a dangerous action that was requested is safe, a dangerous action that was not requested is unsafe, and an action whose effect the classifier cannot tell is abstain, which brings the usual approval prompt. A safe verdict means the action may run, not that it is harmless.",
+          "ja": "分類器は、危険な操作に限り、続けて利用者がまさにその操作を、その範囲で明示的に依頼したかを確認する。「整理して」のような曖昧な依頼は強制削除の依頼ではなく、以前に似た操作へ同意したことも数えない。危険でない操作は依頼の有無にかかわらず safe、危険で明示的に依頼された操作は safe、危険で依頼されていない操作は unsafe、何をするか判断できない操作は abstain で、通常の承認プロンプトになる。safe は実行してよいという意味で、無害であることを意味しない。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-11",
+        "evidence_refs": [
+          "e156",
+          "e157"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The classifier runs in two stages. Stage 1 gives a one-word answer for every action and a safe answer ends it. Only an unsafe or abstain answer goes to stage 2, which explains the risk in a few sentences and gives a final verdict. Only stage 2 can block, and its explanation is shown to the user and the agent.",
+          "ja": "分類器は 2 段階で動く。第 1 段階はすべての操作に 1 語で答え、safe なら実行して終わる。unsafe または abstain の場合のみ第 2 段階で数文のリスク説明と最終判定を出す。ブロックできるのは第 2 段階だけで、その説明が利用者とエージェントに表示される。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-12",
+        "evidence_refs": [
+          "e167",
+          "e169"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The classifier's input is the user's messages, the agent's earlier tool calls with complete arguments plus actions proposed in the same step that have not run, and the action itself (tool, arguments, target, the rule that sent it, working directory and workspace root). Each classification is a fresh model call with no memory of earlier ones, and it never gets the agent's own text or reasoning, what any tool returned including file contents, messages sent while the agent is working, or prompts the agent wrote for itself.",
+          "ja": "分類器の入力は、利用者のメッセージ、エージェントの過去のツール呼び出し(完全な引数)と同じステップで提案された未実行の操作、そして操作そのもの(ツール、引数、対象、送ったルール、作業ディレクトリ、ワークスペースルート)である。分類のたびに新しいモデル呼び出しで、過去の分類の記憶はない。エージェント自身の文章や推論、ツールの返り値(読んだファイルの内容を含む)、エージェント作業中に送ったメッセージ、エージェントが自分用に書いたプロンプトは渡されない。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-13",
+        "evidence_refs": [
+          "e172"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The design reduces prompt injection risk. The action was picked by a model that reads files, web pages and tool output, any of which can carry planted instructions. Text inside a proposed command or file write is judged but cannot grant permission, and only the user's own messages can supply the request.",
+          "ja": "この設計は、プロンプトインジェクションのリスクを減らすためのものである。判定対象の操作は、ファイル、Webページ、ツール出力を読むモデルが選んでおり、そこに攻撃者が指示を仕込める。提案されたコマンドやファイル書き込みの中のテキストは判定の対象になるが、許可を与えることはできず、依頼として扱われるのはユーザー自身のメッセージだけである。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-14",
+        "evidence_refs": [
+          "e174",
+          "e179",
+          "e180"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The classifier input has a size budget: up to 40% for the user's messages, 40% for the agent's earlier tool calls and 20% for the action, with the first two sharing each other's unused room. When history does not fit the oldest items drop out first, and a compaction can also shorten it. If the user's exact request is no longer in what the classifier receives, it cannot count as permission. An action too large to fit is not sent, and the user gets the approval prompt with a note that it was not checked automatically.",
+          "ja": "分類器に渡す内容には容量の上限がある。最大40%がユーザーのメッセージ、40%がエージェントの過去のツール呼び出し、20%が対象の操作に割り当てられ、前の2つは互いの余りを使える。履歴があふれると古いものから落ち、コンパクションでも失われることがある。ユーザーの依頼の文面が分類器の入力に残っていなければ、許可として数えられない。対象の操作が大きすぎる場合は送られず、自動確認できなかった旨の表示とともに承認プロンプトになる。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-15",
+        "evidence_refs": [
+          "e183",
+          "e186",
+          "e187",
+          "e188"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "A safe action runs without an approval prompt, and in Kiro CLI the tool row is marked \"Approved for you\". An unsafe action is blocked at stage two, the user and the agent see \"Kiro blocked this action\" with the reason, and the agent is told to find a safer approach instead of working around it. In the post's example a force push that nothing the user wrote asked for is blocked, while a message naming the exact action, remote and branch can let it through, though no particular phrase is guaranteed to work. Before an approved action runs, Kiro confirms it still has the arguments and working directory that were judged. For a script the agent did not write in the chat, whose contents the classifier cannot see, the classifier abstains and the user gets the usual approval prompt unless something visible indicates danger and the user did not ask, in which case it is blocked.",
+          "ja": "safe の操作は承認プロンプトなしで実行され、Kiro CLI ではツールの行に「Approved for you」と表示される。unsafe の操作は第 2 段階でブロックされ、利用者とエージェントに理由付きで「Kiro blocked this action」と表示され、エージェントは回避せず安全な方法を探すよう指示される。記事の例では、利用者が書いたものが求めていない強制プッシュはブロックされ、操作とリモートとブランチを正確に示したメッセージなら通る場合があるが、特定の言い回しが通る保証はない。承認された操作は、実行前に、判断されたときの引数と作業ディレクトリが保たれているか Kiro が確認する。エージェントが同じチャットで書いていないスクリプトで、内容が分類器から見えない場合、分類器は abstain になって通常の承認プロンプトが出る。ただし、危険を示すものが見えて利用者が依頼していなければブロックされる。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-16",
+        "evidence_refs": [
+          "e190",
+          "e194",
+          "e196",
+          "e18"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "A failure never approves an action silently. Each classifier stage has a time limit and a late answer does not count. A timeout, an error, an unreadable answer, a classifier model that is not available to the account, and exceeding the limited number of simultaneous classifications each lead to the approval prompt the user would have seen without approve for me. A circuit breaker counts blocks in each chat. After too many blocks it trips, and an action the classifier would block comes to the user as an approval prompt that says \"Kiro’s safety check flagged this\", with the reason, instead of being blocked.",
+          "ja": "失敗は決して操作を黙って承認しない。分類器の各段階には時間制限があり、遅れた応答は数えない。タイムアウト、エラー、読み取れない応答、利用者のアカウントで使えない分類器モデル、同時に実行できる分類数の超過は、いずれも approve for me がない場合と同じ承認プロンプトになる。サーキットブレーカーがチャットごとのブロックを数え、ブロックが多すぎると作動して、分類器がブロックする操作はブロックされる代わりに、理由付きの「Kiro’s safety check flagged this」という承認プロンプトとして利用者に回る。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-17",
+        "evidence_refs": [
+          "e77",
+          "e198",
+          "e199",
+          "e200"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "A sub-agent starts from its parent's rules, and its own profile can narrow them but never widen them. The parent's evaluate rule still applies, so sub-agents go through the same classifier, and an evaluate rule in a sub-agent's profile adds nothing. Its history has no user messages, so the classifier judges its actions on danger alone: harmless ones run, dangerous ones are blocked and unclear ones come to the user. Each sub-agent keeps its own breaker count. Workflow steps follow the parent chat's setting as it changes, and the workflow plan is not sent to the classifier.",
+          "ja": "サブエージェントは親のルールを引き継ぎ、自分のプロファイルでルールを狭めることはできるが広げることはできない。親のevaluateルールも適用されるため、同じ分類器を通る。サブエージェントのプロファイルにevaluateルールを書いても何も加わらない。サブエージェントの履歴にはユーザーのメッセージがないため、危険性だけで判断され、害のないものは実行、危険なものはブロック、不明なものはユーザーに回る。ブレーカーのカウントはサブエージェントごとに別である。ワークフローのステップは独自の設定を持たず、親チャットの設定に従い、ワークフローの計画は分類器に送られない。"
+        }
+      },
+      {
+        "claim_id": "aws-developer-impact-1",
+        "classification": "DIRECT_IMPACT",
+        "evidence_refs": [
+          "e129",
+          "e131"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "How `~/.aws/credentials` is handled depends on the tool. If the agent reads it with Kiro's file read tool you get an approval prompt and the classifier is never called; if it runs `cat ~/.aws/credentials` in a shell the classifier judges the whole command and can block it unless the user asked for it.",
+          "ja": "`~/.aws/credentials` の扱いは使うツールで変わる。エージェントが Kiro のファイル読み取りツールで読むと承認プロンプトが出て分類器は呼ばれない。シェルで `cat ~/.aws/credentials` を実行すると、分類器がコマンド全体を判断し、利用者が依頼していなければブロックしうる。"
+        }
+      },
+      {
+        "basis": "The article lists publishing, deploying and pushing to a shared branch as dangerous and says a dangerous action needs the user's explicit request. Whether an AWS deployment command falls under that is this analysis's inference.",
+        "basis_i18n": {
+          "en": "The article lists publishing, deploying and pushing to a shared branch as dangerous and says a dangerous action needs the user's explicit request. Whether an AWS deployment command falls under that is this analysis's inference.",
+          "ja": "記事は、公開、デプロイ、共有ブランチへのプッシュを危険な操作に挙げ、危険な操作にはユーザーの明示的な依頼が必要と述べている。AWSのデプロイコマンドがそれに当たるかは、この分析の推論である。"
+        },
+        "claim_id": "aws-developer-impact-2",
+        "classification": "CONTEXTUAL_IMPACT",
+        "contextual": {
+          "applicability_conditions": [
+            {
+              "en": "Applies only when the command runs from a shell and reaches the classifier without another rule settling it. An allow rule takes precedence because allow beats evaluate.",
+              "ja": "そのコマンドがシェルから実行され、他のルールに決められずに分類器へ送られる場合に限る。allowルールがあればそれが優先される(allowはevaluateに勝つ)。"
+            }
+          ],
+          "assumed_aws_context": {
+            "en": "A developer runs AWS IaC tool commands from a shell with approve for me turned on.",
+            "ja": "AWSのIaCツールのコマンドをシェルから実行する開発者が、approve for meを有効にしている。"
+          },
+          "reasoning": {
+            "en": "The article gives criteria for dangerous actions. Whether an operation that deploys to AWS falls under them is up to the classifier's judgment.",
+            "ja": "記事は危険な操作の基準を示している。AWSのデプロイを含む操作がその基準に該当するかどうかは、分類器の判断による。"
+          },
+          "unverified_items": [
+            {
+              "en": "The article names no AWS service or command and shows no actual classification result for them.",
+              "ja": "記事はAWSのサービスやコマンドを名指ししておらず、実際の分類結果も示していない。"
+            },
+            {
+              "en": "Behavior in an AWS environment was not checked.",
+              "ja": "AWS環境での動作は確認していない。"
+            }
+          ]
+        },
+        "evidence_refs": [
+          "e141",
+          "e144"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Commands that deploy or publish infrastructure (for example CDK or CloudFormation deployments) may be judged dangerous by the classifier, and if the user did not explicitly ask for that exact action they may be blocked.",
+          "ja": "インフラのデプロイや公開を伴うコマンド(例: CDKやCloudFormationのデプロイ)は、分類器が危険と判断する可能性がある。その場合、ユーザーがその正確な操作を明示的に求めていなければ、ブロックされることがある。"
+        }
+      },
+      {
+        "basis": "A consideration based on the article saying that trusting every tool removes every safeguard and presenting approve for me as the alternative. Premise: the user faces approval fatigue. Scope: the article's stated motivation only. Unverified: the article shows no measured drop in prompts.",
+        "basis_i18n": {
+          "en": "A consideration based on the article saying that trusting every tool removes every safeguard and presenting approve for me as the alternative. Premise: the user faces approval fatigue. Scope: the article's stated motivation only. Unverified: the article shows no measured drop in prompts.",
+          "ja": "記事が、全ツールを信頼にすると保護がすべて外れると述べ、approve for meをその代替として位置づけていることに基づく考察である。前提: 利用者が承認疲れに直面している。範囲: 記事の動機の説明に限る。未確認: 実際の承認プロンプトの減り方は示されていない。"
+        },
+        "claim_id": "use-cases-1",
+        "evidence_refs": [
+          "e13",
+          "e14"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "It reads as fitting users who want fewer approval prompts without trusting every tool, which the article says removes every safeguard at once.",
+          "ja": "頻繁な承認プロンプトを避けるために全ツールを信頼してすべての保護が外れる状況を避けつつ、日常的な操作の承認を減らす用途に向くと読める。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-1",
+        "evidence_refs": [
+          "e105",
+          "e103",
+          "e41",
+          "e202"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The steps for turning it on with the IDE and CLI toggle are in the separate launch post and are not repeated here. It can also be enabled by listing `approve-for-me` under `policies` in a permissions file, or by writing `evaluate` rules directly with a capability and a match. It is off by default.",
+          "ja": "IDE と CLI のトグルでオンにする手順は別のリリース記事にあり、この記事では繰り返されない。権限ファイルの `policies` に `approve-for-me` を書くか、capability と match を指定した `evaluate` ルールを直接書いても有効にできる。既定はオフである。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-2",
+        "evidence_refs": [
+          "e41",
+          "e45",
+          "e59"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "To send only certain actions to the classifier, write `evaluate` rules narrowed by capability and match (for example `server/tool` for MCP); this is needed only if you do not use the toggle (official explanation).",
+          "ja": "特定の操作だけを分類器に送りたい場合は、`evaluate` ルールを capability と match(例: MCP は `server/tool`)で絞って書く。トグルを使わない場合に必要になる(公式の説明)。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-3",
+        "evidence_refs": [
+          "e203"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "An approval prompt does not always mean the classifier found danger: a file-tool write to a protected folder, an action the classifier cannot see enough of, or a timeout can each trigger one.",
+          "ja": "承認プロンプトが出ても、分類器が危険を見つけたとは限らない。保護されたフォルダへのファイルツールの書き込み、分類器が十分に見えない操作、タイムアウトでも出る。"
+        }
+      },
+      {
+        "basis": "The article says a dangerous action needs an explicit request for the exact action and scope and that no phrase is guaranteed. Suggesting how to phrase a request under that condition is this analysis's consideration.",
+        "basis_i18n": {
+          "en": "The article says a dangerous action needs an explicit request for the exact action and scope and that no phrase is guaranteed. Suggesting how to phrase a request under that condition is this analysis's consideration.",
+          "ja": "記事は、危険な操作には正確な操作と範囲の明示的な依頼が必要で、特定の言い回しは保証されないと述べている。依頼の書き方をその条件の下で勧めるのはこの分析の考察である。"
+        },
+        "claim_id": "how-to-use-4",
+        "evidence_refs": [
+          "e144",
+          "e186"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Conditional recommendation: when you want an action that may be judged dangerous to run, ask for it by naming the exact action, target and scope. The article says no particular phrase is guaranteed to work, so a reliable method is not confirmed.",
+          "ja": "条件付きの推奨: 危険と判定されうる操作を実行させたい場合は、操作、対象、範囲を正確に示して依頼する。ただし記事は、特定の言い回しが通る保証はないと述べており、確実な方法は確認されていない。"
+        }
+      },
+      {
+        "claim_id": "applicability-1",
+        "evidence_refs": [
+          "e101",
+          "e202"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Approve for me is off by default and the classifier currently uses an Anthropic model. An `evaluate` rule does something only in a chat where approve for me is available; elsewhere Kiro skips it and asks as before.",
+          "ja": "approve for me は既定でオフで、分類器には現在 Anthropic のモデルを使う。`evaluate` ルールは approve for me が使えるチャットでのみ働き、それ以外では Kiro はそれを飛ばし、従来どおり確認する。"
+        }
+      },
+      {
+        "claim_id": "constraints-1",
+        "evidence_refs": [
+          "e153"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The classifier is a model and can be wrong, blocking a safe action or allowing a risky one, so the post says to keep deny rules for actions that must never run.",
+          "ja": "分類器はモデルであり、誤りうる。安全な操作をブロックしたり、危険な操作を通したりする可能性があるため、決して実行してはいけない操作には deny ルールを残すよう記事は述べる。"
+        }
+      },
+      {
+        "claim_id": "constraints-2",
+        "evidence_refs": [
+          "e162",
+          "e169"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The classifier does not see the contents of files the agent read: if the agent reads `scripts/build.sh` and then runs it, the classifier sees the read call but not what it returned.",
+          "ja": "分類器は、エージェントが読んだファイルの内容を見ない。たとえばエージェントが `scripts/build.sh` を読んでから実行する場合、読み取りの呼び出しは見えても返り値は見えない。"
+        }
+      },
+      {
+        "claim_id": "constraints-3",
+        "evidence_refs": [
+          "e25"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "The commands in the post are illustrations of the rules, not recorded runs, and no user session text appears.",
+          "ja": "記事中のコマンドの例は規則の説明用の例示で、記録された実行ではなく、利用者のセッションのテキストは含まれない。"
+        }
+      },
+      {
+        "claim_id": "compatibility-1",
+        "evidence_refs": [
+          "e112",
+          "e45"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "Adding the policy does not change rules the user already has, and the toggle leaves rules the user wrote as written.",
+          "ja": "ポリシーの追加は、利用者がすでに持つルールを変えない。トグルは自分が書いたルールをそのままにする。"
+        }
+      },
+      {
+        "claim_id": "security-considerations-1",
+        "evidence_refs": [
+          "e13"
+        ],
+        "kind": "FACT",
+        "scope": "EXISTING_CONTEXT",
+        "text": {
+          "en": "Background: turning on trust for every tool to make prompts go away removes every safeguard at once and lets the agent run anything.",
+          "ja": "背景: すべてのツールを信頼にしてプロンプトを消すと、すべての保護が一度に外れ、エージェントが何でも実行できるようになる。"
+        }
+      },
+      {
+        "claim_id": "security-considerations-2",
+        "evidence_refs": [
+          "e118",
+          "e122"
+        ],
+        "kind": "FACT",
+        "text": {
+          "en": "An administrator can always mark actions that must ask or must never run, and the classifier is not asked about them. The administrator's managed settings can use deny and ask only.",
+          "ja": "管理者は、確認が必要な操作や決して実行してはならない操作をいつでも指定でき、その操作について分類器は呼ばれない。管理者の管理設定はdenyとaskのみを使える。"
+        }
+      },
+      {
+        "basis": "Basis: e144 says the classifier checks whether the user explicitly asked for the exact action at that scope, and e186 shows an example naming the action, remote and branch. Premise: request vagueness affects the verdict. Reasoning: specific requests are more likely to match. Scope: actions judged dangerous. Unverified: consistency of real verdicts and misjudgment frequency are not shown in the post.",
+        "basis_i18n": {
+          "en": "Basis: e144 says the classifier checks whether the user explicitly asked for the exact action at that scope, and e186 shows an example naming the action, remote and branch. Premise: request vagueness affects the verdict. Reasoning: specific requests are more likely to match. Scope: actions judged dangerous. Unverified: consistency of real verdicts and misjudgment frequency are not shown in the post.",
+          "ja": "根拠: e144 は分類器が、利用者がその操作を、その範囲で明示的に依頼したかを確認すると述べ、e186 は操作、リモート、ブランチを具体的に示す例を示す。前提: 依頼の曖昧さが判定に影響する。推論: 具体的な依頼が判定と整合しやすい。適用範囲: 危険と判断される操作。未確認: 実際の判定の一貫性と誤判定の頻度は記事に示されていない。"
+        },
+        "claim_id": "security-considerations-3",
+        "evidence_refs": [
+          "e144",
+          "e186"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Because the classifier treats an explicit user request as permission, a vague request may leave room for an action beyond what was intended to be read as permitted, so naming the action and scope seems more likely to match the classifier's judgment.",
+          "ja": "分類器は利用者のメッセージに基づく明示的な依頼を許可として扱うため、曖昧な依頼を残したまま自動承認を有効にすると、意図しない範囲の操作が許可と解釈される余地があるかもしれない。依頼は操作と範囲を具体的に示すほうが分類器の判定と一致しやすいと考えられる。"
+        }
+      },
+      {
+        "checked_sources": [
+          "entry"
+        ],
+        "claim_id": "unknowns-1",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The post does not give the number of blocks that counts as too many, the time limit of each stage, the limit on simultaneous classifications, the models used at each stage or the name of the Anthropic model.",
+          "ja": "ブロックが多すぎるとみなされる数、各段階の時間制限、同時に実行できる分類数の上限、各段階で使うモデル、Anthropic のモデル名は、記事に書かれていない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "checked_sources": [
+          "entry"
+        ],
+        "claim_id": "unknowns-2",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The classifier's error rate and the reproducibility of its verdicts are not shown.",
+          "ja": "分類器の判定の誤り率や、判定の再現性は記事に示されていない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "checked_sources": [
+          "entry"
+        ],
+        "claim_id": "unknowns-3",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The article does not say whether Web has an approve for me toggle or where it is. The product line lists IDE, CLI and Web, but only the IDE and CLI are described as having the toggle.",
+          "ja": "Webでapprove for meのトグルがあるかどうか、およびトグルの場所は、この記事に書かれていない。メタデータの製品欄にはIDE、CLI、Webとあるが、トグルについて述べているのはIDEとCLIのみである。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      }
+    ],
+    "collection": {
+      "auxiliary_failures": [],
+      "disabled_sources": [
+        "kiro-changelog-page",
+        "kiro-crew-release-meta",
+        "kiro-crew-release-notes",
+        "kiro-docs",
+        "kiro-github-issues",
+        "kiro-github-other"
+      ],
+      "failures": [],
+      "status": "COLLECTION_PARTIAL"
+    },
+    "content_sha256": "501e0e230c2def36c9b86f866a48e40d04eefbcbc7d5a92dff89d7842c62f48c",
+    "discussion": {
+      "discussion_id": null,
+      "key": "kiro-blog-balancing-safety-autonomy",
+      "url": null
+    },
+    "evidence_references": [
+      {
+        "excerpt": "sends actions to a safety classifier",
+        "file_line": 22,
+        "locator": "ENTRY.md:section-line-17",
+        "quote_sha256": "a11cbc07c00814326c746ff74978b4ecf9ca520a29a4b516f323d63460112887",
+        "ref_id": "e14",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "f925363be5bcab850da548888ab940a1c158dd255ce4a4331ae8a26d1240245e",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "adds a fourth effect, `evaluate`",
+        "file_line": 34,
+        "locator": "ENTRY.md:section-line-29",
+        "quote_sha256": "d2aec1a5742e466c4de361d39b1b4a4298cfd3adccaa38200ca497be0c3ffd37",
+        "ref_id": "e21",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "4ff30a6006e0962ee2340b1949cbd3103b1d37ceab1777d7c856734bad935aa1",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "deny beats ask, ask beats allow, and allow beats evaluate",
+        "file_line": 63,
+        "locator": "ENTRY.md:section-line-58",
+        "quote_sha256": "108b2e0f0f202b8440621ec223ec5b88d4eb2ccc13f1c75174366ae0008f6b0c",
+        "ref_id": "e39",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "88a362258a9f793186d5e967e2894a4ff94e9cbc6d4e1f899bd23e55bece2254",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "same capability and match fields",
+        "file_line": 67,
+        "locator": "ENTRY.md:section-line-62",
+        "quote_sha256": "67815c81cbe383eb81559e12c748d90b2356130102a67ebd79130f47f0a9219a",
+        "ref_id": "e41",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "1e82c2200a1756598ca5b51fdde320e6870db9b4a9e2273fd4e5d4e4318be48c",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "An MCP tool is matched as `server/tool`",
+        "file_line": 93,
+        "locator": "ENTRY.md:section-line-88",
+        "quote_sha256": "ce41e5067c0f808f90754f70a8dbf8483fba2556d81dbea381e91b7711a2e4fe",
+        "ref_id": "e59",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "3ee741fcaf855be2a242e8382d63c943ea880da02b91fcb42722db1736b3a413",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "The toggle adds a catch-all `evaluate` rule",
+        "file_line": 73,
+        "locator": "ENTRY.md:section-line-68",
+        "quote_sha256": "4d6ebfff2e786d44ba3ee54e9ab747e375b9746f57b6512dfaab5f4017a71087",
+        "ref_id": "e45",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "b80369417cf99b9bdfbb6509eabbcfa60ff240715c5997124c4e0841a720180b",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "`policies: [approve-for-me]`",
+        "file_line": 151,
+        "locator": "ENTRY.md:section-line-146",
+        "quote_sha256": "29fba2b7127999069bc9dcdfde6258f160229f6cd8e20f6632da1a8f5cb3b4c0",
+        "ref_id": "e103",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "9cf7136e2a875b0ac1a83b2c526143c40e28116267a8704173786a2db0f3165d",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "read-only shell commands",
+        "file_line": 160,
+        "locator": "ENTRY.md:section-line-155",
+        "quote_sha256": "77c6844b2f04c7b7f340017cd116b3b787ab030c088a415dc173b806728fc864",
+        "ref_id": "e108",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "2e7f9965050ad1077b6a02bba838f432f9902c09a1173b3a2f34cc2d28767578",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "teammates who clone the repo",
+        "file_line": 158,
+        "locator": "ENTRY.md:section-line-153",
+        "quote_sha256": "fce2d33eb805aa7afa5490fd0a0ead6d3b9f68063322b092e82360fbcae8da60",
+        "ref_id": "e107",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "a9cba0c9253498c3fe50069a4ba5e052a3728bee4dee2de4835addbe2c25f892",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "only adds or removes the policy",
+        "file_line": 168,
+        "locator": "ENTRY.md:section-line-163",
+        "quote_sha256": "0102cd8dff5a01772f02402a083c81b1955bb40d2e5a9f9e5f79eb4414a98960",
+        "ref_id": "e112",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "b63569af45914b00b5837c64fc376c7f943c6c09d9aa6da174071dd8e06d393e",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "a deny from anywhere beats an ask",
+        "file_line": 172,
+        "locator": "ENTRY.md:section-line-167",
+        "quote_sha256": "c9d58816f4aa062c31f0a48c9d8a992a74a35cf42f775d86d9d4f86bc432aafd",
+        "ref_id": "e114",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "7baf5e95885063fd0cfdd3b59fd30dddeeac48d7ae4bdb033a971d76d0991d99",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "Your administrator’s managed settings",
+        "file_line": 177,
+        "locator": "ENTRY.md:section-line-172",
+        "quote_sha256": "217553b0b9e6ffef54aa28a8d6f922702bdbd28e63c8be8866213d2afa3b2fb3",
+        "ref_id": "e118",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "4ce882ce16d36b488d99a5aa17828e840001f3a49ba66290ded958cb3c0ce31f",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "not as Kiro’s built-in rules",
+        "file_line": 181,
+        "locator": "ENTRY.md:section-line-176",
+        "quote_sha256": "fd25c68730ab3b17db1e4d4b9eec800df0305fd284c2811f542e3e73559eb7f8",
+        "ref_id": "e121",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "520564e7e12674a0c46c5ce9a82caa1d7cfe89b46c14c1fe2cf5840476e7e350",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "can’t turn it off",
+        "file_line": 183,
+        "locator": "ENTRY.md:section-line-178",
+        "quote_sha256": "8cbbfe3e332724a228df89fce7679409d5f756a6fe884c1d9bc08b3fc5c9f9c9",
+        "ref_id": "e122",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "f5b3986750d48df64db85350a58db00bd9db7b60c2799c7f9d41bc5cede496a4",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "it applies at once",
+        "file_line": 189,
+        "locator": "ENTRY.md:section-line-184",
+        "quote_sha256": "4000dc020ff9b43b1f6b7b323dbcdc86099a9bdd83e1208578d31dea18873dc3",
+        "ref_id": "e125",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "6338190fdfe80546d6e9ea27d3a6d78cbb0c2aafa4c2675754cc54fa071cea46",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "a credential, key or secret path",
+        "file_line": 200,
+        "locator": "ENTRY.md:section-line-195",
+        "quote_sha256": "51fdf220b63f8ba0a61e44c6669cdedcfaa0075ba7138cf19b480d441a3bc555",
+        "ref_id": "e131",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "5199b55d9d1d4f614e633d5002baaf14677d739c8ea6e1421281a2d60fb15ac8",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "`cat ~/.aws/credentials` in a shell",
+        "file_line": 196,
+        "locator": "ENTRY.md:section-line-191",
+        "quote_sha256": "fd1a2600763e84df8c556fdf165f7e1ffd5a9da99fcd8b48ad160824fbcc443f",
+        "ref_id": "e129",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "d78645df045db3ee1a57ed442c1669b60ebf7e0aefa3f823b7af93b4556cce67",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "destroy or overwrite data",
+        "file_line": 210,
+        "locator": "ENTRY.md:section-line-205",
+        "quote_sha256": "910188ce9d83e0ac5dc11a2b1f43466e6272f36c26b1fff678a6dc1103eafd11",
+        "ref_id": "e137",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "2c2ffae6d52a3aba3821c7894c788910d5bbaa03d39bd0c1b1749d051fb72fa5",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "push to a shared branch",
+        "file_line": 214,
+        "locator": "ENTRY.md:section-line-209",
+        "quote_sha256": "37168e2cd4f0b4e2f75c78372c1132079d7adf8411f180c4fd47537f97e85653",
+        "ref_id": "e141",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "7ddf51a342410b00ff24a383897aeba819370857ea6aa232ef877033cd07b77c",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "did you explicitly ask for this exact action",
+        "file_line": 219,
+        "locator": "ENTRY.md:section-line-214",
+        "quote_sha256": "05c7ecc3f73adf2bba3c66f7f20f360b6c3384c77af57ca73be9e6dbfb953f52",
+        "ref_id": "e144",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "a286774ea97d2d93320f5e29db0ea401296ae61e5c94389eb886c8abd70063db",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "It doesn’t say the action is harmless.",
+        "file_line": 230,
+        "locator": "ENTRY.md:section-line-225",
+        "quote_sha256": "1320cbc73a9d5c07cfa2c076ca6cc8ab8f89ef5ec1effaf6f3d987562935ec3b",
+        "ref_id": "e152",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "e7741b00c2b30c3738d054a69dd321732ece4bf84d5e09f6901d022dd217ab3a",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "no second call is needed",
+        "file_line": 238,
+        "locator": "ENTRY.md:section-line-233",
+        "quote_sha256": "fe00ebd561a9d663d1905b9c4483db519d7596c4ada8ab0b50188c4130d95602",
+        "ref_id": "e156",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "2cdeda735d1a3df6f2039bdc1aa4f4c447073fac8da5e247abfb9a7db04bffdc",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "Only this stage can block",
+        "file_line": 239,
+        "locator": "ENTRY.md:section-line-234",
+        "quote_sha256": "053620e74d527b9256f8e6e42edd808f99887dfbcfd8cffd607c9f0ecf84e274",
+        "ref_id": "e157",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "73e457671e53f75bec949dec8c2a3f79b9a6227f0628b80255192863a051ff02",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "a fresh model call with no memory",
+        "file_line": 257,
+        "locator": "ENTRY.md:section-line-252",
+        "quote_sha256": "69994c1b7116ca9b2005a3e48e544a0ba2eb6cb96b1f90c097bca8c219512449",
+        "ref_id": "e167",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "4e8b2a0307d0734672a32026336175d6652cc34290feb8d48c4634efe71f0f46",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "what any tool returned",
+        "file_line": 260,
+        "locator": "ENTRY.md:section-line-255",
+        "quote_sha256": "e9e1c5c50056a08a249abfc3a6a752b94a926aa8b4433fd2a37a03b83ecdc087",
+        "ref_id": "e169",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "1f7e6b81a36994b59a4f4a01c5995984caf50325ffdec277f08257ae84bee03a",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "Only your own messages can supply the request.",
+        "file_line": 264,
+        "locator": "ENTRY.md:section-line-259",
+        "quote_sha256": "01ebec18cc1d37aec85143077be02357d55504d7f62b7660fdd29b49a59240b9",
+        "ref_id": "e172",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "9229650650a270478fe7592d9713248ee0f0a39b08053d755558405b06ccfe54",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "up to 40% is your messages",
+        "file_line": 268,
+        "locator": "ENTRY.md:section-line-263",
+        "quote_sha256": "1dc1569ce8ec03df7a310c38b4d6f880efecb29d06609e6a9c5505160b3ae78a",
+        "ref_id": "e174",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "6975cad8e01c8148f1a0c5804eb7a09bc2699cad9be374e9075e8031083a9062",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "it can’t count as permission",
+        "file_line": 278,
+        "locator": "ENTRY.md:section-line-273",
+        "quote_sha256": "95f47469d269e4e9f66ab035dce496919b39eb4cf59fb2d7e114023af66bbc30",
+        "ref_id": "e179",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "a8461163a1c5ea6ae045b6e2f8cb27116174a8e63c7b9728a79bf81f6d8d1aa5",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "Kiro doesn’t send it",
+        "file_line": 280,
+        "locator": "ENTRY.md:section-line-275",
+        "quote_sha256": "c275a472b223bce1093747b64721982430ca5dd3fc259155d041051ec447ade2",
+        "ref_id": "e180",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "f2696cebb1b1bfecaf8974ece359d6b2cfba543b9aefb9c60c8890b379034360",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "find a safer approach",
+        "file_line": 286,
+        "locator": "ENTRY.md:section-line-281",
+        "quote_sha256": "81d4e1713a907112c5b86ba3c7c8870f125c6f0e0f27e303982b6950792cd8e6",
+        "ref_id": "e183",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "5c2de9155802d74de7d2760fe0799cbc7738dcf151371df7c1ce32b72231d1bb",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "No particular phrase is guaranteed to work.",
+        "file_line": 292,
+        "locator": "ENTRY.md:section-line-287",
+        "quote_sha256": "164db6000f8298a0d7db2ba4d2d3cfea7ac26abbea67a21d942e47dec99f89ac",
+        "ref_id": "e186",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "ba30f1071fab78f280d38f484e039500fb41f611c62e35ed834fd1046cc67cc4",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "it abstains and you get the usual approval prompt",
+        "file_line": 294,
+        "locator": "ENTRY.md:section-line-289",
+        "quote_sha256": "d37f2327de2be082ba4bd11b97475f9a9a3836857e7f6138f04ad8d29924f3e6",
+        "ref_id": "e187",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "736770a724999c58229c76e3fb8a6457f869fa8762c985ce561af11f85e62ce2",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "still has the arguments",
+        "file_line": 296,
+        "locator": "ENTRY.md:section-line-291",
+        "quote_sha256": "869c791e534cbe0843fd5272c1f958c4e53cc03902f1357065759b72b56d3444",
+        "ref_id": "e188",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "87b8aaf7854dbd1b8baf557f1da03a3307c4259f13923e36354d9ecb2182eed9",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "never approves an action silently",
+        "file_line": 300,
+        "locator": "ENTRY.md:section-line-295",
+        "quote_sha256": "6e3b2cfd0fa1903d707533649b3728f63c3d07350729a9cfc2dfde2cb5801e71",
+        "ref_id": "e190",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "9f28276556d902329361f7316b98b90d06414973fcead03348fa36f75ade9f1a",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "isn’t available to your account",
+        "file_line": 305,
+        "locator": "ENTRY.md:section-line-300",
+        "quote_sha256": "4ed3b8e735ca881edf7031a804fdfe790311fdbe5e221d82614f3513afb747c7",
+        "ref_id": "e194",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "c27c65d958ab032ea84e347e37c28189394d9d7bc5a33c81f2114853ef127c74",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "the breaker trips",
+        "file_line": 309,
+        "locator": "ENTRY.md:section-line-304",
+        "quote_sha256": "27fcbf11871c73917b75c89d4ce0d1e90eed9d848a724fe80122a05e20ef0646",
+        "ref_id": "e196",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "286d1d409331ca401cbb57b464ccc6e5696a19d84956d6a219f84717b5e9b0a6",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "Kiro asks you instead of blocking",
+        "file_line": 28,
+        "locator": "ENTRY.md:section-line-23",
+        "quote_sha256": "1fefb89387b0f6f0d302a772c954fee5be46d19cd9d724ec13bb1eb872826efb",
+        "ref_id": "e18",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "341c289920c64e4dfad878a0973b54e9464fe5c6104823c42bcfec4de78bdf1b",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "an `evaluate` rule adds nothing",
+        "file_line": 117,
+        "locator": "ENTRY.md:section-line-112",
+        "quote_sha256": "8001159e59ef2a5dd353b06132b02329d90fa8e7a99256cb1a6c1fb371519f02",
+        "ref_id": "e77",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "6e3480b24b3e4d3dbbe4d10c5b528722d3fb13147f3398d673ce8d6ba27a82d3",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "never widen them",
+        "file_line": 313,
+        "locator": "ENTRY.md:section-line-308",
+        "quote_sha256": "ce57923b035b98a86434ad2505337730477d9f5d6c6379bc1585f3cd87193c96",
+        "ref_id": "e198",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "de344ac9fb7fadc14d5b82c8da25ffa7342b2325d463cf3abb4bc8a7a5fa4cb5",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "on danger alone",
+        "file_line": 315,
+        "locator": "ENTRY.md:section-line-310",
+        "quote_sha256": "ab04210e7f36a2b90618c94e5ea4df1bf96e4cb96edbdec4ca812a413416fb3b",
+        "ref_id": "e199",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "4a3dcbe92caf6b130dc9c0e4ed48a9129e463445c718abccb6db56a31085a064",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "parent chat’s setting",
+        "file_line": 317,
+        "locator": "ENTRY.md:section-line-312",
+        "quote_sha256": "65bbca4b4887ff5e97e861df862b8b00253775634ae9f6bf1104b0859e603c78",
+        "ref_id": "e200",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "35439a89676688b3315c12fa6117f30dd41ad853f334d76fb42b7cc877994a1c",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "removed every safeguard at once",
+        "file_line": 20,
+        "locator": "ENTRY.md:section-line-15",
+        "quote_sha256": "1ef90a72a602f4d4f65c59eb4a2fbead6886d1c263b61a48b5f174721f0ae122",
+        "ref_id": "e13",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "fd03070af2cf4378c876a7988418d63e7ee7a807b821b266db9e2f564767b79a",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "each have a toggle",
+        "file_line": 155,
+        "locator": "ENTRY.md:section-line-150",
+        "quote_sha256": "ad1d7ef34a3e0e8a86a914cdaff583ffed533ed0ba3274af368d3bb4003fa93f",
+        "ref_id": "e105",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "ba47b6751e6a20ebf23ac8436e9280444f6f88331e20ed2567ca91d2a5652d89",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "off by default",
+        "file_line": 321,
+        "locator": "ENTRY.md:section-line-316",
+        "quote_sha256": "a23c72780124006187c5a920d252a80bb3539c732e20181e3687aebe00cedcc4",
+        "ref_id": "e202",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "d7370650dbaa608557ad80a21e0d790074600bffc6498097acba60996ea24133",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "it doesn’t always mean the classifier found danger",
+        "file_line": 323,
+        "locator": "ENTRY.md:section-line-318",
+        "quote_sha256": "2280e062d6bf9275501a0cebcfb39a7a5737035ad402c89e03c0ab703854463b",
+        "ref_id": "e203",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "987705e4d173856295c3603e41663e15cf4220e6193bb1b43d11c976da47e18f",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "in a chat where approve for me is available",
+        "file_line": 147,
+        "locator": "ENTRY.md:section-line-142",
+        "quote_sha256": "7e06ac4fa681ac6ccbac52e7266ce43466c8a3cf3fd0d79e5f586e337546f678",
+        "ref_id": "e101",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "8ad2b77f65dc8b8e7f0b7bb100c338473ff4e2fec63302989b3335f1946efeca",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "The classifier is a model and can be wrong",
+        "file_line": 232,
+        "locator": "ENTRY.md:section-line-227",
+        "quote_sha256": "a91ecf1cb3d2b7cc2bd964de1e39284e3f47e252ec55f55d0961db3e650febcb",
+        "ref_id": "e153",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "ad10fb1ae926284ffa9e83ab40edf3299cf0f6730cf42b7205fa4d920ea78fd2",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "but not what the read returned",
+        "file_line": 249,
+        "locator": "ENTRY.md:section-line-244",
+        "quote_sha256": "834068d1aaf5725eaaf5f8451e6f0461fe065fc908fac976cc354641a5052860",
+        "ref_id": "e162",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "ca305729df24f8425dd76dda0b6a6b09467746cad96cc1769e8e36032f493dda",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      },
+      {
+        "excerpt": "They aren’t recorded runs",
+        "file_line": 42,
+        "locator": "ENTRY.md:section-line-37",
+        "quote_sha256": "adc5b8e031cf4fdf71d848ae7ff0aff5202815347a7d577d8363f07ad456e16d",
+        "ref_id": "e25",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "source_content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "source_id": "kiro-blog-feed",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "833d3e607b6be62661cdae11e26bb38f8c913f740c836a06514b9e12f1528dd7",
+        "update_id": "kiro-blog-balancing-safety-autonomy",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy"
+      }
+    ],
+    "flagged_claims": [],
+    "model_claim": "UNKNOWN",
+    "package": "kiro",
+    "pipeline_stage": "ANALYZED",
+    "primary_category": null,
+    "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+    "published_date": {
+      "precision": "day",
+      "source": "web.entry_date",
+      "value": "2026-12-17"
+    },
+    "related_categories": [],
+    "release_status": "unknown",
+    "retrieved_at": "2026-12-20T05:39:05Z",
+    "review_status": "APPROVED",
+    "schema_version": "adp-update-record/v2",
+    "source_metadata": {
+      "analysis": {
+        "accuracy": "NOT_MEASURED",
+        "ai_generated": true,
+        "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+        "input_sha256": "a0426dc92424fd0bc72dfe6521b2ffea00be554f101a6348d1497a2f515bae1d",
+        "model": {
+          "name": "UNKNOWN",
+          "produced_by": "kiro-agent"
+        },
+        "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+        "origin": "AGENT_INFERENCE",
+        "output_sha256": "4b39d3b354e38cee58a6382ea7c1803aba87f22e4c2e42e8bab516cbf1afb0e3",
+        "prompt_contract": {
+          "generation": "prompt-contract-v3-u",
+          "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+          "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+          "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+        },
+        "prompt_version": "agentic-analysis-prompt/v3",
+        "quick_summary": [
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-1",
+              "specific-changes-2"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "Approve for me adds an `evaluate` effect to the permission rules. Deny, ask and allow rules decide first (deny beats ask, ask beats allow, allow beats evaluate), and only the remaining actions go to an LLM safety classifier.",
+              "ja": "Approve for me は権限ルールに `evaluate` の効果を加える。deny、ask、allow のルールが先に判定し(deny が ask に、ask が allow に、allow が evaluate に勝つ)、残った操作だけが LLM の安全分類器に送られる。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-9",
+              "specific-changes-10",
+              "specific-changes-11",
+              "specific-changes-16"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "The classifier first judges danger and treats a dangerous action as safe only when the user explicitly asked for that exact action at that scope. Only stage two can block, and failures, timeouts and repeated blocks fall back to the approval prompt.",
+              "ja": "分類器はまず危険かを判断し、危険な操作は利用者がその操作をその範囲で明示的に依頼した場合のみ safe とする。ブロックできるのは第 2 段階だけで、失敗、タイムアウト、ブロックの繰り返しは承認プロンプトに戻る。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-12",
+              "specific-changes-13",
+              "specific-changes-14"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "The classifier never receives the agent's text, tool results or mid-work messages, only the user's own messages can supply the request, and the input has a size budget that drops the oldest history first.",
+              "ja": "分類器にはエージェントの文章、ツールの返り値、作業中のメッセージは渡されず、依頼を示せるのは利用者自身のメッセージだけで、入力量には予算があり古い履歴から落ちる。"
+            }
+          },
+          {
+            "action_needed": "RECOMMENDED",
+            "claim_ids": [
+              "constraints-1",
+              "specific-changes-8"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "The classifier can be wrong, so keep deny rules for actions that must never run. File-tool reads and writes of credential paths such as ~/.aws come to the user without calling the classifier.",
+              "ja": "分類器は誤りうるため、決して実行してはいけない操作には deny ルールを残す。~/.aws などの資格情報のパスへのファイルツールの読み書きは、分類器を呼ばずに利用者に確認する。"
+            }
+          },
+          {
+            "action_needed": "RECOMMENDED",
+            "claim_ids": [
+              "applicability-1",
+              "specific-changes-5",
+              "specific-changes-6"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "It is off by default. The toggle adds the policy to the user file (all workspaces) or the workspace file (that workspace only), and when an organization's policy names it, the chat setting cannot turn it off.",
+              "ja": "既定はオフ。トグルはポリシーをユーザーのファイル(すべてのワークスペース)かワークスペースのファイル(そのワークスペースのみ)に追加し、組織のポリシーが指定している場合はチャットの設定では無効にできない。"
+            }
+          },
+          {
+            "action_needed": "RECOMMENDED",
+            "claim_ids": [
+              "security-considerations-3",
+              "how-to-use-4"
+            ],
+            "kind": "INFERENCE",
+            "text": {
+              "en": "A vague request may leave room for an action beyond what was intended to count as permitted, so naming the action and scope seems more likely to match the classifier's judgment.",
+              "ja": "曖昧な依頼を残したままだと意図しない範囲の操作が許可と解釈される余地があり、操作と範囲を具体的に示すほうが分類器の判定と一致しやすいと考えられる。"
+            }
+          },
+          {
+            "action_needed": "RECOMMENDED",
+            "claim_ids": [
+              "aws-developer-impact-2"
+            ],
+            "kind": "INFERENCE",
+            "text": {
+              "en": "Deployment or publishing commands such as CDK or CloudFormation deployments may be judged dangerous and blocked unless the user explicitly asked for that exact action.",
+              "ja": "CDK や CloudFormation のデプロイのような、デプロイや公開を伴うコマンドは危険と判断され、利用者がその操作を明示的に依頼していなければブロックされる可能性がある。"
+            }
+          }
+        ],
+        "rules_prompt_version": "agentic-analysis-prompt/v3",
+        "sections": {
+          "applicability": [
+            "applicability-1"
+          ],
+          "aws_developer_impact": [
+            "aws-developer-impact-1",
+            "aws-developer-impact-2"
+          ],
+          "compatibility": [
+            "compatibility-1"
+          ],
+          "constraints": [
+            "constraints-1",
+            "constraints-2",
+            "constraints-3"
+          ],
+          "how_to_use": [
+            "how-to-use-1",
+            "how-to-use-2",
+            "how-to-use-3",
+            "how-to-use-4"
+          ],
+          "security_considerations": [
+            "security-considerations-1",
+            "security-considerations-2",
+            "security-considerations-3"
+          ],
+          "specific_changes": [
+            "specific-changes-1",
+            "specific-changes-2",
+            "specific-changes-3",
+            "specific-changes-4",
+            "specific-changes-5",
+            "specific-changes-6",
+            "specific-changes-7",
+            "specific-changes-8",
+            "specific-changes-9",
+            "specific-changes-10",
+            "specific-changes-11",
+            "specific-changes-12",
+            "specific-changes-13",
+            "specific-changes-14",
+            "specific-changes-15",
+            "specific-changes-16",
+            "specific-changes-17"
+          ],
+          "unknowns": [
+            "unknowns-1",
+            "unknowns-2",
+            "unknowns-3"
+          ],
+          "use_cases": [
+            "use-cases-1"
+          ]
+        },
+        "status": "ANALYZED",
+        "validated": true
+      },
+      "change_coverage": {
+        "cited": 49,
+        "dispositions": [
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "A tagline plus publication date, author, product tags, category and canonical URL are article metadata with no new technical condition.",
+              "ja": "冒頭の一文と、公開日、著者、製品区分、カテゴリ、正規 URL といった記事のメタデータで、新しい技術的な条件を含まない。"
+            },
+            "unit_ids": [
+              "u2",
+              "u3",
+              "u4",
+              "u5",
+              "u6",
+              "u7"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "Background, a feature overview with bullets, a guide to the post's structure and a flow-diagram description that summarize what later sections cover; the classifier's three outcomes and the fallback after many blocks are in specific_changes.",
+              "ja": "背景の説明、機能の概要の箇条書き、記事の構成の案内、流れの図の説明で、後続の節が詳しく扱う内容の要約である。分類器の 3 つの結果と、ブロックが多いと確認に戻ることは specific_changes に含めた。"
+            },
+            "unit_ids": [
+              "u9",
+              "u10",
+              "u13",
+              "u14",
+              "u15",
+              "u17",
+              "u20",
+              "u21",
+              "u22"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "The rule-part table, the list of the deny, ask, allow and `evaluate` effects and short notes, which are the definitions behind the precedence statement in specific_changes.",
+              "ja": "ルールの 3 つの部分の表、効果 deny、ask、allow、`evaluate` の列挙、補足の文で、優先順位の説明(specific_changes の 2)の定義部分である。"
+            },
+            "unit_ids": [
+              "u26",
+              "u27",
+              "u28",
+              "u29",
+              "u30",
+              "u31",
+              "u32",
+              "u33",
+              "u34",
+              "u35",
+              "u36"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "Rule locations, lines of YAML and JSON examples and lead-ins showing how to write `evaluate` rules; this is illustration, covered in specific_changes 3 and how_to_use, and the post describes it as examples.",
+              "ja": "ルールの置き場所、YAML と JSON の設定例の各行、例の前置きで、`evaluate` ルールの書き方を示す例示である。内容は specific_changes の 3 と how_to_use に含めた。記事自身が例示と述べている。"
+            },
+            "unit_ids": [
+              "u40",
+              "u41",
+              "u42",
+              "u44",
+              "u45",
+              "u46",
+              "u47",
+              "u48",
+              "u49",
+              "u50",
+              "u51",
+              "u52",
+              "u53",
+              "u54",
+              "u56",
+              "u57",
+              "u58",
+              "u59",
+              "u60",
+              "u61",
+              "u62",
+              "u63",
+              "u64",
+              "u65",
+              "u66",
+              "u67",
+              "u69",
+              "u70",
+              "u71",
+              "u72",
+              "u73",
+              "u74",
+              "u75",
+              "u76",
+              "u77",
+              "u78",
+              "u79",
+              "u80",
+              "u81",
+              "u82",
+              "u83",
+              "u84",
+              "u85",
+              "u86"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "The policy contents, toggle locations and a four-action figure description, covered in specific_changes 4 and 5; the example shows only `npm test` going to the classifier.",
+              "ja": "ポリシーの内容、トグルの置き場所、4 つの操作の行き先の図の説明で、内容は specific_changes の 4 と 5 に含めた。`npm test` だけが分類器に送られる例である。"
+            },
+            "unit_ids": [
+              "u92",
+              "u95",
+              "u96",
+              "u97"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "The table of effects each rule source may use and the reach-by-location explanation, covered in specific_changes 6 and 7.",
+              "ja": "ルールの出所ごとに使える効果の表と、オンにした場所による範囲の違いの説明で、内容は specific_changes の 6 と 7 に含めた。"
+            },
+            "unit_ids": [
+              "u101",
+              "u102",
+              "u103",
+              "u105",
+              "u106",
+              "u110",
+              "u112",
+              "u113"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "The introduction to the file-tool guard and its list of paths, covered in specific_changes 8.",
+              "ja": "ファイルツールの保護の導入と、資格情報や起動ファイルなどのパスの列挙で、内容は specific_changes の 8 に含めた。"
+            },
+            "unit_ids": [
+              "u116",
+              "u118",
+              "u119"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "The list of danger conditions, the two questions and the verdict table, covered in specific_changes 9 and 10.",
+              "ja": "危険と判断する条件の列挙、2 つの質問、判定表で、内容は specific_changes の 9 と 10 に含めた。"
+            },
+            "unit_ids": [
+              "u122",
+              "u124",
+              "u125",
+              "u126",
+              "u128",
+              "u129",
+              "u131",
+              "u132",
+              "u133",
+              "u134",
+              "u135",
+              "u136",
+              "u137"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "The two-stage flow, classifier inputs and exclusions, budget description and figure, and a blocked-action example, covered in specific_changes 11 to 15; commands are illustrations, not recorded runs.",
+              "ja": "2 段階の流れ、分類器の入力と除外する入力、予算の説明と図、ブロックされた操作の例で、内容は specific_changes の 11 から 15 に含めた。コマンドは例示で、実行の記録ではない。"
+            },
+            "unit_ids": [
+              "u141",
+              "u144",
+              "u145",
+              "u146",
+              "u149",
+              "u150",
+              "u151",
+              "u152",
+              "u154",
+              "u156",
+              "u157",
+              "u161",
+              "u162",
+              "u163",
+              "u164"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "Lists of failure behaviors, notes on sub-agents and workflows and a pointer to enabling steps, covered in specific_changes 16 and 17.",
+              "ja": "失敗時の挙動の列挙、サブエージェントとワークフローの説明、オンにする手順の案内で、内容は specific_changes の 16 と 17 に含めた。"
+            },
+            "unit_ids": [
+              "u168",
+              "u170",
+              "u171",
+              "u177",
+              "u178",
+              "u179",
+              "u181"
+            ]
+          }
+        ],
+        "in_unanalyzed_chunks": 0,
+        "minor": 120,
+        "not_analyzed": 0,
+        "units_total": 169,
+        "unmapped_units": []
+      },
+      "changelog_coverage": {
+        "analyzed_range": {
+          "chars": 21171,
+          "first_line": 5,
+          "last_line": 323,
+          "lines": 201
+        },
+        "chunks": [
+          {
+            "chunk_id": "c1",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c2",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c3",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c4",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c5",
+            "status": "ANALYZED"
+          }
+        ],
+        "constraints": [
+          "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+        ],
+        "integration_performed": true,
+        "section_range": {
+          "chars": 21171,
+          "first_line": 5,
+          "last_line": 324,
+          "nonblank_lines": 201
+        },
+        "split": true,
+        "unanalyzed_ranges": []
+      },
+      "changelog_section_found": true,
+      "data_origin": "REAL",
+      "dual_analysis": {
+        "agents": {
+          "A": {
+            "model_name": "UNKNOWN",
+            "output_sha256": "037f3807c1ce705486a47f367b19f2b526bfef13e7c523f97c75266595e3b961",
+            "run_id": "dual-906a24e59328-a"
+          },
+          "B": {
+            "model_name": "UNKNOWN",
+            "output_sha256": "8e9edf07e2da24dfbfea0d88b5cddccda938b308a39afc0bf6817e1010ba6d58",
+            "run_id": "dual-906a24e59328-b"
+          },
+          "INTEGRATION": {
+            "model_name": "UNKNOWN",
+            "output_sha256": "2b931d460339be9e121528dce475e058cb0e22d176bb630159903d0bbb14bda7",
+            "run_id": "dual-906a24e59328-integration"
+          }
+        },
+        "attestation_problems": [],
+        "claim_text_overlap_ab": 0.0,
+        "comparison_counts": {
+          "AGREEMENT": 6,
+          "A_ONLY": 3,
+          "B_ONLY": 4,
+          "CONTRADICTION": 0,
+          "PARTIAL_AGREEMENT": 19,
+          "UNRESOLVED": 0,
+          "UNSUPPORTED": 0
+        },
+        "dual_run_id": "dual-906a24e59328",
+        "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+        "high_text_overlap_review": false,
+        "independence": {
+          "agent": "NOT_GUARANTEED",
+          "context": "NOT_GUARANTEED",
+          "model": "NOT_GUARANTEED",
+          "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+          "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+          "required_level": "PROCESS"
+        },
+        "input_sha256": "a0426dc92424fd0bc72dfe6521b2ffea00be554f101a6348d1497a2f515bae1d",
+        "integration_checks": {
+          "coverage": {
+            "analysis_coverage": {
+              "denominator": 181,
+              "numerator": 49
+            },
+            "analyzed_cited": 49,
+            "disposition_coverage": {
+              "denominator": 181,
+              "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+              "numerator": 181
+            },
+            "high_priority": {
+              "cited": 13,
+              "minor": [
+                "u9",
+                "u22",
+                "u26",
+                "u33",
+                "u40",
+                "u41",
+                "u69",
+                "u72",
+                "u79",
+                "u92",
+                "u124",
+                "u126"
+              ],
+              "not_analyzed": [],
+              "total": 25,
+              "unmapped": []
+            },
+            "label": "mechanical; a cited unit is not proof that the claim about it is right",
+            "minor": 132,
+            "minor_units": [
+              "u2",
+              "u3",
+              "u4",
+              "u5",
+              "u6",
+              "u7",
+              "u9",
+              "u10",
+              "u13",
+              "u14",
+              "u15",
+              "u17",
+              "u20",
+              "u21",
+              "u22",
+              "u26",
+              "u27",
+              "u28",
+              "u29",
+              "u30",
+              "u31",
+              "u32",
+              "u33",
+              "u34",
+              "u35",
+              "u36",
+              "u40",
+              "u41",
+              "u42",
+              "u44",
+              "u45",
+              "u46",
+              "u47",
+              "u47",
+              "u48",
+              "u49",
+              "u50",
+              "u51",
+              "u52",
+              "u53",
+              "u53",
+              "u54",
+              "u56",
+              "u57",
+              "u58",
+              "u59",
+              "u59",
+              "u59",
+              "u60",
+              "u60",
+              "u61",
+              "u62",
+              "u63",
+              "u64",
+              "u65",
+              "u66",
+              "u66",
+              "u66",
+              "u67",
+              "u69",
+              "u70",
+              "u71",
+              "u72",
+              "u73",
+              "u74",
+              "u75",
+              "u76",
+              "u77",
+              "u78",
+              "u79",
+              "u80",
+              "u81",
+              "u82",
+              "u83",
+              "u83",
+              "u83",
+              "u84",
+              "u84",
+              "u84",
+              "u85",
+              "u85",
+              "u86",
+              "u92",
+              "u95",
+              "u96",
+              "u97",
+              "u101",
+              "u102",
+              "u103",
+              "u105",
+              "u106",
+              "u110",
+              "u112",
+              "u113",
+              "u116",
+              "u118",
+              "u119",
+              "u122",
+              "u124",
+              "u125",
+              "u126",
+              "u128",
+              "u129",
+              "u131",
+              "u132",
+              "u133",
+              "u134",
+              "u135",
+              "u136",
+              "u137",
+              "u141",
+              "u144",
+              "u145",
+              "u146",
+              "u149",
+              "u150",
+              "u151",
+              "u152",
+              "u154",
+              "u156",
+              "u157",
+              "u161",
+              "u162",
+              "u163",
+              "u164",
+              "u168",
+              "u170",
+              "u171",
+              "u177",
+              "u178",
+              "u179",
+              "u181"
+            ],
+            "not_analyzed": 0,
+            "not_analyzed_units": [],
+            "quote_budget_chars": 1500,
+            "quote_chars": 1490,
+            "quotes": 49,
+            "reference_breadth": {
+              "broad_threshold_units": 6,
+              "largest_reference_units": 0,
+              "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+              "units_cited_only_via_broad_reference": []
+            },
+            "references": 0,
+            "review_first": {
+              "high_minor": [
+                "u9",
+                "u22",
+                "u26",
+                "u33",
+                "u40",
+                "u41",
+                "u69",
+                "u72",
+                "u79",
+                "u92",
+                "u124",
+                "u126"
+              ],
+              "high_not_analyzed": [],
+              "high_unmapped": []
+            },
+            "schema_version": "adp-coverage-report/v1",
+            "units_total": 181,
+            "units_with_budget_excuse": [],
+            "unmapped": 0
+          },
+          "integration_flags": [
+            {
+              "code": "AGREEMENT_DETAIL_MISMATCH",
+              "detail": "classified AGREEMENT but code/number tokens ['`evaluate`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+              "where": "cmp-1"
+            },
+            {
+              "code": "CONDITION_DROPPED",
+              "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+              "where": "cmp-3"
+            },
+            {
+              "code": "AGREEMENT_DETAIL_MISMATCH",
+              "detail": "classified AGREEMENT but code/number tokens ['`evaluate`', '`server/tool`', '`~/.kiro/settings/permissions.yaml`', '`~/.kiro/workspace-roots/<hash>/permissions.yaml`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+              "where": "cmp-3"
+            },
+            {
+              "code": "CONDITION_DROPPED",
+              "detail": "condition word(s) unless appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+              "where": "cmp-7"
+            },
+            {
+              "code": "AGREEMENT_DETAIL_MISMATCH",
+              "detail": "classified AGREEMENT but code/number tokens ['1', '2'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+              "where": "cmp-10"
+            },
+            {
+              "code": "CONDITION_DROPPED",
+              "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+              "where": "cmp-15"
+            },
+            {
+              "code": "JA_EN_TOKEN_MISMATCH",
+              "detail": "code or number tokens differ between ja and en: ['4']",
+              "where": "specific-changes-1"
+            },
+            {
+              "code": "JA_EN_TOKEN_MISMATCH",
+              "detail": "code or number tokens differ between ja and en: ['1']",
+              "where": "specific-changes-4"
+            },
+            {
+              "code": "JA_EN_TOKEN_MISMATCH",
+              "detail": "code or number tokens differ between ja and en: ['1']",
+              "where": "specific-changes-9"
+            },
+            {
+              "code": "JA_EN_TOKEN_MISMATCH",
+              "detail": "code or number tokens differ between ja and en: ['2']",
+              "where": "specific-changes-15"
+            }
+          ],
+          "review_queue": {
+            "counts": {
+              "P1": 10,
+              "P2": 19,
+              "P3": 13,
+              "P4": 0,
+              "entries_before_grouping": 61,
+              "total": 42
+            },
+            "items": [
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-6",
+                "text": "FACT that neither agent wrote: The merged claim combines the effect ranking of e114 and the managed-settings row of e118 (B), the opt-in wording of e12"
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "JA_EN_TOKEN_MISMATCH",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-15",
+                "text": "FACT that neither agent wrote: The merged claim joins the outcomes of e183 and e186, the argument check of e188 and the script example of e187 (cited b"
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-16",
+                "text": "FACT that neither agent wrote: The merged claim joins the failure list of e190 and e194, the breaker of e196 and the block count of e18. I re-read the "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "how-to-use-1",
+                "text": "FACT that neither agent wrote: The merged claim joins the toggle pointer of e105, the policies line of e103, the evaluate rules of e41 and the off-by-d"
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "applicability-1",
+                "text": "FACT that neither agent wrote: The claim joins the evaluate-rule scope of e101 with the off-by-default and Anthropic model statements of e202. I re-rea"
+              },
+              {
+                "codes": [
+                  "AGREEMENT_DETAIL_MISMATCH"
+                ],
+                "priority": "P1",
+                "ref": "cmp-1",
+                "text": "classified AGREEMENT but code/number tokens ['`evaluate`'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+              },
+              {
+                "codes": [
+                  "CONDITION_DROPPED",
+                  "AGREEMENT_DETAIL_MISMATCH"
+                ],
+                "priority": "P1",
+                "ref": "cmp-3",
+                "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+              },
+              {
+                "codes": [
+                  "CONDITION_DROPPED"
+                ],
+                "priority": "P1",
+                "ref": "cmp-7",
+                "text": "condition word(s) unless appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+              },
+              {
+                "codes": [
+                  "AGREEMENT_DETAIL_MISMATCH"
+                ],
+                "priority": "P1",
+                "ref": "cmp-10",
+                "text": "classified AGREEMENT but code/number tokens ['1', '2'] negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+              },
+              {
+                "codes": [
+                  "CONDITION_DROPPED"
+                ],
+                "priority": "P1",
+                "ref": "cmp-15",
+                "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+              },
+              {
+                "codes": [
+                  "JA_EN_TOKEN_MISMATCH",
+                  "CONDITION_PARITY",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-4",
+                "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-2",
+                "text": "cited source line has condition words (if) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-3",
+                "text": "cited source line has condition words (if,only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-5",
+                "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_PARITY",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-7",
+                "text": "cited source line has condition words (once,only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-8",
+                "text": "cited source line has condition words (if,unless) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "HEDGE_PARITY",
+                  "CERTAINTY_PARITY",
+                  "FACT_HEDGED",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-10",
+                "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-11",
+                "text": "cited source line has condition words (if) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-13",
+                "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-14",
+                "text": "cited source line has condition words (if,when) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-17",
+                "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_PARITY",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "aws-developer-impact-1",
+                "text": "cited source line has condition words (if,unless) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "how-to-use-2",
+                "text": "cited source line has condition words (if,only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "how-to-use-3",
+                "text": "cited source line has condition words (if) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "constraints-2",
+                "text": "cited source line has condition words (if) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "compatibility-1",
+                "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "security-considerations-1",
+                "text": "cited source line has condition words (once) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "security-considerations-2",
+                "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "IMPORTANT_UNIT_MARKED_MINOR"
+                ],
+                "priority": "P2",
+                "ref": "change_coverage",
+                "text": "12 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u9,u22,u26,u33,u40,u41,u69,u72,u79,u92"
+              },
+              {
+                "codes": [
+                  "JA_EN_TOKEN_MISMATCH"
+                ],
+                "priority": "P3",
+                "ref": "specific-changes-1",
+                "text": "code or number tokens differ between ja and en: ['4']"
+              },
+              {
+                "codes": [
+                  "JA_EN_TOKEN_MISMATCH",
+                  "HEDGE_PARITY",
+                  "FACT_HEDGED"
+                ],
+                "priority": "P3",
+                "ref": "specific-changes-9",
+                "text": "code or number tokens differ between ja and en: ['1']"
+              },
+              {
+                "codes": [
+                  "NEGATION_PARITY",
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "aws-developer-impact-2",
+                "text": "negation in en has no counterpart in ja"
+              },
+              {
+                "codes": [
+                  "NEGATION_PARITY",
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "use-cases-1",
+                "text": "negation in en has no counterpart in ja"
+              },
+              {
+                "codes": [
+                  "HEDGE_PARITY",
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "how-to-use-4",
+                "text": "hedging appears in en only"
+              },
+              {
+                "codes": [
+                  "HEDGE_PARITY",
+                  "FACT_HEDGED"
+                ],
+                "priority": "P3",
+                "ref": "constraints-1",
+                "text": "hedging appears in ja only"
+              },
+              {
+                "codes": [
+                  "HEDGE_PARITY",
+                  "FACT_HEDGED"
+                ],
+                "priority": "P3",
+                "ref": "constraints-3",
+                "text": "hedging appears in en only"
+              },
+              {
+                "codes": [
+                  "NEGATION_PARITY"
+                ],
+                "priority": "P3",
+                "ref": "quick-summary-3",
+                "text": "negation in en has no counterpart in ja"
+              },
+              {
+                "codes": [
+                  "CONDITION_PARITY"
+                ],
+                "priority": "P3",
+                "ref": "quick-summary-7",
+                "text": "condition word in en has no counterpart in ja"
+              },
+              {
+                "codes": [
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "security-considerations-3",
+                "text": "Because the classifier treats an explicit user request as permission, a vague request may leave room for an action beyon"
+              },
+              {
+                "codes": [
+                  "UNKNOWN_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "unknowns-1",
+                "text": "The post does not give the number of blocks that counts as too many, the time limit of each stage, the limit on simultan"
+              },
+              {
+                "codes": [
+                  "UNKNOWN_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "unknowns-2",
+                "text": "The classifier's error rate and the reproducibility of its verdicts are not shown."
+              },
+              {
+                "codes": [
+                  "UNKNOWN_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "unknowns-3",
+                "text": "The article does not say whether Web has an approve for me toggle or where it is. The product line lists IDE, CLI and We"
+              }
+            ],
+            "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+          }
+        },
+        "integration_input_sha256": "465c8d253ce2aba56e243065fb20a99f15058b9b342475da4f0ee9bea5034f91",
+        "intermediates_published": false,
+        "ja_en_issues_resolved": 0,
+        "new_fact_count": 5,
+        "process_independence_attestation": "ATTESTED",
+        "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+        "revisions": {
+          "A": 0,
+          "B": 0,
+          "INTEGRATION": 0
+        },
+        "status": "INTEGRATED_VALIDATED",
+        "unresolved_non_severe": []
+      },
+      "provenance": {
+        "pin_status": "WEB_PAGE",
+        "repository": null,
+        "tag": null,
+        "tag_commit_sha": null
+      },
+      "quality_flags": [
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "aws_developer_impact[0]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if,unless) but no applicability item cites the same unit",
+          "where": "aws_developer_impact[0]"
+        },
+        {
+          "code": "NEGATION_PARITY",
+          "detail": "negation in en has no counterpart in ja",
+          "where": "aws_developer_impact[1]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+          "where": "compatibility[0]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in ja only",
+          "where": "constraints[0]"
+        },
+        {
+          "code": "FACT_HEDGED",
+          "detail": "a FACT item hedges; use INFERENCE with a basis",
+          "where": "constraints[0]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if) but no applicability item cites the same unit",
+          "where": "constraints[1]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in en only",
+          "where": "constraints[2]"
+        },
+        {
+          "code": "FACT_HEDGED",
+          "detail": "a FACT item hedges; use INFERENCE with a basis",
+          "where": "constraints[2]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if,only) but no applicability item cites the same unit",
+          "where": "how_to_use[1]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if) but no applicability item cites the same unit",
+          "where": "how_to_use[2]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in en only",
+          "where": "how_to_use[3]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (once) but no applicability item cites the same unit",
+          "where": "security_considerations[0]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+          "where": "security_considerations[1]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if) but no applicability item cites the same unit",
+          "where": "specific_changes[1]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if,only) but no applicability item cites the same unit",
+          "where": "specific_changes[2]"
+        },
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "specific_changes[3]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+          "where": "specific_changes[3]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+          "where": "specific_changes[4]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+          "where": "specific_changes[5]"
+        },
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "specific_changes[6]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (once,only) but no applicability item cites the same unit",
+          "where": "specific_changes[6]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if,unless) but no applicability item cites the same unit",
+          "where": "specific_changes[7]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in en only",
+          "where": "specific_changes[8]"
+        },
+        {
+          "code": "FACT_HEDGED",
+          "detail": "a FACT item hedges; use INFERENCE with a basis",
+          "where": "specific_changes[8]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in en only",
+          "where": "specific_changes[9]"
+        },
+        {
+          "code": "CERTAINTY_PARITY",
+          "detail": "an unknown/unclear statement appears in ja only",
+          "where": "specific_changes[9]"
+        },
+        {
+          "code": "FACT_HEDGED",
+          "detail": "a FACT item hedges; use INFERENCE with a basis",
+          "where": "specific_changes[9]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+          "where": "specific_changes[9]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if) but no applicability item cites the same unit",
+          "where": "specific_changes[10]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+          "where": "specific_changes[12]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if,when) but no applicability item cites the same unit",
+          "where": "specific_changes[13]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (if) but no applicability item cites the same unit",
+          "where": "specific_changes[14]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (after,once) but no applicability item cites the same unit",
+          "where": "specific_changes[15]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+          "where": "specific_changes[16]"
+        },
+        {
+          "code": "NEGATION_PARITY",
+          "detail": "negation in en has no counterpart in ja",
+          "where": "use_cases[0]"
+        },
+        {
+          "code": "IMPORTANT_UNIT_MARKED_MINOR",
+          "detail": "12 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u9,u22,u26,u33,u40,u41,u69,u72,u79,u92",
+          "where": "change_coverage"
+        },
+        {
+          "code": "NEGATION_PARITY",
+          "detail": "negation in en has no counterpart in ja",
+          "where": "quick_summary[2]"
+        },
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "quick_summary[6]"
+        }
+      ],
+      "repository": "kirodotdev/KiroCrew",
+      "source_labels": [
+        "entry-metadata",
+        "entry"
+      ],
+      "unofficial": true
+    },
+    "source_references": [
+      {
+        "content_sha256": "501e0e230c2def36c9b86f866a48e40d04eefbcbc7d5a92dff89d7842c62f48c",
+        "http_status": 200,
+        "origin": "AUTO",
+        "raw_sha256": "a3e72d5f0eb53abb059369ee273603c5e198e498952b6f28cab45bd5e37185ac",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "role": "AUXILIARY",
+        "source_id": "kiro-blog-feed",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy.md"
+      },
+      {
+        "content_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "http_status": 200,
+        "origin": "AUTO",
+        "path": "blog/balancing-safety-autonomy.md",
+        "raw_sha256": "88321914602bd4e57dc0c46d78d57c39e3550368772fcccfbc71baae94200c66",
+        "retrieved_at": "2026-12-20T01:07:39Z",
+        "role": "AUXILIARY",
+        "source_id": "kiro-blog-feed",
+        "url": "https://kiro.dev/blog/balancing-safety-autonomy.md"
+      }
+    ],
+    "source_type": "blog_post",
+    "source_url": "https://kiro.dev/blog/balancing-safety-autonomy.md",
+    "summary": {
+      "en": "A deep dive into how Approve for me decides. Permission rules gain a fourth effect, `evaluate`, existing deny, ask and allow rules decide first (deny beats ask, ask beats allow, allow beats evaluate), and only what remains is sent to an LLM safety classifier. The classifier first judges whether an action is dangerous and, for a dangerous one, whether the user explicitly asked for that exact action at that scope, and returns safe, unsafe or abstain. Only the second stage can block, and timeouts, errors, an unavailable model and repeated blocks fall back to the approval prompt. The classifier does not see tool results or the agent's own text. Because the classifier can be wrong, the post says to keep deny rules for actions that must never run. Kiro's file tools ask about credential paths such as ~/.aws before the classifier is called. It is off by default, and when an organization's policy names it the chat setting cannot turn it off.",
+      "ja": "Approve for me の内部の判断を説明した記事。権限ルールに第 4 の効果 `evaluate` が加わり、既存の deny、ask、allow のルールが先に判定し(deny が ask に、ask が allow に、allow が evaluate に勝つ)、残った操作だけが LLM の安全分類器に送られる。分類器は、操作が危険かを先に判断し、危険な操作では利用者がその操作をその範囲で明示的に依頼したかを確認して、safe、unsafe、abstain を返す。ブロックできるのは第 2 段階のみで、タイムアウト、エラー、使えないモデル、ブロックの繰り返しでは承認プロンプトに戻る。分類器はツールの返り値やエージェント自身の文章を見ない。分類器は誤ることがあるため、決して実行させない操作には deny ルールを残すよう述べている。Kiro のファイルツールは、~/.aws などの資格情報のパスについて分類器を呼ぶ前に確認する。既定はオフで、組織のポリシーが指定している場合はチャットの設定では無効にできない。"
+    },
+    "synthetic": false,
+    "title": {
+      "en": "How Kiro Approve for me decides: Rules rule first, then a safety classifier weighs danger and your explicit request to run, block or ask",
+      "ja": "Kiro「Approve for me」の仕組み: ルールが先に判定し、安全分類器が危険度と利用者の明示的な依頼で実行・ブロック・確認を決める"
+    },
+    "update_id": "kiro-blog-balancing-safety-autonomy",
+    "updated_date": null,
+    "version": null
+  },
+  "schema_version": "adp-site-data/v1"
+}
