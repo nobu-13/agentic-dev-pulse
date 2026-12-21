@@ -14,6 +14,7 @@ publication or human_review (record_problems refuses it).
 """
 import json
 import os
+import re
 import shutil
 import tempfile
 
@@ -126,8 +127,32 @@ def pr_body(rec, gate_result, files):
     return "\n".join(lines)
 
 
-def batch_title(recs):
-    return "Add %d updates in one batch: %s (AI draft, human review required)" % (len(recs), ", ".join(r["update_id"] for r in recs))
+_CATEGORY_LABELS = {"ide": "IDE", "cli": "CLI", "web": "Web", "crew": "Crew", "blog": "Blog", "models": "Models", "general": "General",
+                    "mobile": "Mobile", "extensions": "Extensions"}
+_CATEGORY_RE = re.compile(r"^kiro-(?:changelog-([a-z]+)-|(blog)-|(tag)-)")
+
+
+def _category(update_id):
+    m = _CATEGORY_RE.match(update_id or "")
+    if not m:
+        return None
+    return "crew" if m.group(3) else (m.group(1) or m.group(2))  # git tags of a batch are the Kiro Crew repository tags
+
+
+def _package_display_name(package):
+    try:
+        from .package import PACKAGES_DIR
+        return read_json(os.path.join(str(PACKAGES_DIR), package, "package.json")).get("display_name") or package
+    except Exception:
+        return package or "Kiro"
+
+
+def batch_title(recs, package="kiro"):
+    """Short, bounded title: count, package display name and the category when all records share one. It never contains update ids (they are in the body)."""
+    cats = {_category(r.get("update_id")) for r in recs}
+    label = _CATEGORY_LABELS.get(next(iter(cats))) if len(cats) == 1 else None
+    name = _package_display_name(package)[:40]
+    return "Add %d %s updates (AI draft, human review required)" % (len(recs), " ".join(x for x in (name, label) if x))
 
 
 def batch_body(recs, gate_result, files):
@@ -308,6 +333,8 @@ def run_delivery(reg, gate_cfg, out_dir, now, remote, published, open_prs, execu
             code = getattr(e, "code", "BAD_INPUT")
             item.update(state="FAILED_REMOTE", reason_code=code, branch=branch_name(uid, rec["content_sha256"]),
                         branch_may_exist=execute)
+            if getattr(e, "detail", None):
+                item["detail"] = e.detail
             failed = True
             continue
         taken = out["state"] in ("DELIVERED", "DRY_RUN_OK")
@@ -390,7 +417,7 @@ def _run_batch(res, finish, loaded, gate, remote, open_prs, execute, base_tip, e
                 f.update(RUNS.delivery_files(state_dir, package, uid, (state_keys or {}).get(uid, rec["content_sha256"])))
             per[uid] = sorted(p for p in f if p != SITE_INDEX_PATH)
             files.update(f)
-        out = D.deliver(remote, members[0][0], members[0][1], files, gate, batch_title(recs), batch_body(recs, gate, files),
+        out = D.deliver(remote, members[0][0], members[0][1], files, gate, batch_title(recs, package), batch_body(recs, gate, files),
                         dry_run=not execute, enabled=execute, base_tip=base_tip, members=members)
     except RUNS.RunStateError as e:
         for item in items:
@@ -399,6 +426,8 @@ def _run_batch(res, finish, loaded, gate, remote, open_prs, execute, base_tip, e
     except (D.DeliveryError, ValueError) as e:
         for item in items:
             item.update(state="FAILED_REMOTE", reason_code=getattr(e, "code", "BAD_INPUT"), branch=mine, branch_may_exist=execute)
+            if getattr(e, "detail", None):
+                item["detail"] = e.detail
         return finish("FAILED_DELIVERY", EXIT_FAILED)
     url = out["pr"].get("html_url") if isinstance(out.get("pr"), dict) else None
     for item in items:
