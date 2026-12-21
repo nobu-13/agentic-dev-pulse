@@ -1,0 +1,1343 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-21T18:10:00Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://kiro.dev/changelog/cli/2-37",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e9",
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Kiro CLI can upgrade V2-format agents to the V3 format when a V3 session starts, and that upgrade now runs by default. An unset `chat.enableAutoAgentUpgrade` preference enables the launch migration, while an explicit `false` stays off.",
+        "ja": "Kiro CLI は V3 セッションの開始時に V2 形式のエージェントを V3 形式へアップグレードでき、そのアップグレードが既定で実行されるようになりました。`chat.enableAutoAgentUpgrade` が未設定なら起動時の移行が有効になり、明示的な `false` なら無効のままです。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The automatic upgrade covers your workspace and global agent directories, or the `KIRO_AGENT_CONFIG_DIR` directory when set, and rewrites each agent file in place after saving a `.json.bak` backup. With `chat.enableAutoAgentUpgrade` set to `false`, interactive V3 launches show a notice naming how many agents still need upgrading.",
+        "ja": "自動アップグレードはワークスペースとグローバルのエージェントディレクトリ(`KIRO_AGENT_CONFIG_DIR` が設定されていればそのディレクトリ)を対象にし、各エージェントファイルを `.json.bak` のバックアップを保存した後にその場で書き換えます。`chat.enableAutoAgentUpgrade` を `false` にすると、対話型 V3 の起動時に、まだアップグレードが必要なエージェントの数を示す通知が表示されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e13"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "If `kiro-cli acp` starts while you are signed out, ACP clients that declare terminal authentication offer a Log in to Kiro method that runs `kiro-cli login` in a terminal. If the client does not declare terminal authentication, Kiro asks you to run `kiro-cli login`, and until you sign in every other request returns an authentication-required error.",
+        "ja": "サインアウト中に `kiro-cli acp` が起動すると、端末認証を宣言する ACP クライアントは、端末で `kiro-cli login` を実行する Log in to Kiro の方法を提示します。クライアントが端末認証を宣言しない場合は、Kiro が `kiro-cli login` の実行を求め、サインインするまで他のすべての要求は認証が必要というエラーを返します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "V3 approval prompts in the main chat show only the first line of a multi-line command, and pressing `Ctrl+O` shows the rest.",
+        "ja": "メインチャットの V3 承認プロンプトは複数行のコマンドの最初の1行だけを表示し、`Ctrl+O` を押すと残りが表示されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e16"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Setting `KIRO_RUNTIME_DIR` to an absolute path extracts Kiro's bundled runtime there instead of your home directory.",
+        "ja": "`KIRO_RUNTIME_DIR` を絶対パスに設定すると、Kiro の同梱ランタイムがホームディレクトリではなくそのパスに展開されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e17",
+        "e26"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A V3 `--no-interactive` run that stops because its named agent is in the V2 format names the `kiro-cli agent upgrade <directory>` command that converts it, and a run that stops because its agent was not found now says `stopping (exit 4)` instead of claiming it fell back to another agent.",
+        "ja": "指定したエージェントが V2 形式のために停止する V3 の `--no-interactive` 実行は、それを変換する `kiro-cli agent upgrade <directory>` コマンドを示し、エージェントが見つからず停止する実行は、別のエージェントにフォールバックしたと表示する代わりに `stopping (exit 4)` と表示します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e15",
+        "e25",
+        "e27"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Mermaid flowcharts draw nested subgraphs with group markers instead of showing the source, V3 `/spec` output no longer prints escape sequences from spec text, and on macOS `kiro-cli update` suggests `brew upgrade --cask kiro-cli`.",
+        "ja": "Mermaid のフローチャートはネストしたサブグラフをソース表示ではなくグループマーカー付きで描画し、V3 の `/spec` の出力は spec の文中のエスケープシーケンスを出力せず、macOS の `kiro-cli update` は `brew upgrade --cask kiro-cli` を案内します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e32",
+        "e33",
+        "e34"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Patch 2.37.1: a V3 answer cut off at the model's output limit now says so and suggests asking Kiro to continue, idle V3 sessions use less CPU on macOS and Linux, and V3 sessions started on this version stay signed in after later Kiro CLI updates.",
+        "ja": "パッチ 2.37.1: モデルの出力上限で途切れた V3 の回答にその旨が表示されて続きを依頼するよう案内され、macOS と Linux で待機中の V3 セッションの CPU 使用量が減り、このバージョンで開始した V3 セッションは以後の Kiro CLI の更新後もサインインしたままになります。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "e24"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "Mouse-wheel scrolling in `/fullscreen` now functions in AWS CloudShell and other terminals that run older tmux versions.",
+        "ja": "`/fullscreen` のマウスホイールによるスクロールが、AWS CloudShell や古い tmux を実行する他の端末でも機能するようになりました。"
+      }
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e9",
+        "e13"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Custom agents built for V2 keep working on V3 without a manual upgrade run, and a capable ACP client opens a terminal sign-in flow.",
+        "ja": "V2 向けに作ったカスタムエージェントは、手動でアップグレードを実行しなくても V3 で動き続け、対応する ACP クライアントは端末のサインインフローを開きます。"
+      }
+    },
+    {
+      "basis": "Basis: e11. Premises: the team has V2-format agents. Reasoning: the upgrade runs by default and can be turned off. Scope: V3 session start. Unverified: effect on a given agent file.",
+      "basis_i18n": {
+        "en": "Basis: e11. Premises: the team has V2-format agents. Reasoning: the upgrade runs by default and can be turned off. Scope: V3 session start. Unverified: effect on a given agent file.",
+        "ja": "根拠: e11。前提: チームが V2 形式のエージェントを持つこと。推論: アップグレードは既定で実行され、オフにもできる。適用範囲: V3 セッションの開始時。未検証: 個別のエージェントファイルへの影響。"
+      },
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Teams with many V2 custom agents may rely on the default upgrade to move to V3 without a manual step, and teams that need V2 for a while can set the preference to false.",
+        "ja": "V2 のカスタムエージェントを多く持つチームは、手動の手順なしで V3 へ移るために既定のアップグレードを使える可能性があります。しばらく V2 が必要なチームは、設定を false にできます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Official action: to keep agents in V2, run `kiro-cli settings chat.enableAutoAgentUpgrade false`; interactive V3 launches then show a notice with the number of agents that still need upgrading.",
+        "ja": "公式に案内された操作: エージェントを V2 のままにするには `kiro-cli settings chat.enableAutoAgentUpgrade false` を実行します。その後、対話型 V3 の起動時に、まだアップグレードが必要なエージェントの数が通知されます。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Official action: for a `--no-interactive` run stopped by a V2-format agent, run the `kiro-cli agent upgrade <directory>` command that the message names.",
+        "ja": "公式に案内された操作: V2 形式のエージェントで停止した `--no-interactive` 実行では、メッセージに示される `kiro-cli agent upgrade <directory>` コマンドを実行します。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e13"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Official action: when `kiro-cli acp` starts signed out and the client offers the Log in to Kiro method, complete the sign-in and reconnect. When the client does not declare terminal authentication, run `kiro-cli login`.",
+        "ja": "公式に案内された操作: サインアウト中に `kiro-cli acp` が起動し、クライアントが Log in to Kiro の方法を提示した場合は、サインインを完了して再接続します。クライアントが端末認証を宣言していない場合は `kiro-cli login` を実行します。"
+      }
+    },
+    {
+      "basis": "Basis: e11. Premises: V2 agent files live in a repository or directory you manage. Reasoning: files are rewritten in place with a backup, so a reviewer can compare the two. Scope: V3 session start with the setting unset. Unverified: restore procedure and V2 readability after rewrite.",
+      "basis_i18n": {
+        "en": "Basis: e11. Premises: V2 agent files live in a repository or directory you manage. Reasoning: files are rewritten in place with a backup, so a reviewer can compare the two. Scope: V3 session start with the setting unset. Unverified: restore procedure and V2 readability after rewrite.",
+        "ja": "根拠: e11。前提: V2 のエージェントファイルが自分で管理するリポジトリやディレクトリにあること。推論: ファイルはバックアップ付きでその場で書き換えられるため、両者を比較して確認できる。適用範囲: 設定が未設定の状態での V3 セッション開始。未検証: 復元手順と、書き換え後に V2 で読めるかどうか。"
+      },
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Before the first V3 start with V2 agents kept in a repository, make sure you can review the rewritten agent files and the .json.bak backups, because the entry says each file is rewritten in place. The entry does not say how to restore a backup (method unconfirmed).",
+        "ja": "リポジトリに V2 エージェントを置いている場合は、最初の V3 起動の前に、書き換えられたエージェントファイルと .json.bak のバックアップを確認できるようにしておいてください。エントリによれば各ファイルはその場で書き換えられます。バックアップからの復元方法は書かれていません(方法は未確認)。"
+      }
+    },
+    {
+      "basis": "Basis: e18. Premises: the approval prompt shows only the first line of a multi-line command. Reasoning: the hidden lines could change what you approve. Scope: V3 main chat approval prompts. Unverified: whether the hidden lines are ever risky in practice.",
+      "basis_i18n": {
+        "en": "Basis: e18. Premises: the approval prompt shows only the first line of a multi-line command. Reasoning: the hidden lines could change what you approve. Scope: V3 main chat approval prompts. Unverified: whether the hidden lines are ever risky in practice.",
+        "ja": "根拠: e18。前提: 承認プロンプトが複数行コマンドの最初の1行だけを表示すること。推論: 隠れた行が承認する内容を変えうる。適用範囲: V3 のメインチャットの承認プロンプト。未検証: 隠れた行が実際に危険な場合があるか。"
+      },
+      "claim_id": "how-to-use-5",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional recommendation: when an approval prompt shows a multi-line command, press `Ctrl+O` to read the whole command before you approve it.",
+        "ja": "承認プロンプトに複数行のコマンドが表示された場合は、承認する前に `Ctrl+O` でコマンド全体を確認してください。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e9",
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The automatic upgrade runs when a V3 session starts and `chat.enableAutoAgentUpgrade` is unset; an explicit `false` keeps it off.",
+        "ja": "自動アップグレードが実行されるのは、V3 セッションの開始時に `chat.enableAutoAgentUpgrade` が未設定のときです。明示的な `false` では実行されません。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e13"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The terminal sign-in method is offered only to ACP clients that declare terminal authentication; other clients get a request to run `kiro-cli login`.",
+        "ja": "端末でのサインイン方法が提示されるのは、端末認証を宣言する ACP クライアントに限られ、他のクライアントには `kiro-cli login` の実行を求める表示が出ます。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e13"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Until you sign in, every other ACP request returns an authentication-required error.",
+        "ja": "サインインするまで、ACP の他のすべての要求は認証が必要というエラーを返します。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e11"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Agent files in your workspace and global agent directories can now be converted to V3 format automatically at V3 start, which changes the files in place unless you set `chat.enableAutoAgentUpgrade` to `false`.",
+        "ja": "ワークスペースとグローバルのエージェントディレクトリのエージェントファイルが、V3 の開始時に自動で V3 形式へ変換されるようになりました。`chat.enableAutoAgentUpgrade` を `false` にしない限り、ファイルはその場で変更されます。"
+      }
+    },
+    {
+      "basis": "Basis: e17 and e26. Premises: a script parses the output of a V3 non-interactive run. Reasoning: the message text for a V2-format or missing agent changed. Scope: runs stopped by an agent problem. Unverified: whether any script depends on the old text.",
+      "basis_i18n": {
+        "en": "Basis: e17 and e26. Premises: a script parses the output of a V3 non-interactive run. Reasoning: the message text for a V2-format or missing agent changed. Scope: runs stopped by an agent problem. Unverified: whether any script depends on the old text.",
+        "ja": "根拠: e17 と e26。前提: スクリプトが V3 の非対話実行の出力を解析していること。推論: V2 形式または見つからないエージェントでの停止メッセージが変わった。適用範囲: エージェントの問題で停止する実行。未検証: 旧文言に依存するスクリプトがあるか。"
+      },
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e17",
+        "e26"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Scripts that read the output of a V3 `--no-interactive` run may see the new `stopping (exit 4)` text and the agent upgrade hint.",
+        "ja": "V3 の `--no-interactive` 実行の出力を読むスクリプトは、新しい `stopping (exit 4)` の文言やエージェントのアップグレード案内を受け取る可能性があります。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e18"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "V3 approval prompts in the main chat show only the first line of a multi-line command; pressing `Ctrl+O` shows the rest.",
+        "ja": "メインチャットの V3 承認プロンプトは複数行のコマンドの最初の1行だけを表示し、`Ctrl+O` を押すと残りが表示されます。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e25"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "V3 `/spec` prompts, review comments and `/spec view` summaries no longer print escape sequences from spec text.",
+        "ja": "V3 の `/spec` のプロンプト、レビューコメント、`/spec view` の要約が、spec の文中のエスケープシーケンスを出力しなくなりました。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say what the automatic upgrade does when an agent file cannot be converted, whether a V2 engine can still read a file after it was rewritten in place, or how to restore a file from its `.json.bak` copy.",
+        "ja": "エージェントファイルを変換できない場合に自動アップグレードがどう動くか、その場で書き換えられたファイルを V2 のエンジンが引き続き読めるか、`.json.bak` のコピーからファイルを戻す方法は、このエントリーに書かれていません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "43d1555a12f5eaca4797ae75b2ec9677c1a192d6fa782fa03e74210d93bbba5e",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-cli-2-37",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "turns on automatic V2 agent upgrades by default when a V3 session starts",
+      "file_line": 13,
+      "locator": "ENTRY.md:section-line-8",
+      "quote_sha256": "e447f0c657b2b7aa97e49304af2bc9bfb789c5c40113d3467693892ea79fd72d",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "10124a537c00bb2200f9266e08eb824cfc62eabcabb82beed2fabfa0a1542c46",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "rewrites each agent file in place after saving a `.json.bak` backup. To keep agents in V2, run `kiro-cli settings chat.enableAutoAgentUpgrade false`",
+      "file_line": 17,
+      "locator": "ENTRY.md:section-line-12",
+      "quote_sha256": "17659a6c058c64cf249281729c5ea217398302143619a7e4dace006dfdd0901f",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9199e8ce960b2babf18b6bed06dd7d57821b526d2833c4c8dcec57cf70864026",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "ACP clients that declare terminal authentication now offer a Log in to Kiro method that runs `kiro-cli login` in a terminal",
+      "file_line": 21,
+      "locator": "ENTRY.md:section-line-16",
+      "quote_sha256": "b78643d3ac2921cfd32019083e542dc81d2759fe00d3c6d95932a87f6cb7fa32",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9b57c5af3ffffa772b30e8b951d4b81102a2f0d9f22ea43f892b030c7c8eae10",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "draw nested subgraphs with group markers instead of showing the source",
+      "file_line": 25,
+      "locator": "ENTRY.md:section-line-20",
+      "quote_sha256": "ead39a7eddc377fb07baf7487ce3513b885d765d4ac22c9468ed4e19c35226ce",
+      "ref_id": "e15",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1d2cc0bf5e4d8de7c9b1f7e9cd14fa75afe81dc862eb932d9c116d7892ef56c4",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "Set `KIRO_RUNTIME_DIR` to an absolute path to extract Kiro's bundled runtime there",
+      "file_line": 26,
+      "locator": "ENTRY.md:section-line-21",
+      "quote_sha256": "7a6a76a705717907e7bf9ef6ca5dc5d9524281648ea54368b8d301e47b415cf8",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7e3d01c65cfcd88e8ffef836ad259c8fd05c19381edeb473ec4b2f18595f8313",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "names the `kiro-cli agent upgrade <directory>` command that converts it",
+      "file_line": 27,
+      "locator": "ENTRY.md:section-line-22",
+      "quote_sha256": "ac82aa8681bf1ecc45fb388d6a2aab6700ebf94aaa132adcdd991dd757d52a3f",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "e41a67f5372d754883b2f4690d2717f9f4407d713fa2c6a56cff8ca6f363828f",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "show only the first line of a multi-line command. Press `Ctrl+O` to see the rest",
+      "file_line": 28,
+      "locator": "ENTRY.md:section-line-23",
+      "quote_sha256": "02036911ac0641a264cadf8f81746fa617c90ab7c89cc3d4b24e9cae908b8e13",
+      "ref_id": "e18",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2ae2dd3d9938322557204b8bd90da949cc292bcb3b0bb0103f8e48e7fba9346c",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "Mouse-wheel scrolling in `/fullscreen` works in AWS CloudShell and other terminals running older tmux versions",
+      "file_line": 36,
+      "locator": "ENTRY.md:section-line-31",
+      "quote_sha256": "f8d4ffcf09665a8581c57ca5dc2fd7eb74395db83f541d6ccaa081583dffecb7",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "9b2d29700f3faf20e0abba01b988b56c3268b2f98d099560fb443eb48f1e1364",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "no longer print escape sequences from spec text",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "a8db83285b40919b5de8a33d1abd5eea10d6a3e3f9956d5577bd8f6fc691256a",
+      "ref_id": "e25",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "520835f552271736e4f778711ea0b0f81d7bea5acfa4a4d837d06c6e6a184d78",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "now says `stopping (exit 4)` instead of claiming it fell back to another agent",
+      "file_line": 38,
+      "locator": "ENTRY.md:section-line-33",
+      "quote_sha256": "36327116c119c3e2d6babc2ff78dcebd2729ad71e5cb2025ef344a01b77b15b6",
+      "ref_id": "e26",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "98a1fadcff88edaf555d200281e2df28f73ac6a9bd7769b75aa7d3d942e6f2f4",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "suggests `brew upgrade --cask kiro-cli`",
+      "file_line": 39,
+      "locator": "ENTRY.md:section-line-34",
+      "quote_sha256": "c3e8d897c5e69d2c3eaebf478067125d080bd88593b57d9bf6a0ca91acdcda35",
+      "ref_id": "e27",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "13181e08fca825677dc0cac7784895ab1d8d7fa75d6913fa0a7db389d4667620",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "now says so and suggests asking Kiro to continue",
+      "file_line": 47,
+      "locator": "ENTRY.md:section-line-42",
+      "quote_sha256": "82ad5cf1234bd4941c436154d759967c3b22d385bb9b297405f1d12c98531be1",
+      "ref_id": "e32",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "d5dc3fd333a19a3f80874bb42347fe87aae9bcb8837332c275de4404b1c413ad",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "idle V3 sessions now use less CPU",
+      "file_line": 48,
+      "locator": "ENTRY.md:section-line-43",
+      "quote_sha256": "2a9e3f513b99536e9ae46fdab656ca59ba3fa0df6938ba20bc852ca76005c06d",
+      "ref_id": "e33",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "2dc30651ac38a4ff305552af3dcd4b8e9c0024d2c552efdb5ac2169d6cedbf8f",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    },
+    {
+      "excerpt": "stay signed in after later Kiro CLI updates",
+      "file_line": 49,
+      "locator": "ENTRY.md:section-line-44",
+      "quote_sha256": "b53e6c3f0b3e878d3cd7083e8771646c739e9ef025c7d427b3287652037893bf",
+      "ref_id": "e34",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "source_content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c7a1c6d94bc026b64dfb4719046008f3f2416f88c33ee3ea0dd453a8b3e4b2e9",
+      "update_id": "kiro-changelog-cli-2-37",
+      "url": "https://kiro.dev/changelog/cli/2-37"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-10-30"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T03:30:18Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "08a89f6dfa61686baa52fca7284c0b4c4906d0869ecee4193f36d946d0124798",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "e6ed7304aec2c7dc5e28feca1fe9fda92549cd9f033af1683d9ae845f50eac98",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Automatic V2 agent upgrades now run by default when a V3 session starts; an unset `chat.enableAutoAgentUpgrade` enables them and an explicit `false` keeps them off.",
+            "ja": "V3 セッションの開始時に V2 エージェントの自動アップグレードが既定で実行されます。`chat.enableAutoAgentUpgrade` が未設定なら有効になり、明示的な `false` なら無効のままです。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The upgrade rewrites each agent file in place after saving a `.json.bak` backup, covering workspace and global agent directories or `KIRO_AGENT_CONFIG_DIR`.",
+            "ja": "アップグレードは `.json.bak` のバックアップを保存した後に各エージェントファイルをその場で書き換え、ワークスペースとグローバルのエージェントディレクトリ、または `KIRO_AGENT_CONFIG_DIR` が対象です。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "ACP clients that declare terminal authentication can sign in to Kiro through `kiro-cli login` in a terminal.",
+            "ja": "端末認証を宣言する ACP クライアントは、端末の `kiro-cli login` で Kiro にサインインできます。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "V3 approval prompts show only the first line of a multi-line command; `Ctrl+O` shows the rest.",
+            "ja": "V3 の承認プロンプトは複数行のコマンドの最初の1行だけを表示し、`Ctrl+O` で残りを表示します。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-5"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`KIRO_RUNTIME_DIR` sets where the bundled runtime is extracted.",
+            "ja": "`KIRO_RUNTIME_DIR` で同梱ランタイムの展開先を指定できます。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "aws-developer-impact-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The entry names AWS CloudShell among the terminals covered by the /fullscreen mouse-wheel fix; patch 2.37.1 keeps V3 sessions signed in across updates.",
+            "ja": "/fullscreen のマウスホイール修正の対象として AWS CloudShell が挙げられています。パッチ 2.37.1 では、更新後も V3 セッションのサインインが保たれます。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "unknowns-1"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "Whether a V2 engine can read a rewritten agent file, and how to restore a backup, is not stated.",
+            "ja": "書き換え後のエージェントファイルを V2 のエンジンが読めるか、バックアップの復元方法は書かれていません。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4",
+          "how-to-use-5"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8"
+        ],
+        "unknowns": [
+          "unknowns-1"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 14,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Release metadata lines (product, version, date, latest patch label, canonical link). They state no behavior change.",
+            "ja": "リリースのメタデータ行(製品、バージョン、日付、最新パッチ表記、正規リンク)です。動作の変更は述べていません。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "The V3 approval rule page highlights scope choices with the s hint and names the tool on its entire-tool row. A label clarity change.",
+            "ja": "V3 の承認ルールページでスコープの選択肢が `s` のヒントとともに強調され、ツール全体の行にツール名が表示されます。ラベルを分かりやすくする変更です。"
+          },
+          "unit_ids": [
+            "u17"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "The Kiro ghost keeps its full color at rest and stays on the home screen while a menu or panel is open. A decorative change.",
+            "ja": "Kiro のゴーストは静止時に元の色を保ち、メニューやパネルを開いている間もホーム画面に表示されます。装飾的な変更です。"
+          },
+          "unit_ids": [
+            "u18"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Two fullscreen layout fixes: the prompt stays on the bottom rows and clicks land on the clicked row. Display only.",
+            "ja": "フルスクリーンのレイアウトの修正2件です。プロンプトが下の行に保たれ、クリックが対象の行に当たります。表示にだけ関わります。"
+          },
+          "unit_ids": [
+            "u20",
+            "u21"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Two display changes in patch 2.37.1: notices separate titles from details and the scroll-to-bottom pill reacts to hover. Both cosmetic.",
+            "ja": "パッチ 2.37.1 の表示の変更2件です。通知がタイトルと詳細を分けて表示し、末尾へ移動するピルがホバーに反応します。どちらも見た目の変更です。"
+          },
+          "unit_ids": [
+            "u28",
+            "u29"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 11,
+      "not_analyzed": 0,
+      "units_total": 25,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 4716,
+        "first_line": 5,
+        "last_line": 49,
+        "lines": 32
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 4716,
+        "first_line": 5,
+        "last_line": 50,
+        "nonblank_lines": 32
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "4ae1b637b566594c2d25cc58aea066766078a0fd82c54e295b2b68417b824bdb",
+          "run_id": "dual-89a63fb2db93-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "644fb8814aec21a93c742902551001115d73d9281e7e3a53306d69ae126e4541",
+          "run_id": "dual-89a63fb2db93-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "a15f873100ea68c0e60210ed0b99d06758b836135d34fa839e621656219601e2",
+          "run_id": "dual-89a63fb2db93-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 8,
+        "A_ONLY": 2,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 7,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-89a63fb2db93",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "08a89f6dfa61686baa52fca7284c0b4c4906d0869ecee4193f36d946d0124798",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 25,
+            "numerator": 14
+          },
+          "analyzed_cited": 14,
+          "disposition_coverage": {
+            "denominator": 25,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 25
+          },
+          "high_priority": {
+            "cited": 7,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 7,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 11,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u17",
+            "u18",
+            "u20",
+            "u21",
+            "u28",
+            "u29"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1044,
+          "quotes": 14,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 25,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) unless appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`.json.bak`', '`KIRO_AGENT_CONFIG_DIR`', '`chat.enableAutoAgentUpgrade`', '`false`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`kiro-cli acp`', '`kiro-cli login`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-2"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`Ctrl+O`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-3"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`KIRO_RUNTIME_DIR`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-4"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['4', '`--no-interactive`', '`kiro-cli agent upgrade <directory>`', '`stopping (exit 4)`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-5"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`/fullscreen`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`--no-interactive`', '`kiro-cli agent upgrade <directory>`', '`kiro-cli settings chat.enableAutoAgentUpgrade false`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-12"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`kiro-cli acp`', '`kiro-cli login`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-13"
+          },
+          {
+            "code": "CONDITION_DROPPED",
+            "detail": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+            "where": "cmp-16"
+          },
+          {
+            "code": "DUPLICATE_FINAL_CLAIMS",
+            "detail": "specific-changes-4 and security-considerations-1 are near-identical in en: merge them into one claim",
+            "where": "specific-changes-4"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 9,
+            "P2": 3,
+            "P3": 13,
+            "P4": 0,
+            "entries_before_grouping": 32,
+            "total": 25
+          },
+          "items": [
+            {
+              "codes": [
+                "CONDITION_DROPPED",
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "condition word(s) unless appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-2",
+              "text": "classified AGREEMENT but code/number tokens ['`kiro-cli acp`', '`kiro-cli login`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-3",
+              "text": "classified AGREEMENT but code/number tokens ['`Ctrl+O`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-4",
+              "text": "classified AGREEMENT but code/number tokens ['`KIRO_RUNTIME_DIR`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-5",
+              "text": "classified AGREEMENT but code/number tokens ['4', '`--no-interactive`', '`kiro-cli agent upgrade <directory>`', '`stopping (exit 4)`'] differ between A and B: confirm they state the same thing, or use"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but code/number tokens ['`/fullscreen`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-12",
+              "text": "classified AGREEMENT but code/number tokens ['`--no-interactive`', '`kiro-cli agent upgrade <directory>`', '`kiro-cli settings chat.enableAutoAgentUpgrade false`'] differ between A and B: confirm they"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-13",
+              "text": "classified AGREEMENT but code/number tokens ['`kiro-cli acp`', '`kiro-cli login`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_DROPPED"
+              ],
+              "priority": "P1",
+              "ref": "cmp-16",
+              "text": "condition word(s) require appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+            },
+            {
+              "codes": [
+                "DUPLICATE_FINAL_CLAIMS",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "security-considerations-1",
+              "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-6",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-7",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-2",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-1",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "applicability-2",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-7",
+              "text": "an unknown/unclear statement appears in en only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "Teams with many V2 custom agents may rely on the default upgrade to move to V3 without a manual step, and teams that nee"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-5",
+              "text": "Conditional recommendation: when an approval prompt shows a multi-line command, press `Ctrl+O` to read the whole command"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not say what the automatic upgrade does when an agent file cannot be converted, whether a V2 engine can s"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "b178cb33448379c3954402809137941e1f08ef20289d38f17c5fcc6d1ee1d5e9",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "applicability[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "applicability[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "compatibility[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "security_considerations[1]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[5]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[6]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in en only",
+        "where": "quick_summary[6]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "43d1555a12f5eaca4797ae75b2ec9677c1a192d6fa782fa03e74210d93bbba5e",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-cli-md",
+      "url": "https://kiro.dev/changelog/cli/2-37.md"
+    },
+    {
+      "content_sha256": "43d1555a12f5eaca4797ae75b2ec9677c1a192d6fa782fa03e74210d93bbba5e",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/2-37.md"
+    },
+    {
+      "content_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/cli/2-37.md",
+      "raw_sha256": "d8f8dc739c25e68f94594e116092a184bfe970caac2b6c64ed08ffc4d21bfcc9",
+      "retrieved_at": "2026-12-20T00:57:59Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/2-37.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/cli/2-37.md",
+  "summary": {
+    "en": "Kiro CLI 2.37.0 turns on automatic V2 agent upgrades by default when a V3 session starts. An unset `chat.enableAutoAgentUpgrade` enables it, an explicit `false` keeps it off (interactive V3 launches then show how many agents still need upgrading), and each agent file in the workspace, global or `KIRO_AGENT_CONFIG_DIR` directory is rewritten in place after a `.json.bak` backup. The entry does not say how to restore from the backup. ACP clients that declare terminal authentication can sign in through a Log in to Kiro method that runs `kiro-cli login`; other clients are asked to run `kiro-cli login`, and other requests return an authentication-required error until sign-in. V3 approval prompts in the main chat show only the first line of a multi-line command, and `Ctrl+O` shows the rest. `KIRO_RUNTIME_DIR` sets where the bundled runtime unpacks, and `/fullscreen` mouse-wheel scrolling now works in AWS CloudShell and terminals with older tmux versions.",
+    "ja": "Kiro CLI 2.37.0 は、V3 セッションの開始時に V2 エージェントの自動アップグレードを既定で有効にします。`chat.enableAutoAgentUpgrade` が未設定なら有効になり、明示的な `false` なら無効のままで(対話型 V3 の起動時には、まだアップグレードが必要なエージェントの数が通知されます)、ワークスペース、グローバル、`KIRO_AGENT_CONFIG_DIR` のディレクトリにある各エージェントファイルは、`.json.bak` のバックアップを保存した後にその場で書き換えられます。バックアップからの復元方法はエントリーに書かれていません。端末認証を宣言する ACP クライアントは、`kiro-cli login` を実行する Log in to Kiro の方法でサインインでき、宣言しないクライアントには `kiro-cli login` の実行が求められ、サインインするまで他の要求は認証が必要というエラーを返します。メインチャットの V3 承認プロンプトは複数行のコマンドの最初の1行だけを表示し、`Ctrl+O` で残りを表示します。`KIRO_RUNTIME_DIR` で同梱ランタイムの展開先を指定でき、`/fullscreen` のマウスホイールスクロールは AWS CloudShell や古い tmux の端末でも動作するようになりました。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI 2.37.0: Automatic V2 agent upgrades by default when V3 starts, and ACP terminal sign-in",
+    "ja": "Kiro CLI 2.37.0: V3 起動時の V2 エージェント自動アップグレードを既定で有効化、ACP の端末サインイン"
+  },
+  "update_id": "kiro-changelog-cli-2-37",
+  "updated_date": null,
+  "version": "2.37.0"
+}

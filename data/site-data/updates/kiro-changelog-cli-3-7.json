@@ -1,0 +1,2140 @@
+{
+  "human_review": {
+    "approval_mode": "PR_MERGE",
+    "approval_ref": "pr-merge",
+    "approved_review_digest": "9b4ba23ec7fbef2a5d9238fa9b244b9a209a74f42c913e928c2242787f336863",
+    "decision": "APPROVED",
+    "reviewed_at": "2026-12-21T18:10:00Z",
+    "reviewed_by": "github-pr-merge",
+    "reviewed_content_sha256": "c0ad069f5c6f90f26fa50b991b002eff6fe4b8732d39a30a8b8838dc566d0bf8",
+    "reviewed_record_sha256": "460eea093cddb81492178c34a3f982d77689842d20446a80253b36c21ab4a279"
+  },
+  "labels": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "646a13dd8ae6e8ab1bfd5800047e56b45b2dd2b3339c6639042782455856b2a9",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "b4b16506c893137d982f2ec33d1dfbcdc4b0b336e521f3bd592f4fb54f60889b",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In V3 sessions a `UserPromptSubmit` hook can block a prompt before it reaches the model, but only with the block decision and exit code 0 or with exit code 2; any other exit code still sends the prompt.",
+            "ja": "V3 セッションでは `UserPromptSubmit` フックがプロンプトをモデルに届く前にブロックできるが、ブロックは、ブロック判断と終了コード 0、または終了コード 2 の場合のみで、それ以外の終了コードではプロンプトは送信される。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "security-considerations-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "A policy hook that crashes with another exit code lets the prompt through, so it may need testing for that case.",
+            "ja": "別の終了コードでクラッシュするポリシー用フックではプロンプトが通るため、その場合のテストが必要になる可能性がある。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "MCP servers that serve skills through the MCP Skills extension add them to the catalog; Kiro asks before loading one and a local skill with the same handle wins.",
+            "ja": "MCP Skills 拡張でスキルを提供する MCP サーバーは、そのスキルをカタログに追加する。Kiro は読み込む前に確認し、同じハンドルのローカルスキルが優先される。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "constraints-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In a local V3 session, `/sandbox` applies `fsMode` from `sandbox.json` and the organization's sandbox settings; a value the organization locks cannot be changed.",
+            "ja": "ローカルの V3 セッションの `/sandbox` は、`sandbox.json` の `fsMode` と組織のサンドボックス設定を適用し、組織がロックした値は変更できない。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-5",
+            "compatibility-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Leaving a local V3 session pauses its workflows and ends running compactions, and returning prompts again for tool permissions granted only for that session; cloud sessions keep running.",
+            "ja": "ローカルの V3 セッションを離れるとワークフローが一時停止し、実行中のコンパクションが終了する。戻ると、そのセッションに限って許可していたツール権限について再度確認を求め、クラウドセッションは動き続ける。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "compatibility-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "`kiro-cli settings` accepts only `true` or `false` for `telemetry.enabled` and `codeWhisperer.shareCodeWhispererContentWithAWS`.",
+            "ja": "`kiro-cli settings` は `telemetry.enabled` と `codeWhisperer.shareCodeWhispererContentWithAWS` に `true` または `false` のみを受け付ける。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-14",
+            "compatibility-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Patch 3.7.1 loads skills from `.agents/skills` in the home directory and each workspace next to `.kiro/skills`; the `.kiro/skills` skill wins when both hold the same name in one scope.",
+            "ja": "パッチ 3.7.1 は、ホームディレクトリと各ワークスペースの `.agents/skills` から、`.kiro/skills` と並べてスキルを読み込む。同じスコープの両方に同名のスキルがある場合は `.kiro/skills` のスキルが優先される。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-13"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "V2 `grep` and `glob` no longer return files inside `deniedPaths` from a parent folder search unless all tools are trusted, and V2 `/chat save <name>` overwrites an existing file only with `--force`.",
+            "ja": "V2 の `grep` と `glob` は、すべてのツールを信頼している場合を除き、親フォルダの検索で `deniedPaths` 内のファイルを返さなくなり、V2 の `/chat save <name>` は `--force` を付けた場合にのみ既存ファイルを上書きする。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2",
+          "compatibility-3"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2",
+          "security-considerations-3",
+          "security-considerations-4"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10",
+          "specific-changes-11",
+          "specific-changes-12",
+          "specific-changes-13",
+          "specific-changes-14",
+          "specific-changes-15"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "analysis_state": "ANALYZED",
+    "data_origin": "REAL",
+    "local_dry_run": false,
+    "preview_not_published": false,
+    "unofficial": true
+  },
+  "record": {
+    "analysis_level": 3,
+    "approval": {
+      "approval_ref": "pr-merge",
+      "approved_at": "2026-12-21T18:10:00Z",
+      "approved_by": "github-pr-merge"
+    },
+    "canonical_key": "https://kiro.dev/changelog/cli/3-7",
+    "claims": [
+      {
+        "claim_id": "specific-changes-1",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "In a V3 session, a `UserPromptSubmit` hook can reject a prompt. Print `{\"decision\":\"block\"}` to standard output and exit with code 0, or exit with code 2: Kiro then does not send the prompt to the model, and the hook output shows why.",
+          "ja": "V3 セッションでは、`UserPromptSubmit` フックでプロンプトを拒否できる。標準出力に `{\"decision\":\"block\"}` を出力して終了コード 0 で終了するか、終了コード 2 で終了すると、Kiro はプロンプトをモデルに送らず、フックの出力に理由が表示される。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-2",
+        "evidence_refs": [
+          "e13"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "In Kiro CLI, an MCP server that serves skills through the MCP Skills extension adds them to the catalog next to your local skills. A server skill is loaded through a namespaced handle such as `mcp/docs::pdf-forms`, in which `docs` is the server name from your MCP configuration. Kiro asks for confirmation before loading a server skill, and if a local skill has the same handle the local one is used, so a server cannot override a skill you wrote.",
+          "ja": "Kiro CLI では、MCP Skills 拡張でスキルを提供する MCP サーバーは、そのスキルをローカルのスキルと並べてカタログに追加する。スキルは `mcp/docs::pdf-forms` のような名前空間つきハンドルで読み込み、`docs` は MCP 設定でのサーバー名である。Kiro はサーバーのスキルを読み込む前に確認し、同じハンドルのローカルスキルが優先されるため、サーバーが自分で書いたスキルを置き換えることはできない。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-3",
+        "evidence_refs": [
+          "e18",
+          "e19",
+          "e20"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "In a local V3 session, `/sandbox` applies the `fsMode` you set in `sandbox.json` to sandboxed commands, and your organization's sandbox settings for required use, file mode and network mode also apply. Sandboxed commands follow your file permission rules and cannot read or write Kiro's stored keys, wrapped MCP servers cannot change protected Kiro files, and on Linux sandboxed commands cannot access services in your desktop session. Filtered network modes on Linux no longer need `socat` installed.",
+          "ja": "ローカルの V3 セッションでは、`/sandbox` は `sandbox.json` で設定した `fsMode` をサンドボックス化されたコマンドに適用し、必須利用、ファイルモード、ネットワークモードに関する組織のサンドボックス設定も適用される。サンドボックス化されたコマンドはファイル権限ルールに従い、Kiro が保存したキーを読み書きできない。ラップされた MCP サーバーは保護された Kiro のファイルを変更できず、Linux ではデスクトップセッション内のサービスにアクセスできない。Linux のフィルタ付きネットワークモードは `socat` のインストールが不要になった。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-4",
+        "evidence_refs": [
+          "e37"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Turning on `/sandbox` during a session no longer blocks network access that your sandbox rules allow, nor every command on Windows.",
+          "ja": "セッション中に `/sandbox` を有効にしても、サンドボックスのルールが許可しているネットワークアクセスや、Windows でのすべてのコマンドがブロックされなくなった。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-5",
+        "evidence_refs": [
+          "e9",
+          "e16",
+          "e17"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "When you leave a local V3 session, Kiro pauses its workflows and ends running compactions, and when you return it prompts for any tool permission you had granted only for that session. Cloud sessions keep running. Terminals that support the Program Resume Protocol (OSC 7577) can bring back your local session after they restart.",
+          "ja": "ローカルの V3 セッションを離れると、Kiro はそのワークフローを一時停止し、実行中のコンパクションを終了する。戻ると、そのセッションに限って許可していたツール権限について、再度確認を求める。クラウドセッションは動き続ける。Program Resume Protocol（OSC 7577）に対応する端末は、再起動後にローカルセッションを復元できる。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-6",
+        "evidence_refs": [
+          "e21",
+          "e31",
+          "e32"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Compaction fixes: when a conversation grows too large for the model, Kiro compacts it before it sends the next request; a compaction that returns an empty summary now fails instead of staying on \"Compacting conversation...\"; and a V3 `--no-interactive` run ends after the model's reply instead of adding more replies after compaction.",
+          "ja": "コンパクションの修正。会話がモデルに対して大きくなりすぎた場合、Kiro は次のリクエストを送る前にコンパクションする。空の要約を返すコンパクションは、\"Compacting conversation...\" のまま止まらず失敗する。V3 の `--no-interactive` 実行は、コンパクション後に返信を追加せず、モデルの返信で終了する。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-7",
+        "evidence_refs": [
+          "e22"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "A very large write may show a simpler line-by-line comparison instead of the exact diff, and a diff of thousands of lines no longer freezes the terminal.",
+          "ja": "非常に大きな書き込みでは、正確な差分ではなく、より単純な行単位の比較が表示される場合があり、数千行の差分で端末がフリーズすることはなくなった。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-8",
+        "evidence_refs": [
+          "e33",
+          "e34",
+          "e35"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Hook fixes: a `Stop` or `SubagentStop` hook that prints a block decision alongside `hookSpecificOutput` now keeps the agent working, and long output from a failing, `Stop` or `SubagentStop` hook is saved in full for the model. MCP tools that return only structured content now pass their result to the model.",
+          "ja": "フックの修正。`hookSpecificOutput` と一緒にブロック判断を出力する `Stop` または `SubagentStop` フックは、エージェントを動かし続けるようになった。失敗したフック、`Stop`、`SubagentStop` フックの長い出力は、モデル向けに全文が保存される。構造化コンテンツのみを返す MCP ツールの結果も、モデルに渡される。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-9",
+        "evidence_refs": [
+          "e36",
+          "e39",
+          "e40",
+          "e41",
+          "e42",
+          "e47"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Command and settings fixes: shell commands that end in `:<digits>`, such as `docker pull node:22`, are no longer refused as possible server starts; `kiro-cli settings --delete` reports an error and names the scope to use when the key is set only in the other scope; `kiro-cli settings` accepts only `true` or `false` for `codeWhisperer.shareCodeWhispererContentWithAWS` (and for `telemetry.enabled`); `/context remove` reports an error for a path that is not in context; `/goal clear` cancels the active goal instead of starting a new goal named \"clear\"; and output of a running command no longer lags when `AWS_CONTAINER_CREDENTIALS_FULL_URI` is set.",
+          "ja": "コマンドと設定の修正。`docker pull node:22` のように `:<数字>` で終わるシェルコマンドが、サーバー起動の可能性があるとして拒否されなくなった。`kiro-cli settings --delete` は、キーがもう一方のスコープにのみ設定されている場合にエラーを報告し、使うべきスコープを示す。`kiro-cli settings` は `codeWhisperer.shareCodeWhispererContentWithAWS`（および `telemetry.enabled`）に `true` または `false` のみを受け付ける。`/context remove` はコンテキストにないパスに対してエラーを報告し、`/goal clear` は \"clear\" という名前の新しい目標を始めず、アクティブな目標をキャンセルする。`AWS_CONTAINER_CREDENTIALS_FULL_URI` が設定されていても、実行中のコマンドの出力が遅れなくなった。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-10",
+        "evidence_refs": [
+          "e26",
+          "e49"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Session fixes: resuming with a full session ID opens it without first listing every saved session, `--cloud --resume-id` accepts a full `sess_<id>`, and deleting a local session also deletes the subagent sessions it owns.",
+          "ja": "セッションの修正。完全なセッション ID で再開すると、保存済みのすべてのセッションを先に列挙せずに開き、`--cloud --resume-id` は完全な `sess_<id>` を受け付ける。ローカルセッションを削除すると、そのセッションが所有するサブエージェントセッションも削除される。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-11",
+        "evidence_refs": [
+          "e38"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Kiro no longer copies the contents of an MCP configuration file that cannot be parsed, such as credentials, into logs.",
+          "ja": "解析できない MCP 設定ファイルの内容（認証情報など）を、Kiro がログにコピーしなくなった。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-12",
+        "evidence_refs": [
+          "e50"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "An Agent Plugin Power skips an HTTP or SSE MCP server with invalid headers and loads its other servers.",
+          "ja": "Agent Plugin Power は、無効なヘッダーを持つ HTTP または SSE の MCP サーバーをスキップし、ほかのサーバーを読み込む。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-13",
+        "evidence_refs": [
+          "e51",
+          "e52",
+          "e53"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "V2 fixes: when `grep` and `glob` search a parent folder they no longer return files located in `deniedPaths` (unless all tools are trusted), and a `glob` that starts in a different folder obeys the permissions of that folder; `/chat save <name>` no longer overwrites an existing `<name>.json` unless you add `--force`; and with tool search on, looking up a tool from an MCP server that is still starting or waiting for sign-in reports that state instead of calling the tool missing.",
+          "ja": "V2 の修正。`grep` と `glob` は、親フォルダーを検索する際に `deniedPaths` 内のファイルを返さなくなった。ただし、すべてのツールが信頼されている場合は除く。別のフォルダーから始まる `glob` は、そのフォルダーの権限に従う。`/chat save <name>` は、`--force` を付けない限り既存の `<name>.json` を上書きしない。ツール検索が有効な場合、起動中またはサインイン待ちの MCP サーバーのツールを検索すると、ツールが存在しないとせずにその状態を報告する。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-14",
+        "evidence_refs": [
+          "e57",
+          "e59"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Patch 3.7.1 (2026-11-27): Kiro CLI now reads skills from `.agents/skills`, in the home directory and in every workspace, in addition to `.kiro/skills`. If both folders of one scope hold a same-named skill, the one in `.kiro/skills` is used. In an untrusted workspace Kiro asks before writing to `.agents/skills`, the same as for `.kiro/skills`.",
+          "ja": "パッチ 3.7.1（2026-11-27）。Kiro CLI は、ホームディレクトリと各ワークスペースの `.agents/skills` から、`.kiro/skills` と並べてスキルを読み込む。同じスコープの両方のフォルダーに同名のスキルがある場合は `.kiro/skills` のスキルが優先される。信頼されていないワークスペースでは、`.kiro/skills` と同様に、`.agents/skills` に書き込む前に Kiro が確認する。"
+        }
+      },
+      {
+        "claim_id": "specific-changes-15",
+        "evidence_refs": [
+          "e64",
+          "e65",
+          "e66"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Patch 3.7.1 fixes: an MCP server's sign-in is no longer revoked when another session refreshed its token first; skills whose front matter values are invalid YAML, such as `argument-hint: [pr] [base]`, now load; and Kiro skips a Power's skill, MCP server or steering file when a link in it points outside the Power's folder.",
+          "ja": "パッチ 3.7.1 の修正。別のセッションが先にトークンを更新しても、MCP サーバーのサインインが取り消されなくなった。`argument-hint: [pr] [base]` のようにフロントマターの値が無効な YAML のスキルも読み込めるようになった。Power のスキル、MCP サーバー、ステアリングファイルは、その中のリンクが Power のフォルダー外を指している場合、Kiro がスキップする。"
+        }
+      },
+      {
+        "claim_id": "aws-developer-impact-1",
+        "classification": "DIRECT_IMPACT",
+        "evidence_refs": [
+          "e47"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The output of a running command no longer lags when `AWS_CONTAINER_CREDENTIALS_FULL_URI` is set. The entry states no further behavior tied to this variable.",
+          "ja": "`AWS_CONTAINER_CREDENTIALS_FULL_URI` が設定されていても、実行中のコマンドの出力が遅れなくなった。変更履歴は、この変数に関するこれ以外の動作を述べていない。"
+        }
+      },
+      {
+        "claim_id": "use-cases-1",
+        "evidence_refs": [
+          "e11",
+          "e57",
+          "e13"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Teams can block prompts by content with a `UserPromptSubmit` hook, load shared skills from the `.agents/skills` folder, and serve skills from an MCP server to many users.",
+          "ja": "チームは `UserPromptSubmit` フックで内容に基づいてプロンプトをブロックでき、共有の `.agents/skills` フォルダーからスキルを読み込み、MCP サーバーから多数のユーザーにスキルを提供できる。"
+        }
+      },
+      {
+        "basis": "Follows from the lines that describe MCP-served skills in the catalog, the prompt before loading and the local-wins rule; premise: the team runs an MCP server that implements the MCP Skills extension; unverified: how a server publishes skills and how updates reach clients.",
+        "basis_i18n": {
+          "en": "Follows from the lines that describe MCP-served skills in the catalog, the prompt before loading and the local-wins rule; premise: the team runs an MCP server that implements the MCP Skills extension; unverified: how a server publishes skills and how updates reach clients.",
+          "ja": "MCP 提供のスキルがカタログに入り、読み込み前に確認があり、ローカルが優先されるという行からの推論です。前提はチームが MCP Skills 拡張を実装した MCP サーバーを運用していることで、サーバーがスキルを公開する方法と更新が届く方法は未確認です。"
+        },
+        "claim_id": "use-cases-2",
+        "evidence_refs": [
+          "e9",
+          "e13"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "A team may publish shared skills from an MCP server so that every developer's catalog lists them next to local skills, while Kiro still asks before loading one and a local skill with the same handle stays in force.",
+          "ja": "チームは共有スキルを MCP サーバーから提供し、各開発者のカタログにローカルスキルと並べて表示できる可能性があります。その場合でも、Kiro は読み込み前に確認し、同じハンドルのローカルスキルが優先されます。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-1",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "To block a prompt from a `UserPromptSubmit` hook in a V3 session, print `{\"decision\":\"block\"}` to standard output and exit with code 0, or exit with code 2; the entry says to use it to block prompts based on their content (official).",
+          "ja": "V3 セッションで `UserPromptSubmit` フックからプロンプトをブロックするには、標準出力に `{\"decision\":\"block\"}` を出力して終了コード 0 で終了するか、終了コード 2 で終了します。エントリは、プロンプトの内容に基づくブロックに使うよう述べています（公式に示された手順）。"
+        }
+      },
+      {
+        "claim_id": "how-to-use-2",
+        "evidence_refs": [
+          "e13"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "To load a skill from an MCP server, use its namespaced handle such as `mcp/docs::pdf-forms`, where `docs` is the server name in your MCP configuration, and answer Kiro's confirmation prompt.",
+          "ja": "MCP サーバーのスキルを読み込むには、`mcp/docs::pdf-forms` のような名前空間つきハンドルを使う。`docs` は MCP 設定でのサーバー名である。Kiro の確認プロンプトに応答する。"
+        }
+      },
+      {
+        "checked_sources": [
+          "entry"
+        ],
+        "claim_id": "how-to-use-3",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say how an organization locks sandbox values or what `fsMode` values exist; it points to the sandbox documentation. The method is not confirmed here.",
+          "ja": "組織がサンドボックスの値をロックする方法や、`fsMode` に指定できる値は変更履歴に書かれておらず、サンドボックスのドキュメントを参照するよう案内されている。ここでは方法を確認していない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "claim_id": "applicability-1",
+        "evidence_refs": [
+          "e11",
+          "e13",
+          "e16",
+          "e17",
+          "e18",
+          "e57",
+          "e59"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "The `UserPromptSubmit` hook decision is stated for V3 sessions. The `/sandbox` file mode and organization settings, and the session-leave behavior (not for cloud sessions), are stated for a local V3 session. MCP-served skills need an MCP server that serves skills through the MCP Skills extension. Bringing back a session after a terminal restart needs a terminal that supports the Program Resume Protocol (OSC 7577). The `.agents/skills` loading is part of patch 3.7.1.",
+          "ja": "`UserPromptSubmit` フックの判断は V3 セッション向けと記載されている。`/sandbox` のファイルモードと組織設定、およびセッションを離れたときの挙動（クラウドセッションには適用されない）は、ローカルの V3 セッション向けと記載されている。MCP が提供するスキルは、MCP Skills 拡張でスキルを提供する MCP サーバーが必要である。端末の再起動後にセッションを復元するには、Program Resume Protocol（OSC 7577）に対応する端末が必要である。`.agents/skills` の読み込みはパッチ 3.7.1 に含まれる。"
+        }
+      },
+      {
+        "claim_id": "constraints-1",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "A `UserPromptSubmit` hook blocks a prompt only with the block decision on standard output and exit code 0, or with exit code 2. Any other exit code still sends the prompt.",
+          "ja": "`UserPromptSubmit` フックがプロンプトをブロックするのは、標準出力にブロック判断を出力して終了コード 0 で終了する場合、または終了コード 2 で終了する場合のみである。それ以外の終了コードでは、プロンプトは引き続き送信される。"
+        }
+      },
+      {
+        "claim_id": "constraints-2",
+        "evidence_refs": [
+          "e18"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "A `/sandbox` value that your organization locks cannot be changed.",
+          "ja": "組織がロックした `/sandbox` の値は変更できない。"
+        }
+      },
+      {
+        "claim_id": "compatibility-1",
+        "evidence_refs": [
+          "e40"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "`kiro-cli settings` accepts only `true` or `false` for `telemetry.enabled` and `codeWhisperer.shareCodeWhispererContentWithAWS`.",
+          "ja": "`kiro-cli settings` は `telemetry.enabled` と `codeWhisperer.shareCodeWhispererContentWithAWS` に `true` または `false` のみを受け付ける。"
+        }
+      },
+      {
+        "claim_id": "compatibility-2",
+        "evidence_refs": [
+          "e59"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Skills are now also read from `.agents/skills` next to `.kiro/skills`. A same-named skill in `.kiro/skills` still takes precedence within the same scope.",
+          "ja": "スキルは `.kiro/skills` に加えて `.agents/skills` からも読み込まれる。同じスコープに同名のスキルがある場合は、引き続き `.kiro/skills` のスキルが優先される。"
+        }
+      },
+      {
+        "claim_id": "compatibility-3",
+        "evidence_refs": [
+          "e16"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Leaving a local V3 session now pauses its workflows and ends running compactions, and returning prompts again for any tool permission you had granted only for that session. Cloud sessions keep running.",
+          "ja": "ローカルの V3 セッションを離れると、そのワークフローは一時停止し、実行中のコンパクションは終了する。戻ると、そのセッションに限って許可していたツール権限について再度確認を求める。クラウドセッションは動き続ける。"
+        }
+      },
+      {
+        "basis": "Follows from the lines that say any other exit code still sends the prompt; premise: the hook is used as a content policy; unverified: how Kiro reports a hook that fails with another exit code.",
+        "basis_i18n": {
+          "en": "Follows from the lines that say any other exit code still sends the prompt; premise: the hook is used as a content policy; unverified: how Kiro reports a hook that fails with another exit code.",
+          "ja": "それ以外の終了コードではプロンプトが送られるという行からの推論です。前提はフックをコンテンツポリシーとして使うことで、別の終了コードで失敗したフックを Kiro がどう報告するかは未確認です。"
+        },
+        "claim_id": "security-considerations-1",
+        "evidence_refs": [
+          "e11"
+        ],
+        "kind": "INFERENCE",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Because a `UserPromptSubmit` hook blocks only on the block decision with exit code 0 or on exit code 2, a hook script that crashes with another exit code lets the prompt through. A policy hook should be written and tested with that in mind (conditional recommendation).",
+          "ja": "`UserPromptSubmit` フックは、終了コード 0 とブロックの判断、または終了コード 2 の場合にのみブロックするため、別の終了コードでクラッシュしたフックスクリプトではプロンプトが通ります。ポリシー用のフックは、この点を踏まえて作成し、テストすることが望ましいです（条件付きの推奨）。"
+        }
+      },
+      {
+        "claim_id": "security-considerations-2",
+        "evidence_refs": [
+          "e19",
+          "e51",
+          "e66"
+        ],
+        "kind": "FACT",
+        "scope": "CHANGED_IN_VERSION",
+        "text": {
+          "en": "Related protections stated in the entry: sandboxed commands follow your file permission rules and cannot read or write Kiro's stored keys, wrapped MCP servers cannot change protected Kiro files, in a V2 search `grep` and `glob` no longer return files inside `deniedPaths` unless all tools are trusted, and a skill, MCP server or steering file in a Power is skipped when a link points outside the Power's folder.",
+          "ja": "変更履歴に記載された関連する保護。サンドボックス化されたコマンドはファイル権限ルールに従い、Kiro が保存したキーを読み書きできない。ラップされた MCP サーバーは保護された Kiro のファイルを変更できない。V2 の検索では、すべてのツールが信頼されている場合を除き、`grep` と `glob` が `deniedPaths` 内のファイルを返さない。Power 内のスキル、MCP サーバー、ステアリングファイルは、リンクが Power のフォルダー外を指す場合にスキップされる。"
+        }
+      },
+      {
+        "basis": "Follows from the statement that Kiro no longer copies the contents of an unparsable MCP configuration file, such as credentials, into logs. Premise: earlier versions copied such content into logs, which the wording \"no longer\" suggests. Reasoning: logs written by earlier versions may still hold credentials from a malformed MCP configuration file. Scope: logs created before this fix on machines where an MCP configuration file failed to parse. Unverified: where logs are stored, which versions were affected, and how to remove old content.",
+        "basis_i18n": {
+          "en": "Follows from the statement that Kiro no longer copies the contents of an unparsable MCP configuration file, such as credentials, into logs. Premise: earlier versions copied such content into logs, which the wording \"no longer\" suggests. Reasoning: logs written by earlier versions may still hold credentials from a malformed MCP configuration file. Scope: logs created before this fix on machines where an MCP configuration file failed to parse. Unverified: where logs are stored, which versions were affected, and how to remove old content.",
+          "ja": "解析できない MCP 設定ファイルの内容（認証情報など）をログにコピーしなくなったという記述に基づく。前提は、以前のバージョンがそうした内容をログにコピーしていたこと（「no longer」の表現から示唆される）。推論は、以前のバージョンが書いたログに、不正な MCP 設定ファイル由来の認証情報が残っている可能性があること。適用範囲は、MCP 設定ファイルの解析に失敗した環境で、この修正前に作成されたログ。未確認事項は、ログの保存場所、影響を受けたバージョン、古い内容の削除方法。"
+        },
+        "claim_id": "security-considerations-3",
+        "evidence_refs": [
+          "e38"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "Logs written before this fix may still contain credentials from an MCP configuration file that failed to parse, so you may want to check whether that applies to you. The entry does not say where the logs are or how to clean them, so that method is not confirmed here.",
+          "ja": "この修正より前に書かれたログには、解析に失敗した MCP 設定ファイル由来の認証情報が残っている可能性があるため、自分の環境に当てはまるか確認するとよい。変更履歴はログの場所や整理方法を示していないため、その方法はここでは確認していない。"
+        }
+      },
+      {
+        "basis": "Follows from the statements that a server skill cannot replace a local skill with the same handle and that Kiro asks before loading a server's skill. Premise: a skill from an MCP server is content you did not write. Reasoning: the confirmation and the local-wins rule limit what a server can inject into the skill catalog. Scope: skills served through the MCP Skills extension. Unverified: what the confirmation shows and whether other trust checks exist.",
+        "basis_i18n": {
+          "en": "Follows from the statements that a server skill cannot replace a local skill with the same handle and that Kiro asks before loading a server's skill. Premise: a skill from an MCP server is content you did not write. Reasoning: the confirmation and the local-wins rule limit what a server can inject into the skill catalog. Scope: skills served through the MCP Skills extension. Unverified: what the confirmation shows and whether other trust checks exist.",
+          "ja": "サーバーのスキルが同じハンドルのローカルスキルを置き換えられないこと、Kiro がサーバーのスキルを読み込む前に確認することに基づく。前提は、MCP サーバーのスキルが自分で書いたものではない内容であること。推論は、確認とローカル優先のルールにより、サーバーがスキルカタログに差し込める内容が限られること。適用範囲は MCP Skills 拡張で提供されるスキル。未確認事項は、確認画面の内容と、ほかの信頼チェックの有無。"
+        },
+        "claim_id": "security-considerations-4",
+        "evidence_refs": [
+          "e13"
+        ],
+        "kind": "INFERENCE",
+        "text": {
+          "en": "The confirmation prompt and the local-wins rule may limit what an MCP server can add to the skill catalog, but a skill you approve is still content from that server. The entry does not describe further trust checks.",
+          "ja": "確認プロンプトとローカル優先のルールは、MCP サーバーがスキルカタログに追加できる内容を制限する可能性があるが、承認したスキルは依然としてそのサーバーからの内容である。変更履歴にそれ以上の信頼チェックの記載はない。"
+        }
+      },
+      {
+        "checked_sources": [
+          "entry"
+        ],
+        "claim_id": "unknowns-1",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not describe how an MCP server publishes skills through the MCP Skills extension, or which terminals support the Program Resume Protocol (OSC 7577).",
+          "ja": "このエントリは、MCP サーバーが MCP Skills 拡張でスキルを公開する方法や、Program Resume Protocol (OSC 7577) に対応する端末を述べていません。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      },
+      {
+        "checked_sources": [
+          "entry"
+        ],
+        "claim_id": "unknowns-2",
+        "evidence_refs": [],
+        "kind": "UNKNOWN",
+        "text": {
+          "en": "The entry does not say which prompt contents a `UserPromptSubmit` hook receives, or how earlier versions handled a block decision on the prompt path.",
+          "ja": "`UserPromptSubmit` フックがどのプロンプト内容を受け取るか、また以前のバージョンがブロック判断をどう扱っていたかは、変更履歴に記載されていない。"
+        },
+        "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+      }
+    ],
+    "collection": {
+      "auxiliary_failures": [],
+      "disabled_sources": [
+        "kiro-changelog-page",
+        "kiro-crew-release-meta",
+        "kiro-crew-release-notes",
+        "kiro-docs",
+        "kiro-github-issues",
+        "kiro-github-other"
+      ],
+      "failures": [],
+      "status": "COLLECTION_PARTIAL"
+    },
+    "content_sha256": "c0ad069f5c6f90f26fa50b991b002eff6fe4b8732d39a30a8b8838dc566d0bf8",
+    "discussion": {
+      "discussion_id": null,
+      "key": "kiro-changelog-cli-3-7",
+      "url": null
+    },
+    "evidence_references": [
+      {
+        "excerpt": "reopen your conversation after a restart",
+        "file_line": 13,
+        "locator": "ENTRY.md:section-line-8",
+        "quote_sha256": "1602af4885217baf44615805be930126f017674e39b64a1be93567aa81c1f797",
+        "ref_id": "e9",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "efec57d09a5647e3b6bb02076fe8caf8bcce6ab0a685efb5dc603f847f123044",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "Any other exit code still sends the prompt",
+        "file_line": 17,
+        "locator": "ENTRY.md:section-line-12",
+        "quote_sha256": "67313e7bce9eb68a47284409c4dc6965d6eb3ddbba172c0c8663a133a40819e9",
+        "ref_id": "e11",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "dd42643c4eb7ae4050a2f377975b65e2279a38a0cd1dd2d75003f037839dcd60",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "a local skill with the same handle wins",
+        "file_line": 21,
+        "locator": "ENTRY.md:section-line-16",
+        "quote_sha256": "44e1a302bb8af6381215ba1d179c7cf3cf2702724997a914cd63f0a3d9d02f38",
+        "ref_id": "e13",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "d31805435c1bd5567fd5cc6d20e70aa942b9cd2d938db5be505b3c833f49cd45",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "Cloud sessions keep running",
+        "file_line": 26,
+        "locator": "ENTRY.md:section-line-21",
+        "quote_sha256": "2e02acd55738a962b297a68d818386d08ba23387d2500ddc948c227dfbecf23a",
+        "ref_id": "e16",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "2c81adb3598d66785b535d92ce7f0b3e72eecf9e5a4f74e8c4bdb1f13f942ad1",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "Program Resume Protocol (OSC 7577)",
+        "file_line": 27,
+        "locator": "ENTRY.md:section-line-22",
+        "quote_sha256": "151c6e1887dcf56aca731fcf53a2733b521567a4ea8d7c276aa760f97bd12867",
+        "ref_id": "e17",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "daef4060d5e0f52beb0c10e092942b10ffb4fe245a9759d73873c456110ef65b",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "you cannot change a value your organization locks",
+        "file_line": 28,
+        "locator": "ENTRY.md:section-line-23",
+        "quote_sha256": "f6b70eb89d622d695587173313cdf43531726d5a70c041ec70ec0c49d72a0bf4",
+        "ref_id": "e18",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "d485700f3ba4ed634da94f639228f737ade7781b010a40a8ff5dce897fd729cb",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "cannot read or write Kiro's stored keys",
+        "file_line": 29,
+        "locator": "ENTRY.md:section-line-24",
+        "quote_sha256": "d3e8f82988e42762c3f3710f2c36f1a6ae4fa39318d5d1d95e830421b55b0232",
+        "ref_id": "e19",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "d66a3a4d227f8ffc447d7a42719efc31c94c64b854a01ab2ab50475e2c3198fc",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "no longer need `socat` installed",
+        "file_line": 30,
+        "locator": "ENTRY.md:section-line-25",
+        "quote_sha256": "a0547ce1eb7c2dfee4cbe70a24ffd930db5f0ec344f438c066c4fb44c059c53e",
+        "ref_id": "e20",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "3967f30979c9b54aad82df3884121a15db211ec46bbbe2949eefd27584c26451",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "Kiro compacts it before it sends the next request",
+        "file_line": 31,
+        "locator": "ENTRY.md:section-line-26",
+        "quote_sha256": "0f3d10d30235c903484275414a73bfcf53dd37cfeb2c8aa220c8cd8d5ea5447c",
+        "ref_id": "e21",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "310df99d0dea097c7ce46b8548b6b210510f3bce65578e793868d518d5aad68d",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "may show a simpler line-by-line comparison",
+        "file_line": 32,
+        "locator": "ENTRY.md:section-line-27",
+        "quote_sha256": "a76b075735f804cb364828dd775957fe66f2fcd570a32737265dd9c7f56ce1e0",
+        "ref_id": "e22",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "8c2eda6023fdd481290e9716017f8923fd1adbfdf4d3cfd2bd3235bd35884267",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "accepts a full `sess_<id>`",
+        "file_line": 38,
+        "locator": "ENTRY.md:section-line-33",
+        "quote_sha256": "5247233d169dd3ab20adbaafc171bbbe960dfa11d09d5e696e9366edf3402dda",
+        "ref_id": "e26",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "f1545cb672801dabd96677cb6fe81cde9f2b89242073ab2c11888f965c14b828",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "now fails instead of staying on",
+        "file_line": 43,
+        "locator": "ENTRY.md:section-line-38",
+        "quote_sha256": "80691e35df5aa21eb00748b0a6425c3c3155e21d5fb336e51143704009af4ac6",
+        "ref_id": "e31",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "0d5d1198a94e9a8f41d5aa62a7897f1d069e7c88034553b6a11effac0e1bcd99",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "ends after the model's reply",
+        "file_line": 44,
+        "locator": "ENTRY.md:section-line-39",
+        "quote_sha256": "615c174dcdab9b8673919851babd0f60606e419fc6e87cc7126f8405e348cd96",
+        "ref_id": "e32",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "4d0206f006c20e9dddcac1ebf0d407bc952e6e7647190fa61a59ead70949e786",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "now keeps the agent working",
+        "file_line": 45,
+        "locator": "ENTRY.md:section-line-40",
+        "quote_sha256": "8c611695f30d7a3bbcb96ffa2605518237156753b88185990d24b311790693ad",
+        "ref_id": "e33",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "b3b49838569c24c774216c3818ae29b5368071edd2e16d87e686535a9df378ec",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "is saved in full for the model",
+        "file_line": 46,
+        "locator": "ENTRY.md:section-line-41",
+        "quote_sha256": "39e33bb726a462a40bef9a68fc988f6b6ce958b19fc921ba8ec4846d7a446856",
+        "ref_id": "e34",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "933b93987d03e1ecb715dfc12275fed7d456c87d6671131d5f7dca10360ac7a2",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "now pass their result to the model",
+        "file_line": 47,
+        "locator": "ENTRY.md:section-line-42",
+        "quote_sha256": "67cd734a6a46d2d4720609aabd3ad950724b61add2fb5d70e7bdddae9ac95b95",
+        "ref_id": "e35",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "5df6eb9621bcf6c264558e7a1419998b74369e3728e281c05d0e85639d2dc7c6",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "are no longer refused as possible server starts",
+        "file_line": 48,
+        "locator": "ENTRY.md:section-line-43",
+        "quote_sha256": "221875e5157098ef1b8007461868b8bc4be31dec139b9f2316907827718c3fcb",
+        "ref_id": "e36",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "a9aeee85f10a92a2933bb82374f21197a0ea99ad42901c0f9ac39796def74e7f",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "no longer blocks network access your sandbox rules allow",
+        "file_line": 49,
+        "locator": "ENTRY.md:section-line-44",
+        "quote_sha256": "e61fc4593efc8b0dda07b04e04a1d4634b1a73d1f9d162a232ea99ab324f26e5",
+        "ref_id": "e37",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "59034daa2e7fd4a285edfedd5d3cffd8ceacfac972182f7b3ca585d79fb63a11",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "cannot be parsed, such as credentials, into logs",
+        "file_line": 50,
+        "locator": "ENTRY.md:section-line-45",
+        "quote_sha256": "818631e333bfae5ca6308fa1b6c9478c5c7f4adda617317a4004c47c801bddef",
+        "ref_id": "e38",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "90198f5a85bfc6482fce117ed1407749840cbf1f286eaa88701b7bbf39e79aec",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "names the scope to use",
+        "file_line": 51,
+        "locator": "ENTRY.md:section-line-46",
+        "quote_sha256": "026072266881e3fa4728b0bd0c27c262361d90d22cd7336f98803dde5299e02d",
+        "ref_id": "e39",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "f39e6cfafcd3eef76149ef88be0b840b52b7918eeb1fd3ad2160d52c91584df5",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "`codeWhisperer.shareCodeWhispererContentWithAWS`",
+        "file_line": 52,
+        "locator": "ENTRY.md:section-line-47",
+        "quote_sha256": "149a28503d493b8071a6f992d9c96069b76f6dba3c7752abfe9ad5077b37cc06",
+        "ref_id": "e40",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "7ec1985bccc2ce3c55635f12754463464e13590036d7ecbb0594e4b69bfbd65b",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "reports an error for a path that is not in context",
+        "file_line": 53,
+        "locator": "ENTRY.md:section-line-48",
+        "quote_sha256": "e5f0f648ceff1080a9e40d26401fab1bb5719e1c8838fc7b32fd2e036ac1e57a",
+        "ref_id": "e41",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "dcbc41f47983a32805c312af4a9989f91f17736845d03cb647a0d87ef692f755",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "cancels the active goal",
+        "file_line": 54,
+        "locator": "ENTRY.md:section-line-49",
+        "quote_sha256": "82e8e0ceefaf82e7efbd1aa16c61055b9f1750a0c73408dc538ea812f340273a",
+        "ref_id": "e42",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "a0e44c27a11937a325781c398e327702aafab929203fa55a4f21dc1358c92f0a",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "no longer lags when `AWS_CONTAINER_CREDENTIALS_FULL_URI` is set",
+        "file_line": 59,
+        "locator": "ENTRY.md:section-line-54",
+        "quote_sha256": "cb24cf7a8508ae86092456d74e0d77130ac8b40a3b2a99733f27a41bc2e5feda",
+        "ref_id": "e47",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "767fbcedf936db520923799e7b003bf8dba1a74393dbae3a5ae2a29cb073f7de",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "also deletes the subagent sessions it owns",
+        "file_line": 61,
+        "locator": "ENTRY.md:section-line-56",
+        "quote_sha256": "77447cbc614467f99f0da1f5669fe97ac130c5429ac9ba65d8a264899baebae0",
+        "ref_id": "e49",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "1a4911da654d794655980575b7843e38980d2b0fbc1b70c1c9a995b707a4bd45",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "loads its other servers",
+        "file_line": 62,
+        "locator": "ENTRY.md:section-line-57",
+        "quote_sha256": "14219e7d300c8b7ac936d7ed4a2daf94f7da2817b88c7b55641732b3a6fda6ff",
+        "ref_id": "e50",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "7c7c30d082f3e48c874cd533d4c831220f85aaa1881f9f1ab27883dedf69c4c8",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "no longer return files inside `deniedPaths`",
+        "file_line": 63,
+        "locator": "ENTRY.md:section-line-58",
+        "quote_sha256": "77682835cd7fc09a3f5cb6a5b0017be9f54a21ea71d31aa3fb2fcbce7156f374",
+        "ref_id": "e51",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "a4f157aa643ec639bd6c900be904afe89c22b9c39d82d2911647508f7e9db95a",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "unless you add `--force`",
+        "file_line": 64,
+        "locator": "ENTRY.md:section-line-59",
+        "quote_sha256": "ef1e7f7600d2891802d11d52eb1647f80da26cb6f96126ae6fbf66d2fbbbb9b7",
+        "ref_id": "e52",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "e7e8950d884bfca6c7fa859e898fdd59ebf5408dd397ca88328e8f407ac7dab1",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "reports that state",
+        "file_line": 65,
+        "locator": "ENTRY.md:section-line-60",
+        "quote_sha256": "8f3925ce327f3e3292859ed5a32c031e5ba13785eeed2d5cccbace3d597dcb00",
+        "ref_id": "e53",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "2b5910b4c8c4156c6cda86b92070f065d845bae63b1c8b091d2ac1c01caaa832",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "loads skills from the shared `.agents/skills` folder",
+        "file_line": 72,
+        "locator": "ENTRY.md:section-line-67",
+        "quote_sha256": "a9b4fdf69a02416bd20ab77005654bb395ab3130a2a1bca4b313789efa7e78e7",
+        "ref_id": "e57",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "f16b704b57beef9ebb8460ecd8d39a786365fb4d68cac73bd9cd664be43dcc62",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "the `.kiro/skills` skill wins",
+        "file_line": 76,
+        "locator": "ENTRY.md:section-line-71",
+        "quote_sha256": "4d721f13856dba6ffff8fda70a25b7fc090d3310e8fdac041902270f6172cc89",
+        "ref_id": "e59",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "ee62ab1de299aa43bcef4647ad810c2dacd1c64efc1a9a320cfbace5937c8bad",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "is no longer revoked",
+        "file_line": 83,
+        "locator": "ENTRY.md:section-line-78",
+        "quote_sha256": "0c338d9455f84c2aa4689667bfabeaf89004a523fc786d4dfb31ac5f7fbda42e",
+        "ref_id": "e64",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "5ace33d25e6c26abfda2d842fd782fa6bfe2865bcad6bbc5bbb6305085eda2db",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "`argument-hint: [pr] [base]`",
+        "file_line": 84,
+        "locator": "ENTRY.md:section-line-79",
+        "quote_sha256": "9bbb73986edb812c2fdb39ccfcf948b89f024e34c3fa6232bcbbeb2cdd8624dc",
+        "ref_id": "e65",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "580d7266b20fd754bc71df90cc05950a8b76e353d1028273a6c137e39fee918d",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      },
+      {
+        "excerpt": "points outside the Power's folder",
+        "file_line": 85,
+        "locator": "ENTRY.md:section-line-80",
+        "quote_sha256": "764b5391e5eebfb51dc4d36db3b7d7e530c50a4b2d78b83a5f234d96b0325e66",
+        "ref_id": "e66",
+        "reference_type": "QUOTE",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "source_content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "source_id": "kiro-changelog-md",
+        "source_kind": "WEB",
+        "source_label": "changelog",
+        "source_line_sha256": "acaf9c7480b5d5ba986e6c6a89ea75b327e4f20716d473a6875273f8fd348441",
+        "update_id": "kiro-changelog-cli-3-7",
+        "url": "https://kiro.dev/changelog/cli/3-7"
+      }
+    ],
+    "flagged_claims": [],
+    "model_claim": "UNKNOWN",
+    "package": "kiro",
+    "pipeline_stage": "ANALYZED",
+    "primary_category": null,
+    "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+    "published_date": {
+      "precision": "day",
+      "source": "web.entry_date",
+      "value": "2026-11-27"
+    },
+    "related_categories": [],
+    "release_status": "unknown",
+    "retrieved_at": "2026-12-20T03:37:38Z",
+    "review_status": "APPROVED",
+    "schema_version": "adp-update-record/v2",
+    "source_metadata": {
+      "analysis": {
+        "accuracy": "NOT_MEASURED",
+        "ai_generated": true,
+        "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+        "input_sha256": "646a13dd8ae6e8ab1bfd5800047e56b45b2dd2b3339c6639042782455856b2a9",
+        "model": {
+          "name": "UNKNOWN",
+          "produced_by": "kiro-agent"
+        },
+        "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+        "origin": "AGENT_INFERENCE",
+        "output_sha256": "b4b16506c893137d982f2ec33d1dfbcdc4b0b336e521f3bd592f4fb54f60889b",
+        "prompt_contract": {
+          "generation": "prompt-contract-v3-u",
+          "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+          "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+          "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+        },
+        "prompt_version": "agentic-analysis-prompt/v3",
+        "quick_summary": [
+          {
+            "action_needed": "RECOMMENDED",
+            "claim_ids": [
+              "specific-changes-1",
+              "constraints-1"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "In V3 sessions a `UserPromptSubmit` hook can block a prompt before it reaches the model, but only with the block decision and exit code 0 or with exit code 2; any other exit code still sends the prompt.",
+              "ja": "V3 セッションでは `UserPromptSubmit` フックがプロンプトをモデルに届く前にブロックできるが、ブロックは、ブロック判断と終了コード 0、または終了コード 2 の場合のみで、それ以外の終了コードではプロンプトは送信される。"
+            }
+          },
+          {
+            "action_needed": "RECOMMENDED",
+            "claim_ids": [
+              "security-considerations-1"
+            ],
+            "kind": "INFERENCE",
+            "text": {
+              "en": "A policy hook that crashes with another exit code lets the prompt through, so it may need testing for that case.",
+              "ja": "別の終了コードでクラッシュするポリシー用フックではプロンプトが通るため、その場合のテストが必要になる可能性がある。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-2"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "MCP servers that serve skills through the MCP Skills extension add them to the catalog; Kiro asks before loading one and a local skill with the same handle wins.",
+              "ja": "MCP Skills 拡張でスキルを提供する MCP サーバーは、そのスキルをカタログに追加する。Kiro は読み込む前に確認し、同じハンドルのローカルスキルが優先される。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-3",
+              "constraints-2"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "In a local V3 session, `/sandbox` applies `fsMode` from `sandbox.json` and the organization's sandbox settings; a value the organization locks cannot be changed.",
+              "ja": "ローカルの V3 セッションの `/sandbox` は、`sandbox.json` の `fsMode` と組織のサンドボックス設定を適用し、組織がロックした値は変更できない。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-5",
+              "compatibility-3"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "Leaving a local V3 session pauses its workflows and ends running compactions, and returning prompts again for tool permissions granted only for that session; cloud sessions keep running.",
+              "ja": "ローカルの V3 セッションを離れるとワークフローが一時停止し、実行中のコンパクションが終了する。戻ると、そのセッションに限って許可していたツール権限について再度確認を求め、クラウドセッションは動き続ける。"
+            }
+          },
+          {
+            "action_needed": "RECOMMENDED",
+            "claim_ids": [
+              "compatibility-1"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "`kiro-cli settings` accepts only `true` or `false` for `telemetry.enabled` and `codeWhisperer.shareCodeWhispererContentWithAWS`.",
+              "ja": "`kiro-cli settings` は `telemetry.enabled` と `codeWhisperer.shareCodeWhispererContentWithAWS` に `true` または `false` のみを受け付ける。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-14",
+              "compatibility-2"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "Patch 3.7.1 loads skills from `.agents/skills` in the home directory and each workspace next to `.kiro/skills`; the `.kiro/skills` skill wins when both hold the same name in one scope.",
+              "ja": "パッチ 3.7.1 は、ホームディレクトリと各ワークスペースの `.agents/skills` から、`.kiro/skills` と並べてスキルを読み込む。同じスコープの両方に同名のスキルがある場合は `.kiro/skills` のスキルが優先される。"
+            }
+          },
+          {
+            "action_needed": "NONE",
+            "claim_ids": [
+              "specific-changes-13"
+            ],
+            "kind": "FACT",
+            "text": {
+              "en": "V2 `grep` and `glob` no longer return files inside `deniedPaths` from a parent folder search unless all tools are trusted, and V2 `/chat save <name>` overwrites an existing file only with `--force`.",
+              "ja": "V2 の `grep` と `glob` は、すべてのツールを信頼している場合を除き、親フォルダの検索で `deniedPaths` 内のファイルを返さなくなり、V2 の `/chat save <name>` は `--force` を付けた場合にのみ既存ファイルを上書きする。"
+            }
+          }
+        ],
+        "rules_prompt_version": "agentic-analysis-prompt/v3",
+        "sections": {
+          "applicability": [
+            "applicability-1"
+          ],
+          "aws_developer_impact": [
+            "aws-developer-impact-1"
+          ],
+          "compatibility": [
+            "compatibility-1",
+            "compatibility-2",
+            "compatibility-3"
+          ],
+          "constraints": [
+            "constraints-1",
+            "constraints-2"
+          ],
+          "how_to_use": [
+            "how-to-use-1",
+            "how-to-use-2",
+            "how-to-use-3"
+          ],
+          "security_considerations": [
+            "security-considerations-1",
+            "security-considerations-2",
+            "security-considerations-3",
+            "security-considerations-4"
+          ],
+          "specific_changes": [
+            "specific-changes-1",
+            "specific-changes-2",
+            "specific-changes-3",
+            "specific-changes-4",
+            "specific-changes-5",
+            "specific-changes-6",
+            "specific-changes-7",
+            "specific-changes-8",
+            "specific-changes-9",
+            "specific-changes-10",
+            "specific-changes-11",
+            "specific-changes-12",
+            "specific-changes-13",
+            "specific-changes-14",
+            "specific-changes-15"
+          ],
+          "unknowns": [
+            "unknowns-1",
+            "unknowns-2"
+          ],
+          "use_cases": [
+            "use-cases-1",
+            "use-cases-2"
+          ]
+        },
+        "status": "ANALYZED",
+        "validated": true
+      },
+      "change_coverage": {
+        "cited": 34,
+        "dispositions": [
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "Header lines of the entry (product, version, release date, latest patch, canonical address) carry no behavior change.",
+              "ja": "エントリ先頭の製品、バージョン、リリース日、最新パッチ、正規アドレスの各行は、動作の変更を含まない。"
+            },
+            "unit_ids": [
+              "u2",
+              "u3",
+              "u4",
+              "u5",
+              "u6"
+            ]
+          },
+          {
+            "disposition": "MINOR",
+            "reason": {
+              "en": "First screen timing, session switch messages and panels, startup typing, sessions dashboard and list refresh, tangent list layout, menu sizing, cursor and screen hold fixes, the V2 Plan agent welcome line, /theme autocomplete and click position fixes are display or responsiveness fixes that change no setting, permission or exit code.",
+              "ja": "最初の画面の描画タイミング、セッション切り替え時のメッセージとパネル、起動直後の入力、セッションダッシュボードと一覧の更新、tangent 一覧の表示、メニューの大きさ、カーソルや画面保持の修正、V2 の Plan エージェントの歓迎行、`/theme` の補完とクリック位置の修正は、設定、権限、終了コードを変えない表示や応答性の修正。"
+            },
+            "unit_ids": [
+              "u13",
+              "u22",
+              "u23",
+              "u25",
+              "u26",
+              "u27",
+              "u28",
+              "u41",
+              "u42",
+              "u43",
+              "u44",
+              "u46",
+              "u52",
+              "u59",
+              "u60",
+              "u61"
+            ]
+          }
+        ],
+        "in_unanalyzed_chunks": 0,
+        "minor": 21,
+        "not_analyzed": 0,
+        "units_total": 55,
+        "unmapped_units": []
+      },
+      "changelog_coverage": {
+        "analyzed_range": {
+          "chars": 7995,
+          "first_line": 5,
+          "last_line": 85,
+          "lines": 64
+        },
+        "chunks": [
+          {
+            "chunk_id": "c1",
+            "status": "ANALYZED"
+          },
+          {
+            "chunk_id": "c2",
+            "status": "ANALYZED"
+          }
+        ],
+        "constraints": [
+          "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+        ],
+        "integration_performed": true,
+        "section_range": {
+          "chars": 7995,
+          "first_line": 5,
+          "last_line": 86,
+          "nonblank_lines": 64
+        },
+        "split": true,
+        "unanalyzed_ranges": []
+      },
+      "changelog_section_found": true,
+      "data_origin": "REAL",
+      "dual_analysis": {
+        "agents": {
+          "A": {
+            "model_name": "UNKNOWN",
+            "output_sha256": "b35653179fe1a2d7b6cfcfec1373cc11a69f22f686a53fb96679582af16f9afd",
+            "run_id": "dual-1ea5d14239e7-a"
+          },
+          "B": {
+            "model_name": "UNKNOWN",
+            "output_sha256": "7de062a6e8a46377899f59e0c8c749fe4d6d09d058dd4e40b547e2c7ea603afe",
+            "run_id": "dual-1ea5d14239e7-b"
+          },
+          "INTEGRATION": {
+            "model_name": "UNKNOWN",
+            "output_sha256": "b78387f964ef69e06ce952093a78234852e413121b36202c9f7d72e7e21d8715",
+            "run_id": "dual-1ea5d14239e7-integration"
+          }
+        },
+        "attestation_problems": [],
+        "claim_text_overlap_ab": 0.0,
+        "comparison_counts": {
+          "AGREEMENT": 7,
+          "A_ONLY": 2,
+          "B_ONLY": 4,
+          "CONTRADICTION": 1,
+          "PARTIAL_AGREEMENT": 10,
+          "UNRESOLVED": 0,
+          "UNSUPPORTED": 0
+        },
+        "dual_run_id": "dual-1ea5d14239e7",
+        "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+        "high_text_overlap_review": false,
+        "independence": {
+          "agent": "NOT_GUARANTEED",
+          "context": "NOT_GUARANTEED",
+          "model": "NOT_GUARANTEED",
+          "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+          "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+          "required_level": "PROCESS"
+        },
+        "input_sha256": "646a13dd8ae6e8ab1bfd5800047e56b45b2dd2b3339c6639042782455856b2a9",
+        "integration_checks": {
+          "coverage": {
+            "analysis_coverage": {
+              "denominator": 55,
+              "numerator": 34
+            },
+            "analyzed_cited": 34,
+            "disposition_coverage": {
+              "denominator": 55,
+              "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+              "numerator": 55
+            },
+            "high_priority": {
+              "cited": 13,
+              "minor": [
+                "u43",
+                "u44",
+                "u46",
+                "u52"
+              ],
+              "not_analyzed": [],
+              "total": 17,
+              "unmapped": []
+            },
+            "label": "mechanical; a cited unit is not proof that the claim about it is right",
+            "minor": 21,
+            "minor_units": [
+              "u2",
+              "u3",
+              "u4",
+              "u5",
+              "u6",
+              "u13",
+              "u22",
+              "u23",
+              "u25",
+              "u26",
+              "u27",
+              "u28",
+              "u41",
+              "u42",
+              "u43",
+              "u44",
+              "u46",
+              "u52",
+              "u59",
+              "u60",
+              "u61"
+            ],
+            "not_analyzed": 0,
+            "not_analyzed_units": [],
+            "quote_budget_chars": 1500,
+            "quote_chars": 1238,
+            "quotes": 34,
+            "reference_breadth": {
+              "broad_threshold_units": 6,
+              "largest_reference_units": 0,
+              "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+              "units_cited_only_via_broad_reference": []
+            },
+            "references": 0,
+            "review_first": {
+              "high_minor": [
+                "u43",
+                "u44",
+                "u46",
+                "u52"
+              ],
+              "high_not_analyzed": [],
+              "high_unmapped": []
+            },
+            "schema_version": "adp-coverage-report/v1",
+            "units_total": 55,
+            "units_with_budget_excuse": [],
+            "unmapped": 0
+          },
+          "integration_flags": [
+            {
+              "code": "AGREEMENT_DETAIL_MISMATCH",
+              "detail": "classified AGREEMENT but code/number tokens ['11', '2026', '27'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+              "where": "cmp-9"
+            },
+            {
+              "code": "CONDITION_DROPPED",
+              "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+              "where": "cmp-11"
+            },
+            {
+              "code": "AGREEMENT_DETAIL_MISMATCH",
+              "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+              "where": "cmp-13"
+            },
+            {
+              "code": "AGREEMENT_DETAIL_MISMATCH",
+              "detail": "classified AGREEMENT but code/number tokens ['`docs`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+              "where": "cmp-14"
+            },
+            {
+              "code": "CONDITION_DROPPED",
+              "detail": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept",
+              "where": "cmp-16"
+            },
+            {
+              "code": "JA_EN_TOKEN_MISMATCH",
+              "detail": "code or number tokens differ between ja and en: ['`:<digits>`', '`:<数字>`']",
+              "where": "specific-changes-9"
+            }
+          ],
+          "review_queue": {
+            "counts": {
+              "P1": 20,
+              "P2": 5,
+              "P3": 11,
+              "P4": 0,
+              "entries_before_grouping": 52,
+              "total": 36
+            },
+            "items": [
+              {
+                "codes": [
+                  "CONTRADICTION_MINOR",
+                  "CONDITION_DROPPED"
+                ],
+                "priority": "P1",
+                "ref": "cmp-11",
+                "text": "contradiction resolved against the official source (severity MINOR)"
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-6",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-10",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "aws-developer-impact-1",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "use-cases-1",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "applicability-1",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "constraints-1",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "constraints-2",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "compatibility-1",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "compatibility-2",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_PARITY"
+                ],
+                "priority": "P1",
+                "ref": "compatibility-3",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_PARITY",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-5",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_PARITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-3",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "NEGATION_PARITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-1",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-13",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "NEW_FACT"
+                ],
+                "priority": "P1",
+                "ref": "specific-changes-14",
+                "text": "FACT that neither agent wrote: The final claim was split or recombined from the A and B claims; the lines it rests on were re-read in the pinned entry "
+              },
+              {
+                "codes": [
+                  "AGREEMENT_DETAIL_MISMATCH"
+                ],
+                "priority": "P1",
+                "ref": "cmp-9",
+                "text": "classified AGREEMENT but code/number tokens ['11', '2026', '27'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+              },
+              {
+                "codes": [
+                  "AGREEMENT_DETAIL_MISMATCH"
+                ],
+                "priority": "P1",
+                "ref": "cmp-13",
+                "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+              },
+              {
+                "codes": [
+                  "AGREEMENT_DETAIL_MISMATCH"
+                ],
+                "priority": "P1",
+                "ref": "cmp-14",
+                "text": "classified AGREEMENT but code/number tokens ['`docs`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+              },
+              {
+                "codes": [
+                  "CONDITION_DROPPED"
+                ],
+                "priority": "P1",
+                "ref": "cmp-16",
+                "text": "condition word(s) only appear in the A/B claim(s) but not in the merged final claim(s): check that the applicability or exception was kept"
+              },
+              {
+                "codes": [
+                  "JA_EN_TOKEN_MISMATCH",
+                  "HEDGE_PARITY",
+                  "FACT_HEDGED",
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-9",
+                "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-8",
+                "text": "cited source line has condition words (only) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "specific-changes-15",
+                "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "CONDITION_WITHOUT_APPLICABILITY"
+                ],
+                "priority": "P2",
+                "ref": "security-considerations-2",
+                "text": "cited source line has condition words (unless,when) but no applicability item cites the same unit"
+              },
+              {
+                "codes": [
+                  "IMPORTANT_UNIT_MARKED_MINOR"
+                ],
+                "priority": "P2",
+                "ref": "change_coverage",
+                "text": "4 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u43,u44,u46,u52"
+              },
+              {
+                "codes": [
+                  "NEGATION_PARITY"
+                ],
+                "priority": "P3",
+                "ref": "specific-changes-4",
+                "text": "negation in en has no counterpart in ja"
+              },
+              {
+                "codes": [
+                  "HEDGE_PARITY",
+                  "NEGATION_PARITY",
+                  "FACT_HEDGED"
+                ],
+                "priority": "P3",
+                "ref": "specific-changes-7",
+                "text": "hedging appears in en only"
+              },
+              {
+                "codes": [
+                  "HEDGE_PARITY",
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "security-considerations-1",
+                "text": "hedging appears in en only"
+              },
+              {
+                "codes": [
+                  "CONDITION_PARITY"
+                ],
+                "priority": "P3",
+                "ref": "quick-summary-5",
+                "text": "condition word in en has no counterpart in ja"
+              },
+              {
+                "codes": [
+                  "NEGATION_PARITY"
+                ],
+                "priority": "P3",
+                "ref": "quick-summary-8",
+                "text": "negation in en has no counterpart in ja"
+              },
+              {
+                "codes": [
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "use-cases-2",
+                "text": "A team may publish shared skills from an MCP server so that every developer's catalog lists them next to local skills, w"
+              },
+              {
+                "codes": [
+                  "UNKNOWN_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "how-to-use-3",
+                "text": "The entry does not say how an organization locks sandbox values or what `fsMode` values exist; it points to the sandbox "
+              },
+              {
+                "codes": [
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "security-considerations-3",
+                "text": "Logs written before this fix may still contain credentials from an MCP configuration file that failed to parse, so you m"
+              },
+              {
+                "codes": [
+                  "INFERENCE_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "security-considerations-4",
+                "text": "The confirmation prompt and the local-wins rule may limit what an MCP server can add to the skill catalog, but a skill y"
+              },
+              {
+                "codes": [
+                  "UNKNOWN_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "unknowns-1",
+                "text": "The entry does not describe how an MCP server publishes skills through the MCP Skills extension, or which terminals supp"
+              },
+              {
+                "codes": [
+                  "UNKNOWN_ITEM"
+                ],
+                "priority": "P3",
+                "ref": "unknowns-2",
+                "text": "The entry does not say which prompt contents a `UserPromptSubmit` hook receives, or how earlier versions handled a block"
+              }
+            ],
+            "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+          }
+        },
+        "integration_input_sha256": "f3a0ac702222baa149625e95d5fe77dd192f2c826e7989f366e98f8ce212f71f",
+        "intermediates_published": false,
+        "ja_en_issues_resolved": 0,
+        "new_fact_count": 15,
+        "process_independence_attestation": "ATTESTED",
+        "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+        "revisions": {
+          "A": 0,
+          "B": 0,
+          "INTEGRATION": 0
+        },
+        "status": "INTEGRATED_VALIDATED",
+        "unresolved_non_severe": []
+      },
+      "provenance": {
+        "pin_status": "WEB_PAGE",
+        "repository": null,
+        "tag": null,
+        "tag_commit_sha": null
+      },
+      "quality_flags": [
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+          "where": "aws_developer_impact[0]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+          "where": "compatibility[0]"
+        },
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "compatibility[2]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in en only",
+          "where": "security_considerations[0]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (unless,when) but no applicability item cites the same unit",
+          "where": "security_considerations[1]"
+        },
+        {
+          "code": "NEGATION_PARITY",
+          "detail": "negation in en has no counterpart in ja",
+          "where": "specific_changes[0]"
+        },
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "specific_changes[2]"
+        },
+        {
+          "code": "NEGATION_PARITY",
+          "detail": "negation in en has no counterpart in ja",
+          "where": "specific_changes[3]"
+        },
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "specific_changes[4]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (after,before,when) but no applicability item cites the same unit",
+          "where": "specific_changes[4]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (before,when) but no applicability item cites the same unit",
+          "where": "specific_changes[5]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in en only",
+          "where": "specific_changes[6]"
+        },
+        {
+          "code": "NEGATION_PARITY",
+          "detail": "negation in en has no counterpart in ja",
+          "where": "specific_changes[6]"
+        },
+        {
+          "code": "FACT_HEDGED",
+          "detail": "a FACT item hedges; use INFERENCE with a basis",
+          "where": "specific_changes[6]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only) but no applicability item cites the same unit",
+          "where": "specific_changes[7]"
+        },
+        {
+          "code": "HEDGE_PARITY",
+          "detail": "hedging appears in ja only",
+          "where": "specific_changes[8]"
+        },
+        {
+          "code": "FACT_HEDGED",
+          "detail": "a FACT item hedges; use INFERENCE with a basis",
+          "where": "specific_changes[8]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+          "where": "specific_changes[8]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (unless,when) but no applicability item cites the same unit",
+          "where": "specific_changes[12]"
+        },
+        {
+          "code": "CONDITION_WITHOUT_APPLICABILITY",
+          "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+          "where": "specific_changes[14]"
+        },
+        {
+          "code": "IMPORTANT_UNIT_MARKED_MINOR",
+          "detail": "4 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u43,u44,u46,u52",
+          "where": "change_coverage"
+        },
+        {
+          "code": "CONDITION_PARITY",
+          "detail": "condition word in en has no counterpart in ja",
+          "where": "quick_summary[4]"
+        },
+        {
+          "code": "NEGATION_PARITY",
+          "detail": "negation in en has no counterpart in ja",
+          "where": "quick_summary[7]"
+        }
+      ],
+      "repository": "kirodotdev/KiroCrew",
+      "source_labels": [
+        "entry-metadata",
+        "entry"
+      ],
+      "unofficial": true
+    },
+    "source_references": [
+      {
+        "content_sha256": "c0ad069f5c6f90f26fa50b991b002eff6fe4b8732d39a30a8b8838dc566d0bf8",
+        "http_status": 200,
+        "origin": "AUTO",
+        "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "role": "REQUIRED",
+        "source_id": "kiro-changelog-cli-md",
+        "url": "https://kiro.dev/changelog/cli/3-7.md"
+      },
+      {
+        "content_sha256": "c0ad069f5c6f90f26fa50b991b002eff6fe4b8732d39a30a8b8838dc566d0bf8",
+        "http_status": 200,
+        "origin": "AUTO",
+        "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "role": "REQUIRED",
+        "source_id": "kiro-changelog-md",
+        "url": "https://kiro.dev/changelog/cli/3-7.md"
+      },
+      {
+        "content_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "http_status": 200,
+        "origin": "AUTO",
+        "path": "changelog/cli/3-7.md",
+        "raw_sha256": "6eb7042dac92b976807158c54939a0fa24ad0aa25d0e931765d2836a7a7f0b48",
+        "retrieved_at": "2026-12-20T00:59:04Z",
+        "role": "REQUIRED",
+        "source_id": "kiro-changelog-md",
+        "url": "https://kiro.dev/changelog/cli/3-7.md"
+      }
+    ],
+    "source_type": "changelog_page",
+    "source_url": "https://kiro.dev/changelog/cli/3-7.md",
+    "summary": {
+      "en": "Kiro CLI 3.7.0 lets a `UserPromptSubmit` hook block a prompt in V3 sessions (block decision with exit code 0, or exit code 2; any other exit code still sends the prompt), and lets MCP servers serve skills through the MCP Skills extension, with a Kiro confirmation and the local skill winning on the same handle. In a local V3 session `/sandbox` applies `fsMode` and organization settings (a locked value cannot be changed), and leaving a local V3 session pauses workflows and ends compactions. `kiro-cli settings` accepts only `true` or `false` for two keys. V2 `grep` and `glob` stop returning `deniedPaths` files unless all tools are trusted. Patch 3.7.1 loads skills from `.agents/skills` next to `.kiro/skills`, and `.kiro/skills` wins on a same-named skill in one scope. A fix for lagging command output applies when `AWS_CONTAINER_CREDENTIALS_FULL_URI` is set.",
+      "ja": "Kiro CLI 3.7.0 は、V3 セッションで `UserPromptSubmit` フックによるプロンプトのブロックを可能にし（ブロック判断と終了コード 0、または終了コード 2。それ以外の終了コードではプロンプトは送信される）、MCP Skills 拡張を通じて MCP サーバーがスキルを提供できるようにする（Kiro の確認があり、同じハンドルではローカルスキルが優先される）。ローカルの V3 セッションでは `/sandbox` が `fsMode` と組織設定を適用し（ロックされた値は変更できない）、ローカルの V3 セッションを離れるとワークフローが一時停止してコンパクションが終了する。`kiro-cli settings` は 2 つのキーに `true` または `false` のみを受け付ける。V2 の `grep` と `glob` は、すべてのツールを信頼している場合を除き、`deniedPaths` 内のファイルを返さなくなった。パッチ 3.7.1 は `.kiro/skills` と並べて `.agents/skills` からスキルを読み込み、1 つのスコープに同名のスキルがある場合は `.kiro/skills` が優先される。`AWS_CONTAINER_CREDENTIALS_FULL_URI` が設定されている場合のコマンド出力の遅延も修正された。"
+    },
+    "synthetic": false,
+    "title": {
+      "en": "Kiro CLI 3.7.0: UserPromptSubmit hooks block prompts, MCP servers serve skills, /sandbox file modes",
+      "ja": "Kiro CLI 3.7.0: UserPromptSubmit フックによるプロンプトのブロック、MCP サーバー提供のスキル、/sandbox のファイルモード"
+    },
+    "update_id": "kiro-changelog-cli-3-7",
+    "updated_date": null,
+    "version": "3.7.0"
+  },
+  "schema_version": "adp-site-data/v1"
+}
