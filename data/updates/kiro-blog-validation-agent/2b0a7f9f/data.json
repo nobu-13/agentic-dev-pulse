@@ -1,0 +1,1158 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-21T09:18:37Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://kiro.dev/blog/validation-agent",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e9",
+        "e14",
+        "e17"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro now includes a validation agent that checks the coding agent's work against the whole request. It splits the request into claims, usually one per requirement, and each claim needs its own evidence, so a mostly finished request cannot pass as complete.",
+        "ja": "Kiro に検証エージェントが組み込まれ、コーディングエージェントの作業を、ユーザーが依頼した内容すべてに照らして確認する。依頼は要件ごとの複数の主張に分解され、各主張に固有の証拠が必要なため、大半だけ済んだ依頼が完了扱いにならない。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The validation agent starts with a fresh context. It receives the original request, a short note from the coding agent about what changed, and a list of tests already run, and it treats the note as a hint and opens the changed files itself.",
+        "ja": "validation agent は新しいコンテキストで始まる。元の依頼、コーディングエージェントによる変更内容の短いメモ、実行済みのテスト一覧を受け取り、メモはヒントとして扱って、変更されたファイルを自分で開く。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e15"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For each claim it picks the most fitting check, often a deterministic one such as a shell command, a codebase search or an assertion. For behavior it runs an existing test that fully covers the requirement or writes a small check, taking the expected value from the request and not from what the code currently returns. It uses language model judgment for matters of taste.",
+        "ja": "各主張に最も合う確認を選び、多くはシェルコマンド、コードベースの検索、アサーションのような決定的な確認である。挙動については、要件を十分にカバーする既存のテストを実行するか、小さな確認を書き、期待値は現在のコードの出力ではなく依頼から取る。好みの問題には言語モデルの判断を使う。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e13",
+        "e21"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The result is pass or fail, and each failed claim gets a one-line reason. On a fail, the coding agent gets a single fix attempt and then stops, and anything it cannot fix is passed to the user unchanged. The final call stays with the user.",
+        "ja": "結果は合格または不合格で、不合格の主張には1行の理由が付く。不合格の場合、コーディングエージェントは修正を1回だけ試みて止まり、直せなかった分はそのままユーザーに示される。ユーザーが最終判断を持つ。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "While running, it reuses test results the coding agent already has and skips full builds. It notes flaky and pre-existing test failures without flagging them, so time and tokens are not spent on problems the change did not cause.",
+        "ja": "実行時は、コーディングエージェントが既に持つテスト結果を再利用し、フルビルドは行わない。不安定なテストや既存の失敗は、フラグを立てずに記録するだけで、変更と無関係な問題に時間とトークンを使わないようにしている。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e24"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The validation agent is available now in Kiro and is being rolled out gradually to CLI and IDE users. Kiro triggers it on its own, and a user can also ask Kiro to invoke the validation agent on a change.",
+        "ja": "validation agent はすでに Kiro で利用でき、CLI と IDE のユーザーへ段階的に展開されている。Kiro が自動で起動するほか、ユーザーが変更に対して validation agent の呼び出しを Kiro に頼むこともできる。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "aws-developer-impact-1",
+      "classification": "UNKNOWN",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post names no AWS service and states no effect on AWS resources or deployment, so no AWS impact can be determined from it.",
+        "ja": "投稿は AWS のサービスに触れておらず、AWS リソースやデプロイへの影響も述べていないため、AWS への影響は判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e9",
+        "e16"
+      ],
+      "kind": "FACT",
+      "scope": "EXISTING_CONTEXT",
+      "text": {
+        "en": "The post targets requests with several parts, where coding agents often get most right but might drop or half-finish the rest. A fresh context helps, but a second agent that gives one overall verdict can still miss a dropped requirement.",
+        "ja": "投稿が想定するのは、複数の部分からなる依頼である。コーディングエージェントはほとんどを正しく処理しても、残りを落としたり中途半端にしたりすることがある。新しいコンテキストは助けになるが、全体で一つの判定を返す第二のエージェントでは、落とされた要件を見逃すことがある。"
+      }
+    },
+    {
+      "basis": "Follows from the per-claim checking and the trigger condition in the cited lines. Premise: the checks work as described. Scope: changes that meet the trigger condition. Unverified: how often it catches gaps in practice, since the post gives no measurement.",
+      "basis_i18n": {
+        "en": "Follows from the per-claim checking and the trigger condition in the cited lines. Premise: the checks work as described. Scope: changes that meet the trigger condition. Unverified: how often it catches gaps in practice, since the post gives no measurement.",
+        "ja": "引用行の主張単位のチェックと起動条件から導いた。前提は、説明どおりにチェックが動くこと。範囲は起動条件を満たす変更。未検証は、実際にどの程度の頻度で抜けを検出するかで、記事に測定値はない。"
+      },
+      "claim_id": "use-cases-2",
+      "evidence_refs": [
+        "e14",
+        "e19"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "It may help when you hand the coding agent a feature with several requirements or a change across several files, to check that no requirement was dropped or left half done.",
+        "ja": "複数の要件を含む機能追加や、複数ファイルにわたる変更をコーディングエージェントに任せるとき、要件の一部が抜けたり中途半端になったりしていないかの確認に使える可能性がある。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e24"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "No change in how you work is needed: for changes with several requirements or several files, Kiro triggers the validation agent on its own. To run it on a particular change, ask Kiro to “invoke validation agent.”",
+        "ja": "通常は操作を変える必要はない。複数要件または複数ファイルに及ぶ変更では Kiro が自動で検証エージェントを起動する。特定の変更で実行したい場合は、Kiro に「invoke validation agent」と依頼する。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e25"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "To start, install Kiro or update to the latest version. The post points to the built-in agents documentation for more detail.",
+        "ja": "利用を始めるには Kiro をインストールするか、最新版に更新する。詳細は記事が案内する組み込みエージェントのドキュメントを参照する。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "It runs only when a request has several distinct requirements or the change spans several files, and only when the coding agent has not already checked each requirement. Small changes with a single goal skip the step.",
+        "ja": "検証エージェントが動くのは、依頼に複数の別個の要件がある場合、または変更が複数ファイルにまたがる場合に限られる。さらに、コーディングエージェントが各要件を既に確認していない場合にのみ動く。目的が1つの小さな変更ではこの手順を省く。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e6",
+        "e24"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The listed products are IDE and CLI, and the rollout to IDE and CLI users is gradual, so it does not reach everyone at once.",
+        "ja": "対象製品は IDE と CLI である。IDE と CLI のユーザーへは段階的に展開中であり、利用開始は一斉ではない。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A passing regression suite does not count as checking a requirement, because it only shows that old behavior still works.",
+        "ja": "回帰テストスイートの合格は、各要件の確認とは見なされない。過去の挙動が保たれているかしか示さないためである。"
+      }
+    },
+    {
+      "claim_id": "constraints-2",
+      "evidence_refs": [
+        "e21"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The coding agent gets one attempt to fix failed claims and then stops, which avoids a retry loop and leaves the final call with the user.",
+        "ja": "コーディングエージェントが不合格の主張を直す機会は 1 回で、その後は止まる。これにより再試行の繰り返しを避け、最終判断をユーザーに残す。"
+      }
+    },
+    {
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e24"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "According to the post, users do not need to change how they work. Kiro triggers the validation agent for changes that qualify.",
+        "ja": "記事によれば、利用者は作業の進め方を変える必要がなく、Kiro が条件に合う変更で検証エージェントを起動する。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say under what permissions or approvals the validation agent runs shell commands or the small checks it writes itself.",
+        "ja": "検証エージェントが独自に書くチェックやシェルコマンドが、どの権限や承認の下で実行されるかは、この記事からは判断できない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say how the coding agent decides that a change needs validation beyond the stated conditions, nor whether the validation agent can be turned off.",
+        "ja": "コーディングエージェントが、記載された条件以外にどう検証の要否を判断するか、validation agent を無効にできるかは、投稿に書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post gives no measurement of how much the validation agent improves results or how much time and tokens it adds.",
+        "ja": "validation agent が結果をどれだけ改善するか、時間とトークンをどれだけ増やすかの測定値は、投稿に示されていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The post does not say the timing or order of the gradual rollout, or when it becomes active for a given user.",
+        "ja": "段階的展開の対象時期や順序、各ユーザーへいつ有効になるかは記事に書かれていない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "2b0a7f9f7e2d561187350064dfa831dcfc760cf91dba1addd69d8b5051bda63c",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-blog-validation-agent",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Products: IDE, CLI",
+      "file_line": 9,
+      "locator": "ENTRY.md:section-line-4",
+      "quote_sha256": "5e99deff014a2ba82072c6bdb66fe12fc982ee019c0015054c5337818c17e160",
+      "ref_id": "e6",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5e99deff014a2ba82072c6bdb66fe12fc982ee019c0015054c5337818c17e160",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "Kiro now includes a validation agent that checks the coding agent’s work against everything you asked for.",
+      "file_line": 13,
+      "locator": "ENTRY.md:section-line-8",
+      "quote_sha256": "4eabac6774c85809de4c53613508897a36f6d3f12eab61e1db4efe6429797607",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "95b9542159c3f54fb8cc6916642dd5dc187e9863e83db07479754957f1100ee5",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "It gets your original request, a short note from the coding agent about what changed, and a list of tests already run.",
+      "file_line": 19,
+      "locator": "ENTRY.md:section-line-14",
+      "quote_sha256": "3ab86f3fd571f4b21c6c498ffe664cfc624d12d868da4a99606eae91ada295f3",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "5c921bb05e308c4f3727cfba6d287669d93e41d72267026c48b86417bdb1292f",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "Failed claims get one round of fixes before you see the result.",
+      "file_line": 21,
+      "locator": "ENTRY.md:section-line-16",
+      "quote_sha256": "da6636ab2e464749684554bc2030a64af7ee74f395e4c079397930a10aa3d1db",
+      "ref_id": "e13",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b4c60125958f04602e1b67d0256a6987ba5df8fc5366f40226bbd60d39fc5d7c",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "Each claim needs its own evidence, so a request that’s mostly done can’t pass as finished.",
+      "file_line": 23,
+      "locator": "ENTRY.md:section-line-18",
+      "quote_sha256": "915df67a27d4e92c86be4de67ade7b10a13f6e3fe0952ebed6f77806ae59d57d",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8f177cba7286dba69ee6664c57bbc356541dcc69dde43182dcd2647533f11014",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "It takes the expected value from your request, not from what the code currently returns",
+      "file_line": 25,
+      "locator": "ENTRY.md:section-line-20",
+      "quote_sha256": "43fd9efb3eb9b72f40ff1cdfd09c63eabda8e9be4fbdb5081fda83b9fdca0f62",
+      "ref_id": "e15",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "51ffc7296e7c23e7e7b4767fc5bee2b10517407de3404367143165c7871ff251",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "a fresh context alone isn’t enough",
+      "file_line": 27,
+      "locator": "ENTRY.md:section-line-22",
+      "quote_sha256": "2eaf7cc6d4af3af2cffa1d55a59dc8494fd503088756ba4e33c1b3999e4c2d7e",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0e75ebba9aed29cc36aad5298d0fc8cbe945d044bd833deeb9327c34a82238a1",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "it breaks the request into separate claims, one per requirement",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "3f8f26cd3cc40a85ae2d959635b1433bb0f8e5b3b94b5ac226350d095d83fb2e",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7614f06863f53e4112d9ac134ae1de0875c29564a5cb123092cf7aa855440b93",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "runs only when a request has several distinct requirements or the change spans several files",
+      "file_line": 33,
+      "locator": "ENTRY.md:section-line-28",
+      "quote_sha256": "de315a4cfe93dbf3edf72ce49f66a36de220bf9707e4190e96c20b9ebf773236",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "74ba95ce4b20f937c5bd13b24ef410db229afb49deb5030d3319ef6978575261",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "reuses the test results the coding agent already has and skips full builds",
+      "file_line": 35,
+      "locator": "ENTRY.md:section-line-30",
+      "quote_sha256": "9dbb031074e11c747f2baaca1427cfa6a355cb07c0d83c7542db31635cd25402",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "635fbefacb043389097ebdb5c89778727cce6ef8424a5f337c6ba2fc9829f84e",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "the coding agent gets one attempt to fix those claims and then stops",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "0b3a0c4731a0600936674d45448a268fabae63b74640c271e257893efb0fb142",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "dddf64ba0a6deb3cf9aee74802b17c4aed80e5e623e1103ec4937f2771f5a623",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "ask Kiro to “invoke validation agent.”",
+      "file_line": 43,
+      "locator": "ENTRY.md:section-line-38",
+      "quote_sha256": "e1553ffb7bac203408d82ea06816fcb830f27a7f38929b9fe40fe2edde33c76a",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "abe25350bc8a5bb0a5bae21849f60535abfbb386fc3acb79627df0b19304e4bc",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    },
+    {
+      "excerpt": "or update to the latest version",
+      "file_line": 45,
+      "locator": "ENTRY.md:section-line-40",
+      "quote_sha256": "1f33d42c7ad46645b815aa2499bde44a91efcf696f4c3719526c837c2fe693ee",
+      "ref_id": "e25",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "source_content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "source_id": "kiro-blog-feed",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7e247f110102701fa6c9a4f9772bcff0d89a3a6b945276ab7f08e627716fd629",
+      "update_id": "kiro-blog-validation-agent",
+      "url": "https://kiro.dev/blog/validation-agent"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-12-17"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T05:41:46Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "2a81bc150830ee96907a0616830540235538fc803fe5e27b36e35bb724112098",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "c3477a5c5ea2a5a553aa1d5e1e90a6935ea1cf0f096346bf6f59b25186cdf13b",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro includes a validation agent that checks a change against each requirement of the request as a separate claim, each with its own evidence.",
+            "ja": "Kiro に、依頼の要件ごとに個別の主張として、それぞれ固有の証拠で変更を確認する検証エージェントが加わった。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "It runs only for requests with several requirements or changes spanning several files, and only when each requirement has not already been checked. Small single-goal changes skip it.",
+            "ja": "複数の要件を持つ依頼、または複数ファイルにまたがる変更に限って動き、各要件が未確認の場合にのみ実行される。目的が一つの小さな変更では省かれる。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-4",
+            "constraints-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Failed claims get one round of fixes, and what cannot be fixed is given to the user, who keeps the final call.",
+            "ja": "不合格の主張は 1 回だけ修正され、直せなかったものはユーザーに渡され、最終判断はユーザーが持つ。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-6",
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "It is rolling out gradually to CLI and IDE users. Kiro triggers it on its own, and you can ask Kiro to invoke the validation agent on a change.",
+            "ja": "CLI と IDE のユーザーへ段階的に展開中である。Kiro が自動で起動するほか、変更に対して検証エージェントの呼び出しを Kiro に頼める。"
+          }
+        },
+        {
+          "claim_ids": [
+            "security-considerations-1",
+            "unknowns-1"
+          ],
+          "kind": "UNKNOWN",
+          "text": {
+            "en": "Its permissions when it runs commands, and whether it can be turned off, are not stated.",
+            "ja": "コマンドを実行するときの権限と、無効にできるかどうかは示されていない。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1",
+          "constraints-2"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3"
+        ],
+        "use_cases": [
+          "use-cases-1",
+          "use-cases-2"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 13,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Byline and metadata lines (publication date, authors, product tags, category, canonical address) describe the post and not a technical change.",
+            "ja": "公開日、著者、対象製品タグ、カテゴリ、正規アドレスという記事の付随情報であり、技術的な変更内容ではない。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u5",
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "A lead-in that announces the topic of the post and a conclusion that restates the method already covered by the claims. They add no new statement.",
+            "ja": "記事の話題を示す導入文と、主張がすでに扱っている手法を言い換える結論であり、新しい記述を追加しない。"
+          },
+          "unit_ids": [
+            "u8",
+            "u21"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 6,
+      "not_analyzed": 0,
+      "units_total": 19,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 5968,
+        "first_line": 5,
+        "last_line": 45,
+        "lines": 23
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 5968,
+        "first_line": 5,
+        "last_line": 46,
+        "nonblank_lines": 23
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "2f5d192b257670dc2f1e303ff68e25f9149295bf3b3465d0fed032296ea32dd6",
+          "run_id": "dual-7d33d07ddf09-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "04c1e75e15fbd45b396133b3e1f9578e590ea7dbabed186eb31a097e73fe0eb0",
+          "run_id": "dual-7d33d07ddf09-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "29d8341558b020f080e47847c2e4cf634beaee4609290bea6785d0b77c796748",
+          "run_id": "dual-7d33d07ddf09-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 9,
+        "A_ONLY": 1,
+        "B_ONLY": 1,
+        "CONTRADICTION": 1,
+        "PARTIAL_AGREEMENT": 4,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-7d33d07ddf09",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "2a81bc150830ee96907a0616830540235538fc803fe5e27b36e35bb724112098",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 19,
+            "numerator": 13
+          },
+          "analyzed_cited": 13,
+          "disposition_coverage": {
+            "denominator": 19,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 19
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 2,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 6,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u5",
+            "u6",
+            "u8",
+            "u21"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 882,
+          "quotes": 13,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 19,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-1"
+          },
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          },
+          {
+            "code": "JA_EN_TOKEN_MISMATCH",
+            "detail": "code or number tokens differ between ja and en: ['1']",
+            "where": "constraints-2"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 3,
+            "P2": 6,
+            "P3": 12,
+            "P4": 0,
+            "entries_before_grouping": 30,
+            "total": 21
+          },
+          "items": [
+            {
+              "codes": [
+                "CONTRADICTION_MINOR"
+              ],
+              "priority": "P1",
+              "ref": "cmp-8",
+              "text": "contradiction resolved against the official source (severity MINOR)"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-1",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "JA_EN_TOKEN_MISMATCH",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "constraints-2",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-2",
+              "text": "cited source line has condition words (only,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-4",
+              "text": "cited source line has condition words (after,before,if) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "FACT_HEDGED",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "use-cases-1",
+              "text": "cited source line has condition words (when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "specific-changes-5",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "constraints-1",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-3",
+              "text": "condition word in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-5",
+              "text": "an unknown/unclear statement appears in en only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-2",
+              "text": "It may help when you hand the coding agent a feature with several requirements or a change across several files, to chec"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The post does not say how the coding agent decides that a change needs validation beyond the stated conditions, nor whet"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-3",
+              "text": "The post does not say the timing or order of the gradual rollout, or when it becomes active for a given user."
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "7a4825dbd71c22deb1f2ccc1dc076f4cc862744da2f87a786478db14a80539fe",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "aws_developer_impact[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "constraints[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "constraints[1]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (only,when) but no applicability item cites the same unit",
+        "where": "specific_changes[1]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after,before,if) but no applicability item cites the same unit",
+        "where": "specific_changes[3]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "specific_changes[4]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "unknowns[1]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "FACT_HEDGED",
+        "detail": "a FACT item hedges; use INFERENCE with a basis",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (when) but no applicability item cites the same unit",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "quick_summary[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in ja has no counterpart in en",
+        "where": "quick_summary[2]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in en only",
+        "where": "quick_summary[4]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "2b0a7f9f7e2d561187350064dfa831dcfc760cf91dba1addd69d8b5051bda63c",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "a3e72d5f0eb53abb059369ee273603c5e198e498952b6f28cab45bd5e37185ac",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/validation-agent.md"
+    },
+    {
+      "content_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "blog/validation-agent.md",
+      "raw_sha256": "7a07787ae74ba1f961720283a0e9c94bdeffeed77bff665484b4731d687d8cbb",
+      "retrieved_at": "2026-12-20T01:11:29Z",
+      "role": "AUXILIARY",
+      "source_id": "kiro-blog-feed",
+      "url": "https://kiro.dev/blog/validation-agent.md"
+    }
+  ],
+  "source_type": "blog_post",
+  "source_url": "https://kiro.dev/blog/validation-agent.md",
+  "summary": {
+    "en": "Kiro adds a validation agent that checks the coding agent's work against the original request in a fresh context. It splits the request into claims, usually one per requirement, and each claim needs its own evidence. It runs only when a request has several distinct requirements or the change spans several files, and only when the coding agent has not already checked each requirement. A failed claim gets one round of fixes, and anything unfixed goes to the user. The rollout to CLI and IDE users is gradual. Permissions and a way to turn it off are not stated.",
+    "ja": "Kiro に、新しいコンテキストで元の依頼に照らしてコーディングエージェントの作業を確認する検証エージェントが加わった。依頼を、通常は要件ごとの主張に分け、各主張に固有の証拠が必要になる。実行されるのは、依頼に複数の別個の要件がある場合、または変更が複数ファイルにまたがる場合に限られ、さらにコーディングエージェントが各要件をまだ確認していない場合にのみ動く。不合格の主張は 1 回だけ修正され、直せなかったものはユーザーに渡される。CLI と IDE のユーザーへは段階的に展開中である。権限と無効化の方法は示されていない。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro validation agent: Checks each requirement of a request as a separate claim with its own evidence",
+    "ja": "Kiro の検証エージェント: 依頼の要件ごとに個別の主張として固有の証拠で確認し、取りこぼしを検出"
+  },
+  "update_id": "kiro-blog-validation-agent",
+  "updated_date": null,
+  "version": null
+}
