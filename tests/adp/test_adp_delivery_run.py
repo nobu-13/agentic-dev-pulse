@@ -153,10 +153,11 @@ def test_cli_deliver_dry_run_uses_remote_state_and_writes_result(tmp_path, monke
 # ---------------------------------------------------------------- GhApiRemote requests (fake runner)
 class Runner:
     def __init__(self, main_index=None):
-        self.calls, self.main_index = [], main_index
+        self.calls, self.inputs, self.main_index = [], [], main_index
 
-    def __call__(self, args):
+    def __call__(self, args, input=None):
         self.calls.append(args)
+        self.inputs.append(input)
         flat = " ".join(args)
         if "git/ref/heads/main" in flat:
             return 0, json.dumps({"object": {"sha": "a" * 40}}).encode(), b""
@@ -172,10 +173,10 @@ def test_ghapi_update_of_existing_file_sends_blob_sha_and_new_files_do_not():
     g = D.GhApiRemote("o/r", run, enabled=True, env={D.WRITE_ENV: "1"}, write_authorization="WRITE_CONDITIONS_MET")
     br = "adp/syn-release-v1.0.0/abcd1234"
     g.write_branch(br, {"data/site-data/index.json": b"{}", "data/updates/x/abcd1234/data.json": b"{}"})
-    puts = [c for c in (" ".join(a) for a in run.calls) if "--method PUT" in c]
+    puts = [(" ".join(a), json.loads(i)) for a, i in zip(run.calls, run.inputs) if "--method PUT" in " ".join(a)]
     assert len(puts) == 2
-    assert [p for p in puts if "sha=" + "b" * 40 in p and "site-data/index.json" in p]
-    assert not [p for p in puts if "data/updates/x" in p and "sha=" in p]
+    assert [p for p in puts if p[1].get("sha") == "b" * 40 and "site-data/index.json" in p[0]]
+    assert not [p for p in puts if "data/updates/x" in p[0] and "sha" in p[1]]
 
 
 def test_ghapi_read_main_file_404_is_none_and_other_errors_raise():

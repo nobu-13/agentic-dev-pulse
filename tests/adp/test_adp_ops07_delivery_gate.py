@@ -129,8 +129,9 @@ def test_create_pr_sends_a_typed_draft_boolean_and_main_base():
     g = D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"}, write_authorization="WRITE_CONDITIONS_MET")
     g.create_pr(BR, "t", "b")
     (args,) = run.calls
-    assert args[args.index("-F") + 1] == "draft=true" and "draft=true" not in [a for i, a in enumerate(args) if args[i - 1] == "-f"]
-    assert "base=main" in args and "head=%s" % BR in args
+    body = json.loads(run.inputs[0])
+    assert body["draft"] is True and body["base"] == "main" and body["head"] == BR  # a JSON boolean, not the string "true"
+    assert args[-2:] == ["--input", "-"]
 
 
 def test_simulated_pr_is_a_draft():
@@ -162,7 +163,7 @@ def test_ghapi_resume_checks_and_skips_identical_files():
     first = sorted(FILES)[0]
     calls = {}
 
-    def runner(args):
+    def runner(args, input=None):
         flat = " ".join(args)
         calls.setdefault("all", []).append(flat)
         if "pulls?state=all" in flat:

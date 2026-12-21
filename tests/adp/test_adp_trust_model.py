@@ -411,7 +411,7 @@ class Runner:
     def __init__(self):
         self.calls = []
 
-    def __call__(self, args):
+    def __call__(self, args, input=None):
         self.calls.append(args)
         return 0, b'{"object": {"sha": "%s"}}' % (b"a" * 40), b""
 

@@ -1,3 +1,4 @@
+import base64
 import json
 
 import pytest
@@ -169,10 +170,11 @@ def test_simulated_remote_never_touches_main():
 # ------------------------------------------------------------- real remote (fake runner only)
 class Runner:
     def __init__(self, responses=None):
-        self.calls, self.responses = [], responses or {}
+        self.calls, self.responses, self.inputs = [], responses or {}, []
 
-    def __call__(self, args):
+    def __call__(self, args, input=None):
         self.calls.append(args)
+        self.inputs.append(input)
         for key, val in self.responses.items():
             if key in " ".join(args):
                 return val
@@ -206,10 +208,12 @@ def test_ghapi_remote_requests_are_rest_and_target_branch_only():
     flat = [" ".join(c) for c in run.calls]
     assert all(c.startswith("gh api --method") for c in flat)
     assert not any("graphql" in c.lower() for c in flat)
-    writes = [c for c in flat if "--method PUT" in c]
-    assert len(writes) == len(FILES) and all("branch=%s" % BR in c for c in writes)
-    assert not any("refs/heads/main" in c for c in flat if "POST" in c)
-    assert any("pulls" in c and "base=main" in c for c in flat)
+    bodies = [(" ".join(c), json.loads(i)) for c, i in zip(run.calls, run.inputs) if i is not None]
+    writes = [(c, b) for c, b in bodies if "--method PUT" in c]
+    assert len(writes) == len(FILES) and all(b["branch"] == BR for c, b in writes)
+    assert not any(b.get("ref") == "refs/heads/main" for c, b in bodies if "--method POST" in c)
+    assert any("pulls" in c and b["base"] == "main" and b["draft"] is True for c, b in bodies)
+    assert all(c.endswith("--input -") for c, b in bodies)
 
 
 def test_ghapi_remote_refuses_main_branch_and_bad_repo():
@@ -290,3 +294,74 @@ def test_record_changed_after_the_gate_ran_is_refused():
 
 def test_bound_pass_for_the_exact_artifact_is_accepted():
     assert go(D.SimulatedRemote())["state"] == "DELIVERED"
+
+
+# ------------------------------------------------------------- WP11: request bodies go through stdin, not argv
+def _remote(run):
+    return D.GhApiRemote("example-org/example-repo", run, enabled=True, env={D.WRITE_ENV: "1"}, write_authorization="WRITE_CONDITIONS_MET")
+
+
+_TIP = {"git/ref/heads/main": (0, json.dumps({"object": {"sha": "a" * 40}}).encode(), b"")}
+
+
+def _puts(run):
+    return [(" ".join(c), json.loads(i)) for c, i in zip(run.calls, run.inputs) if "--method PUT" in " ".join(c)]
+
+
+@pytest.mark.parametrize("size", [200, 117006, 100000, 200000])
+def test_ghapi_write_branch_sends_content_via_input_not_argv(size):
+    data = bytes((i * 7) % 256 for i in range(size))
+    run = Runner(_TIP)
+    _remote(run).write_branch(BR, {"data/site-data/index.json": data})
+    assert max(len(a) for c in run.calls for a in c) < 1000  # the base64 body never reaches argv
+    (cmd, body), = _puts(run)
+    assert cmd.endswith("contents/data/site-data/index.json --input -")
+    assert base64.b64decode(body["content"]) == data
+    assert body["branch"] == BR and body["message"] == "chore: add data/site-data/index.json"
+    if size >= 100000:
+        assert len(body["content"]) > 100000
+    if size == 200000:
+        assert len(body["content"]) > 131072
+
+
+def test_ghapi_write_branch_existing_file_sends_sha_and_batch_files():
+    files = {"data/updates/a/data.json": b"{}", "data/updates/b/data.json": b"[]", "data/site-data/index.json": b"x" * 117006}
+    run = Runner({**_TIP, "contents/data/site-data/index.json?ref": (0, json.dumps({"sha": "b" * 40}).encode(), b"")})
+    _remote(run).write_branch(BR, files)
+    puts = {c.split("--method PUT repos/example-org/example-repo/")[1].split(" ")[0][len("contents/"):]: b for c, b in _puts(run)}
+    assert set(puts) == set(files)
+    for path, b in puts.items():
+        assert base64.b64decode(b["content"]) == files[path]
+    assert puts["data/site-data/index.json"]["sha"] == "b" * 40
+    assert puts["data/site-data/index.json"]["message"] == "chore: update data/site-data/index.json"
+    assert "sha" not in puts["data/updates/a/data.json"]
+    assert all(max(len(a) for a in c) < 1000 for c in run.calls)
+
+
+def test_ghapi_post_bodies_keep_types_and_get_has_no_input():
+    run = Runner(_TIP)
+    g = _remote(run)
+    g.write_branch(BR, FILES)
+    g.create_pr(BR, "t", "b")
+    pr = [json.loads(i) for c, i in zip(run.calls, run.inputs) if c[-3:-2] == ["repos/example-org/example-repo/pulls"]][0]
+    assert pr == {"title": "t", "head": BR, "base": "main", "body": "b", "draft": True}
+    ref = [json.loads(i) for c, i in zip(run.calls, run.inputs) if "git/refs" in " ".join(c)][0]
+    assert ref == {"ref": "refs/heads/%s" % BR, "sha": "a" * 40}
+    assert all((i is None) == ("GET" in c) for c, i in zip(run.calls, run.inputs))
+    assert all("-f" not in c and "-F" not in c for c in run.calls)
+
+
+@pytest.mark.parametrize("res", [(1, b"", b"gh: Validation Failed (HTTP 422)"), (1, b"", b"HTTP 404 Not Found"), OSError(7, "Argument list too long")])
+def test_ghapi_write_failure_is_never_success(res):
+    class R(Runner):
+        def __call__(self, args, input=None):
+            if input is not None:
+                self.calls.append(args)
+                if isinstance(res, OSError):
+                    raise res
+                return res
+            return super().__call__(args, input)
+    run = R(_TIP)
+    with pytest.raises(D.DeliveryError) as e:
+        _remote(run).write_branch(BR, FILES)
+    assert e.value.code == "REMOTE_WRITE_FAILED"

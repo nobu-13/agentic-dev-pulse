@@ -317,8 +317,8 @@ class GhApiClient:
                 self.sleep(wait)
 
     @staticmethod
-    def _run(args):
-        p = subprocess.run(args, capture_output=True, timeout=60)
+    def _run(args, input=None):
+        p = subprocess.run(args, capture_output=True, timeout=60, input=input)
         return p.returncode, p.stdout, p.stderr
 
     def get(self, endpoint, request_headers=None):
