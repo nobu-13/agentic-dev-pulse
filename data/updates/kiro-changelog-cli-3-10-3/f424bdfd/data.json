@@ -1,0 +1,1317 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-21T18:10:00Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://kiro.dev/changelog/cli/3-10-3",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In a V3 session, a `postToolUse` hook can now report a finding to the model once a tool call has succeeded. The model picks it up on its next step, so a linter or test hook can steer it toward the fix while the turn continues.",
+        "ja": "V3 セッションでは、ツール呼び出しが成功した後に、`postToolUse` フックが見つけた内容をモデルへ報告できるようになりました。モデルは次のステップでそれを受け取るため、リンターやテストのフックは、ターンを続けたまま修正の方向へ誘導できます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In a V3 session, subagents that the model calls one after another within a single response now run concurrently instead of sequentially.",
+        "ja": "V3 セッションでは、モデルが1回の応答で複数のサブエージェントを連続して呼び出すと、順番にではなく同時に実行されるようになりました。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A shell command that recursively deletes the filesystem root, a drive root or your home folder is refused regardless of your permission settings, and deleting a folder that contains your workspace requires your confirmation first.",
+        "ja": "Kiro は、ファイルシステムのルート、ドライブのルート、ホームフォルダーを再帰的に削除するシェルコマンドを、権限設定にかかわらず拒否し、ワークスペースを含むフォルダーを削除する前には確認を求めます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-4",
+      "evidence_refs": [
+        "e17"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "With the sandbox on, shell commands cannot read your Kiro CLI sign-in tokens. On macOS and Linux they also cannot read or change other sessions saved files, and on WSL2 they cannot reach the Windows host.",
+        "ja": "サンドボックスが有効な場合、シェルコマンドは Kiro CLI のサインイントークンを読めません。macOS と Linux では、他のセッションの保存ファイルの読み取りや変更もできず、WSL2 では Windows ホストに到達できません。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-5",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "In a V3 session, the `knowledge` tool follows your file read rules before it indexes a path. To let the agent search a knowledge base built before this release, run `/knowledge update <path>` on it.",
+        "ja": "V3 セッションでは、`knowledge` ツールはパスをインデックスする前にファイル読み取りルールに従います。このリリース以前に作成したナレッジベースをエージェントが検索できるようにするには、そのパスに対して `/knowledge update <path>` を実行します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-6",
+      "evidence_refs": [
+        "e20",
+        "e16"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "An agent file-scheme resources can use up to half the model context window instead of a fixed 100,000 characters. In a V3 session, a notice above the prompt tells you when always-on steering is too large.",
+        "ja": "エージェントの file スキームのリソースは、固定の 100,000 文字ではなく、モデルのコンテキストウィンドウの半分まで使えます。V3 セッションでは、常時有効なステアリングが大きすぎる場合に、プロンプトの上に通知が表示されます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-7",
+      "evidence_refs": [
+        "e22"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "An ACP client on V3 can choose how compaction runs and receive its notices, and can turn the sandbox on or off for one session.",
+        "ja": "V3 の ACP クライアントは、圧縮の実行方法を選び、その通知を受け取れるほか、1つのセッションについてサンドボックスをオンまたはオフにできます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-8",
+      "evidence_refs": [
+        "e24",
+        "e25"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "After you stop a turn, the model sees its partial reply and continues instead of starting over, and stopping a turn also cancels an MCP tool call the server is still running.",
+        "ja": "ターンを停止した後、モデルは途中までの返信を見て最初からやり直さず続行し、ターンの停止は、サーバーが実行中の MCP ツール呼び出しも取り消します。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-9",
+      "evidence_refs": [
+        "e28",
+        "e29",
+        "e30"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "Hooks in `~/.kiro/hooks` fire once, not twice, when your home folder is reached through a symlink. A permission rule with a long `exclude` list no longer denies every tool call, and a sandbox deny or ask rule on a wildcard name such as `.env.*` no longer hides the whole workspace.",
+        "ja": "ホームフォルダーがシンボリックリンク経由の場合でも、`~/.kiro/hooks` のフックは2回ではなく1回だけ実行されます。長い `exclude` リストを持つ権限ルールがすべてのツール呼び出しを拒否することはなくなり、`.env.*` のようなワイルドカード名に対するサンドボックスの拒否または確認ルールが、ワークスペース全体を隠すことはなくなりました。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-10",
+      "evidence_refs": [
+        "e32",
+        "e34",
+        "e39"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A shell command the agent aims at another folder is refused instead of running in the workspace root. API key sessions use the fallback models the key owner chose, and MCP servers signed by an internal certificate authority in the Linux system store connect on older distributions such as RHEL 8.",
+        "ja": "エージェントが別のフォルダーを対象にしたシェルコマンドは、ワークスペースのルートで実行されず、拒否されます。API キーのセッションはキー所有者が選んだフォールバックモデルを使い、Linux のシステムストアにある内部認証局で署名された MCP サーバーは、RHEL 8 などの古いディストリビューションでも接続できます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-11",
+      "evidence_refs": [
+        "e41"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "On Windows, a background update installs after Kiro CLI exits, even when the terminal window closes.",
+        "ja": "Windows では、ターミナルウィンドウが閉じられた場合でも、バックグラウンドの更新は Kiro CLI の終了後にインストールされます。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "e21"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "Amazon Q Developer Pro users who reach the monthly limit now see how to get more usage with a Kiro subscription.",
+        "ja": "Amazon Q Developer Pro の利用者が月間の上限に達した場合、Kiro サブスクリプションで利用量を増やす方法が表示されるようになりました。"
+      }
+    },
+    {
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e10",
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "A linter or test hook can point the model at the fix without stopping the turn, and research or review work spread across subagents finishes sooner.",
+        "ja": "リンターやテストのフックは、ターンを止めずにモデルへ修正点を示せ、調査やレビューの作業をサブエージェントに分散すると、より早く終わります。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "(Official) To make use of parallel subagents, ask Kiro to research or review several independent things at once, such as three separate modules.",
+        "ja": "（公式）サブエージェントの並列実行を活用するには、3つの独立したモジュールなど、互いに独立した複数の対象を同時に調査またはレビューするよう Kiro に依頼します。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e19"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "(Official) To let the agent search a knowledge base you built before this release, run `/knowledge update <path>` on it.",
+        "ja": "（公式）このリリース以前に作成したナレッジベースをエージェントが検索できるようにするには、そのパスに対して `/knowledge update <path>` を実行します。"
+      }
+    },
+    {
+      "basis": "e12 states concurrent execution; whether subagents share files or how conflicts are handled is not stated, so the caution is inferred.",
+      "basis_i18n": {
+        "en": "e12 states concurrent execution; whether subagents share files or how conflicts are handled is not stated, so the caution is inferred.",
+        "ja": "e12 は同時実行を述べています。サブエージェントがファイルを共有するか、競合をどう扱うかは記載がなく、この注意は推論です。"
+      },
+      "claim_id": "how-to-use-3",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "(Conditional, INFERENCE) If you ask for several subagents that may edit the same files, check the results for conflicts, because they now run at the same time. The entry does not say how concurrent edits are handled.",
+        "ja": "（条件付き・推論）同じファイルを編集する可能性のある複数のサブエージェントを依頼する場合は、同時に実行されるため、結果に競合がないか確認してください。同時編集の扱いはエントリに記載がありません。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "how-to-use-4",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say how to allow a recursive delete of a root or home folder; it states that Kiro refuses it whatever your permission settings. No method is offered and none should be sought.",
+        "ja": "ルートやホームフォルダーの再帰削除を許可する方法はエントリに記載がありません。エントリは、権限設定にかかわらず拒否すると述べています。方法は示されておらず、探すべきでもありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e10",
+        "e12",
+        "e16",
+        "e19"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The hook findings, parallel subagents, steering size notice and `knowledge` read-rule change apply in a V3 session.",
+        "ja": "フックの指摘、サブエージェントの並列実行、ステアリングのサイズ通知、`knowledge` の読み取りルールへの対応は、V3 セッションが対象です。"
+      }
+    },
+    {
+      "claim_id": "applicability-2",
+      "evidence_refs": [
+        "e17",
+        "e21"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The sandbox protections apply with the sandbox on; the file protections apply on macOS and Linux and the Windows host protection applies on WSL2. The Amazon Q Developer Pro notice applies to users who reach the monthly limit.",
+        "ja": "サンドボックスによる保護はサンドボックスが有効な場合に適用されます。ファイルの保護は macOS と Linux、Windows ホストの保護は WSL2 が対象です。Amazon Q Developer Pro の通知は、月間の上限に達した利用者が対象です。"
+      }
+    },
+    {
+      "claim_id": "applicability-3",
+      "evidence_refs": [
+        "e41",
+        "e39"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The background update fix applies on Windows, and the certificate authority fix applies to Linux hosts on older distributions such as RHEL 8.",
+        "ja": "バックグラウンド更新の修正は Windows が対象で、認証局の修正は RHEL 8 などの古いディストリビューションの Linux ホストが対象です。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e10"
+      ],
+      "kind": "FACT",
+      "text": {
+        "en": "The hook reports on a tool call that has already run, so it cannot undo it.",
+        "ja": "フックは実行済みのツール呼び出しについて報告するため、それを取り消すことはできません。"
+      }
+    },
+    {
+      "basis": "e20 states the cap is now half the context window; the effect on context use and credits is inferred, and the entry gives no measurement.",
+      "basis_i18n": {
+        "en": "e20 states the cap is now half the context window; the effect on context use and credits is inferred, and the entry gives no measurement.",
+        "ja": "e20 は上限がコンテキストウィンドウの半分になったと述べています。コンテキスト使用量とクレジットへの影響は推論で、エントリに測定値はありません。"
+      },
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e20"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Agents whose file-scheme resources were limited by the old 100,000 character cap may now load much more content, which may increase the context used and the credits spent per turn.",
+        "ja": "従来の 100,000 文字の上限に制限されていたエージェントの file スキームのリソースは、はるかに多くの内容を読み込む可能性があり、ターンあたりのコンテキスト使用量とクレジット消費が増えるかもしれません。"
+      }
+    },
+    {
+      "basis": "e12 states concurrent execution; result ordering is not described, so this follows from concurrency in general.",
+      "basis_i18n": {
+        "en": "e12 states concurrent execution; result ordering is not described, so this follows from concurrency in general.",
+        "ja": "e12 は同時実行を述べています。結果の順序は記載がなく、並行実行一般からの推論です。"
+      },
+      "claim_id": "compatibility-2",
+      "evidence_refs": [
+        "e12"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because consecutive subagent calls now run at the same time, the order in which their results arrive may differ from the order of the calls.",
+        "ja": "連続するサブエージェント呼び出しが同時に実行されるため、結果が届く順序は呼び出しの順序と異なる可能性があります。"
+      }
+    },
+    {
+      "basis": "e14 states the refusal applies whatever your permission settings; the allow-all example and the limit on detected forms are inferences.",
+      "basis_i18n": {
+        "en": "e14 states the refusal applies whatever your permission settings; the allow-all example and the limit on detected forms are inferences.",
+        "ja": "e14 は、権限設定にかかわらず拒否すると述べています。すべて許可する設定の例と、検出される形式の限界は推論です。"
+      },
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e14"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "The refusal of recursive deletes of a root or home folder holds whatever your permission settings are, so an allow-all permission setup does not override it. The entry does not list which command forms are detected.",
+        "ja": "ルートやホームフォルダーの再帰削除の拒否は権限設定にかかわらず有効なため、すべて許可する権限設定でもこの拒否は覆りません。エントリは、どのコマンド形式が検出されるかを挙げていません。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say whether a refused recursive delete reports the reason to the user or only to the agent.",
+        "ja": "拒否された再帰削除の理由が利用者に示されるのか、エージェントにのみ示されるのかは、エントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say how many subagents run at the same time, or whether subagents that touch the same files are coordinated.",
+        "ja": "同時に実行されるサブエージェントの数や、同じファイルを扱うサブエージェントが調整されるかどうかは、エントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-3",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say which delete command forms are recognized as recursive deletes of a root, drive root or home folder.",
+        "ja": "ルート、ドライブのルート、ホームフォルダーの再帰削除として認識される削除コマンドの形式は、エントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "f424bdfd0d127ca1dfa33c3284c38404014f20d017041b14217c1a24eaa3e475",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-cli-3-10-3",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "a `postToolUse` hook can now tell the model what it found after a tool call succeeds",
+      "file_line": 16,
+      "locator": "ENTRY.md:section-line-11",
+      "quote_sha256": "6db28d2b7178826eaf8e9d56dcc4dba653708b0af0837d6e9ad320dda71a406c",
+      "ref_id": "e10",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "32d91598b8892139a48c2f7e182d61e5d8a92587746e117a1f8ceca137132482",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "they now run at the same time instead of one after another",
+      "file_line": 20,
+      "locator": "ENTRY.md:section-line-15",
+      "quote_sha256": "82764111edbea152b6f06de0e0aa951794a21d30c85a2ffd6f7a84ad01f965c6",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8ad381f082437b56ac21e73fe33d9b6db76ee7a94d374354472f5b032a1ec78b",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "Kiro refuses a shell command that recursively deletes the filesystem root, a drive root, or your home folder, whatever your permission settings",
+      "file_line": 24,
+      "locator": "ENTRY.md:section-line-19",
+      "quote_sha256": "0afa1a1783a5758e3a2b911ae62eaf19096429eb1439c5b51ebe810a198f8a9c",
+      "ref_id": "e14",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "976ad8dedf09cf5b300d7c9d05d80e47ba07aae2096f6033b38bfb1a5033f161",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "shell commands cannot read your Kiro CLI sign-in tokens",
+      "file_line": 27,
+      "locator": "ENTRY.md:section-line-22",
+      "quote_sha256": "c0920a62cec7191aaee2d836a00f4160dac1eedbe90a794669bba48daff2b357",
+      "ref_id": "e17",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "abed072c75285efea4e8f5e9fea62aea32f95efd0040fafe277079afe77715af",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "the `knowledge` tool follows your file read rules before it indexes a path",
+      "file_line": 29,
+      "locator": "ENTRY.md:section-line-24",
+      "quote_sha256": "b56d2a0dec75c1fa0dd415a43543ae36ca95ae8e8b8fbd376d5628fcd22dcfa8",
+      "ref_id": "e19",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0fac7dd876f145e2920bb53b9928969105fca9b98189f5954f6fb0097fed1478",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "can use up to half the model's context window, instead of a fixed 100,000 characters",
+      "file_line": 30,
+      "locator": "ENTRY.md:section-line-25",
+      "quote_sha256": "ede53c3731673ffda6a3bc853b3ac9de421ccccc88e69469472b33fb5a92280f",
+      "ref_id": "e20",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "0b0d200bda82998784936044e5b19f7b7d7442671c3c70e62de8f8775c0544ec",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "a notice above the prompt tells you when always-on steering is too large",
+      "file_line": 26,
+      "locator": "ENTRY.md:section-line-21",
+      "quote_sha256": "523f624f3128925a1ca6f42de9e0890df853a7114ff3eb3bb919885586097b79",
+      "ref_id": "e16",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1b7e0d5b0919740ff5cdf9ce73f5e470eb76b97c3bc24aedd4a22fba77e5f0b1",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "can turn the sandbox on or off for one session",
+      "file_line": 32,
+      "locator": "ENTRY.md:section-line-27",
+      "quote_sha256": "7e543b67876da27ef9b46f823f71dea4eedd3baf027d6a8565fb94745d1a0b52",
+      "ref_id": "e22",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "dc182f050432bcbe7b6eed6a5ccc06f9948b50503fa16b04e70a6b9437e3bcfc",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "the model sees its partial reply and continues instead of starting over",
+      "file_line": 36,
+      "locator": "ENTRY.md:section-line-31",
+      "quote_sha256": "7f00a1837a56dad3ea2d321309786fb7ff803a513737ccc9cdbc9f96daa8d380",
+      "ref_id": "e24",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "26bad29bc701dfa60c710a461c417a68a273b4e1350f5a0b136294fcd5b846ef",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "also cancels an MCP tool call the server is still running",
+      "file_line": 37,
+      "locator": "ENTRY.md:section-line-32",
+      "quote_sha256": "d95c3adc2d3d390b038e859ce7aa507cf1ec590f5a3084957e7d1a3d7a5a42fe",
+      "ref_id": "e25",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "1d92d42f00fe76a8bae36e35e71caa142270d8ca2fe186f9f9070ebfb5f979ef",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "fire once, not twice, when your home folder is reached through a symlink",
+      "file_line": 40,
+      "locator": "ENTRY.md:section-line-35",
+      "quote_sha256": "02ffb72132212d73f96d7057cec60607560d22191bbfcccf45d53587fe007cbd",
+      "ref_id": "e28",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "b30253e139e2eb8eec9230184c058533cbbb0842e52f9ecbe43fe63b444bb510",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "no longer denies every tool call",
+      "file_line": 41,
+      "locator": "ENTRY.md:section-line-36",
+      "quote_sha256": "e1c636b75bc1b1e1b521d14b53edf1a1f6c47a39de46e20149ba6cabe537ecfb",
+      "ref_id": "e29",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "c077845ba2b73d08309ee9997dac9ae9ab57bf8d8926fe7121d87972316b5887",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "no longer hides the whole workspace",
+      "file_line": 42,
+      "locator": "ENTRY.md:section-line-37",
+      "quote_sha256": "d8dd2d8cce244e2db0c49a0b52dd4801bf249c2b32454e2b535b8ca580d5a194",
+      "ref_id": "e30",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "48cf8911b5e3cbbf3b4d56270921b9aaf491118823ac76288098d8e61d5e2de0",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "is refused instead of running in the workspace root",
+      "file_line": 44,
+      "locator": "ENTRY.md:section-line-39",
+      "quote_sha256": "54f1c04f3e9aa63d49c8a96bbf28777cb24923dfd241d4ee011531374506f146",
+      "ref_id": "e32",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "72a974552bfb7c870264800e4cd262281aa45ddc8c1ac73310439bcee2bb434a",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "use the fallback models the key owner chose",
+      "file_line": 46,
+      "locator": "ENTRY.md:section-line-41",
+      "quote_sha256": "9bbf75680d46ecada2a3df2eb179684629b815466eefdb91c72d97486062d619",
+      "ref_id": "e34",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "22a316267fb1d83fd0baf0944f0a614ba5af8473ab65dfd62757533a69cdfb03",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "connect on older distributions such as RHEL 8",
+      "file_line": 51,
+      "locator": "ENTRY.md:section-line-46",
+      "quote_sha256": "17ba03cdec10cfd3050c1d6fc373d635a5eab770e289ebdcdbd3fb97bec626a6",
+      "ref_id": "e39",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "edde37f89c4e9bfd22a491d062b453adacb70af03d7bad0f82ec2f5275338bb9",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "a background update installs after Kiro CLI exits",
+      "file_line": 53,
+      "locator": "ENTRY.md:section-line-48",
+      "quote_sha256": "120457c95211199ff7be107cb9b29c4c8455305e60ec404d0f354b596adec5af",
+      "ref_id": "e41",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f5ea6458d9c89b84d3161ad4cea4d6c0d1bf38a09bfe2ce854210b4779ca6f35",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    },
+    {
+      "excerpt": "Amazon Q Developer Pro users who reach the monthly limit see how to get more usage with a Kiro subscription",
+      "file_line": 31,
+      "locator": "ENTRY.md:section-line-26",
+      "quote_sha256": "6f715eb2bf1c667f09d76d0d50cc9c16504d56b225a0413185ca23f8c103cbd5",
+      "ref_id": "e21",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "source_content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "841882fd86684777c8cd7e2d33ae8e03d55a0aa88c4d6e871bf67444c4b69a3e",
+      "update_id": "kiro-changelog-cli-3-10-3",
+      "url": "https://kiro.dev/changelog/cli/3-10-3"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-12-14"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T05:47:18Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "f38e6af8dffcce0f3f90f8578ad57181f5387f755e85d4867efc1c5ad09389ce",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "5d7df17ccc21eb568a1e43902576c131cec563e59ede121a3d5fdb904ff055e3",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In a V3 session, a `postToolUse` hook can send findings back to the model; the hook cannot undo a tool call that already ran.",
+            "ja": "V3 セッションでは、`postToolUse` フックが指摘をモデルに返せます。フックは、実行済みのツール呼び出しを取り消せません。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "In a V3 session, consecutive subagent calls from one response now run at the same time.",
+            "ja": "V3 セッションでは、1回の応答での連続したサブエージェント呼び出しが同時に実行されます。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro refuses shell commands that recursively delete the filesystem root, a drive root or your home folder, whatever your permission settings.",
+            "ja": "Kiro は、ファイルシステムのルート、ドライブのルート、ホームフォルダーを再帰的に削除するシェルコマンドを、権限設定にかかわらず拒否します。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-5",
+            "how-to-use-2"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "The `knowledge` tool follows file read rules; run `/knowledge update <path>` on a knowledge base built before this release so the agent can search it.",
+            "ja": "`knowledge` ツールはファイル読み取りルールに従います。このリリース以前に作成したナレッジベースは、エージェントが検索できるように `/knowledge update <path>` を実行してください。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-3",
+            "compatibility-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Check concurrent subagent results for conflicts, and expect more context use where file-scheme resources are now allowed up to half the context window.",
+            "ja": "同時実行されるサブエージェントの結果に競合がないか確認してください。また、file スキームのリソースがコンテキストウィンドウの半分まで使えるため、コンテキスト使用量が増える可能性があります。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-4"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "With the sandbox on, shell commands cannot read your Kiro CLI sign-in tokens.",
+            "ja": "サンドボックスが有効な場合、シェルコマンドは Kiro CLI のサインイントークンを読めません。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "aws-developer-impact-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Amazon Q Developer Pro users who reach the monthly limit now see how to get more usage with a Kiro subscription.",
+            "ja": "Amazon Q Developer Pro の利用者が月間の上限に達すると、Kiro サブスクリプションで利用量を増やす方法が表示されます。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1",
+          "applicability-2",
+          "applicability-3"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1",
+          "compatibility-2"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2",
+          "how-to-use-3",
+          "how-to-use-4"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3",
+          "specific-changes-4",
+          "specific-changes-5",
+          "specific-changes-6",
+          "specific-changes-7",
+          "specific-changes-8",
+          "specific-changes-9",
+          "specific-changes-10",
+          "specific-changes-11"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2",
+          "unknowns-3"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 18,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Entry header metadata (product, version, release date, latest patch, canonical address) identifies the entry and is not a product change.",
+            "ja": "エントリ冒頭のメタデータ（製品、バージョン、リリース日、最新パッチ、正規アドレス）はエントリの識別情報であり、製品の変更ではありません。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4",
+            "u5"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "The release introduction paragraph restates the items listed below and adds no separate change.",
+            "ja": "リリース冒頭の紹介文は、以下に列挙された項目を要約したもので、独立した変更を加えるものではありません。"
+          },
+          "unit_ids": [
+            "u6"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Display and message fixes (shorter usage line, reason shown on the Approve for me card, `/clear` leaving prompts, `/hooks` width, `/upgrade-agent` notice listing). The entry states no condition or user action for them.",
+            "ja": "表示とメッセージに関する修正です（使用量行の短縮、Approve for me カードの理由表示、`/clear` で残るプロンプト、`/hooks` の幅、`/upgrade-agent` の通知の一覧）。エントリはこれらについて条件や利用者の操作を示していません。"
+          },
+          "unit_ids": [
+            "u13",
+            "u16",
+            "u24",
+            "u25",
+            "u29"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Small correctness fixes for `grep_search` matches, login and certificate error messages, `kiro-cli acp` protocol version and image data, clean exit when another program takes the terminal, and V2 slash prompt handling. The entry states no condition or user action for them.",
+            "ja": "`grep_search` の一致結果、ログインと証明書エラーのメッセージ、`kiro-cli acp` のプロトコルバージョンと画像データ、別のプログラムが端末を引き継いだ場合の正常終了、V2 のスラッシュプロンプトの扱いに関する小さな修正です。エントリはこれらについて条件や利用者の操作を示していません。"
+          },
+          "unit_ids": [
+            "u31",
+            "u33",
+            "u34",
+            "u35",
+            "u36",
+            "u38",
+            "u40"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 17,
+      "not_analyzed": 0,
+      "units_total": 35,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 5240,
+        "first_line": 5,
+        "last_line": 54,
+        "lines": 40
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 5240,
+        "first_line": 5,
+        "last_line": 55,
+        "nonblank_lines": 40
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "22af03a7ab787a912546da9a182a117547627a0609aa38dfad39f3559ee1990b",
+          "run_id": "dual-e29698f9a2a2-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "1adec781a78a5db30c9744d04e9228817892c5785dd5641f182992287e7defcd",
+          "run_id": "dual-e29698f9a2a2-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "0892a79785df0c27b0050b36e5bb73a4733d784e51c1603ea0c06e10f46dcc90",
+          "run_id": "dual-e29698f9a2a2-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 6,
+        "A_ONLY": 1,
+        "B_ONLY": 4,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 7,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-e29698f9a2a2",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "f38e6af8dffcce0f3f90f8578ad57181f5387f755e85d4867efc1c5ad09389ce",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 35,
+            "numerator": 18
+          },
+          "analyzed_cited": 18,
+          "disposition_coverage": {
+            "denominator": 35,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 35
+          },
+          "high_priority": {
+            "cited": 8,
+            "minor": [
+              "u6",
+              "u16",
+              "u24",
+              "u29",
+              "u40"
+            ],
+            "not_analyzed": [],
+            "total": 13,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 17,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u5",
+            "u6",
+            "u13",
+            "u16",
+            "u24",
+            "u25",
+            "u29",
+            "u31",
+            "u33",
+            "u34",
+            "u35",
+            "u36",
+            "u38",
+            "u40"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 1178,
+          "quotes": 18,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u6",
+              "u16",
+              "u24",
+              "u29",
+              "u40"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 35,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but code/number tokens ['`postToolUse`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-10"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 1,
+            "P2": 4,
+            "P3": 10,
+            "P4": 0,
+            "entries_before_grouping": 19,
+            "total": 15
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-10",
+              "text": "classified AGREEMENT but code/number tokens ['`postToolUse`'] differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-3",
+              "text": "cited source line has condition words (before) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-8",
+              "text": "cited source line has condition words (after) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "CONDITION_WITHOUT_APPLICABILITY"
+              ],
+              "priority": "P2",
+              "ref": "specific-changes-9",
+              "text": "cited source line has condition words (once,when) but no applicability item cites the same unit"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "5 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6,u16,u24,u29,u40"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "negation in ja has no counterpart in en"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY",
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-4",
+              "text": "hedging appears in en only"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "HEDGE_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "quick-summary-5",
+              "text": "hedging appears in ja only"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-3",
+              "text": "(Conditional, INFERENCE) If you ask for several subagents that may edit the same files, check the results for conflicts,"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-2",
+              "text": "Because consecutive subagent calls now run at the same time, the order in which their results arrive may differ from the"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "The refusal of recursive deletes of a root or home folder holds whatever your permission settings are, so an allow-all p"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not say whether a refused recursive delete reports the reason to the user or only to the agent."
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The entry does not say how many subagents run at the same time, or whether subagents that touch the same files are coord"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-3",
+              "text": "The entry does not say which delete command forms are recognized as recursive deletes of a root, drive root or home fold"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "937ec5772b6ea22e0e5f7623fdfa6362675d9790926dd29f551800e00967100a",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in ja has no counterpart in en",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in en only",
+        "where": "how_to_use[3]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (before) but no applicability item cites the same unit",
+        "where": "specific_changes[2]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (after) but no applicability item cites the same unit",
+        "where": "specific_changes[7]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "CONDITION_WITHOUT_APPLICABILITY",
+        "detail": "cited source line has condition words (once,when) but no applicability item cites the same unit",
+        "where": "specific_changes[8]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "5 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u6,u16,u24,u29,u40",
+        "where": "change_coverage"
+      },
+      {
+        "code": "HEDGE_PARITY",
+        "detail": "hedging appears in ja only",
+        "where": "quick_summary[4]"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "f424bdfd0d127ca1dfa33c3284c38404014f20d017041b14217c1a24eaa3e475",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-cli-md",
+      "url": "https://kiro.dev/changelog/cli/3-10-3.md"
+    },
+    {
+      "content_sha256": "f424bdfd0d127ca1dfa33c3284c38404014f20d017041b14217c1a24eaa3e475",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-feed",
+      "url": "https://kiro.dev/changelog/cli/3-10-3.md"
+    },
+    {
+      "content_sha256": "f424bdfd0d127ca1dfa33c3284c38404014f20d017041b14217c1a24eaa3e475",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/3-10-3.md"
+    },
+    {
+      "content_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/cli/3-10-3.md",
+      "raw_sha256": "2cbe731a0a56bab57ccde7b99acbe856cce8085c5c0faebc4b463560a900a53b",
+      "retrieved_at": "2026-12-20T04:35:26Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/cli/3-10-3.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/cli/3-10-3.md",
+  "summary": {
+    "en": "Kiro CLI 3.10.3 lets a `postToolUse` hook send findings back to the model in a V3 session (the hook reports on a call that already ran, so it cannot undo it), runs consecutive subagent calls from one response at the same time in V3, and refuses shell commands that recursively delete the filesystem root, a drive root or your home folder, whatever your permission settings. In V3 the `knowledge` tool now follows your file read rules, so a knowledge base built before this release needs `/knowledge update <path>` before the agent can search it. Agent `file`-scheme resources can use up to half the model context window instead of a fixed 100,000 characters.",
+    "ja": "Kiro CLI 3.10.3 では、V3 セッションで `postToolUse` フックが指摘事項をモデルに返せるようになりました(フックはすでに実行されたツール呼び出しについて報告するため、それを取り消すことはできません)。V3 では、1 回の応答で連続して呼び出されたサブエージェントが同時に実行され、ファイルシステムのルート、ドライブのルート、ホームフォルダーを再帰的に削除するシェルコマンドは、権限設定にかかわらず拒否されます。V3 の `knowledge` ツールはファイル読み取りルールに従うようになったため、このリリース以前に作成したナレッジベースは、エージェントが検索できるよう `/knowledge update <path>` を実行する必要があります。エージェントの `file` スキームのリソースは、固定の 100,000 文字ではなく、モデルのコンテキストウィンドウの半分まで使えます。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro CLI 3.10.3: postToolUse hook findings for the model, parallel subagents and recursive-delete protection",
+    "ja": "Kiro CLI 3.10.3: モデルへ返す postToolUse フックの指摘、サブエージェントの並列実行、再帰削除の保護"
+  },
+  "update_id": "kiro-changelog-cli-3-10-3",
+  "updated_date": null,
+  "version": "3.10.3"
+}

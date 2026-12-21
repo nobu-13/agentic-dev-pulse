@@ -1,0 +1,718 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-21T18:10:00Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://kiro.dev/changelog/general/connect-cloud-sessions-to-your-vpc",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro cloud sessions can now connect to private resources in an Amazon VPC, so teams can give Kiro access to those resources without making them public.",
+        "ja": "Kiro クラウドセッションが Amazon VPC 内の非公開リソースに接続できるようになり、リソースを公開せずに Kiro からアクセスさせられます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "An administrator creates the connection in the Kiro console and sets it as the profile default in Controls. New cloud sessions then use the VPC's network controls.",
+        "ja": "管理者が Kiro コンソールで接続を作成し、Controls でプロファイルの既定に設定します。その後の新しいクラウドセッションは VPC のネットワーク制御を使います。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "e7",
+        "e8"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "SECURITY",
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro cloud sessions can reach private resources in an Amazon VPC under the network controls of that VPC, for IAM Identity Center profiles in `us-east-1` on Enterprise plans.",
+        "ja": "Enterprise プランの `us-east-1` の IAM Identity Center プロファイルでは、Kiro のクラウドセッションが Amazon VPC のネットワーク制御のもとで VPC 内のプライベートなリソースに到達できる。"
+      }
+    },
+    {
+      "basis": "The entry says cloud sessions use the VPC's network controls and can reach private resources. Premise: the team's resources sit in a VPC in the listed Region. Scope: Enterprise plan, IAM Identity Center profiles, `us-east-1`. Unverified: which resource types and routing are supported.",
+      "basis_i18n": {
+        "en": "The entry says cloud sessions use the VPC's network controls and can reach private resources. Premise: the team's resources sit in a VPC in the listed Region. Scope: Enterprise plan, IAM Identity Center profiles, `us-east-1`. Unverified: which resource types and routing are supported.",
+        "ja": "エントリはクラウドセッションが VPC のネットワーク制御を使い非公開リソースに到達できると述べています。前提: チームのリソースが対象リージョンの VPC にあること。適用範囲: Enterprise プラン、IAM Identity Center プロファイル、`us-east-1`。未確認: 対応するリソース種別とルーティング。"
+      },
+      "claim_id": "aws-developer-impact-2",
+      "classification": "CONTEXTUAL_IMPACT",
+      "contextual": {
+        "applicability_conditions": [
+          {
+            "en": "The profile uses IAM Identity Center and is on an Enterprise plan in `us-east-1`.",
+            "ja": "プロファイルが `us-east-1` の Enterprise プランで IAM Identity Center を使っていること。"
+          }
+        ],
+        "assumed_aws_context": {
+          "en": "The private resources are in an Amazon VPC that the administrator can connect.",
+          "ja": "非公開リソースが管理者の接続できる Amazon VPC 内にあること。"
+        },
+        "reasoning": {
+          "en": "Because sessions follow the VPC's network controls, existing security groups and routing rules decide what a session can reach.",
+          "ja": "セッションは VPC のネットワーク制御に従うため、既存のセキュリティグループやルーティング規則がセッションの到達範囲を決めると考えられます。"
+        },
+        "unverified_items": [
+          {
+            "en": "Supported connection method, required VPC settings and cost are not described in the entry.",
+            "ja": "対応する接続方式、必要な VPC 設定、費用はエントリに記載がない。"
+          }
+        ]
+      },
+      "evidence_refs": [
+        "e7",
+        "e8"
+      ],
+      "kind": "INFERENCE",
+      "perspectives": [
+        "SECURITY",
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "Teams that keep build dependencies, package mirrors or internal APIs inside a VPC may be able to let cloud sessions use them, depending on their network design.",
+        "ja": "ビルド依存物、パッケージミラー、内部 API を VPC 内に置いているチームは、ネットワーク設計によってはクラウドセッションからそれらを利用できる可能性があります。"
+      }
+    },
+    {
+      "basis": "The entry says teams can give Kiro access without making resources public. Premise: the resources are private today. Scope: cloud sessions only. Unverified: whether all internal services are reachable.",
+      "basis_i18n": {
+        "en": "The entry says teams can give Kiro access without making resources public. Premise: the resources are private today. Scope: cloud sessions only. Unverified: whether all internal services are reachable.",
+        "ja": "エントリは、リソースを公開せずに Kiro へアクセスを与えられると述べています。前提: 現在リソースが非公開であること。適用範囲: クラウドセッションのみ。未確認: すべての内部サービスに到達できるか。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "An organization whose internal services are private may use this to let Kiro cloud sessions work against them without exposing them to the internet.",
+        "ja": "内部サービスを非公開にしている組織は、インターネットに公開せずに Kiro クラウドセッションからそれらを扱わせる用途に使える可能性があります。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Official: an administrator creates the connection in the Kiro console, then sets it as the profile default in Controls. The entry does not describe the VPC-side setup, so that method is not confirmed here.",
+        "ja": "公式の手順: 管理者が Kiro コンソールで接続を作成し、Controls でプロファイルの既定に設定する。VPC 側の設定手順はエントリに書かれておらず、ここでは方法は未確認である。"
+      }
+    },
+    {
+      "basis": "Basis: the sentence that the profile must use Controls, from creation or after migration. Premise: the profile was created before Controls. Scope: profiles meeting the plan and region conditions. Unverified: the migration procedure.",
+      "basis_i18n": {
+        "en": "Basis: the sentence that the profile must use Controls, from creation or after migration. Premise: the profile was created before Controls. Scope: profiles meeting the plan and region conditions. Unverified: the migration procedure.",
+        "ja": "根拠: プロファイルが作成時または移行後に Controls を使う必要があるという記述。前提: プロファイルが Controls 導入前に作成された。範囲: プラン条件とリージョン条件を満たすプロファイル。未確認: 移行手順。"
+      },
+      "claim_id": "how-to-use-2",
+      "evidence_refs": [
+        "e8"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Conditional: a profile that has not moved to Controls must migrate first, because the profile must use Controls. The migration steps for this are not given in this entry.",
+        "ja": "条件付き: プロファイルは Controls を使っている必要があるため、まだ Controls に移行していないプロファイルは先に移行する。その移行手順はこのエントリには記載がない。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "VPC connections are available only on Enterprise plans, for IAM Identity Center profiles in US East (N. Virginia) (`us-east-1`).",
+        "ja": "VPC 接続は Enterprise プランで、米国東部（バージニア北部）（`us-east-1`）の IAM Identity Center プロファイルでのみ利用できます。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e8"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "The profile must use Controls, from creation or after migration, to use a VPC connection.",
+        "ja": "VPC 接続を使うには、プロファイルが作成時または移行後に Controls を使っている必要があります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "compatibility-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry states nothing about compatibility with earlier versions. It does not say how the VPC connection interacts with cloud sessions that are already running or with profiles outside the listed Region.",
+        "ja": "このエントリには旧バージョンとの互換性についての記載がありません。VPC 接続が実行中のクラウドセッションや対象リージョン外のプロファイルとどう関わるかも記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "New cloud sessions use the VPC's network controls, so access to private resources does not require making them public.",
+        "ja": "新しいクラウドセッションは VPC のネットワーク制御を使うため、非公開リソースへのアクセスにリソースの公開は不要です。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not name the supported resource types, the network setup steps, the security group, routing or endpoint settings needed on the VPC side, or any cost of the VPC connection.",
+        "ja": "対応するリソース種別、ネットワークの設定手順、VPC 側で必要なセキュリティグループ、ルーティング、エンドポイントの設定、VPC 接続の費用はエントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "Availability for other plans, other regions or non-IAM Identity Center profiles is not stated beyond the listed condition.",
+        "ja": "記載された条件以外のプラン、リージョン、IAM Identity Center 以外のプロファイルでの利用可否はエントリに記載がない。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "1f3b786e5495e2c41b7814e0040f14edccb43dcbb1650cc696e80d9c817d0b69",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-general-connect-cloud-sessions-to-your-vpc",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "connect Kiro cloud sessions to private resources in your Amazon VPC. Administrators create the connection in the Kiro console, then set it as the profile default in Controls.",
+      "file_line": 11,
+      "locator": "ENTRY.md:section-line-6",
+      "quote_sha256": "d4c1bdb5dc8997f306cfa80858961813d4af0b7c15312c81f800cbb1c7966f4d",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "8c27ab409f2c7a34be62b9339741ea15efb7b69f17cb6015f8d3db066321e27f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "7650e49d9e11d3e5f4870bba4921737fb0e88d1a190e51c39e9eb4fa885687a5",
+      "update_id": "kiro-changelog-general-connect-cloud-sessions-to-your-vpc",
+      "url": "https://kiro.dev/changelog/general/connect-cloud-sessions-to-your-vpc"
+    },
+    {
+      "excerpt": "VPC connections are available on Enterprise plans for IAM Identity Center profiles in US East (N. Virginia) (`us-east-1`). The profile must use Controls, either from creation or after migration.",
+      "file_line": 13,
+      "locator": "ENTRY.md:section-line-8",
+      "quote_sha256": "8be45ca54d117eb1c54d840db4c8e10b26d459c30cc66602d9154a59f604f844",
+      "ref_id": "e8",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "8c27ab409f2c7a34be62b9339741ea15efb7b69f17cb6015f8d3db066321e27f",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "8be45ca54d117eb1c54d840db4c8e10b26d459c30cc66602d9154a59f604f844",
+      "update_id": "kiro-changelog-general-connect-cloud-sessions-to-your-vpc",
+      "url": "https://kiro.dev/changelog/general/connect-cloud-sessions-to-your-vpc"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-11-19"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T04:04:53Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "04ed1c36b257966b97df934ea7c0d5ea4d7092d566c8dd007ac36470203edbd4",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "375a2260e7da0322f1e8611db5d194b0c21088f2fb092a5c1afca49f220ec332",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "specific-changes-1",
+            "specific-changes-2",
+            "how-to-use-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro cloud sessions can connect to private resources in an Amazon VPC; an administrator creates the connection and sets it as the profile default in Controls.",
+            "ja": "Kiro クラウドセッションは Amazon VPC 内の非公開リソースに接続でき、管理者が接続を作成して Controls でプロファイルの既定に設定します。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "applicability-1",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Available only on Enterprise plans for IAM Identity Center profiles in `us-east-1`, and the profile must use Controls.",
+            "ja": "Enterprise プランの `us-east-1` にある IAM Identity Center プロファイルでのみ利用でき、プロファイルは Controls を使っている必要があります。"
+          }
+        },
+        {
+          "action_needed": "RECOMMENDED",
+          "claim_ids": [
+            "how-to-use-2"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "A profile that is not yet on Controls may need to migrate first; the migration steps are not in this entry.",
+            "ja": "まだ Controls を使っていないプロファイルは先に移行が必要になる可能性があります。移行手順はこのエントリには記載がありません。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1",
+          "aws-developer-impact-2"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1",
+          "how-to-use-2"
+        ],
+        "security_considerations": [
+          "security-considerations-1"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 2,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Header line of the entry (product, release date or canonical address). It identifies the entry and describes no change.",
+            "ja": "エントリのヘッダ行（製品名、公開日、正規アドレス）です。エントリを識別するもので、変更内容は含みません。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4"
+          ]
+        },
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Pointer line to the vendor documentation. It adds no change of its own.",
+            "ja": "ベンダー文書への案内行です。固有の変更内容は含みません。"
+          },
+          "unit_ids": [
+            "u7"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 4,
+      "not_analyzed": 0,
+      "units_total": 6,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 749,
+        "first_line": 5,
+        "last_line": 15,
+        "lines": 7
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 749,
+        "first_line": 5,
+        "last_line": 16,
+        "nonblank_lines": 7
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "c69e636f5debe1c08b7b4905687f074d6048c461f0f362026cb1cb47016975eb",
+          "run_id": "dual-bd9e3d456b5d-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "f33cda97620e7ef258bf08b38fa318d7537b389f50b6d2542ef0b8566996d77a",
+          "run_id": "dual-bd9e3d456b5d-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "9dfe3a04b70b4ad028b93f2dd45f5d057b8c04b507177bae128b7499f1b10734",
+          "run_id": "dual-bd9e3d456b5d-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 4,
+        "A_ONLY": 1,
+        "B_ONLY": 1,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 6,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-bd9e3d456b5d",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "04ed1c36b257966b97df934ea7c0d5ea4d7092d566c8dd007ac36470203edbd4",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 6,
+            "numerator": 2
+          },
+          "analyzed_cited": 2,
+          "disposition_coverage": {
+            "denominator": 6,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 6
+          },
+          "high_priority": {
+            "cited": 2,
+            "minor": [],
+            "not_analyzed": [],
+            "total": 2,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 4,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4",
+            "u7"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 368,
+          "quotes": 2,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 6,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-9"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 1,
+            "P2": 0,
+            "P3": 9,
+            "P4": 0,
+            "entries_before_grouping": 11,
+            "total": 10
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-9",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-1",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CERTAINTY_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "how-to-use-2",
+              "text": "an unknown/unclear statement appears in ja only"
+            },
+            {
+              "codes": [
+                "CONDITION_PARITY"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-1",
+              "text": "condition word in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "3 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "aws-developer-impact-2",
+              "text": "Teams that keep build dependencies, package mirrors or internal APIs inside a VPC may be able to let cloud sessions use "
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "An organization whose internal services are private may use this to let Kiro cloud sessions work against them without ex"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "The entry states nothing about compatibility with earlier versions. It does not say how the VPC connection interacts wit"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not name the supported resource types, the network setup steps, the security group, routing or endpoint s"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "Availability for other plans, other regions or non-IAM Identity Center profiles is not stated beyond the listed conditio"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "dd741379fd894dc74487276a3254c35e821b7ea7bcd8db44f30ff92ad9811ab1",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[0]"
+      },
+      {
+        "code": "CERTAINTY_PARITY",
+        "detail": "an unknown/unclear statement appears in ja only",
+        "where": "how_to_use[1]"
+      },
+      {
+        "code": "CONDITION_PARITY",
+        "detail": "condition word in en has no counterpart in ja",
+        "where": "security_considerations[0]"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "3 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "1f3b786e5495e2c41b7814e0040f14edccb43dcbb1650cc696e80d9c817d0b69",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/general/connect-cloud-sessions-to-your-vpc.md"
+    },
+    {
+      "content_sha256": "8c27ab409f2c7a34be62b9339741ea15efb7b69f17cb6015f8d3db066321e27f",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/general/connect-cloud-sessions-to-your-vpc.md",
+      "raw_sha256": "8c27ab409f2c7a34be62b9339741ea15efb7b69f17cb6015f8d3db066321e27f",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/general/connect-cloud-sessions-to-your-vpc.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/general/connect-cloud-sessions-to-your-vpc.md",
+  "summary": {
+    "en": "Organizations can connect Kiro cloud sessions to private resources in their Amazon VPC. An administrator creates the connection in the Kiro console and sets it as the profile default in Controls, and new cloud sessions then use the VPC network controls. VPC connections are available only on Enterprise plans, for IAM Identity Center profiles in `us-east-1`, and the profile must use Controls, either from creation or after migration.",
+    "ja": "組織は Kiro クラウドセッションを Amazon VPC 内の非公開リソースに接続できるようになりました。管理者が Kiro コンソールで接続を作成し、Controls でプロファイルの既定に設定すると、新しいクラウドセッションは VPC のネットワーク制御を使います。VPC 接続は Enterprise プランの `us-east-1` にある IAM Identity Center プロファイルでのみ利用でき、プロファイルは作成時または移行後に Controls を使っている必要があります。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro: cloud sessions can reach private Amazon VPC resources through a Controls default connection",
+    "ja": "Kiro: クラウドセッションが Controls の既定接続で Amazon VPC 内のプライベートリソースに到達可能に"
+  },
+  "update_id": "kiro-changelog-general-connect-cloud-sessions-to-your-vpc",
+  "updated_date": null,
+  "version": null
+}

@@ -1,0 +1,715 @@
+{
+  "analysis_level": 3,
+  "approval": {
+    "approval_ref": "pr-merge",
+    "approved_at": "2026-12-21T18:10:00Z",
+    "approved_by": "github-pr-merge"
+  },
+  "canonical_key": "https://kiro.dev/changelog/general/aws-govcloud-support",
+  "claims": [
+    {
+      "claim_id": "specific-changes-1",
+      "evidence_refs": [
+        "e7"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Kiro is now available in the AWS GovCloud (US-East) and AWS GovCloud (US-West) Regions, so government agencies and contractors can use it within their compliance boundaries.",
+        "ja": "Kiro が AWS GovCloud (US-East) と AWS GovCloud (US-West) で利用可能になり、政府機関や契約企業がコンプライアンス境界内で使えるようになりました。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-2",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Authentication uses IAM Identity Center with a GovCloud start URL that contains `us-gov-home`. The installer is the same one used for commercial Regions, and IAM Identity Center sign-in routes traffic to the right Region automatically.",
+        "ja": "認証には、`us-gov-home` を含む GovCloud の開始 URL を使う IAM Identity Center を用います。インストーラーは商用リージョンと同じもので、IAM Identity Center での認証により通信は適切なリージョンへ自動的に振り分けられます。"
+      }
+    },
+    {
+      "claim_id": "specific-changes-3",
+      "evidence_refs": [
+        "e11",
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "For GovCloud customers, inference requests are processed with Amazon Bedrock in AWS GovCloud (US-West). Cross-region communication is encrypted with TLS 1.2 or later.",
+        "ja": "GovCloud のお客様の推論リクエストは AWS GovCloud (US-West) の Amazon Bedrock で処理されます。リージョン間通信は TLS 1.2 以上で暗号化されます。"
+      }
+    },
+    {
+      "claim_id": "aws-developer-impact-1",
+      "classification": "DIRECT_IMPACT",
+      "evidence_refs": [
+        "e7",
+        "e9",
+        "e11"
+      ],
+      "kind": "FACT",
+      "perspectives": [
+        "SECURITY",
+        "DEVELOPER_EXPERIENCE"
+      ],
+      "text": {
+        "en": "Kiro can be used in AWS GovCloud Regions, with IAM Identity Center sign-in and inference through Amazon Bedrock in AWS GovCloud (US-West).",
+        "ja": "Kiro は AWS GovCloud リージョンで利用でき、IAM Identity Center での認証と AWS GovCloud (US-West) の Amazon Bedrock による推論が使われます。"
+      }
+    },
+    {
+      "basis": "The entry states that Kiro is offered for compliance boundaries, that content stays in the profile's Region and that inference runs in GovCloud (US-West). Premise: the team's compliance requirement matches this description. Scope: GovCloud customers. Unverified: any certification or authorization level.",
+      "basis_i18n": {
+        "en": "The entry states that Kiro is offered for compliance boundaries, that content stays in the profile's Region and that inference runs in GovCloud (US-West). Premise: the team's compliance requirement matches this description. Scope: GovCloud customers. Unverified: any certification or authorization level.",
+        "ja": "エントリは、Kiro がコンプライアンス境界向けに提供され、コンテンツはプロファイルのリージョンに留まり、推論は GovCloud (US-West) で行われると述べています。前提: チームのコンプライアンス要件がこの記述と合致すること。適用範囲: GovCloud のお客様。未確認: 認証や認可のレベル。"
+      },
+      "claim_id": "use-cases-1",
+      "evidence_refs": [
+        "e7",
+        "e11"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Teams that develop workloads inside a GovCloud compliance boundary may use Kiro without sending content outside that boundary's Regions, within what the entry states.",
+        "ja": "GovCloud のコンプライアンス境界内でワークロードを開発するチームは、エントリの記載の範囲で、境界のリージョン外へコンテンツを送らずに Kiro を使える可能性があります。"
+      }
+    },
+    {
+      "claim_id": "how-to-use-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Official: authenticate with AWS IAM Identity Center using a GovCloud Start URL that contains `us-gov-home`. No separate installer is needed, because the same installer is used for commercial and GovCloud regions.",
+        "ja": "公式の内容: `us-gov-home` を含む GovCloud の開始 URL で AWS IAM Identity Center により認証する。商用リージョンと GovCloud で同じインストーラーを使うため、別のインストーラーは不要である。"
+      }
+    },
+    {
+      "claim_id": "applicability-1",
+      "evidence_refs": [
+        "e7",
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "This applies to customers in the AWS GovCloud (US-East) and AWS GovCloud (US-West) Regions, including government agencies and contractors.",
+        "ja": "対象は AWS GovCloud (US-East) と AWS GovCloud (US-West) のお客様で、政府機関や契約企業を含みます。"
+      }
+    },
+    {
+      "claim_id": "constraints-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Individual login methods such as GitHub, Google and AWS Builder ID are not available in GovCloud Regions.",
+        "ja": "GitHub、Google、AWS Builder ID などの個人向けログイン方法は GovCloud リージョンでは使えません。"
+      }
+    },
+    {
+      "basis": "Basis: the statement that individual login methods are unavailable in GovCloud and that IAM Identity Center is the method. Premise: the developer currently uses an individual login method. Scope: GovCloud regions only. Unverified: how existing accounts map across.",
+      "basis_i18n": {
+        "en": "Basis: the statement that individual login methods are unavailable in GovCloud and that IAM Identity Center is the method. Premise: the developer currently uses an individual login method. Scope: GovCloud regions only. Unverified: how existing accounts map across.",
+        "ja": "根拠: 個人向けログイン方法が GovCloud で利用できず IAM Identity Center を使うという記述。前提: 開発者が現在は個人向けログイン方法を使っている。範囲: GovCloud リージョンのみ。未確認: 既存アカウントの対応付け。"
+      },
+      "claim_id": "compatibility-1",
+      "evidence_refs": [
+        "e9"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Developers who sign in with GitHub, Google or AWS Builder ID today cannot reuse that sign-in in GovCloud, and need an IAM Identity Center identity there.",
+        "ja": "現在 GitHub、Google、AWS Builder ID でサインインしている開発者は、そのサインインを GovCloud では使えず、GovCloud 側で IAM Identity Center の ID が必要になる。"
+      }
+    },
+    {
+      "claim_id": "security-considerations-1",
+      "evidence_refs": [
+        "e11",
+        "e12"
+      ],
+      "kind": "FACT",
+      "scope": "CHANGED_IN_VERSION",
+      "text": {
+        "en": "Content stays stored in the Region where the Kiro profile was created, and all cross-region communication is encrypted with TLS 1.2 or later.",
+        "ja": "コンテンツは Kiro プロファイルを作成したリージョンに保存され、リージョン間のすべての通信は TLS 1.2 以上で暗号化されます。"
+      }
+    },
+    {
+      "basis": "Basis: inference in US-West, storage in the profile region, and the cross-region encryption sentence. Premise: the profile is in GovCloud (US-East). Scope: data flow only. Unverified: which data exactly crosses and any compliance conclusion.",
+      "basis_i18n": {
+        "en": "Basis: inference in US-West, storage in the profile region, and the cross-region encryption sentence. Premise: the profile is in GovCloud (US-East). Scope: data flow only. Unverified: which data exactly crosses and any compliance conclusion.",
+        "ja": "根拠: US-West での推論、プロファイルのリージョンでの保存、リージョン間の暗号化の記述。前提: プロファイルが GovCloud (US-East) にある。範囲: データの流れのみ。未確認: 実際に越える具体的なデータとコンプライアンス上の結論。"
+      },
+      "claim_id": "security-considerations-2",
+      "evidence_refs": [
+        "e11",
+        "e12"
+      ],
+      "kind": "INFERENCE",
+      "text": {
+        "en": "Because inference runs in AWS GovCloud (US-West) while content stays in the profile region, a profile created in GovCloud (US-East) may send inference requests across regions within GovCloud.",
+        "ja": "推論は AWS GovCloud (US-West) で実行され、コンテンツはプロファイルのリージョンに保存されるため、GovCloud (US-East) で作成したプロファイルでは、GovCloud 内でリージョンをまたいで推論リクエストが送られる可能性があります。"
+      }
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-1",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not name any compliance program, certification or authorization level that Kiro in GovCloud meets, so whether a given workload meets one is not determined.",
+        "ja": "GovCloud の Kiro が満たすコンプライアンスプログラム、認証、認可レベルはエントリに記載がなく、特定のワークロードが要件を満たすかどうかは確定できません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    },
+    {
+      "checked_sources": [
+        "entry"
+      ],
+      "claim_id": "unknowns-2",
+      "evidence_refs": [],
+      "kind": "UNKNOWN",
+      "text": {
+        "en": "The entry does not say which Kiro features, clients or models are available in GovCloud compared with commercial Regions.",
+        "ja": "商用リージョンと比べて GovCloud で利用できる Kiro の機能、クライアント、モデルはエントリに記載がありません。"
+      },
+      "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES"
+    }
+  ],
+  "collection": {
+    "auxiliary_failures": [],
+    "disabled_sources": [
+      "kiro-changelog-page",
+      "kiro-crew-release-meta",
+      "kiro-crew-release-notes",
+      "kiro-docs",
+      "kiro-github-issues",
+      "kiro-github-other"
+    ],
+    "failures": [],
+    "status": "COLLECTION_PARTIAL"
+  },
+  "content_sha256": "7ab37209be3ff6fd59ea9c20ddbe1f2fb3928c9376de72104529a0bbb99d57c8",
+  "discussion": {
+    "discussion_id": null,
+    "key": "kiro-changelog-general-aws-govcloud-support",
+    "url": null
+  },
+  "evidence_references": [
+    {
+      "excerpt": "Kiro is now available in AWS GovCloud (US-East) and AWS GovCloud (US-West) regions, enabling government agencies and contractors to use Kiro within their compliance boundaries.",
+      "file_line": 11,
+      "locator": "ENTRY.md:section-line-6",
+      "quote_sha256": "ae31d53348a55b2bffae3a2a9002e9e0d2172a9a838c01a706f344694b8ba634",
+      "ref_id": "e7",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "06a2646531620e2cd8e19f1cb0405dd41182f19e9b26c56be3845b0ac5e76970",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "ae31d53348a55b2bffae3a2a9002e9e0d2172a9a838c01a706f344694b8ba634",
+      "update_id": "kiro-changelog-general-aws-govcloud-support",
+      "url": "https://kiro.dev/changelog/general/aws-govcloud-support"
+    },
+    {
+      "excerpt": "IAM Identity Center authentication automatically routes traffic to the appropriate region. Individual login methods like GitHub, Google, and AWS Builder ID are not available in GovCloud regions.",
+      "file_line": 15,
+      "locator": "ENTRY.md:section-line-10",
+      "quote_sha256": "552b7a2fbfaeca74ddec3487530c07ff6d6d93b365c3205f4b892ade206a1ced",
+      "ref_id": "e9",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "06a2646531620e2cd8e19f1cb0405dd41182f19e9b26c56be3845b0ac5e76970",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "679033470fddf9e536558b11aef734f1af1505fdb6a1e788926bf22d91a5b19b",
+      "update_id": "kiro-changelog-general-aws-govcloud-support",
+      "url": "https://kiro.dev/changelog/general/aws-govcloud-support"
+    },
+    {
+      "excerpt": "For GovCloud customers, inference requests are processed using Amazon Bedrock in AWS GovCloud (US-West). Your content remains stored in the region where your Kiro profile was created, with all cross-",
+      "file_line": 19,
+      "locator": "ENTRY.md:section-line-14",
+      "quote_sha256": "50675396243e8d95b1b28f347454da719df21f76da2023a687ead1e14aff64ec",
+      "ref_id": "e11",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "06a2646531620e2cd8e19f1cb0405dd41182f19e9b26c56be3845b0ac5e76970",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "50675396243e8d95b1b28f347454da719df21f76da2023a687ead1e14aff64ec",
+      "update_id": "kiro-changelog-general-aws-govcloud-support",
+      "url": "https://kiro.dev/changelog/general/aws-govcloud-support"
+    },
+    {
+      "excerpt": "region communication encrypted via TLS 1.2+.",
+      "file_line": 20,
+      "locator": "ENTRY.md:section-line-15",
+      "quote_sha256": "35b4fb0895c9e7550c25ca071b208b063ad48a7afe7d2d606de56de960a31376",
+      "ref_id": "e12",
+      "reference_type": "QUOTE",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "source_content_sha256": "06a2646531620e2cd8e19f1cb0405dd41182f19e9b26c56be3845b0ac5e76970",
+      "source_id": "kiro-changelog-md",
+      "source_kind": "WEB",
+      "source_label": "changelog",
+      "source_line_sha256": "f19eb4398e1bd7e41a33d5c1a5749982bd4a5f6acfadf59fc705ce4306ca7d82",
+      "update_id": "kiro-changelog-general-aws-govcloud-support",
+      "url": "https://kiro.dev/changelog/general/aws-govcloud-support"
+    }
+  ],
+  "flagged_claims": [],
+  "model_claim": "UNKNOWN",
+  "package": "kiro",
+  "pipeline_stage": "ANALYZED",
+  "primary_category": null,
+  "product": "Kiro (IDE, CLI, Web, Crew, Models and other official products through the official changelog; Kiro Crew repository for Crew)",
+  "published_date": {
+    "precision": "day",
+    "source": "web.entry_date",
+    "value": "2026-02-18"
+  },
+  "related_categories": [],
+  "release_status": "unknown",
+  "retrieved_at": "2026-12-20T04:04:53Z",
+  "review_status": "APPROVED",
+  "schema_version": "adp-update-record/v2",
+  "source_metadata": {
+    "analysis": {
+      "accuracy": "NOT_MEASURED",
+      "ai_generated": true,
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "input_sha256": "af4b7907a98aed3b5083fdb3ffee09bfde3cec4d1a0f99d0b77d6167495b50e8",
+      "model": {
+        "name": "UNKNOWN",
+        "produced_by": "kiro-agent"
+      },
+      "note": "Written by the Kiro agent from the input bundle. Python validated structure and quote grounding only.",
+      "origin": "AGENT_INFERENCE",
+      "output_sha256": "ac90537c2864e84e1c5ff1c1b9203b569b3a85d96ee0691281a77fd7e62f1195",
+      "prompt_contract": {
+        "generation": "prompt-contract-v3-u",
+        "instructions_sha256": "d6e3fee37a5262a48e50439685486221eebb266e591243573f4194b78b8ffd9e",
+        "output_schema_sha256": "58f730e21e54bc1b02f6e96ad423cd5e07b16ae44232e7e241e7c5835f187c87",
+        "run_prompt_sha256": "45c23bf9ef0dc04ea71cf6c03a248674e04881c3e5195454b789c54ceceb6a1e"
+      },
+      "prompt_version": "agentic-analysis-prompt/v3",
+      "quick_summary": [
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-1",
+            "applicability-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Kiro is available in AWS GovCloud (US-East) and (US-West) for agencies and contractors.",
+            "ja": "Kiro は政府機関や契約企業向けに AWS GovCloud (US-East) と (US-West) で利用できます。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "specific-changes-2",
+            "constraints-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Sign-in uses IAM Identity Center with a GovCloud start URL; GitHub, Google and AWS Builder ID logins are not available there.",
+            "ja": "認証は GovCloud の開始 URL を使う IAM Identity Center で行い、GitHub、Google、AWS Builder ID のログインは使えません。"
+          }
+        },
+        {
+          "action_needed": "NONE",
+          "claim_ids": [
+            "specific-changes-3",
+            "security-considerations-1"
+          ],
+          "kind": "FACT",
+          "text": {
+            "en": "Inference runs on Amazon Bedrock in AWS GovCloud (US-West); content stays in the profile's Region and cross-region traffic uses TLS 1.2 or later.",
+            "ja": "推論は AWS GovCloud (US-West) の Amazon Bedrock で処理され、コンテンツはプロファイルのリージョンに留まり、リージョン間通信は TLS 1.2 以上です。"
+          }
+        },
+        {
+          "action_needed": "REQUIRED",
+          "claim_ids": [
+            "compatibility-1"
+          ],
+          "kind": "INFERENCE",
+          "text": {
+            "en": "Developers who sign in with GitHub, Google or AWS Builder ID today need an IAM Identity Center identity to use Kiro in GovCloud.",
+            "ja": "現在 GitHub、Google、AWS Builder ID でサインインしている開発者が GovCloud で Kiro を使うには、IAM Identity Center の ID が必要になります。"
+          }
+        }
+      ],
+      "rules_prompt_version": "agentic-analysis-prompt/v3",
+      "sections": {
+        "applicability": [
+          "applicability-1"
+        ],
+        "aws_developer_impact": [
+          "aws-developer-impact-1"
+        ],
+        "compatibility": [
+          "compatibility-1"
+        ],
+        "constraints": [
+          "constraints-1"
+        ],
+        "how_to_use": [
+          "how-to-use-1"
+        ],
+        "security_considerations": [
+          "security-considerations-1",
+          "security-considerations-2"
+        ],
+        "specific_changes": [
+          "specific-changes-1",
+          "specific-changes-2",
+          "specific-changes-3"
+        ],
+        "unknowns": [
+          "unknowns-1",
+          "unknowns-2"
+        ],
+        "use_cases": [
+          "use-cases-1"
+        ]
+      },
+      "status": "ANALYZED",
+      "validated": true
+    },
+    "change_coverage": {
+      "cited": 4,
+      "dispositions": [
+        {
+          "disposition": "MINOR",
+          "reason": {
+            "en": "Header line of the entry (product, release date or canonical address). It identifies the entry and describes no change.",
+            "ja": "エントリのヘッダ行（製品名、公開日、正規アドレス）です。エントリを識別するもので、変更内容は含みません。"
+          },
+          "unit_ids": [
+            "u2",
+            "u3",
+            "u4"
+          ]
+        }
+      ],
+      "in_unanalyzed_chunks": 0,
+      "minor": 3,
+      "not_analyzed": 0,
+      "units_total": 7,
+      "unmapped_units": []
+    },
+    "changelog_coverage": {
+      "analyzed_range": {
+        "chars": 1189,
+        "first_line": 5,
+        "last_line": 20,
+        "lines": 10
+      },
+      "chunks": [
+        {
+          "chunk_id": "c1",
+          "status": "ANALYZED"
+        }
+      ],
+      "constraints": [
+        "Lines are whole. No line is cut. Quotes in evidence stay within 200 chars."
+      ],
+      "integration_performed": false,
+      "section_range": {
+        "chars": 1189,
+        "first_line": 5,
+        "last_line": 21,
+        "nonblank_lines": 10
+      },
+      "split": false,
+      "unanalyzed_ranges": []
+    },
+    "changelog_section_found": true,
+    "data_origin": "REAL",
+    "dual_analysis": {
+      "agents": {
+        "A": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "4e2c90a2688cfd4062a6a5b872792e69ad38d7abccb5560f2530cacaac7dfb42",
+          "run_id": "dual-bd9e3d456b5d-a"
+        },
+        "B": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "89a140c4f1595bb622ac4b395f0c8d66ea8508a33efcbb14276e930895a3b327",
+          "run_id": "dual-bd9e3d456b5d-b"
+        },
+        "INTEGRATION": {
+          "model_name": "UNKNOWN",
+          "output_sha256": "f69d2f35a9c66da17d5af98113e79a4de7c73b9a52f899d9252fdb3de00b5a1c",
+          "run_id": "dual-bd9e3d456b5d-integration"
+        }
+      },
+      "attestation_problems": [],
+      "claim_text_overlap_ab": 0.0,
+      "comparison_counts": {
+        "AGREEMENT": 4,
+        "A_ONLY": 0,
+        "B_ONLY": 2,
+        "CONTRADICTION": 0,
+        "PARTIAL_AGREEMENT": 6,
+        "UNRESOLVED": 0,
+        "UNSUPPORTED": 0
+      },
+      "dual_run_id": "dual-bd9e3d456b5d",
+      "fact_accuracy": "UNCONFIRMED_PENDING_HUMAN_REVIEW",
+      "high_text_overlap_review": false,
+      "independence": {
+        "agent": "NOT_GUARANTEED",
+        "context": "NOT_GUARANTEED",
+        "model": "NOT_GUARANTEED",
+        "note": "Separate output directories, a shared immutable bundle and hash checks are measures. An instruction not to read the other output is not isolation. Distinct file names, run ids or session references do not prove independence.",
+        "process": "ATTESTED_BY_OPERATOR_NOT_TECHNICALLY_VERIFIED",
+        "required_level": "PROCESS"
+      },
+      "input_sha256": "af4b7907a98aed3b5083fdb3ffee09bfde3cec4d1a0f99d0b77d6167495b50e8",
+      "integration_checks": {
+        "coverage": {
+          "analysis_coverage": {
+            "denominator": 7,
+            "numerator": 4
+          },
+          "analyzed_cited": 4,
+          "disposition_coverage": {
+            "denominator": 7,
+            "note": "cited or MINOR with a reason; MINOR is a judgment, not an analysis",
+            "numerator": 7
+          },
+          "high_priority": {
+            "cited": 4,
+            "minor": [
+              "u4"
+            ],
+            "not_analyzed": [],
+            "total": 5,
+            "unmapped": []
+          },
+          "label": "mechanical; a cited unit is not proof that the claim about it is right",
+          "minor": 3,
+          "minor_units": [
+            "u2",
+            "u3",
+            "u4"
+          ],
+          "not_analyzed": 0,
+          "not_analyzed_units": [],
+          "quote_budget_chars": 1500,
+          "quote_chars": 613,
+          "quotes": 4,
+          "reference_breadth": {
+            "broad_threshold_units": 6,
+            "largest_reference_units": 0,
+            "note": "a reference credits every unit inside its range, also units its claim does not discuss: the cited count is an upper bound of analysis coverage",
+            "units_cited_only_via_broad_reference": []
+          },
+          "references": 0,
+          "review_first": {
+            "high_minor": [
+              "u4"
+            ],
+            "high_not_analyzed": [],
+            "high_unmapped": []
+          },
+          "schema_version": "adp-coverage-report/v1",
+          "units_total": 7,
+          "units_with_budget_excuse": [],
+          "unmapped": 0
+        },
+        "integration_flags": [
+          {
+            "code": "AGREEMENT_DETAIL_MISMATCH",
+            "detail": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT",
+            "where": "cmp-2"
+          }
+        ],
+        "review_queue": {
+          "counts": {
+            "P1": 1,
+            "P2": 1,
+            "P3": 6,
+            "P4": 0,
+            "entries_before_grouping": 10,
+            "total": 8
+          },
+          "items": [
+            {
+              "codes": [
+                "AGREEMENT_DETAIL_MISMATCH"
+              ],
+              "priority": "P1",
+              "ref": "cmp-2",
+              "text": "classified AGREEMENT but  negation differ between A and B: confirm they state the same thing, or use PARTIAL_AGREEMENT"
+            },
+            {
+              "codes": [
+                "IMPORTANT_UNIT_MARKED_MINOR"
+              ],
+              "priority": "P2",
+              "ref": "change_coverage",
+              "text": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u4"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "use-cases-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "NEGATION_PARITY",
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "compatibility-1",
+              "text": "negation in en has no counterpart in ja"
+            },
+            {
+              "codes": [
+                "QUICK_SUMMARY_COUNT"
+              ],
+              "priority": "P3",
+              "ref": "quick_summary",
+              "text": "4 items; 5 to 8 are recommended (informational, not a defect)"
+            },
+            {
+              "codes": [
+                "INFERENCE_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "security-considerations-2",
+              "text": "Because inference runs in AWS GovCloud (US-West) while content stays in the profile region, a profile created in GovClou"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-1",
+              "text": "The entry does not name any compliance program, certification or authorization level that Kiro in GovCloud meets, so whe"
+            },
+            {
+              "codes": [
+                "UNKNOWN_ITEM"
+              ],
+              "priority": "P3",
+              "ref": "unknowns-2",
+              "text": "The entry does not say which Kiro features, clients or models are available in GovCloud compared with commercial Regions"
+            }
+          ],
+          "note": "one entry per reference, ordered by priority. The queue lists every item and hides none. Its length is the number of things to judge, not a quality score, and it is not comparable with the earlier count of UNKNOWN, INFERENCE and NOT_ANALYZED groups"
+        }
+      },
+      "integration_input_sha256": "a43f6c94d0baf1cff23198993dec7ef0c64005724a02b85a4727a67da73e912d",
+      "intermediates_published": false,
+      "ja_en_issues_resolved": 0,
+      "new_fact_count": 0,
+      "process_independence_attestation": "ATTESTED",
+      "revision_note": "a revision follows deterministic validator feedback on the agent's own output; it is not an independent re-analysis",
+      "revisions": {
+        "A": 0,
+        "B": 0,
+        "INTEGRATION": 0
+      },
+      "status": "INTEGRATED_VALIDATED",
+      "unresolved_non_severe": []
+    },
+    "provenance": {
+      "pin_status": "WEB_PAGE",
+      "repository": null,
+      "tag": null,
+      "tag_commit_sha": null
+    },
+    "quality_flags": [
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "compatibility[0]"
+      },
+      {
+        "code": "NEGATION_PARITY",
+        "detail": "negation in en has no counterpart in ja",
+        "where": "use_cases[0]"
+      },
+      {
+        "code": "IMPORTANT_UNIT_MARKED_MINOR",
+        "detail": "1 high-priority CHANGELOG unit(s) are marked MINOR (check the reason): u4",
+        "where": "change_coverage"
+      },
+      {
+        "code": "QUICK_SUMMARY_COUNT",
+        "detail": "4 items; 5 to 8 are recommended (informational, not a defect)",
+        "where": "quick_summary"
+      }
+    ],
+    "repository": "kirodotdev/KiroCrew",
+    "source_labels": [
+      "entry-metadata",
+      "entry"
+    ],
+    "unofficial": true
+  },
+  "source_references": [
+    {
+      "content_sha256": "7ab37209be3ff6fd59ea9c20ddbe1f2fb3928c9376de72104529a0bbb99d57c8",
+      "http_status": 200,
+      "origin": "AUTO",
+      "raw_sha256": "cc41abb2ed5f9f010ce71c52de4e72461085df7b3881cac54f1a8c77be3f14ab",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/general/aws-govcloud-support.md"
+    },
+    {
+      "content_sha256": "06a2646531620e2cd8e19f1cb0405dd41182f19e9b26c56be3845b0ac5e76970",
+      "http_status": 200,
+      "origin": "AUTO",
+      "path": "changelog/general/aws-govcloud-support.md",
+      "raw_sha256": "06a2646531620e2cd8e19f1cb0405dd41182f19e9b26c56be3845b0ac5e76970",
+      "retrieved_at": "2026-12-20T01:03:03Z",
+      "role": "REQUIRED",
+      "source_id": "kiro-changelog-md",
+      "url": "https://kiro.dev/changelog/general/aws-govcloud-support.md"
+    }
+  ],
+  "source_type": "changelog_page",
+  "source_url": "https://kiro.dev/changelog/general/aws-govcloud-support.md",
+  "summary": {
+    "en": "Kiro is available in AWS GovCloud (US-East) and AWS GovCloud (US-West). Sign-in uses IAM Identity Center with a GovCloud start URL containing `us-gov-home`, and individual login methods such as GitHub, Google and AWS Builder ID are not available in GovCloud regions. The same installer serves commercial and GovCloud regions. For GovCloud customers, inference requests are processed with Amazon Bedrock in AWS GovCloud (US-West), content stays in the region where the Kiro profile was created, and cross-region communication is encrypted with TLS 1.2 or later. The entry names no compliance program or certification.",
+    "ja": "Kiro が AWS GovCloud (US-East) と AWS GovCloud (US-West) で利用できるようになりました。認証は `us-gov-home` を含む GovCloud の開始 URL を使う IAM Identity Center で行い、GitHub、Google、AWS Builder ID などの個人向けログイン方法は GovCloud リージョンでは使えません。インストーラーは商用リージョンと GovCloud で共通です。GovCloud のお客様の推論リクエストは AWS GovCloud (US-West) の Amazon Bedrock で処理され、コンテンツは Kiro プロファイルを作成したリージョンに保存され、リージョン間通信は TLS 1.2 以上で暗号化されます。エントリは特定のコンプライアンスプログラムや認証には触れていません。"
+  },
+  "synthetic": false,
+  "title": {
+    "en": "Kiro on AWS GovCloud: IAM Identity Center sign-in and Bedrock inference in US-West",
+    "ja": "Kiro が AWS GovCloud に対応: IAM Identity Center で認証し US-West の Bedrock で推論"
+  },
+  "update_id": "kiro-changelog-general-aws-govcloud-support",
+  "updated_date": null,
+  "version": null
+}
