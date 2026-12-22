@@ -38,7 +38,7 @@ const browser = await chromium.launch({ executablePath: process.env.ADP_CHROMIUM
 const ctx = await browser.newContext({ locale: "en-US" });
 await ctx.addInitScript(([k, v]) => {
   try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {}
-}, ["adp-analytics-consent", JSON.stringify({ v: 1, state: "granted" })]);
+}, ["adp-analytics-consent", JSON.stringify({ v: 2, state: "granted" })]);
 
 const captured = [];
 const order = []; // request order, plus address changes

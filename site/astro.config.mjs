@@ -29,7 +29,7 @@ const analyticsAsset = {
       // Suspension (src/config/analytics-suspension.json, the same file lib/analytics.ts reads): fail closed on anything but false.
       const suspension = JSON.parse(fs.readFileSync(new URL("./src/config/analytics-suspension.json", import.meta.url), "utf8"));
       const eligible =
-        suspension.suspended === false &&
+        (suspension.suspended === false || (process.env.ADP_ANALYTICS_TEST_UNSUSPEND === "1" && !!process.env.ADP_OUT_DIR)  /* test builds only, see lib/analytics.ts */) &&
         /^G-[A-Z0-9]{6,12}$/.test((process.env.PUBLIC_GA_MEASUREMENT_ID || "").trim()) &&
         process.env.ADP_REQUIRE_PUBLISHED === "1" &&
         process.env.ADP_PREVIEW_DEPLOY !== "1";

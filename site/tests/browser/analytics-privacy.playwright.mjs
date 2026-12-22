@@ -3,6 +3,11 @@
 //   build: ADP_BASE=/agentic-dev-pulse/ ADP_SITE_URL=https://nobu-13.github.io ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../data/site-data \
 //          PUBLIC_GA_MEASUREMENT_ID=G-TEST000000 ADP_OUT_DIR=<dir>/dist npm run build
 //   serve: mkdir -p <dir>/root && ln -s <dir>/dist <dir>/root/agentic-dev-pulse && python3 tests/browser/pages_like_server.py <dir>/root 4420 &
+//   Phase 2.1 (WP13) consent-flow scenarios run after the checks below, once per engine in ADP_ENGINES (default "chromium,webkit"):
+//   ADP_TAG=stub (default, local stub tag) or ADP_TAG=real (request the real gtag.js through the network; every collect request is still aborted;
+//   the scenario is NOT_EXECUTED when the real loader cannot be fetched). ADP_BASE_URL_NOID / ADP_BASE_URL_PREVIEW point at a build without ID and a
+//   preview-deploy build with ID. ADP_SHOTS=<dir> writes consent bar screenshots. A missing engine binary is reported NOT_EXECUTED, never PASS.
+//   (The suspension override for test builds is ADP_ANALYTICS_TEST_UNSUSPEND=1 with ADP_OUT_DIR at build time; the JSON file stays suspended.)
 //   run:   ADP_BASE_URL=http://localhost:4420/agentic-dev-pulse/ ADP_CHROMIUM=<chrome> HOME=<writable dir> ADP_RESULTS=<out.json> node tests/browser/analytics-privacy.playwright.mjs
 // Safety: every request that is not to the local server is intercepted by page.route and never leaves the machine. The Google
 // hosts are answered by a local stub. The stub gtag.js is NOT Google's tag: it replays the dataLayer commands the site issues
@@ -11,7 +16,7 @@
 // strings are used. ADP_NEGATIVE_CONTROL=1 injects an unsafe-url policy and is expected to exit 1. ADP_CHROMIUM_ARGS="--disable-features=ReducedReferrerGranularity" makes Chrome behave like a browser whose default
 // referrer policy is no-referrer-when-downgrade (full URL in Referer), to show what the page policy has to prevent. Exit code 1 when any check fails.
 import fs from "node:fs";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 
 const BASE = process.env.ADP_BASE_URL ?? "http://localhost:4420/agentic-dev-pulse/";
 const ORIGIN = new URL(BASE).origin;
@@ -47,7 +52,7 @@ await ctx.addInitScript(([k, v]) => {
   try {
     if (!localStorage.getItem(k)) localStorage.setItem(k, v);
   } catch {}
-}, ["adp-analytics-consent", JSON.stringify({ v: 1, state: "granted" })]);
+}, ["adp-analytics-consent", JSON.stringify({ v: 2, state: "granted" })]);
 const captured = [];
 const external = [];
 await ctx.route("**/*", async (route) => {
@@ -132,7 +137,194 @@ rec(external.every((e) => ["www.googletagmanager.com", "www.google-analytics.com
 rec(collects.every((c) => ["page_view", "adp_external_source_click", "adp_discussions_click"].includes(c.params.en)), "only the three documented events", collects.map((c) => c.params.en).join(","));
 rec(!storage.cookie.includes("_ga"), "no GA cookie set by the site code with the stub tag", storage.cookie);
 
-const out = { base: BASE, chromium_args: process.env.ADP_CHROMIUM_ARGS ?? "", chromium_executable: executablePath ?? "playwright default", document_referrer_seen: docReferrerSeen, requests: captured, external_hosts: [...new Set(external.map((e) => e.host))], storage, results };
+
+// ---------------------------------------------------------------------------------------------------------------
+// Phase 2.1 WP13: consent flow scenarios, per engine. Status values: PASS, FAIL, NOT_EXECUTED.
+// ---------------------------------------------------------------------------------------------------------------
+const TAG = process.env.ADP_TAG ?? "stub";
+const ENGINES = (process.env.ADP_ENGINES ?? "chromium,webkit").split(",").map((x) => x.trim()).filter(Boolean);
+const BASE_NOID = process.env.ADP_BASE_URL_NOID;
+const BASE_PREVIEW = process.env.ADP_BASE_URL_PREVIEW;
+const SHOTS = process.env.ADP_SHOTS;
+const flow = [];
+const frec = (engine, status, name, detail = "") => {
+  flow.push({ engine, tag: TAG, status, name, detail });
+  console.log(`${status} [${engine}/${TAG}] ${name}${detail ? " :: " + detail : ""}`);
+  if (status === "FAIL") results.push({ ok: false, name: `[${engine}] ${name}`, detail });
+};
+const check = (engine, ok, name, detail = "") => frec(engine, ok ? "PASS" : "FAIL", name, detail);
+const GOOGLE_HOST = /(^|\.)(google-analytics\.com|googletagmanager\.com|google\.com|googleadservices\.com|doubleclick\.net|analytics\.google\.com)$/;
+const isCollect = (u) => /(^|\.)(google-analytics\.com|google\.com|analytics\.google\.com|doubleclick\.net)$/.test(u.hostname) && (/collect/.test(u.pathname) || u.searchParams.has("en"));
+const BAD = ["SECRET", "synthetic-q", "synthetic-utm", "utm_", "synthetic-ref", "synthetic-fragment", "q="];
+
+async function launchEngine(name) {
+  try {
+    if (name === "chromium") return await chromium.launch({ executablePath: process.env.ADP_CHROMIUM || undefined, args: ["--no-sandbox"] });
+    if (name === "webkit") return await webkit.launch({ executablePath: process.env.ADP_WEBKIT || undefined });
+    return { error: `unknown engine ${name}` };
+  } catch (e) {
+    return { error: String(e.message ?? e).split("\n")[0] };
+  }
+}
+
+async function session(browser, { stored, viewport } = {}) {
+  const context = await browser.newContext({ locale: "en-US", viewport: viewport ?? { width: 1280, height: 800 } });
+  if (stored) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {} }, ["adp-analytics-consent", JSON.stringify({ v: 2, state: stored })]);
+  const st = { google: [], collects: [], loaderStatus: null, aborted: 0 };
+  await context.route("**/*", async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.protocol === "data:" || url.protocol === "blob:" || /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) return route.continue();
+    if (GOOGLE_HOST.test(url.hostname)) {
+      const rec = { method: req.method(), url: req.url(), host: url.hostname, path: url.pathname, params: Object.fromEntries(url.searchParams), referer: (await req.allHeaders())["referer"] ?? null, at: Date.now() };
+      st.google.push(rec);
+      if (url.hostname === "www.googletagmanager.com" && url.pathname === "/gtag/js") {
+        if (TAG === "real") {
+          try {
+            const r = await route.fetch({ timeout: 15000 });
+            st.loaderStatus = r.status();
+            return route.fulfill({ response: r });
+          } catch (e) {
+            st.loaderStatus = "error:" + String(e.message ?? e).split("\n")[0];
+            return route.abort();
+          }
+        }
+        st.loaderStatus = 200;
+        return route.fulfill({ status: 200, contentType: "application/javascript", body: STUB_GTAG });
+      }
+      if (isCollect(url)) st.collects.push(rec);
+      st.aborted++;
+      return route.abort();
+    }
+    return route.abort();
+  });
+  const page = await context.newPage();
+  return { context, page, st };
+}
+const rich = (base) => `${base}updates/?q=synthetic-q-SECRET&utm_source=synthetic-utm-SECRET&utm_campaign=synthetic#synthetic-fragment-SECRET`;
+const REF = "https://referrer.example/x?q=synthetic-ref-SECRET";
+const pv = (st) => st.collects.filter((c) => c.params.en === "page_view");
+const leaky = (st) => st.collects.filter((c) => BAD.some((m) => (c.url + " " + (c.params.dl ?? "") + " " + (c.params.dr ?? "") + " " + (c.referer ?? "")).includes(m)));
+
+async function runEngine(engine) {
+  const browser = await launchEngine(engine);
+  if (browser.error) {
+    for (const n of ["0 Google requests before consent", "0 Google requests after reject", "one page_view and no duplicate", "no query/utm/referrer query in dl/dr", "0 requests after withdrawal", "search unaffected", "consent bar equal buttons, non-modal"]) frec(engine, "NOT_EXECUTED", n, `browser unavailable: ${browser.error}`);
+    return;
+  }
+  try {
+    // 1. before consent (query, utm, fragment, external referrer)
+    let s = await session(browser);
+    await s.page.goto(rich(BASE), { waitUntil: "load", referer: REF });
+    await s.page.waitForTimeout(1500);
+    check(engine, s.st.google.length === 0, "0 Google requests before consent (rich URL, external referrer with query)", `google requests=${s.st.google.length}`);
+    const bar = s.page.locator("#adp-consent");
+    check(engine, await bar.isVisible(), "consent bar visible before a choice");
+    const btns = await s.page.locator("#adp-consent button").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { cls: e.className, w: Math.round(r.width), h: Math.round(r.height), fs: getComputedStyle(e).fontSize, bg: getComputedStyle(e).backgroundColor, color: getComputedStyle(e).color }; }));
+    check(engine, btns.length === 2 && btns[0].cls === btns[1].cls && btns[0].h === btns[1].h && btns[0].fs === btns[1].fs && btns[0].bg === btns[1].bg && btns[0].color === btns[1].color, "Accept and Reject have the same class, height, font size and colors", JSON.stringify(btns));
+    const modal = await s.page.evaluate(() => ({ dialog: !!document.querySelector("dialog[open],[role=dialog],[aria-modal=true]"), main: (() => { const r = document.getElementById("main").getBoundingClientRect(); return r.height > 100; })(), pos: getComputedStyle(document.getElementById("adp-consent")).position, inert: !!document.querySelector("[inert]") }));
+    check(engine, !modal.dialog && modal.main && !modal.inert, "consent bar is non-modal (no dialog, nothing inert, article area laid out)", JSON.stringify(modal));
+    const linkOk = await s.page.locator("main a[href]").first().isEnabled().catch(() => false);
+    check(engine, linkOk, "article links stay usable while the bar is open");
+    await s.context.close();
+    // 2. reject
+    s = await session(browser);
+    await s.page.goto(rich(BASE), { waitUntil: "load", referer: REF });
+    await s.page.locator('#adp-consent [data-adp-consent="denied"]').click();
+    await s.page.waitForTimeout(1200);
+    await s.page.reload({ waitUntil: "load" });
+    await s.page.goto(`${BASE}about/`, { waitUntil: "load" });
+    await s.page.waitForTimeout(1200);
+    check(engine, s.st.google.length === 0, "0 Google requests after reject, reload and navigation", `google requests=${s.st.google.length}`);
+    check(engine, !(await s.page.locator("#adp-consent").isVisible()), "consent bar stays closed after reject");
+    await s.context.close();
+    // 3. accept: single page_view, sanitized dl/dr
+    s = await session(browser);
+    await s.page.goto(rich(BASE), { waitUntil: "load", referer: REF });
+    await s.page.locator('#adp-consent [data-adp-consent="granted"]').click();
+    await s.page.waitForTimeout(TAG === "real" ? 5000 : 2000);
+    const loaderOk = s.st.loaderStatus === 200;
+    if (TAG === "real" && !loaderOk) {
+      for (const n of ["one page_view and no duplicate", "no query/utm/referrer query in dl/dr", "0 requests after withdrawal (real tag)"]) frec(engine, "NOT_EXECUTED", n, `real gtag.js not fetched, status=${s.st.loaderStatus}`);
+    } else {
+      const byHost = {};
+      for (const c of pv(s.st)) byHost[c.host] = (byHost[c.host] ?? 0) + 1;
+      check(engine, pv(s.st).length >= 1 && Object.values(byHost).every((n) => n === 1), "one page_view per destination, no duplicate (no automatic page_view)", JSON.stringify(byHost));
+      check(engine, s.st.collects.length > 0 && leaky(s.st).length === 0 && s.st.collects.every((c) => !/[?#]/.test(c.params.dl ?? "") && !/[?#]/.test(c.params.dr ?? "")), "no query, utm, fragment or referrer query in any collect request", s.st.collects.map((c) => `${c.params.en} dl=${c.params.dl} dr=${c.params.dr ?? ""}`).join(" | "));
+      check(engine, s.st.google.every((g) => g.referer === null || g.referer === new URL(BASE).origin + "/"), "Google requests carry no Referer beyond the origin", [...new Set(s.st.google.map((g) => String(g.referer)))].join(","));
+    }
+    // 4. search still works with the tag active
+    if (!(TAG === "real" && !loaderOk)) {
+      const before = s.st.collects.length;
+      await s.page.goto(`${BASE}`, { waitUntil: "load" });
+      if (await s.page.locator("#search-toggle").isVisible().catch(() => false)) await s.page.locator("#search-toggle").click();
+      await s.page.locator("#gs-q").fill("synthetic-search-SECRET");
+      await s.page.locator("#global-search").evaluate((f) => f.requestSubmit());
+      await s.page.waitForURL(/updates\/\?q=/);
+      await s.page.waitForTimeout(TAG === "real" ? 4000 : 1500);
+      const url = s.page.url();
+      // In analytics builds the site keeps the term out of the address (UpdatesPage.astro) and still applies it.
+      const state = await s.page.evaluate(() => ({ inputs: [...document.querySelectorAll("input")].map((i) => i.value), text: document.querySelector("main").innerText.length }));
+      check(engine, !/SECRET/.test(url) && state.inputs.includes("synthetic-search-SECRET") && state.text > 50, "search still works with analytics accepted (term applied, results page renders, address has no term)", `${url} inputs=${JSON.stringify(state.inputs)}`);
+      const fresh = s.st.collects.slice(before);
+      check(engine, leaky(s.st).length === 0 && fresh.every((c) => !/SECRET/.test(c.url)), "search term never reaches a collect request", `new collects=${fresh.length}`);
+    }
+    // 5. withdrawal from the Privacy page
+    await s.page.goto(`${BASE}privacy/`, { waitUntil: "load" });
+    await s.page.waitForTimeout(TAG === "real" ? 3000 : 1000);
+    const n0 = s.st.collects.length;
+    await s.page.locator('[data-adp-consent-settings] [data-adp-consent="denied"]').click();
+    await s.page.goto(`${BASE}updates/`, { waitUntil: "load" });
+    const link = s.page.locator("a[data-adp-link-kind]").first();
+    if (await link.count()) { await link.evaluate((a) => { a.removeAttribute("target"); a.addEventListener("click", (e) => e.preventDefault(), true); }); await link.click({ force: true }); }
+    await s.page.goto(`${BASE}about/`, { waitUntil: "load" });
+    await s.page.waitForTimeout(TAG === "real" ? 4000 : 1500);
+    if (TAG === "real" && !loaderOk) frec(engine, "NOT_EXECUTED", "0 requests after withdrawal", "real gtag.js not fetched");
+    else check(engine, s.st.collects.length === n0, "0 collect requests after withdrawal (settings on Privacy page, then pages and a tracked link)", `before=${n0} after=${s.st.collects.length}`);
+    await s.context.close();
+    // 6. accept then withdraw in the same tick (pending event must not be sent)
+    s = await session(browser);
+    await s.page.goto(rich(BASE), { waitUntil: "load", referer: REF });
+    await s.page.evaluate(() => { document.querySelector('#adp-consent [data-adp-consent="granted"]').click(); document.querySelector('#adp-consent [data-adp-consent="denied"]')?.click(); document.querySelectorAll('[data-adp-consent="denied"]').forEach((b) => b.click()); });
+    await s.page.waitForTimeout(TAG === "real" ? 5000 : 2000);
+    if (TAG === "real" && s.st.loaderStatus !== 200) frec(engine, "NOT_EXECUTED", "0 collect requests when withdrawn immediately after accepting", `real gtag.js not fetched, status=${s.st.loaderStatus}`);
+    else check(engine, s.st.collects.length === 0, "0 collect requests when withdrawn immediately after accepting (queued page_view discarded)", `collects=${s.st.collects.length} loader=${s.st.loaderStatus}`);
+    await s.context.close();
+    // 7. dev/preview-like builds
+    for (const [label, b] of [["build without measurement ID", BASE_NOID], ["preview deployment build with ID", BASE_PREVIEW]]) {
+      if (!b) { frec(engine, "NOT_EXECUTED", `0 requests, ${label}`, "base URL not provided"); continue; }
+      s = await session(browser, { stored: "granted" });
+      await s.page.goto(rich(b), { waitUntil: "load", referer: REF });
+      await s.page.waitForTimeout(1200);
+      const barCount = await s.page.locator("#adp-consent").count();
+      check(engine, s.st.google.length === 0 && barCount === 0, `0 Google requests and no consent bar, ${label} (stored consent granted)`, `google=${s.st.google.length} bar=${barCount}`);
+      await s.context.close();
+    }
+    // 8. screenshots
+    if (SHOTS) {
+      fs.mkdirSync(SHOTS, { recursive: true });
+      for (const [lang, prefix] of [["en", ""], ["ja", "ja/"]]) {
+        for (const [vp, size] of [["desktop", { width: 1280, height: 800 }], ["mobile", { width: 390, height: 844 }]]) {
+          s = await session(browser, { viewport: size });
+          await s.page.goto(`${BASE}${prefix}`, { waitUntil: "load" });
+          await s.page.waitForTimeout(500);
+          await s.page.screenshot({ path: `${SHOTS}/consent-bar-${lang}-${vp}-${engine}.png` });
+          await s.context.close();
+        }
+      }
+      frec(engine, "PASS", "screenshots written", SHOTS);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+for (const e of ENGINES) await runEngine(e);
+if (TAG === "real") {
+  // The real tag needs googletagmanager.com. State it explicitly so the report cannot be read as a pass.
+  console.log("real tag mode: scenarios that need the real gtag.js are NOT_EXECUTED when the loader status is not 200");
+}
+
+const out = { base: BASE, chromium_args: process.env.ADP_CHROMIUM_ARGS ?? "", chromium_executable: executablePath ?? "playwright default", document_referrer_seen: docReferrerSeen, requests: captured, external_hosts: [...new Set(external.map((e) => e.host))], storage, results, flow };
 if (process.env.ADP_RESULTS) fs.writeFileSync(process.env.ADP_RESULTS, JSON.stringify(out, null, 2));
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed} passed, ${failed} failed`);

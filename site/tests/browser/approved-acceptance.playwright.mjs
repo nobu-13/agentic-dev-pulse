@@ -254,7 +254,7 @@ for (const w of [1440, 375]) {
   await ctx.close();
 }
 {
-  const { ctx, page, reqs } = await open(1440, BASE + "privacy/", { consent: JSON.stringify({ v: 1, state: "granted" }) });
+  const { ctx, page, reqs } = await open(1440, BASE + "privacy/", { consent: JSON.stringify({ v: 2, state: "granted" }) });
   await page.waitForTimeout(500);
   const ctrl = page.locator('[data-adp-consent-settings] button[data-adp-consent="denied"]').first();
   if (await ctrl.count()) {

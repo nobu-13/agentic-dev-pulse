@@ -64,6 +64,31 @@ Custom parameters use an `adp_` prefix to avoid GA reserved names (for example `
 5. Optional: define internal traffic filter for maintainers' IPs, and unwanted referrals. Register `adp_lang`, `adp_package`, `adp_update_id`, `adp_page_type`, `adp_link_host` as event-scoped custom dimensions to use them in reports.
 6. Accept Google's Data Processing Terms in the account, and review the Privacy Notice (`site/src/lib/i18n.ts`, `privacy`) with whoever is responsible before the first official deploy.
 
+## Phase 2.1 (WP13): fix A and owner GA4 admin steps
+
+Code changes (analytics suspension stays `suspended: true`; `CONSENT_VERSION` is now 2, so every earlier choice is asked again):
+
+- Load order after consent: `consent default`, `js`, `set` (sanitized `page_location`, `page_referrer`), `config` with `send_page_view:false`, `allow_google_signals:false`, `allow_ad_personalization_signals:false`, then the script element, then exactly one manual `page_view`.
+- Withdrawal sets `window['ga-disable-<ID>']`, makes the site's `gtag` a no-op, removes events still waiting in the `dataLayer` array and deletes `_ga*` cookies. Accepting again re-enables sending.
+- The address is never rewritten for measurement (no `history.replaceState` in the analytics client).
+- Test-only override: `ADP_ANALYTICS_TEST_UNSUSPEND=1` (with `ADP_OUT_DIR` for builds, or vitest) lets the enabled-state tests and the browser harness build with analytics on. No workflow sets it, a test checks that, and the JSON file is unchanged.
+
+Owner steps in GA4 Admin before re-enabling (a human does these; the agent has no access). The real Google tag was NOT observed (see `docs/design/phase-2.1/ga4-real-tag-verification.md`), so these settings are the only protection against tag-side automatic events:
+
+1. Data stream > Enhanced measurement: turn off "Page changes based on browser history events", "Site search" (the site uses `?q=`), "Outbound clicks", "File downloads", "Scrolls" and "Video engagement". Check that no page_view is configured by a Google tag "Configure" setting that overrides `send_page_view:false`.
+2. Data collection: Google signals off. Data retention: event data 2 months. Turn off "Reset user data on new activity".
+3. Internal traffic: define maintainers' IPs and activate the internal traffic data filter.
+4. Tag settings > Configure your domains / List unwanted referrals: add the site's own domain so self-referrals are not counted.
+5. Redact URL query parameters in Data stream > Configure tag settings > Show all > "Redact data" > URL query parameters: list `q`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` (defence in depth only; the site never sends them).
+6. Set no other Google product link (Ads, Search Console, BigQuery) and turn optional data sharing off.
+
+Re-enable procedure (all required, in order):
+
+1. Owner completes the admin steps above.
+2. Run the real-tag check from a network that can reach `googletagmanager.com` (Chromium and WebKit, `ADP_TAG=real`, collect requests aborted, synthetic data) and keep the log. All checks must be PASS, with none NOT_EXECUTED.
+3. A human records the decision and sets `suspended` to `false` in `site/src/config/analytics-suspension.json`.
+4. Set `PUBLIC_GA_MEASUREMENT_ID`, deploy, and run "How to verify" below.
+
 ## How to verify (after the first official build, by a human)
 
 1. Open the deployed site in a fresh browser profile. In the network tab confirm there is no request to `google*` hosts before you click Accept.

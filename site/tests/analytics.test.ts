@@ -11,6 +11,7 @@ import {
   EVENT,
   LOADER_REFERRER_POLICY,
   REFERRER_POLICY,
+  suspensionTestOverride,
   cookieDomains,
   decideAnalytics,
   eventForLinkKind,
@@ -42,11 +43,12 @@ describe("analytics suspension", () => {
   const suspensionFile = JSON.parse(fs.readFileSync(path.join(SITE_ROOT, "src/config/analytics-suspension.json"), "utf8"));
   it("is in force in this tree and fails closed", () => {
     expect(suspensionFile.suspended).toBe(true);
-    expect(ANALYTICS_SUSPENDED).toBe(true);
+    // Only the test-only override (ADP_ANALYTICS_TEST_UNSUSPEND=1, never set by a workflow) can change the effective value.
+    expect(ANALYTICS_SUSPENDED).toBe(!suspensionTestOverride());
     expect(suspensionFile.reenable_requires.join(" ")).toMatch(/human decision/);
     expect(suspensionFile.reenable_requires.join(" ")).toMatch(/real-tag check/);
   });
-  it("turns analytics off for an otherwise valid official build, by default and when asked", () => {
+  it.skipIf(suspensionTestOverride())("turns analytics off for an otherwise valid official build, by default and when asked", () => {
     const { suspended: _, ...noFlag } = official();
     for (const input of [noFlag, official({ suspended: true })]) {
       const d = decideAnalytics(input);
@@ -56,10 +58,18 @@ describe("analytics suspension", () => {
   it("astro.config.mjs reads the same file and requires suspended === false before writing the client bundle", () => {
     const cfg = fs.readFileSync(path.join(SITE_ROOT, "astro.config.mjs"), "utf8");
     expect(cfg).toContain('"./src/config/analytics-suspension.json"');
-    expect(cfg).toContain("suspension.suspended === false &&");
+    expect(cfg).toContain("suspension.suspended === false ||");
   });
-  it("keeps the consent version at 1 while suspended (re-enabling must raise it so earlier choices are asked again)", () => {
-    expect(CONSENT_VERSION).toBe(1);
+  it("consent version was raised to 2 for the Phase 2.1 fix, so every earlier choice is asked again", () => {
+    expect(CONSENT_VERSION).toBe(2);
+    expect(parseConsent(JSON.stringify({ v: 1, state: "granted" }))).toBeNull();
+    expect(parseConsent(JSON.stringify({ v: 2, state: "granted" }))).toBe("granted");
+  });
+  it("the test override is not wired in any workflow and the JSON file still says suspended", () => {
+    for (const n of ["build.yml", "deploy-pages.yml", "auto-deploy-pages.yml", "deploy-preview-pages.yml"]) {
+      expect(fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8")).not.toContain("ADP_ANALYTICS_TEST_UNSUSPEND");
+    }
+    expect(suspensionFile.suspended).toBe(true);
   });
 });
 
@@ -331,7 +341,7 @@ describe("built site, analytics disabled", () => {
   });
 });
 
-describe("built site, official build with a test ID while analytics is suspended", () => {
+describe.skipIf(!ANALYTICS_SUSPENDED)("built site, official build with a test ID while analytics is suspended", () => {
   it("builds and has no analytics at all (no Google URL, no consent bar, no client bundle)", () => expectNoAnalytics(idPublished));
   it("the Privacy page says analytics is suspended and not active, in both languages, with no settings control", () => {
     const en = read(idPublished.out, "privacy/index.html");
@@ -568,6 +578,39 @@ describe("client script behaviour", () => {
     expect(c.appended).toHaveLength(1);
     expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(false);
     expect(c.events().filter((e: any[]) => e[1] === "page_view")).toHaveLength(1);
+  });
+
+  it("fix A order: consent default, set, config (send_page_view false) all precede the script and the single page_view", async () => {
+    const c = setup();
+    const order: string[] = [];
+    await load();
+    (document as any).head.appendChild = (el: any) => { order.push("script:" + (c.events().length)); c.appended.push(el); };
+    c.click({ adpConsent: "granted" });
+    const ev = c.events();
+    expect(ev.map((e: any[]) => e[0] + (e[1] === "page_view" ? ":pv" : ""))).toEqual(["consent", "js", "set", "config", "event:pv"]);
+    // the script element is added when exactly the four setup commands are queued, before the page_view
+    expect(order).toEqual(["script:4"]);
+    expect(ev[2][1]).toEqual({ page_location: "https://example.test/ja/updates/x/", page_referrer: "https://ref.test/" });
+    expect(JSON.stringify(ev)).not.toMatch(/alice|q=|#h|history|replaceState/);
+  });
+
+  it("withdrawal drops events that are still queued and later calls are no-ops", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "granted" });
+    expect(c.events().some((e: any[]) => e[1] === "page_view")).toBe(true);
+    c.click({ adpConsent: "denied" });
+    // the queued page_view (not yet read by a tag) is removed
+    expect(c.events().some((e: any[]) => e[0] === "event")).toBe(false);
+    expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(true);
+    const n = c.events().length;
+    c.win.gtag("event", "page_view", {});
+    expect(c.events().length).toBe(n);
+    // accepting again after a purged page_view sends one page_view and re-enables sending
+    c.click({ adpConsent: "granted" });
+    expect(c.events().filter((e: any[]) => e[1] === "page_view")).toHaveLength(1);
+    expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(false);
+    expect(c.appended).toHaveLength(1);
   });
 
   it("never sends the query string, the hash or text typed in a search box", async () => {
