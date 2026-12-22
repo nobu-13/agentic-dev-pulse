@@ -9,7 +9,9 @@
 //   send_page_view:false, all queued BEFORE the tag script is added, then the script, then exactly one manual page_view.
 //   The tag never gets a moment in which it could build its own page_view from location.href or document.referrer.
 // - After withdrawal nothing is sent: ga-disable-<ID> is set, our gtag becomes a no-op, and events still waiting in the
-//   dataLayer array are removed. The URL is never rewritten (no history.replaceState for measurement).
+//   dataLayer array are removed. No gtag("consent","update",{analytics_storage:"denied"}) is pushed: Google documents that
+//   the loaded tag takes action in response to a consent update (cookieless pings), which would contradict "nothing after
+//   withdrawal" (WebKit Mac run saw one page_view after withdrawal; cause unconfirmed, fix unverified until re-run). The URL is never rewritten (no history.replaceState for measurement).
 // - The project sets no cookie. The choice is kept in localStorage (key adp-analytics-consent).
 import {
   CONSENT_KEY,
@@ -141,7 +143,8 @@ function init(root: HTMLElement): void {
 
   function withdraw(): void {
     w[`ga-disable-${id}`] = true;
-    if (loaded && w.gtag && active) w.gtag("consent", "update", { analytics_storage: "denied" });
+    // No consent update to "denied" here on purpose: Google documents that the tag acts on a consent update (it may send
+    // cookieless pings). ga-disable-<ID> is the documented off switch and our own gtag is turned into a no-op below.
     active = false;
     if (purgeQueuedEvents()) pageViewSent = false;
     deleteCookies();

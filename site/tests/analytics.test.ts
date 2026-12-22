@@ -612,7 +612,10 @@ describe("client script behaviour", () => {
     c.click({ adpConsent: "granted" });
     c.click({ adpConsent: "denied" });
     expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(true);
-    expect(c.events().some((e: any[]) => e[0] === "consent" && e[1] === "update" && e[2].analytics_storage === "denied")).toBe(true);
+    // a denied consent update would make the loaded tag act (cookieless ping), so none may be queued
+    expect(c.events().some((e: any[]) => e[0] === "consent" && e[1] === "update")).toBe(false);
+    expect(JSON.stringify(c.events())).not.toContain('"analytics_storage":"denied"');
+    expect(c.events().map((e: any[]) => e[0])).toEqual(["consent", "js", "set", "config"]);
     const before = c.events().length;
     c.click({ adpLinkKind: "source" }, { href: "https://github.com/o/r" });
     expect(c.events().length).toBe(before);
@@ -653,6 +656,7 @@ describe("client script behaviour", () => {
     c.click({ adpConsent: "denied" });
     // the queued page_view (not yet read by a tag) is removed
     expect(c.events().some((e: any[]) => e[0] === "event")).toBe(false);
+    expect(c.events().some((e: any[]) => e[0] === "consent" && e[1] === "update")).toBe(false);
     expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(true);
     const n = c.events().length;
     c.win.gtag("event", "page_view", {});

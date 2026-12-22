@@ -27,7 +27,7 @@ Status: IMPLEMENTED_PENDING_HUMAN_REVIEW (hardened in Phase 1.1 WP1). No real me
 - Initial state: nothing is loaded and nothing is sent. No Google request happens before consent, including Consent Mode pings. Consent Mode defaults are set only after the visitor accepts (`ad_storage`, `ad_user_data`, `ad_personalization` denied; `analytics_storage` granted), so this is not "advanced" cookieless measurement before consent.
 - All visitors are asked, no region detection. The bar is compact, non-modal and has equal Reject and Accept buttons. The Privacy page (EN and JA) has the same two buttons and the current state.
 - Storage: `localStorage` key `adp-analytics-consent`, value `{"v":1,"state":"granted"|"denied"}`. The project sets no cookie. An unknown version or malformed value means "not decided".
-- Accept: the Google tag is added as an async script. A load error is swallowed. Reject or withdraw: `window['ga-disable-<ID>']=true`, `gtag('consent','update',{analytics_storage:'denied'})` if the tag was loaded, and deletion of `_ga` and `_ga_<container>` on the host and each parent domain. Cookies the browser refuses to delete stay. Data already sent to Google is not deleted by withdrawal, and the Privacy Notice says so.
+- Accept: the Google tag is added as an async script. A load error is swallowed. Reject or withdraw: `window['ga-disable-<ID>']=true`, a no-op site `gtag`, removal of events still queued in the `dataLayer` array, and deletion of `_ga` and `_ga_<container>` on the host and each parent domain. Cookies the browser refuses to delete stay. Data already sent to Google is not deleted by withdrawal, and the Privacy Notice says so.
 
 ## Tag configuration (in code)
 
@@ -69,7 +69,7 @@ Custom parameters use an `adp_` prefix to avoid GA reserved names (for example `
 Code changes (analytics suspension stays `suspended: true`; `CONSENT_VERSION` is now 2, so every earlier choice is asked again):
 
 - Load order after consent: `consent default`, `js`, `set` (sanitized `page_location`, `page_referrer`), `config` with `send_page_view:false`, `allow_google_signals:false`, `allow_ad_personalization_signals:false`, then the script element, then exactly one manual `page_view`.
-- Withdrawal sets `window['ga-disable-<ID>']`, makes the site's `gtag` a no-op, removes events still waiting in the `dataLayer` array and deletes `_ga*` cookies. Accepting again re-enables sending.
+- Withdrawal sets `window['ga-disable-<ID>']`, makes the site's `gtag` a no-op, removes events still waiting in the `dataLayer` array and deletes `_ga*` cookies. Accepting again re-enables sending. Round 2: withdrawal no longer pushes `gtag('consent','update',{analytics_storage:'denied'})`, because Google documents that the loaded tag acts on a consent update (cookieless pings), and a WebKit Mac run saw one `page_view` after withdrawal. The effect of this change is UNVERIFIED until the owner's Mac re-run (see `docs/design/phase-2.1/ga4-real-tag-verification.md`, Round 2).
 - The address is never rewritten for measurement (no `history.replaceState` in the analytics client).
 - Test-only override: `ADP_ANALYTICS_TEST_UNSUSPEND=1` (with vitest, or for builds with `ADP_ANALYTICS_TEST_BUILD=1` and `ADP_OUT_DIR`) lets the enabled-state tests and the browser harness build with analytics on. No workflow sets it, a test checks that, and the JSON file is unchanged.
 
