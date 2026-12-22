@@ -1,4 +1,4 @@
-// Harness navigation (Phase 2.1, WP14). Planned only: the five items are not links and no data is collected for them yet.
+// Harness navigation (Phase 2.1, WP14/WP16). Planned only: the five items are non-link entries at the end of the Packages list and no data is collected for them yet.
 // Timing is undecided and the order does not imply priority. Primary sources are listed in docs/design/phase-2.1/harness-navigation.md.
 export interface Harness {
   id: string;

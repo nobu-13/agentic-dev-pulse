@@ -1,8 +1,8 @@
-# Harness navigation (Phase 2.1, WP14)
+# Harness navigation (Phase 2.1, WP14, revised in WP16)
 
-The sidebar has a Harnesses group after Packages with five items: Claude Code, Codex CLI, Cursor, opencode, GitHub Copilot. Each item is a non-link element (`aria-disabled="true"`, no `href`) with the label Planned (EN) or 提供予定 (JA). A note says that timing is not decided and that the order does not show priority. The Packages group, package registry, search, filters and categories are unchanged. No pipeline, data or source changes.
+The Packages list in the sidebar (and the mobile drawer, which renders the same list) shows five more items after AI-DLC and Kiro: Claude Code, Codex CLI, Cursor, opencode, GitHub Copilot. Each is a non-link `li` (`aria-disabled="true"`, no `<a>`, no `href`, not focusable) with the existing nav-child look and a pill labelled Coming soon (EN) or 提供予定 (JA). There is no separate Harnesses group, divider or note. The package registry, search, filters and categories are unchanged. No pipeline, data or source changes.
 
-Config: `site/src/config/harnesses.ts`. Strings: `site/src/lib/i18n.ts` (`nav.harnesses`, `harnessNav`). Markup: `site/src/layouts/Base.astro`. Style: `site/src/styles/global.css` (`.nav-child-planned`, `.nav-note`).
+Config: `site/src/config/harnesses.ts`. Strings: `site/src/lib/i18n.ts` (`harnessNav`). Markup: `site/src/layouts/Base.astro`. Style: `site/src/styles/global.css` (`.nav-child-planned`).
 
 ## Primary sources (kept for the later decision, not fetched or rendered)
 
@@ -13,4 +13,4 @@ Config: `site/src/config/harnesses.ts`. Strings: `site/src/lib/i18n.ts` (`nav.ha
 
 These were supplied in the task brief. The sandbox did not re-verify them against upstream.
 
-Screenshots: `screenshots/harness-nav-{en,ja}-{desktop,mobile}-chromium.png`.
+Screenshots in `screenshots/harness-nav-*` show the earlier separate group and are not updated (no browser in the WP16 sandbox).

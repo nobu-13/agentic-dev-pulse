@@ -4,13 +4,13 @@ import { enUi, jaUi, type Ui } from "./i18n-ui";
 export interface Dict {
   siteName: string;
   tagline: string;
-  nav: { overview: string; updates: string; packages: string; community: string; github: string; about: string; privacy: string; corrections: string; harnesses: string };
+  nav: { overview: string; updates: string; packages: string; community: string; github: string; about: string; privacy: string; corrections: string };
   shell: {
     subtitle: string; navLabel: string; breadcrumbLabel: string; menuOpen: string; menuClose: string; language: string;
     unofficialPill: string; unofficialText: string; externalLink: string; footerNav: string;
     searchLabel: string; searchPlaceholder: string; searchSubmit: string; searchOpen: string; searchClose: string;
   };
-  harnessNav: { planned: string; note: string };
+  harnessNav: { planned: string };
   pkgStatus: Record<"none" | "published" | "pending" | "listed", string>;
   updates: {
     featured: string; featuredRule: string; searchLabel: string; searchPlaceholder: string; periodLabel: string;
@@ -71,14 +71,14 @@ export const dict: Record<Lang, Dict> = {
   en: {
     siteName: "Agentic Dev Pulse",
     tagline: "An unofficial tracker of updates to agentic development tools",
-    nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", github: "GitHub", about: "About", privacy: "Privacy", corrections: "Corrections", harnesses: "Harnesses" },
+    nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", github: "GitHub", about: "About", privacy: "Privacy", corrections: "Corrections" },
     shell: {
       subtitle: "Independent insights on agentic development", navLabel: "Main", breadcrumbLabel: "Breadcrumb", menuOpen: "Open menu", menuClose: "Close menu", language: "Language",
       unofficialPill: "Unofficial Project", unofficialText: "A personal, non-profit initiative for the developer community.",
       externalLink: "(opens in a new tab)", footerNav: "Site information",
       searchLabel: "Search updates", searchPlaceholder: "Search updates, analysis, or packages…", searchSubmit: "Search", searchOpen: "Open search", searchClose: "Close search",
     },
-    harnessNav: { planned: "Planned", note: "Timing is not decided. The order does not show priority." },
+    harnessNav: { planned: "Coming soon" },
     pkgStatus: { none: "Not published yet", published: "Published", pending: "Pending review", listed: "Listed" },
     updates: {
       featured: "Featured update", featuredRule: "Featured rule: the update with the newest published date. If dates tie, an analyzed update comes first, then the smaller update ID.",
@@ -276,14 +276,14 @@ export const dict: Record<Lang, Dict> = {
   ja: {
     siteName: "Agentic Dev Pulse",
     tagline: "エージェント型開発ツールの更新を追う非公式トラッカー",
-    nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", github: "GitHub", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼", harnesses: "ハーネス" },
+    nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", github: "GitHub", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼" },
     shell: {
       subtitle: "Agentic開発のための独立した技術情報", navLabel: "メイン", breadcrumbLabel: "パンくずリスト", menuOpen: "メニューを開く", menuClose: "メニューを閉じる", language: "言語",
       unofficialPill: "非公式プロジェクト", unofficialText: "開発者コミュニティのための、個人による非営利の取り組みです。",
       externalLink: "(新しいタブで開きます)", footerNav: "サイト情報",
       searchLabel: "更新を検索", searchPlaceholder: "更新、分析、パッケージを検索…", searchSubmit: "検索", searchOpen: "検索を開く", searchClose: "検索を閉じる",
     },
-    harnessNav: { planned: "提供予定", note: "時期は未定です。並び順は優先度を表しません。" },
+    harnessNav: { planned: "提供予定" },
     pkgStatus: { none: "未掲載", published: "公開済み", pending: "レビュー待ち", listed: "掲載中" },
     updates: {
       featured: "注目の更新", featuredRule: "注目の基準: 公開日が最も新しい更新。同日の場合は分析済みの更新を優先し、次に更新 ID が小さいものを選びます。",
