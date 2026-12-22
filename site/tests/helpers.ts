@@ -33,6 +33,8 @@ export async function build(name: string, opts: { data?: string; base: string; s
     ADP_BASE: opts.base,
     ADP_SITE_URL: SITE_URL,
     ADP_OUT_DIR: out,
+    // Second signal for the test-only unsuspend override (see astro.config.mjs); only set when the test run itself opts in.
+    ...(process.env.ADP_ANALYTICS_TEST_UNSUSPEND === "1" ? { ADP_ANALYTICS_TEST_BUILD: "1" } : {}),
   };
   // Vitest exports BASE_URL, MODE and friends. Vite would read them as its own settings in the child build.
   for (const k of Object.keys(env)) if (/^(BASE_URL|MODE|DEV|PROD|SSR|NODE_ENV|VITEST.*|VITE_.*)$/.test(k)) delete env[k];

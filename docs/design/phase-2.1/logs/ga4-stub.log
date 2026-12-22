@@ -1,0 +1,52 @@
+NOTE: checks without an [engine/tag] prefix always use the local stub tag, whatever ADP_TAG is (ADP_TAG=stub). Only lines prefixed [engine/real] test the real tag path.
+PASS loader request observed :: count=5
+PASS collect requests observed :: count=5
+PASS no search string, query or fragment in any captured URL or Referer header :: leaking requests=0
+PASS dl has no ? or # (page_view) :: http://localhost:4420/agentic-dev-pulse/about/
+PASS dr has no ? or # (page_view)
+PASS dl has no ? or # (page_view) :: http://localhost:4420/agentic-dev-pulse/updates/
+PASS dr has no ? or # (page_view) :: http://localhost:4420/agentic-dev-pulse/about/
+PASS dl has no ? or # (page_view) :: http://localhost:4420/agentic-dev-pulse/
+PASS dr has no ? or # (page_view)
+PASS dl has no ? or # (page_view) :: http://localhost:4420/agentic-dev-pulse/updates/
+PASS dr has no ? or # (page_view) :: http://localhost:4420/agentic-dev-pulse/
+PASS dl has no ? or # (page_view) :: http://localhost:4420/agentic-dev-pulse/
+PASS dr has no ? or # (page_view)
+PASS Referer is empty or origin only (loader) :: null
+PASS Referer is empty or origin only (collect) :: null
+PASS Referer is empty or origin only (loader) :: null
+PASS Referer is empty or origin only (collect) :: null
+PASS Referer is empty or origin only (loader) :: null
+PASS Referer is empty or origin only (collect) :: null
+PASS Referer is empty or origin only (loader) :: null
+PASS Referer is empty or origin only (collect) :: null
+PASS Referer is empty or origin only (loader) :: null
+PASS Referer is empty or origin only (collect) :: null
+PASS external hosts contacted (all intercepted) :: www.googletagmanager.com,www.google-analytics.com
+PASS only the three documented events :: page_view,page_view,page_view,page_view,page_view
+PASS no GA cookie set by the site code with the stub tag
+PASS [chromium/stub] 0 Google requests before consent (rich URL, external referrer with query) :: google requests=0
+PASS [chromium/stub] consent bar visible before a choice
+PASS [chromium/stub] Accept and Reject have the same class, height, font size and colors :: [{"cls":"button button-quiet","w":144,"h":47,"fs":"14px","bg":"rgba(0, 0, 0, 0)","color":"rgb(182, 138, 255)"},{"cls":"button button-quiet","w":144,"h":47,"fs":"14px","bg":"rgba(0, 0, 0, 0)","color":"rgb(182, 138, 255)"}]
+PASS [chromium/stub] consent bar is non-modal (no dialog, nothing inert, article area laid out) :: {"dialog":false,"main":true,"pos":"fixed","inert":false}
+PASS [chromium/stub] article links stay usable while the bar is open
+PASS [chromium/stub] 0 Google requests after reject, reload and navigation :: google requests=0
+PASS [chromium/stub] consent bar stays closed after reject
+PASS [chromium/stub] one page_view per destination, no duplicate (no automatic page_view) :: {"www.google-analytics.com":1}
+PASS [chromium/stub] no query, utm, fragment or referrer query in any collect request :: page_view dl=http://localhost:4420/agentic-dev-pulse/updates/ dr=https://referrer.example/
+PASS [chromium/stub] Google requests carry no Referer beyond the origin :: null
+PASS [chromium/stub] search still works with analytics accepted (term applied, results page renders, address has no term) :: http://localhost:4420/agentic-dev-pulse/updates/ inputs=["","synthetic-search-SECRET"]
+PASS [chromium/stub] search term never reaches a collect request :: new collects=2
+PASS [chromium/stub] 0 collect requests after withdrawal (settings on Privacy page, then pages and a tracked link) :: before=4 after=4
+PASS [chromium/stub] 0 collect requests when withdrawn immediately after accepting (queued page_view discarded) :: collects=0 loader=200
+PASS [chromium/stub] 0 Google requests and no consent bar, build without measurement ID (stored consent granted) :: google=0 bar=0
+PASS [chromium/stub] 0 Google requests and no consent bar, preview deployment build with ID (stored consent granted) :: google=0 bar=0
+PASS [chromium/stub] screenshots written :: /projects/sandbox/ga-work/out/shots
+NOT_EXECUTED [webkit/stub] 0 Google requests before consent :: browser unavailable: browserType.launch: Executable doesn't exist at /projects/sandbox/ga-work/home/.cache/ms-playwright/webkit-2413/pw_run.sh
+NOT_EXECUTED [webkit/stub] 0 Google requests after reject :: browser unavailable: browserType.launch: Executable doesn't exist at /projects/sandbox/ga-work/home/.cache/ms-playwright/webkit-2413/pw_run.sh
+NOT_EXECUTED [webkit/stub] one page_view and no duplicate :: browser unavailable: browserType.launch: Executable doesn't exist at /projects/sandbox/ga-work/home/.cache/ms-playwright/webkit-2413/pw_run.sh
+NOT_EXECUTED [webkit/stub] no query/utm/referrer query in dl/dr :: browser unavailable: browserType.launch: Executable doesn't exist at /projects/sandbox/ga-work/home/.cache/ms-playwright/webkit-2413/pw_run.sh
+NOT_EXECUTED [webkit/stub] 0 requests after withdrawal :: browser unavailable: browserType.launch: Executable doesn't exist at /projects/sandbox/ga-work/home/.cache/ms-playwright/webkit-2413/pw_run.sh
+NOT_EXECUTED [webkit/stub] search unaffected :: browser unavailable: browserType.launch: Executable doesn't exist at /projects/sandbox/ga-work/home/.cache/ms-playwright/webkit-2413/pw_run.sh
+NOT_EXECUTED [webkit/stub] consent bar equal buttons, non-modal :: browser unavailable: browserType.launch: Executable doesn't exist at /projects/sandbox/ga-work/home/.cache/ms-playwright/webkit-2413/pw_run.sh
+26 passed, 0 failed

@@ -11,12 +11,12 @@ export const ANALYTICS_SUSPENDED: boolean = suspension.suspended !== false && !s
 
 /**
  * Test-only override so the enabled-state tests can run against a temporary build without editing the JSON file. It needs
- * ADP_ANALYTICS_TEST_UNSUSPEND=1 plus a test context (VITEST, or ADP_OUT_DIR set by the test build helper); no workflow sets
+ * ADP_ANALYTICS_TEST_UNSUSPEND=1 plus a test context (VITEST, or ADP_ANALYTICS_TEST_BUILD=1 with ADP_OUT_DIR, both set only by a test build; ADP_OUT_DIR alone, which the preview workflow sets, is not enough); no workflow sets
  * either variable (tests/analytics.test.ts checks that). Never true in the browser bundle, where `process` does not exist.
  */
 export function suspensionTestOverride(): boolean {
   if (typeof process === "undefined" || !process.env) return false;
-  return process.env.ADP_ANALYTICS_TEST_UNSUSPEND === "1" && (!!process.env.VITEST || !!process.env.ADP_OUT_DIR);
+  return process.env.ADP_ANALYTICS_TEST_UNSUSPEND === "1" && (!!process.env.VITEST || (process.env.ADP_ANALYTICS_TEST_BUILD === "1" && !!process.env.ADP_OUT_DIR));
 }
 
 /** Measurement ID of a GA4 web data stream. Anything else (empty, UA-, GTM-, lower case) is treated as "not set". */

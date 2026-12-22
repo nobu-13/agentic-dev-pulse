@@ -7,7 +7,7 @@
 //   ADP_TAG=stub (default, local stub tag) or ADP_TAG=real (request the real gtag.js through the network; every collect request is still aborted;
 //   the scenario is NOT_EXECUTED when the real loader cannot be fetched). ADP_BASE_URL_NOID / ADP_BASE_URL_PREVIEW point at a build without ID and a
 //   preview-deploy build with ID. ADP_SHOTS=<dir> writes consent bar screenshots. A missing engine binary is reported NOT_EXECUTED, never PASS.
-//   (The suspension override for test builds is ADP_ANALYTICS_TEST_UNSUSPEND=1 with ADP_OUT_DIR at build time; the JSON file stays suspended.)
+//   (The suspension override for test builds is ADP_ANALYTICS_TEST_UNSUSPEND=1 and ADP_ANALYTICS_TEST_BUILD=1 with ADP_OUT_DIR at build time; the JSON file stays suspended.)
 //   run:   ADP_BASE_URL=http://localhost:4420/agentic-dev-pulse/ ADP_CHROMIUM=<chrome> HOME=<writable dir> ADP_RESULTS=<out.json> node tests/browser/analytics-privacy.playwright.mjs
 // Safety: every request that is not to the local server is intercepted by page.route and never leaves the machine. The Google
 // hosts are answered by a local stub. The stub gtag.js is NOT Google's tag: it replays the dataLayer commands the site issues
@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import { chromium, webkit } from "playwright";
 
+console.log(`NOTE: checks without an [engine/tag] prefix always use the local stub tag, whatever ADP_TAG is (ADP_TAG=${process.env.ADP_TAG ?? "stub"}). Only lines prefixed [engine/real] test the real tag path.`);
 const BASE = process.env.ADP_BASE_URL ?? "http://localhost:4420/agentic-dev-pulse/";
 const ORIGIN = new URL(BASE).origin;
 const ID = "G-TEST000000";

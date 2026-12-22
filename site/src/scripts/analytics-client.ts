@@ -97,13 +97,15 @@ function init(root: HTMLElement): void {
     w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
     w.gtag("js", new Date());
     const loc = pageViewParams(ctx, location.href, document.referrer, "");
+    // Never hand the tag an empty page_location: it might treat "" as unset and rebuild it from location.href (query, utm). Fall back to the bare origin.
+    const safeLocation = loc.page_location ?? (location.origin && location.origin !== "null" ? `${location.origin}/` : "");
     // "set" applies to every later hit of the tag, "config" repeats the values for this stream. Both are queued before the script exists.
-    w.gtag("set", { page_location: loc.page_location ?? "", page_referrer: loc.page_referrer ?? "" });
+    w.gtag("set", { page_location: safeLocation, page_referrer: loc.page_referrer ?? "" });
     w.gtag("config", id, {
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      page_location: loc.page_location ?? "",
+      page_location: safeLocation,
       page_referrer: loc.page_referrer ?? "",
     });
     try {

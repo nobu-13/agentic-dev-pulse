@@ -68,6 +68,7 @@ describe("analytics suspension", () => {
   it("the test override is not wired in any workflow and the JSON file still says suspended", () => {
     for (const n of ["build.yml", "deploy-pages.yml", "auto-deploy-pages.yml", "deploy-preview-pages.yml"]) {
       expect(fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8")).not.toContain("ADP_ANALYTICS_TEST_UNSUSPEND");
+      expect(fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8")).not.toContain("ADP_ANALYTICS_TEST_BUILD");
     }
     expect(suspensionFile.suspended).toBe(true);
   });

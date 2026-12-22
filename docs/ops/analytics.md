@@ -71,7 +71,7 @@ Code changes (analytics suspension stays `suspended: true`; `CONSENT_VERSION` is
 - Load order after consent: `consent default`, `js`, `set` (sanitized `page_location`, `page_referrer`), `config` with `send_page_view:false`, `allow_google_signals:false`, `allow_ad_personalization_signals:false`, then the script element, then exactly one manual `page_view`.
 - Withdrawal sets `window['ga-disable-<ID>']`, makes the site's `gtag` a no-op, removes events still waiting in the `dataLayer` array and deletes `_ga*` cookies. Accepting again re-enables sending.
 - The address is never rewritten for measurement (no `history.replaceState` in the analytics client).
-- Test-only override: `ADP_ANALYTICS_TEST_UNSUSPEND=1` (with `ADP_OUT_DIR` for builds, or vitest) lets the enabled-state tests and the browser harness build with analytics on. No workflow sets it, a test checks that, and the JSON file is unchanged.
+- Test-only override: `ADP_ANALYTICS_TEST_UNSUSPEND=1` (with vitest, or for builds with `ADP_ANALYTICS_TEST_BUILD=1` and `ADP_OUT_DIR`) lets the enabled-state tests and the browser harness build with analytics on. No workflow sets it, a test checks that, and the JSON file is unchanged.
 
 Owner steps in GA4 Admin before re-enabling (a human does these; the agent has no access). The real Google tag was NOT observed (see `docs/design/phase-2.1/ga4-real-tag-verification.md`), so these settings are the only protection against tag-side automatic events:
 
