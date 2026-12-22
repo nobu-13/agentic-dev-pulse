@@ -42,19 +42,17 @@ const official = (over: Partial<EnableInput> = {}): EnableInput => ({
 // TDC WP1: GA4 is suspended until the privacy defects are fixed and a human decides to re-enable it.
 describe("analytics suspension", () => {
   const suspensionFile = JSON.parse(fs.readFileSync(path.join(SITE_ROOT, "src/config/analytics-suspension.json"), "utf8"));
-  it("is in force in this tree and fails closed", () => {
-    expect(suspensionFile.suspended).toBe(true);
-    // Only the test-only override (ADP_ANALYTICS_TEST_UNSUSPEND=1, never set by a workflow) can change the effective value.
-    expect(ANALYTICS_SUSPENDED).toBe(!suspensionTestOverride());
+  it("is lifted in this tree (owner approval recorded, Phase 2.1 Round 5)", () => {
+    expect(suspensionFile.suspended).toBe(false);
+    expect(ANALYTICS_SUSPENDED).toBe(false);
+    expect(suspensionFile.reenabled.approved_by).toBe("owner");
     expect(suspensionFile.reenable_requires.join(" ")).toMatch(/human decision/);
     expect(suspensionFile.reenable_requires.join(" ")).toMatch(/real-tag check/);
   });
-  it.skipIf(suspensionTestOverride())("turns analytics off for an otherwise valid official build, by default and when asked", () => {
+  it("the suspension switch still turns analytics off when asked, and is off by default now", () => {
     const { suspended: _, ...noFlag } = official();
-    for (const input of [noFlag, official({ suspended: true })]) {
-      const d = decideAnalytics(input);
-      expect(d).toEqual({ enabled: false, id: null, reason: expect.stringContaining("suspended"), suspended: true });
-    }
+    expect(decideAnalytics(noFlag).enabled).toBe(true);
+    expect(decideAnalytics(official({ suspended: true }))).toEqual({ enabled: false, id: null, reason: expect.stringContaining("suspended"), suspended: true });
   });
   it("astro.config.mjs reads the same file and requires suspended === false before writing the client bundle", () => {
     const cfg = fs.readFileSync(path.join(SITE_ROOT, "astro.config.mjs"), "utf8");
@@ -68,12 +66,12 @@ describe("analytics suspension", () => {
     expect(parseConsent(JSON.stringify({ v: 3, state: "granted" }))).toBeNull();
     expect(parseConsent(JSON.stringify({ v: 4, state: "granted" }))).toBe("granted");
   });
-  it("the test override is not wired in any workflow and the JSON file still says suspended", () => {
+  it("the test override is not wired in any workflow", () => {
     for (const n of ["build.yml", "deploy-pages.yml", "auto-deploy-pages.yml", "deploy-preview-pages.yml"]) {
       expect(fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8")).not.toContain("ADP_ANALYTICS_TEST_UNSUSPEND");
       expect(fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8")).not.toContain("ADP_ANALYTICS_TEST_BUILD");
     }
-    expect(suspensionFile.suspended).toBe(true);
+    expect(suspensionTestOverride()).toBe(false);
   });
 });
 

@@ -141,3 +141,29 @@ On FAIL the detail line starts with `REAL_VALUE_SENT:` (marker found) or `KEY_ON
 ### ACCEPTED_RESIDUAL
 
 The withdrawal check keeps the strict reading (0 collects initiated after withdrawal). The harness prints `ACCEPTED_RESIDUAL [webkit/real]` instead of FAIL only when all hold: engine webkit, real tag with the loader fetched, exactly one entry after withdrawal, that entry is a `collect` with `en=page_view`, and its action is `withdraw-click` or `after-withdraw-navigate-updates`. It is counted separately (`ACCEPTED_RESIDUAL=N` in the count lines), is not a PASS and does not change the exit code. Any other engine, two or more entries, another event, a later action or a beacon stays FAIL.
+
+## Round 5 result and owner approval
+
+Date: 2026-12-22. Source of these numbers: the owner's Mac run report. The log file itself is not in the repository.
+
+Verified HEAD: `f76248d7` (Draft PR #33).
+
+| Item | Result |
+|---|---|
+| real-tag checks | PASS 14 |
+| no-tag-expected checks | PASS 18 |
+| FAIL | 0 |
+| NOT_EXECUTED | 0 |
+| ACCEPTED_RESIDUAL | 0 |
+| Exit code | 0 |
+| Build | 633 pages, success |
+| Browsers | Chromium and WebKit both loaded the real tag |
+| Synthetic search term | no send detected |
+| `q` Data redaction | confirmed |
+| Collect requests after withdrawal completes | 0 |
+
+The one WebKit request seen during the withdrawal operation itself is accepted by the owner as residual risk.
+
+### Owner approval
+
+The owner approved GA4 production enablement based on the Round 5 result with the real measurement ID (Draft PR #33, verified HEAD `f76248d7`). No further Mac real-tag verification is required. `suspended` in `site/src/config/analytics-suspension.json` is now `false`. Not done by the agent and left to a human: GA Admin settings if not yet done, registering Repository Variable `PUBLIC_GA_MEASUREMENT_ID`, leaving Draft, merge, running `deploy-pages`, and the post-deploy check. The Measurement ID is not stored in any source file.

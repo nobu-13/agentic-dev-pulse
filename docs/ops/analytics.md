@@ -1,6 +1,6 @@
 # Google Analytics 4 (GA4) integration
 
-Status: IMPLEMENTED_PENDING_HUMAN_REVIEW (hardened in Phase 1.1 WP1). No real measurement ID exists in the repository and no data has been sent to Google by this work (NOT_EXECUTED against real Google Analytics). Every statement about Google behavior below was read from Google's documentation on the date of writing and is REPORTED, not observed.
+Status: ENABLED by owner approval (2026-12-22, Phase 2.1 Round 5; `suspended: false` in `site/src/config/analytics-suspension.json`). Analytics still builds only when `PUBLIC_GA_MEASUREMENT_ID` is set and the data is published REAL. Remaining owner steps: GA Admin settings if not yet done, set Repository Variable `PUBLIC_GA_MEASUREMENT_ID`, merge, run `deploy-pages`, post-deploy check. Result and approval: `docs/design/phase-2.1/ga4-real-tag-verification.md`. (Hardened in Phase 1.1 WP1.) No real measurement ID exists in the repository and no data has been sent to Google by this work (NOT_EXECUTED against real Google Analytics). Every statement about Google behavior below was read from Google's documentation on the date of writing and is REPORTED, not observed.
 
 ## What it does
 
@@ -68,7 +68,7 @@ Custom parameters use an `adp_` prefix to avoid GA reserved names (for example `
 
 ## Phase 2.1 (WP13): fix A and owner GA4 admin steps
 
-Code changes (analytics suspension stays `suspended: true`; `CONSENT_VERSION` is now 4 (2 in Phase 2.1, 3 in Round 2 because the notice covers standard automatic data, 4 in Round 5 because the notice now says query parameters may be sent, `q` is redacted and one queued hit may follow withdrawal in WebKit), so every earlier choice is asked again):
+Code changes (analytics suspension was `suspended: true` at this point and was lifted after Round 5 (see Status); `CONSENT_VERSION` is now 4 (2 in Phase 2.1, 3 in Round 2 because the notice covers standard automatic data, 4 in Round 5 because the notice now says query parameters may be sent, `q` is redacted and one queued hit may follow withdrawal in WebKit), so every earlier choice is asked again):
 
 - Load order after consent: `consent default`, `js`, `set` (sanitized `page_location`, `page_referrer`), `config` with `send_page_view:false`, `allow_google_signals:false`, `allow_ad_personalization_signals:false`, then the script element, then exactly one manual `page_view`.
 - Withdrawal sets `window['ga-disable-<ID>']`, makes the site's `gtag` a no-op, removes events still waiting in the `dataLayer` array and deletes `_ga*` cookies. Accepting again re-enables sending. Round 2: withdrawal no longer pushes `gtag('consent','update',{analytics_storage:'denied'})`, because Google documents that the loaded tag acts on a consent update (cookieless pings), and a WebKit Mac run saw one `page_view` after withdrawal. The effect of this change is UNVERIFIED until the owner's Mac re-run (see `docs/design/phase-2.1/ga4-real-tag-verification.md`, Round 2).

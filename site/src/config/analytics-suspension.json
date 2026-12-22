@@ -1,7 +1,7 @@
 {
   "schema": "adp-analytics-suspension/v1",
-  "suspended": true,
-  "reason": "GA4 real-tag check (synthetic data, every collect request aborted) found the automatic page_view sending the full page address with its query string and utm parameters, page_referrer with the referrer query string, and a pending page_view sent after withdrawal. The Privacy Notice said none of this is sent.",
+  "suspended": false,
+  "reason": "Re-enabled in Phase 2.1 (2026-12-22) after fix A, CONSENT_VERSION 4 and real-tag verification Round 5 (HEAD f76248d7, Chromium and WebKit, real tag PASS 14, no-tag-expected PASS 18, FAIL 0), with recorded owner approval. Analytics still builds only with a valid PUBLIC_GA_MEASUREMENT_ID, published REAL data and ADP_REQUIRE_PUBLISHED=1, and still needs visitor consent.",
   "evidence": "docs/ops/phase-1.1-tdc/ga4-privacy-containment.md",
   "reenable_requires": [
     "a code fix for every defect listed in the evidence document",
@@ -9,5 +9,12 @@
     "an updated Privacy Notice in English and Japanese that matches the checked behaviour",
     "a CONSENT_VERSION increase in src/lib/analytics.ts so that every earlier choice is asked again (the suspended notice promises this)",
     "a recorded human decision; an agent or this file alone cannot re-enable analytics"
-  ]
+  ],
+  "history": "Suspended in Phase 1.1: GA4 real-tag check (synthetic data, every collect request aborted) found the automatic page_view sending the full page address with its query string and utm parameters, page_referrer with the referrer query string, and a pending page_view sent after withdrawal. The Privacy Notice said none of this is sent.",
+  "reenabled": {
+    "date": "2026-12-22",
+    "approved_by": "owner",
+    "verification": "docs/design/phase-2.1/ga4-real-tag-verification.md (Round 5 result and owner approval)",
+    "reenable_requires_status": "all satisfied"
+  }
 }
