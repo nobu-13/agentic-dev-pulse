@@ -9,6 +9,7 @@
 //   preview-deploy build with ID. ADP_SHOTS=<dir> writes consent bar screenshots. A missing engine binary is reported NOT_EXECUTED, never PASS.
 //   (The suspension override for test builds is ADP_ANALYTICS_TEST_UNSUSPEND=1 and ADP_ANALYTICS_TEST_BUILD=1 with ADP_OUT_DIR at build time; the JSON file stays suspended.)
 //   run:   ADP_BASE_URL=http://localhost:4420/agentic-dev-pulse/ ADP_CHROMIUM=<chrome> HOME=<writable dir> ADP_RESULTS=<out.json> node tests/browser/analytics-privacy.playwright.mjs
+//   Mac runbook for the real tag: docs/design/phase-2.1/mac-real-tag-verification.md
 // Safety: every request that is not to the local server is intercepted by page.route and never leaves the machine. The Google
 // hosts are answered by a local stub. The stub gtag.js is NOT Google's tag: it replays the dataLayer commands the site issues
 // as /g/collect requests (en, dl, dr, page params) so the payload the site hands to the tag, and the Referer header the
@@ -168,6 +169,10 @@ const frec = (engine, status, name, detail = "") => {
 const check = (engine, ok, name, detail = "") => frec(engine, ok ? "PASS" : "FAIL", name, detail);
 const GOOGLE_HOST = /(^|\.)(google-analytics\.com|googletagmanager\.com|google\.com|googleadservices\.com|doubleclick\.net|analytics\.google\.com)$/;
 const isCollect = (u) => /(^|\.)(google-analytics\.com|google\.com|analytics\.google\.com|doubleclick\.net)$/.test(u.hostname) && (/collect/.test(u.pathname) || u.searchParams.has("en"));
+// googletagmanager.com /td and /a are Google tag beacons (not gtag/js). They are always aborted; they are tracked apart from collect requests
+// (their URLs are not payloads with dl/dr) but counted wherever a check says "0 requests sent".
+const isBeacon = (u) => /(^|\.)googletagmanager\.com$/.test(u.hostname) && /^\/(td|a)(\/|$)/.test(u.pathname);
+const sent = (st) => st.collects.length + st.beacons.length;
 const BAD = ["SECRET", "synthetic-q", "synthetic-utm", "utm_", "synthetic-ref", "synthetic-fragment", "q="];
 
 async function launchEngine(name) {
@@ -183,7 +188,7 @@ async function launchEngine(name) {
 async function session(browser, { stored, viewport } = {}) {
   const context = await browser.newContext({ locale: "en-US", viewport: viewport ?? { width: 1280, height: 800 } });
   if (stored) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {} }, ["adp-analytics-consent", JSON.stringify({ v: 2, state: stored })]);
-  const st = { google: [], collects: [], loaderStatus: null, aborted: 0 };
+  const st = { google: [], collects: [], beacons: [], loaderStatus: null, aborted: 0 };
   await context.route("**/*", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -207,6 +212,7 @@ async function session(browser, { stored, viewport } = {}) {
         return route.fulfill({ status: 200, contentType: "application/javascript", body: STUB_GTAG });
       }
       if (isCollect(url)) st.collects.push(rec);
+      else if (isBeacon(url)) st.beacons.push(rec);
       st.aborted++;
       return route.abort();
     }
@@ -286,7 +292,7 @@ async function runEngine(engine) {
     // 5. withdrawal from the Privacy page
     await s.page.goto(`${BASE}privacy/`, { waitUntil: "load" });
     await s.page.waitForTimeout(TAG === "real" ? 3000 : 1000);
-    const n0 = s.st.collects.length;
+    const n0 = sent(s.st);
     await s.page.locator('[data-adp-consent-settings] [data-adp-consent="denied"]').click();
     await s.page.goto(`${BASE}updates/`, { waitUntil: "load" });
     const link = s.page.locator("a[data-adp-link-kind]").first();
@@ -294,7 +300,7 @@ async function runEngine(engine) {
     await s.page.goto(`${BASE}about/`, { waitUntil: "load" });
     await s.page.waitForTimeout(TAG === "real" ? 4000 : 1500);
     if (TAG === "real" && !loaderOk) frec(engine, "NOT_EXECUTED", "0 requests after withdrawal", "real gtag.js not fetched");
-    else check(engine, s.st.collects.length === n0, "0 collect requests after withdrawal (settings on Privacy page, then pages and a tracked link)", `before=${n0} after=${s.st.collects.length}`);
+    else check(engine, sent(s.st) === n0, "0 collect requests after withdrawal (settings on Privacy page, then pages and a tracked link)", `before=${n0} after=${sent(s.st)} beacons=${s.st.beacons.length}`);
     await s.context.close();
     // 6. accept then withdraw in the same tick (pending event must not be sent)
     s = await session(browser);
@@ -302,7 +308,7 @@ async function runEngine(engine) {
     await s.page.evaluate(() => { document.querySelector('#adp-consent [data-adp-consent="granted"]').click(); document.querySelector('#adp-consent [data-adp-consent="denied"]')?.click(); document.querySelectorAll('[data-adp-consent="denied"]').forEach((b) => b.click()); });
     await s.page.waitForTimeout(TAG === "real" ? 5000 : 2000);
     if (TAG === "real" && s.st.loaderStatus !== 200) frec(engine, "NOT_EXECUTED", "0 collect requests when withdrawn immediately after accepting", `real gtag.js not fetched, status=${s.st.loaderStatus}`);
-    else check(engine, s.st.collects.length === 0, "0 collect requests when withdrawn immediately after accepting (queued page_view discarded)", `collects=${s.st.collects.length} loader=${s.st.loaderStatus}`);
+    else check(engine, sent(s.st) === 0, "0 collect requests when withdrawn immediately after accepting (queued page_view discarded)", `collects=${s.st.collects.length} loader=${s.st.loaderStatus}`);
     await s.context.close();
     // 7. dev/preview-like builds
     for (const [label, b] of [["build without measurement ID", BASE_NOID], ["preview deployment build with ID", BASE_PREVIEW]]) {
