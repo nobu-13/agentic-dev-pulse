@@ -2,7 +2,7 @@
 
 Purpose: run the existing harness `site/tests/browser/analytics-privacy.playwright.mjs` in `ADP_TAG=real` mode on a machine that can reach `www.googletagmanager.com`. The real `gtag.js` is loaded. Every other request that leaves the page is aborted by Playwright before it is sent. No data reaches Google. A real Measurement ID is NOT needed: the build uses the dummy ID `G-XXXXXXXXXX`.
 
-Prepared in the Linux sandbox, where this could not run (googletagmanager.com returned 403, WebKit was unavailable). Nothing below has been run on a Mac yet. Treat the first run as the test of this runbook.
+Prepared in the Linux sandbox, where this could not run (googletagmanager.com returned 403, WebKit was unavailable). The first Mac run (HEAD aeb4e495) found the preview build problem fixed in step 2, the WebKit withdrawal attribution logging described in step 6, and the NOT_EXECUTED labelling now limited to scenarios that need the real tag.
 
 ## What is aborted (read from the script)
 
@@ -40,49 +40,74 @@ If `git status` shows a change to either file, run `git checkout -- package.json
 
 ## 2. Build three variants with the dummy ID
 
-Run from `agentic-dev-pulse/site`. The commands work in bash and in the macOS default zsh. Use one terminal window for steps 2 to 5 (they rely on exported variables). `ADP_ANALYTICS_TEST_UNSUSPEND`, `ADP_ANALYTICS_TEST_BUILD` and `ADP_OUT_DIR` are the test-only override: the JSON file `src/config/analytics-suspension.json` stays `suspended: true`. The three builds are: analytics on, analytics off (no ID), and a preview deployment (ID present, `ADP_PREVIEW_DEPLOY=1`, must stay off).
+Run from `agentic-dev-pulse/site`, in macOS zsh (bash works too). Use one terminal window for steps 2 to 5. Only two harmless variables are exported (`W`, telemetry). Every build gets its own variables on the command line, so nothing leaks from one build into another. This matters: the preview build (C) must run WITHOUT `ADP_REQUIRE_PUBLISHED` (it conflicts with `ADP_PREVIEW_DEPLOY=1`) and with the synthetic data `preview-data/synthetic-v1`, not the production data. A global `export ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../data/site-data` made the preview build fail on the first Mac run.
+
+`ADP_ANALYTICS_TEST_UNSUSPEND`, `ADP_ANALYTICS_TEST_BUILD` and `ADP_OUT_DIR` are the test-only override: the JSON file `src/config/analytics-suspension.json` stays `suspended: true`. The three builds are: A analytics on, B analytics off (no ID), C preview deployment (ID present, `ADP_PREVIEW_DEPLOY=1`, must stay off).
+
+Stop at the first failing command. Each build is followed by an exit code check and an `index.html` check. If a check prints `FAILED`, do not continue: send the output back.
 
 ```bash
 export ASTRO_TELEMETRY_DISABLED=1
 export W=/tmp/adp-real
+# harness variables from earlier runs must not be set
+unset ADP_CHROMIUM ADP_WEBKIT ADP_NEGATIVE_CONTROL ADP_CHROMIUM_ARGS ADP_TAG ADP_ENGINES ADP_BASE_URL ADP_BASE_URL_NOID ADP_BASE_URL_PREVIEW ADP_RESULTS ADP_SHOTS
 rm -rf "$W"; mkdir -p "$W/main" "$W/noid" "$W/prev"
-export ADP_BASE=/agentic-dev-pulse/ ADP_SITE_URL=https://nobu-13.github.io ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../data/site-data
-export ADP_ANALYTICS_TEST_UNSUSPEND=1 ADP_ANALYTICS_TEST_BUILD=1
 
-# A: analytics on (dummy ID)
-PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX ADP_OUT_DIR=$W/main/dist npm run build
+# A: analytics on (dummy ID), production-like data
+env ADP_BASE=/agentic-dev-pulse/ ADP_SITE_URL=https://nobu-13.github.io ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../data/site-data \
+  ADP_ANALYTICS_TEST_UNSUSPEND=1 ADP_ANALYTICS_TEST_BUILD=1 \
+  PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX ADP_OUT_DIR="$W/main/dist" npm run build
+rc=$?; echo "build A exit code: $rc"; [ "$rc" -eq 0 ] && test -f "$W/main/dist/index.html" && echo "build A OK" || echo "build A FAILED"
+
 # B: no measurement ID
-ADP_OUT_DIR=$W/noid/dist npm run build
-# C: preview deployment with the ID
-PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX ADP_PREVIEW_DEPLOY=1 ADP_OUT_DIR=$W/prev/dist npm run build
+env ADP_BASE=/agentic-dev-pulse/ ADP_SITE_URL=https://nobu-13.github.io ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../data/site-data \
+  ADP_ANALYTICS_TEST_UNSUSPEND=1 ADP_ANALYTICS_TEST_BUILD=1 \
+  ADP_OUT_DIR="$W/noid/dist" npm run build
+rc=$?; echo "build B exit code: $rc"; [ "$rc" -eq 0 ] && test -f "$W/noid/dist/index.html" && echo "build B OK" || echo "build B FAILED"
 
-# the site is served under /agentic-dev-pulse/, like GitHub Pages
-for v in main noid prev; do mkdir -p $W/$v/root && ln -s $W/$v/dist $W/$v/root/agentic-dev-pulse; done
+# C: preview deployment with the ID. No ADP_REQUIRE_PUBLISHED (unset with -u), synthetic data.
+env -u ADP_REQUIRE_PUBLISHED \
+  ADP_BASE=/agentic-dev-pulse/ ADP_SITE_URL=https://nobu-13.github.io \
+  ADP_ANALYTICS_TEST_UNSUSPEND=1 ADP_ANALYTICS_TEST_BUILD=1 \
+  ADP_SITE_DATA=preview-data/synthetic-v1 \
+  PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX \
+  ADP_PREVIEW_DEPLOY=1 \
+  ADP_OUT_DIR="$W/prev/dist" \
+  npm run build
+rc=$?; echo "build C exit code: $rc"; [ "$rc" -eq 0 ] && test -f "$W/prev/dist/index.html" && echo "build C OK" || echo "build C FAILED"
 ```
 
-Check the builds before going on: build A must contain `adp-analytics.js`, B and C must not.
+The three `build X OK` lines must all appear. Build C is the command that succeeded on the Mac, plus `ADP_BASE`, `ADP_SITE_URL` and the test override variables so that it is served under `/agentic-dev-pulse/` like A and B. If C is rejected, send the message back.
+
+Link the output under the Pages-like path and check what the builds contain: build A must contain `adp-analytics.js`, B and C must not.
 
 ```bash
-ls $W/main/dist/adp-analytics.js
-ls $W/noid/dist/adp-analytics.js $W/prev/dist/adp-analytics.js   # both must say "No such file"
+for v in main noid prev; do mkdir -p "$W/$v/root" && ln -s "$W/$v/dist" "$W/$v/root/agentic-dev-pulse"; done
+test -f "$W/main/dist/adp-analytics.js" && echo "A has adp-analytics.js: OK" || echo "A has adp-analytics.js: FAILED"
+test ! -e "$W/noid/dist/adp-analytics.js" && test ! -e "$W/prev/dist/adp-analytics.js" && echo "B and C have no adp-analytics.js: OK" || echo "B and C have no adp-analytics.js: FAILED"
 ```
 
-## 3. Serve
+## 3. Serve and check HTTP 200
 
 ```bash
-python3 tests/browser/pages_like_server.py $W/main/root 4420 &
-python3 tests/browser/pages_like_server.py $W/noid/root 4421 &
-python3 tests/browser/pages_like_server.py $W/prev/root 4422 &
-sleep 1
-curl -sI http://localhost:4420/agentic-dev-pulse/ | head -1   # HTTP/1.0 200 OK
+python3 tests/browser/pages_like_server.py "$W/main/root" 4420 &
+python3 tests/browser/pages_like_server.py "$W/noid/root" 4421 &
+python3 tests/browser/pages_like_server.py "$W/prev/root" 4422 &
+sleep 2
+for port in 4420 4421 4422; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/agentic-dev-pulse/")
+  echo "port $port: HTTP $code"
+done
 ```
+
+All three must print `HTTP 200`. If any other code appears, stop (do not run the browser script); `pkill -f pages_like_server.py` and look at the server output.
 
 ## 4. Run the harness in real-tag mode
 
 Still in `site`, same shell.
 
 ```bash
-ADP_TAG=real ADP_ENGINES=chromium,webkit \
+env ADP_TAG=real ADP_ENGINES=chromium,webkit \
 ADP_BASE_URL=http://localhost:4420/agentic-dev-pulse/ \
 ADP_BASE_URL_NOID=http://localhost:4421/agentic-dev-pulse/ \
 ADP_BASE_URL_PREVIEW=http://localhost:4422/agentic-dev-pulse/ \
@@ -94,16 +119,16 @@ cat $W/ga4-real.log
 
 Notes:
 
-- Leave `ADP_CHROMIUM` and `ADP_WEBKIT` unset so Playwright uses the browsers installed in step 1. `HOME` is writable on a Mac, so no override is needed.
-- Do not set `ADP_NEGATIVE_CONTROL` or `ADP_CHROMIUM_ARGS`.
+- `ADP_CHROMIUM`, `ADP_WEBKIT`, `ADP_NEGATIVE_CONTROL` and `ADP_CHROMIUM_ARGS` must be unset (step 2 unsets them) so Playwright uses the browsers installed in step 1. `HOME` is writable on a Mac, so no override is needed.
+- The exit code is 0 only when nothing failed and every real-tag check was executed. It is 1 when a check failed. It is 2 when nothing failed but some check was NOT_EXECUTED or no real-tag check passed.
 - The run takes a few minutes (several fixed waits of 3 to 5 seconds per scenario and engine).
 
 ## 5. Optional: astro dev check (analytics must be off)
 
-`astro dev` must never load Google. Dev mode disables analytics in `decideAnalytics` ("development mode"), even with an ID, and even with the test override that unsuspends the build (the variables exported in step 2 provide that override). Run it in the same terminal after the harness has finished. The dev server keeps the terminal busy; stop it with Ctrl-C.
+`astro dev` must never load Google. Dev mode disables analytics in `decideAnalytics` ("development mode"), even with an ID, and even with the test override that unsuspends the build (the `ADP_ANALYTICS_TEST_*` variables in the command below provide that override). Run it in the same terminal after the harness has finished. The dev server keeps the terminal busy; stop it with Ctrl-C. The shared variables are not exported any more, so they are given on the command line.
 
 ```bash
-PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX ADP_OUT_DIR=$W/dev-dist npm run dev -- --port 4330
+env ADP_ANALYTICS_TEST_UNSUSPEND=1 ADP_ANALYTICS_TEST_BUILD=1 ADP_BASE=/agentic-dev-pulse/ ADP_SITE_DATA=../data/site-data PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX ADP_OUT_DIR="$W/dev-dist" npm run dev -- --port 4330
 ```
 
 Open `http://localhost:4330/agentic-dev-pulse/` in Chrome with DevTools, Network tab, filter `google`. Reload with a cleared `localStorage`. PASS: zero requests to any Google host, no consent bar (`#adp-consent` absent), the page works. Stop the dev server with Ctrl-C.
@@ -114,15 +139,23 @@ Each line starts with a status.
 
 | Status | Meaning |
 | --- | --- |
-| `PASS [engine/real] ...` | observed on that engine with a real `gtag.js` (status 200) loaded in this run |
+| `PASS [engine/real] ...` on a scenario that needs the real tag (collect content, referrer, duplicates, search, withdrawal) | observed with a real `gtag.js` (status 200) received in that scenario's session. Counted as real-tag PASS. |
+| `PASS [engine/real] ...` on a scenario whose expected outcome is that no tag loads (0 Google requests before consent, after reject, consent bar, button styles, non-modal, links, builds without a tag) | an ordinary observation on the real build. The absence of the loader is the expectation. Counted as no-tag-expected PASS, not as real-tag PASS. |
 | `FAIL ...` | a check failed. The exit code is 1. This is a finding to send back, not noise. |
-| `NOT_EXECUTED ...` | the check did not run or proves nothing: the engine is missing, the base URL was not given, or `NO_TAG_LOADED` (the real loader was not fetched, so no line is evidence about the real tag) |
-| lines without `[engine/tag]` | always run on the local stub tag, never evidence about the real tag. In real mode they print `NOT_EXECUTED [stub/NO_TAG_LOADED]`. |
+| `NOT_EXECUTED ...` | the check did not run or proves nothing: the engine is missing, the base URL was not given, or `NO_TAG_LOADED` (the real loader did not return 200 in that scenario's session) |
+| lines without `[engine/tag]` | always run on the local stub tag, never evidence about the real tag. In real mode they print `NOT_EXECUTED [stub/NO_TAG_LOADED]` and are counted as stub-only. |
+
+Read the per-line labels, then the count line at the end of the log:
+
+`real tag counts: real-tag PASS=<n>, no-tag-expected PASS=<n>, stub-only (not real tag)=<n>, NOT_EXECUTED=<n>, FAIL=<n>`
+
+The withdrawal line lists every collect request with a sequence number, the harness action that was running, the page, and whether it was initiated before or after the withdrawal click completed. The check fails only when a request was initiated after the withdrawal completed.
 
 Summary commands (Node is installed already, no `jq` needed):
 
 ```bash
-grep -E "^(FAIL|NOT_EXECUTED)" $W/ga4-real.log | grep -v "\[stub/NO_TAG_LOADED\]"   # should print nothing
+grep -E "^(FAIL|NOT_EXECUTED)" "$W/ga4-real.log" | grep -v "\[stub/NO_TAG_LOADED\]"   # should print nothing
+grep "^real tag counts" "$W/ga4-real.log"
 grep "real gtag.js loaded" $W/ga4-real.log                                           # must say = true
 node -e 'const r=require(process.env.W+"/ga4-real.json");const c={};for(const f of r.flow){const k=f.engine+" "+f.status;c[k]=(c[k]||0)+1}console.table(c);console.log("failed:",r.results.filter(x=>!x.ok).length)'
 ```
@@ -133,7 +166,7 @@ node -e 'const r=require(process.env.W+"/ga4-real.json");const c={};for(const f 
 
 All of these, for both `chromium` and `webkit`:
 
-1. The log line `real tag mode: real gtag.js loaded (status 200) in this run = true` appears, and no line contains `NO_TAG_LOADED` except the `[stub/NO_TAG_LOADED]` lines at the top.
+1. The log line `real tag mode: real gtag.js loaded (status 200) in this run = true` appears, and no line contains `NO_TAG_LOADED` except the `[stub/NO_TAG_LOADED]` lines at the top (stub-only, not counted as real-tag PASS).
 2. `0 Google requests before consent` PASS (rich URL with query, utm, fragment, external referrer with query).
 3. `0 Google requests after reject, reload and navigation` PASS.
 4. `one page_view per destination, no duplicate` PASS (exactly one `page_view` after Accept).
@@ -142,7 +175,7 @@ All of these, for both `chromium` and `webkit`:
 7. Both `0 Google requests and no consent bar, build without measurement ID` and `0 Google requests and no consent bar, preview deployment build with ID` PASS.
 8. `search still works with analytics accepted` and `search term never reaches a collect request` PASS.
 9. `Google requests carry no Referer beyond the origin` PASS.
-10. Final line `N passed, 0 failed` (not the `NO_TAG_LOADED` variant) and exit code 0.
+10. The count line shows `NOT_EXECUTED=0` and `FAIL=0` (real-tag PASS greater than 0), the log ends with `no failures; every real-tag check was executed`, and the exit code is 0.
 11. Step 5 (astro dev) shows zero Google requests and no consent bar.
 
 If every item holds, the "real-tag check" item of `reenable_requires` can be recorded as met for that machine and date. One engine PASS with the other NOT_EXECUTED is not enough. If a check FAILs, keep `suspended: true` and send `ga4-real.log` and `ga4-real.json` back.
@@ -152,6 +185,7 @@ If every item holds, the "real-tag check" item of `reenable_requires` can be rec
 ```bash
 pkill -f pages_like_server.py
 rm -rf /tmp/adp-real
+unset W
 cd .. && git status --short   # only untracked/ignored output expected, no tracked changes
 ```
 

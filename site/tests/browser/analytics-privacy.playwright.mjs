@@ -46,8 +46,15 @@ const results = [];
 // real tag. Such lines print NOT_EXECUTED [stub/NO_TAG_LOADED] instead of PASS. A FAIL is always printed as FAIL.
 const REAL_MODE = (process.env.ADP_TAG ?? "stub") === "real";
 let realLoaderLoaded = false; // set only when a real gtag.js response with status 200 was received
+// Separate counts for the closing report. realPass: PASS on a scenario that needed the real tag and whose session received the real gtag.js (status 200).
+// noTagPass: PASS on a scenario whose expected outcome is "no Google tag loads" (observed on the real build, evidence about the page, not about the tag).
+// stubOnly: observed on the local stub tag only. notExecuted: could not be evaluated. fail: failed.
+const tally = { realPass: 0, noTagPass: 0, stubPass: 0, stubOnly: 0, notExecuted: 0, fail: 0 };
 const rec = (ok, name, detail = "") => {
   results.push({ ok, name, detail });
+  if (!ok) tally.fail++;
+  else if (REAL_MODE) tally.stubOnly++;
+  else tally.stubPass++;
   const label = !ok ? "FAIL" : REAL_MODE ? "NOT_EXECUTED [stub/NO_TAG_LOADED]" : "PASS";
   const note = ok && REAL_MODE ? `${detail ? detail + " " : ""}(observed on the local stub tag only, real gtag.js not loaded)` : detail;
   console.log(`${label} ${name}${note ? " :: " + note : ""}`);
@@ -155,18 +162,24 @@ const BASE_NOID = process.env.ADP_BASE_URL_NOID;
 const BASE_PREVIEW = process.env.ADP_BASE_URL_PREVIEW;
 const SHOTS = process.env.ADP_SHOTS;
 const flow = [];
-const frec = (engine, status, name, detail = "") => {
-  // Under ADP_TAG=real a PASS is only printed once a real gtag.js (status 200) was loaded in this run. Otherwise the observation is
-  // reported as NOT_EXECUTED with NO_TAG_LOADED, because nothing showed how the real tag behaves.
-  if (TAG === "real" && status === "PASS" && !realLoaderLoaded) {
-    detail = `NO_TAG_LOADED: real gtag.js was not loaded in this run; observation only${detail ? " (" + detail + ")" : ""}`;
+// opts.st: pass the session state of a scenario that NEEDS the real tag (collect content, referrer, duplicates, withdrawal after loading). Under
+// ADP_TAG=real such a PASS is printed only when that session received the real gtag.js (status 200); otherwise it is NOT_EXECUTED (NO_TAG_LOADED).
+// Without opts.st the expected outcome is that no tag loads (0 requests before consent, after reject, bar behavior, builds without a tag): it is an
+// ordinary PASS or FAIL on the observation. A FAIL is always printed as FAIL.
+const frec = (engine, status, name, detail = "", opts = {}) => {
+  if (TAG === "real" && status === "PASS" && opts.st && opts.st.loaderStatus !== 200) {
+    detail = `NO_TAG_LOADED: real gtag.js was not loaded in this session (status=${opts.st.loaderStatus}); observation only${detail ? " (" + detail + ")" : ""}`;
     status = "NOT_EXECUTED";
   }
-  flow.push({ engine, tag: TAG, status, name, detail });
+  if (status === "FAIL") tally.fail++;
+  else if (status === "NOT_EXECUTED") tally.notExecuted++;
+  else if (TAG === "real") { if (opts.st) tally.realPass++; else tally.noTagPass++; }
+  else tally.stubPass++;
+  flow.push({ engine, tag: TAG, status, name, detail, ...(opts.attribution ? { attribution: opts.attribution } : {}) });
   console.log(`${status} [${engine}/${TAG}] ${name}${detail ? " :: " + detail : ""}`);
   if (status === "FAIL") results.push({ ok: false, name: `[${engine}] ${name}`, detail });
 };
-const check = (engine, ok, name, detail = "") => frec(engine, ok ? "PASS" : "FAIL", name, detail);
+const check = (engine, ok, name, detail = "", opts = {}) => frec(engine, ok ? "PASS" : "FAIL", name, detail, opts);
 const GOOGLE_HOST = /(^|\.)(google-analytics\.com|googletagmanager\.com|google\.com|googleadservices\.com|doubleclick\.net|analytics\.google\.com)$/;
 const isCollect = (u) => /(^|\.)(google-analytics\.com|google\.com|analytics\.google\.com|doubleclick\.net)$/.test(u.hostname) && (/collect/.test(u.pathname) || u.searchParams.has("en"));
 // googletagmanager.com /td and /a are Google tag beacons (not gtag/js). They are always aborted; they are tracked apart from collect requests
@@ -188,7 +201,17 @@ async function launchEngine(name) {
 async function session(browser, { stored, viewport } = {}) {
   const context = await browser.newContext({ locale: "en-US", viewport: viewport ?? { width: 1280, height: 800 } });
   if (stored) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {} }, ["adp-analytics-consent", JSON.stringify({ v: 2, state: stored })]);
-  const st = { google: [], collects: [], beacons: [], loaderStatus: null, aborted: 0 };
+  // st.log records every collect/beacon at the moment the browser initiates it (context "request" event), with a monotonic sequence number and
+// the harness action that was running. The route handler below records later (after awaiting the headers), so it is not used for ordering.
+const st = { google: [], collects: [], beacons: [], loaderStatus: null, aborted: 0, log: [], seq: 0, action: "start", page: null };
+  context.on("request", (req) => {
+    let u;
+    try { u = new URL(req.url()); } catch { return; }
+    if (!GOOGLE_HOST.test(u.hostname) || !(isCollect(u) || isBeacon(u))) return;
+    let frame = "";
+    try { frame = req.frame().url(); } catch {}
+    st.log.push({ seq: ++st.seq, t: Date.now(), action: st.action, kind: isBeacon(u) ? "beacon" : "collect", host: u.hostname, en: u.searchParams.get("en"), frame: frame.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0] });
+  });
   await context.route("**/*", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -221,6 +244,8 @@ async function session(browser, { stored, viewport } = {}) {
   const page = await context.newPage();
   return { context, page, st };
 }
+const act = (st, name) => { st.action = name; };
+const fmtLog = (l) => `#${l.seq} ${l.action} ${l.kind}:${l.en ?? "-"}@${l.host} page=${l.frame}`;
 const rich = (base) => `${base}updates/?q=synthetic-q-SECRET&utm_source=synthetic-utm-SECRET&utm_campaign=synthetic#synthetic-fragment-SECRET`;
 const REF = "https://referrer.example/x?q=synthetic-ref-SECRET";
 const pv = (st) => st.collects.filter((c) => c.params.en === "page_view");
@@ -261,6 +286,7 @@ async function runEngine(engine) {
     // 3. accept: single page_view, sanitized dl/dr
     s = await session(browser);
     await s.page.goto(rich(BASE), { waitUntil: "load", referer: REF });
+    act(s.st, "accept");
     await s.page.locator('#adp-consent [data-adp-consent="granted"]').click();
     await s.page.waitForTimeout(TAG === "real" ? 5000 : 2000);
     const loaderOk = s.st.loaderStatus === 200;
@@ -269,13 +295,14 @@ async function runEngine(engine) {
     } else {
       const byHost = {};
       for (const c of pv(s.st)) byHost[c.host] = (byHost[c.host] ?? 0) + 1;
-      check(engine, pv(s.st).length >= 1 && Object.values(byHost).every((n) => n === 1), "one page_view per destination, no duplicate (no automatic page_view)", JSON.stringify(byHost));
-      check(engine, s.st.collects.length > 0 && leaky(s.st).length === 0 && s.st.collects.every((c) => !/[?#]/.test(c.params.dl ?? "") && !/[?#]/.test(c.params.dr ?? "")), "no query, utm, fragment or referrer query in any collect request", s.st.collects.map((c) => `${c.params.en} dl=${c.params.dl} dr=${c.params.dr ?? ""}`).join(" | "));
-      check(engine, s.st.google.every((g) => g.referer === null || g.referer === new URL(BASE).origin + "/"), "Google requests carry no Referer beyond the origin", [...new Set(s.st.google.map((g) => String(g.referer)))].join(","));
+      check(engine, pv(s.st).length >= 1 && Object.values(byHost).every((n) => n === 1), "one page_view per destination, no duplicate (no automatic page_view)", JSON.stringify(byHost), { st: s.st });
+      check(engine, s.st.collects.length > 0 && leaky(s.st).length === 0 && s.st.collects.every((c) => !/[?#]/.test(c.params.dl ?? "") && !/[?#]/.test(c.params.dr ?? "")), "no query, utm, fragment or referrer query in any collect request", s.st.collects.map((c) => `${c.params.en} dl=${c.params.dl} dr=${c.params.dr ?? ""}`).join(" | "), { st: s.st });
+      check(engine, s.st.google.every((g) => g.referer === null || g.referer === new URL(BASE).origin + "/"), "Google requests carry no Referer beyond the origin", [...new Set(s.st.google.map((g) => String(g.referer)))].join(","), { st: s.st });
     }
     // 4. search still works with the tag active
     if (!(TAG === "real" && !loaderOk)) {
       const before = s.st.collects.length;
+      act(s.st, "search");
       await s.page.goto(`${BASE}`, { waitUntil: "load" });
       if (await s.page.locator("#search-toggle").isVisible().catch(() => false)) await s.page.locator("#search-toggle").click();
       await s.page.locator("#gs-q").fill("synthetic-search-SECRET");
@@ -285,30 +312,44 @@ async function runEngine(engine) {
       const url = s.page.url();
       // In analytics builds the site keeps the term out of the address (UpdatesPage.astro) and still applies it.
       const state = await s.page.evaluate(() => ({ inputs: [...document.querySelectorAll("input")].map((i) => i.value), text: document.querySelector("main").innerText.length }));
-      check(engine, !/SECRET/.test(url) && state.inputs.includes("synthetic-search-SECRET") && state.text > 50, "search still works with analytics accepted (term applied, results page renders, address has no term)", `${url} inputs=${JSON.stringify(state.inputs)}`);
+      check(engine, !/SECRET/.test(url) && state.inputs.includes("synthetic-search-SECRET") && state.text > 50, "search still works with analytics accepted (term applied, results page renders, address has no term)", `${url} inputs=${JSON.stringify(state.inputs)}`, { st: s.st });
       const fresh = s.st.collects.slice(before);
-      check(engine, leaky(s.st).length === 0 && fresh.every((c) => !/SECRET/.test(c.url)), "search term never reaches a collect request", `new collects=${fresh.length}`);
+      check(engine, leaky(s.st).length === 0 && fresh.every((c) => !/SECRET/.test(c.url)), "search term never reaches a collect request", `new collects=${fresh.length}`, { st: s.st });
     }
     // 5. withdrawal from the Privacy page
+    // Assertion: no collect or beacon request is INITIATED after the withdrawal action completed. Requests initiated before it (for example the
+    // second destination of a page_view of the Privacy page) are legitimate and reported apart. Ordering uses the request-initiation log (st.log).
+    act(s.st, "privacy-load");
     await s.page.goto(`${BASE}privacy/`, { waitUntil: "load" });
     await s.page.waitForTimeout(TAG === "real" ? 3000 : 1000);
     const n0 = sent(s.st);
+    const seq0 = s.st.seq;
+    act(s.st, "withdraw-click");
     await s.page.locator('[data-adp-consent-settings] [data-adp-consent="denied"]').click();
+    await s.page.evaluate(() => 0); // round trip: the click handler (withdraw) has run and its effects are visible
+    const markSeq = s.st.seq; // everything initiated up to here belongs to before the withdrawal took effect
+    act(s.st, "after-withdraw-navigate-updates");
     await s.page.goto(`${BASE}updates/`, { waitUntil: "load" });
     const link = s.page.locator("a[data-adp-link-kind]").first();
-    if (await link.count()) { await link.evaluate((a) => { a.removeAttribute("target"); a.addEventListener("click", (e) => e.preventDefault(), true); }); await link.click({ force: true }); }
+    if (await link.count()) { act(s.st, "after-withdraw-tracked-link"); await link.evaluate((a) => { a.removeAttribute("target"); a.addEventListener("click", (e) => e.preventDefault(), true); }); await link.click({ force: true }); }
+    act(s.st, "after-withdraw-navigate-about");
     await s.page.goto(`${BASE}about/`, { waitUntil: "load" });
     await s.page.waitForTimeout(TAG === "real" ? 4000 : 1500);
+    act(s.st, "end");
+    const lateBefore = s.st.log.filter((l) => l.seq > seq0 && l.seq <= markSeq);
+    const afterMark = s.st.log.filter((l) => l.seq > markSeq);
+    const attribution = { total: s.st.log.length, atSnapshot: seq0, atWithdrawComplete: markSeq, sequence: s.st.log };
     if (TAG === "real" && !loaderOk) frec(engine, "NOT_EXECUTED", "0 requests after withdrawal", "real gtag.js not fetched");
-    else check(engine, sent(s.st) === n0, "0 collect requests after withdrawal (settings on Privacy page, then pages and a tracked link)", `before=${n0} after=${sent(s.st)} beacons=${s.st.beacons.length}`);
+    else check(engine, afterMark.length === 0, "0 collect requests after withdrawal (settings on Privacy page, then pages and a tracked link)", `initiated before withdrawal=${markSeq}${lateBefore.length ? ` (of which ${lateBefore.length} initiated between the counter snapshot and the click completing: ${lateBefore.map(fmtLog).join("; ")})` : ""} initiated after withdrawal=${afterMark.length}${afterMark.length ? ` [${afterMark.map(fmtLog).join("; ")}]` : ""} snapshot-counter before=${n0} after=${sent(s.st)} beacons=${s.st.beacons.length} sequence=[${s.st.log.map(fmtLog).join("; ")}]`, { st: s.st, attribution });
     await s.context.close();
     // 6. accept then withdraw in the same tick (pending event must not be sent)
     s = await session(browser);
     await s.page.goto(rich(BASE), { waitUntil: "load", referer: REF });
+    act(s.st, "accept-and-withdraw-same-tick");
     await s.page.evaluate(() => { document.querySelector('#adp-consent [data-adp-consent="granted"]').click(); document.querySelector('#adp-consent [data-adp-consent="denied"]')?.click(); document.querySelectorAll('[data-adp-consent="denied"]').forEach((b) => b.click()); });
     await s.page.waitForTimeout(TAG === "real" ? 5000 : 2000);
     if (TAG === "real" && s.st.loaderStatus !== 200) frec(engine, "NOT_EXECUTED", "0 collect requests when withdrawn immediately after accepting", `real gtag.js not fetched, status=${s.st.loaderStatus}`);
-    else check(engine, sent(s.st) === 0, "0 collect requests when withdrawn immediately after accepting (queued page_view discarded)", `collects=${s.st.collects.length} loader=${s.st.loaderStatus}`);
+    else check(engine, sent(s.st) === 0, "0 collect requests when withdrawn immediately after accepting (queued page_view discarded)", `collects=${s.st.collects.length} loader=${s.st.loaderStatus}`, { st: s.st });
     await s.context.close();
     // 7. dev/preview-like builds
     for (const [label, b] of [["build without measurement ID", BASE_NOID], ["preview deployment build with ID", BASE_PREVIEW]]) {
@@ -348,5 +389,12 @@ if (TAG === "real") {
 const out = { base: BASE, chromium_args: process.env.ADP_CHROMIUM_ARGS ?? "", chromium_executable: executablePath ?? "playwright default", document_referrer_seen: docReferrerSeen, requests: captured, external_hosts: [...new Set(external.map((e) => e.host))], storage, results, flow };
 if (process.env.ADP_RESULTS) fs.writeFileSync(process.env.ADP_RESULTS, JSON.stringify(out, null, 2));
 const failed = results.filter((r) => !r.ok).length;
-console.log(REAL_MODE && !realLoaderLoaded ? `${failed} failed; 0 real-tag checks passed (NO_TAG_LOADED), ${flow.filter((f) => f.status === "NOT_EXECUTED").length} flow checks NOT_EXECUTED` : `${results.length - failed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+// Exit code: 1 when any check failed. In real mode 2 when no check failed but some check could not be evaluated (NOT_EXECUTED) or no real-tag
+// check passed, so a run that did not exercise the real tag is never mistaken for success. 0 otherwise.
+if (REAL_MODE) {
+  console.log(`real tag counts: real-tag PASS=${tally.realPass}, no-tag-expected PASS=${tally.noTagPass}, stub-only (not real tag)=${tally.stubOnly}, NOT_EXECUTED=${tally.notExecuted}, FAIL=${failed}`);
+  console.log(failed ? `${failed} failed` : tally.notExecuted > 0 || tally.realPass === 0 ? "no failures, but the real tag run is incomplete (NOT_EXECUTED present or no real-tag PASS)" : "no failures; every real-tag check was executed");
+} else {
+  console.log(`${tally.stubPass} passed (local stub tag), ${failed} failed`);
+}
+process.exit(failed ? 1 : REAL_MODE && (tally.notExecuted > 0 || tally.realPass === 0) ? 2 : 0);
