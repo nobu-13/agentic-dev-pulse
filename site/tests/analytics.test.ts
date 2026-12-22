@@ -265,13 +265,18 @@ describe("astro.config.mjs asset condition", () => {
 
 describe("workflows", () => {
   const wf = (n: string) => fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8");
-  it("only deploy-pages.yml wires the measurement ID, on the official build step", () => {
+  it("only deploy-pages.yml and auto-deploy-pages.yml wire the measurement ID, on the official build step", () => {
     expect(wf("build.yml")).not.toContain("PUBLIC_GA_MEASUREMENT_ID");
     expect(wf("deploy-preview-pages.yml")).not.toContain("PUBLIC_GA_MEASUREMENT_ID");
     const d = wf("deploy-pages.yml");
     expect(d).toContain("PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}");
     expect(d).not.toMatch(/G-[A-Z0-9]{6,}/);
     expect(d).toMatch(/- run: npm run build\n\s+env:\n\s+#[^\n]*\n\s+PUBLIC_GA_MEASUREMENT_ID/);
+    const a = wf("auto-deploy-pages.yml");
+    expect(a).toContain("PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}");
+    expect(a.match(/PUBLIC_GA_MEASUREMENT_ID: /g)).toHaveLength(1);
+    expect(a).not.toMatch(/G-[A-Z0-9]{6,}/);
+    expect(a).toMatch(/run: npm run build\n\s+env:\n\s+#[^\n]*\n\s+PUBLIC_GA_MEASUREMENT_ID/);
   });
   it("no workflow or source default contains a measurement ID literal", () => {
     const files = [
