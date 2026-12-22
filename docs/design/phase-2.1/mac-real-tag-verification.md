@@ -170,12 +170,12 @@ All of these, for both `chromium` and `webkit`:
 2. `0 Google requests before consent` PASS (rich URL with query, utm, fragment, external referrer with query).
 3. `0 Google requests after reject, reload and navigation` PASS.
 4. `one page_view per destination, no duplicate` PASS (exactly one `page_view` after Accept).
-5. `no query, utm, fragment or referrer query in any collect request` PASS (0 hits in `dl` and `dr`; `ga4-real.json` shows each collect with `dl` and `dr`).
-6. `0 collect requests after withdrawal` and `0 collect requests when withdrawn immediately after accepting` PASS (counts include `googletagmanager.com/td` and `/a` beacons).
+5. `no query, utm, fragment or referrer query in any collect request` PASS (Round 5: no synthetic value marker in any param, URL path, Referer or POST body; a bare `q=` key, `utm_` key or `q=(redacted)` is informational and does not fail; `ga4-real.json` shows each collect with `dl` and `dr`).
+6. `0 collect requests after withdrawal` PASS, or for webkit only `ACCEPTED_RESIDUAL [webkit/real]` (Round 5: exactly one `page_view` collect initiated by `withdraw-click` or `after-withdraw-navigate-updates`; counted apart from PASS, does not raise FAIL; any other shape stays FAIL), and `0 collect requests when withdrawn immediately after accepting` PASS (counts include `googletagmanager.com/td` and `/a` beacons).
 7. Both `0 Google requests and no consent bar, build without measurement ID` and `0 Google requests and no consent bar, preview deployment build with ID` PASS.
 8. `search still works with analytics accepted` and `search term never reaches a collect request` PASS.
 9. `Google requests carry no Referer beyond the origin` PASS.
-10. The count line shows `NOT_EXECUTED=0` and `FAIL=0` (real-tag PASS greater than 0), the log ends with `no failures; every real-tag check was executed`, and the exit code is 0.
+10. The count line shows `NOT_EXECUTED=0` and `FAIL=0` (`ACCEPTED_RESIDUAL=1` is allowed for webkit only) (real-tag PASS greater than 0), the log ends with `no failures; every real-tag check was executed`, and the exit code is 0.
 11. Step 5 (astro dev) shows zero Google requests and no consent bar.
 
 If every item holds, the "real-tag check" item of `reenable_requires` can be recorded as met for that machine and date. One engine PASS with the other NOT_EXECUTED is not enough. If a check FAILs, keep `suspended: true` and send `ga4-real.log` and `ga4-real.json` back.
@@ -242,6 +242,24 @@ cat $W/ga4-real-r4.log
 ```
 
 Send back `$W/ga4-real-r4.log` and `$W/ga4-real-r4.json`. The four stub checks that printed NOT_EXECUTED with `leaking requests=0` in Round 3, and the two loader/collect checks, should be PASS after the fixture fix. If the webkit `0 collect requests after withdrawal` check still FAILs, stop development: the owner decides on publishing the Community site with GA4 suspended (see `ga4-real-tag-verification.md`, Round 3 and 4). The result of the reload is UNVERIFIED until this log exists.
+
+## Re-run after Round 5 (acceptance change)
+
+Round 5 changed the harness predicate and the product (`CONSENT_VERSION` 4, Privacy Notice text). Rebuild main build A as in the Round 4 recipe, reuse B, C and the servers, then run:
+
+```bash
+unset ADP_CHROMIUM ADP_WEBKIT ADP_NEGATIVE_CONTROL ADP_CHROMIUM_ARGS
+env ADP_TAG=real ADP_ENGINES=chromium,webkit \
+ADP_BASE_URL=http://localhost:4420/agentic-dev-pulse/ \
+ADP_BASE_URL_NOID=http://localhost:4421/agentic-dev-pulse/ \
+ADP_BASE_URL_PREVIEW=http://localhost:4422/agentic-dev-pulse/ \
+ADP_RESULTS=$W/ga4-real-r5.json \
+node tests/browser/analytics-privacy.playwright.mjs > $W/ga4-real-r5.log 2>&1
+echo "exit code: $?"
+cat $W/ga4-real-r5.log
+```
+
+Send back `$W/ga4-real-r5.log` and `$W/ga4-real-r5.json`. The PASS criteria in step 7 apply with the Round 5 wording. This run was NOT executed in the sandbox (no browser, `googletagmanager.com` blocked).
 
 ## 8. Clean up
 

@@ -118,3 +118,26 @@ Unit tests (`site/tests/analytics.test.ts`): denied is stored before `location.r
 ### Decision rule
 
 If the WebKit `0 collect requests after withdrawal` check still FAILs on the Mac after this round, development stops. The owner decides whether to publish the Community site with GA4 suspended (`suspended: true` in `site/src/config/analytics-suspension.json` stays). Remaining constraint in that case: WebKit's real tag may send one already-queued hit at unload, which the site code cannot cancel. Documented alternative, only with the owner's explicit acceptance: a Privacy Notice sentence that one already-queued hit may still be sent after withdrawal.
+
+## Round 5: acceptance change and search-term check
+
+Status: NOT_EXECUTED in the sandbox (no browser, `googletagmanager.com` returns 403). No real-tag PASS is claimed here. The Mac run is the evidence.
+
+### Predicate
+
+The leak checks (`no query, utm, fragment or referrer query in any collect request` and `search term never reaches a collect request`) now fail only on a synthetic VALUE marker (`SECRET`, `synthetic-q`, `synthetic-utm`, `synthetic-ref`, `synthetic-fragment`, the Japanese marker raw and URL-encoded). The marker is searched in every collect parameter name and decoded value, the URL path and host, the Referer header and each line of the POST body. The bare substrings `q=` and `utm_`, a `q=(redacted)` value and a `?` or `#` alone are informational (printed as key-only notes) and never fail. Owner acceptance: query presence and `(redacted)` are allowed, marker values are not.
+
+### Why a Chromium real-tag run could fail these checks
+
+1. A real value in a collect parameter, for example Enhanced measurement `view_search_results` sending `ep.search_term`, or the tag reading `location` at load of a `/updates/?q=` landing before `UpdatesPage.astro` strips the query.
+2. Before Round 5 the bare `q=` or `utm_` substring (or a `(redacted)` value, or a longer key such as `seq=`) matched the old list.
+3. The search-term check is cumulative: it evaluates every collect since the accept step, so a hit from the accept step failed the search step.
+4. `dr` or the Referer header carrying the synthetic referrer.
+
+### Diagnostics
+
+On FAIL the detail line starts with `REAL_VALUE_SENT:` (marker found) or `KEY_ONLY:` (none), then lists for each hit `collect[index]`, the harness action, host, event name, the parameter name (`dl`, `dr`, `ep.search_term`, `en`, `referer`, `body[i]:param`, `url-path`), the marker and a snippet of about 12 characters each side. Hits from the accept step are tagged `carried over from an earlier step`. Key-only notes are appended.
+
+### ACCEPTED_RESIDUAL
+
+The withdrawal check keeps the strict reading (0 collects initiated after withdrawal). The harness prints `ACCEPTED_RESIDUAL [webkit/real]` instead of FAIL only when all hold: engine webkit, real tag with the loader fetched, exactly one entry after withdrawal, that entry is a `collect` with `en=page_view`, and its action is `withdraw-click` or `after-withdraw-navigate-updates`. It is counted separately (`ACCEPTED_RESIDUAL=N` in the count lines), is not a PASS and does not change the exit code. Any other engine, two or more entries, another event, a later action or a beacon stays FAIL.

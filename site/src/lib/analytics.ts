@@ -26,8 +26,9 @@ export const CONSENT_KEY = "adp-analytics-consent";
 /**
  * Raised to 2 in Phase 2.1 (WP13): every earlier choice is asked again because the data sent and the Privacy Notice changed.
  * Raised to 3 in Phase 2.1 Round 2: the notice now also covers the standard data that Google Analytics collects automatically.
+ * Raised to 4 in Phase 2.1 Round 5: the notice now says URL query parameters may be sent (q values are redacted by the property) and one queued hit may follow withdrawal in WebKit.
  */
-export const CONSENT_VERSION = 3;
+export const CONSENT_VERSION = 4;
 export type ConsentState = "granted" | "denied";
 
 /** Names of the custom events. Documented in docs/ops/analytics.md. */
