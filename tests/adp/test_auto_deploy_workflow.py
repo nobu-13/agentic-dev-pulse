@@ -60,7 +60,7 @@ def test_concurrency_group_pages_never_cancels():
 def test_publication_gate_without_approval_comments_or_registry():
     assert "publish-check --merge-context main" in CODE and 'ADP_REQUIRE_PUBLISHED: "1"' in CODE
     assert CODE.index("publish-check") < CODE.index("npm run build")
-    for word in ("approval-check", "--live", "pull-requests", "ledger", "anchor", "receipt", "PUBLIC_GA_MEASUREMENT_ID"):
+    for word in ("approval-check", "--live", "pull-requests", "ledger", "anchor", "receipt"):
         assert word not in CODE, word
     assert "uses: actions/deploy-pages@v4" in CODE and "uses: actions/upload-pages-artifact@v3" in CODE
 
@@ -148,3 +148,13 @@ def test_build_diff_protects_approved_records_and_auto_deploy_relies_on_build():
     assert "--diff-filter=MDRT" in b and "data/site-data/updates" in b and "data/updates" in b
     a = ALL["auto-deploy-pages.yml"]
     assert "approval-check" not in a and "workflows: [build]" in a.replace('"', "").replace("'", "")
+
+
+def test_ga4_id_only_on_official_build_steps():
+    marker = "PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}"
+    assert re.search(r"- if: [^\n]*\n\s+run: npm run build\n\s+env:\n\s+" + re.escape(marker), job("build"))
+    assert CODE.count(marker) == 1 and CODE.count("PUBLIC_GA_MEASUREMENT_ID") == 2
+    # the test step keeps its own env and does not get the ID
+    assert re.search(r"run: npm test\n\s+env:\n\s+ADP_REQUIRE_PUBLISHED: \"\"\n\s+ADP_SITE_DATA: \"\"", job("build"))
+    for n in ("build.yml", "deploy-preview-pages.yml"):
+        assert "PUBLIC_GA_MEASUREMENT_ID" not in ALL[n], n

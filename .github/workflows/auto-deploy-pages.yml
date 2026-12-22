@@ -58,6 +58,9 @@ jobs:
         run: npm ci
       - if: ${{ steps.guard.outputs.proceed == 'true' }}
         run: npm run build
+        env:
+          # Public measurement ID of the GA4 web data stream (a Repository Variable, not a secret). Unset means analytics stays off.
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
       - if: ${{ steps.guard.outputs.proceed == 'true' }}
         run: npm test
         env:
