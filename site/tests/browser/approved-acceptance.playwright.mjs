@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { CONSENT_VERSION } from "./consent-version.mjs";
 
 const BASE = process.env.ADP_BASE_URL ?? "http://localhost:4410/agentic-dev-pulse/";
 const ORIGIN = new URL(BASE).origin;
@@ -254,7 +255,7 @@ for (const w of [1440, 375]) {
   await ctx.close();
 }
 {
-  const { ctx, page, reqs } = await open(1440, BASE + "privacy/", { consent: JSON.stringify({ v: 1, state: "granted" }) });
+  const { ctx, page, reqs } = await open(1440, BASE + "privacy/", { consent: JSON.stringify({ v: CONSENT_VERSION, state: "granted" }) });
   await page.waitForTimeout(500);
   const ctrl = page.locator('[data-adp-consent-settings] button[data-adp-consent="denied"]').first();
   if (await ctrl.count()) {

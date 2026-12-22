@@ -5,6 +5,15 @@
 // - Before consent nothing is sent and no Google script is loaded. Not even a consent mode ping.
 // - The Google tag is loaded only after the visitor accepts, asynchronously, and a load failure is swallowed.
 // - The tag script is requested with referrerPolicy no-referrer, and the page declares referrer policy same-origin (Base.astro).
+// - Load order (fix A): consent default, then "set" and "config" with sanitized page_location and page_referrer and
+//   send_page_view:false, all queued BEFORE the tag script is added, then the script, then exactly one manual page_view.
+//   The tag never gets a moment in which it could build its own page_view from location.href or document.referrer.
+// - After withdrawal nothing is sent: ga-disable-<ID> is set, our gtag becomes a no-op, and events still waiting in the
+//   dataLayer array are removed. No gtag("consent","update",{analytics_storage:"denied"}) is pushed: Google documents that
+//   the loaded tag takes action in response to a consent update (cookieless pings), which would contradict "nothing after
+//   withdrawal" (WebKit Mac run saw one page_view after withdrawal; cause unconfirmed, fix unverified until re-run). The URL is never rewritten (no history.replaceState for measurement).
+// - After withdrawal of a choice that had loaded the tag on this page load, the page is reloaded once (location.reload(), same URL) after the
+//   denied state is stored, so the reloaded page does not load the tag. Never from init, never when the tag was not loaded (first-time Reject).
 // - The project sets no cookie. The choice is kept in localStorage (key adp-analytics-consent).
 import {
   CONSENT_KEY,
@@ -53,6 +62,9 @@ function init(root: HTMLElement): void {
   let state: ConsentState | null = readConsent();
   let loaded = false;
   let pageViewSent = false;
+  let reloaded = false;
+  // False after withdrawal. Our own gtag wrapper drops every call while false, so no event is queued after the choice.
+  let active = false;
 
   function deleteCookies(): void {
     const host = location.hostname;
@@ -71,6 +83,7 @@ function init(root: HTMLElement): void {
 
   function load(): void {
     w[`ga-disable-${id}`] = false;
+    active = true;
     if (loaded) {
       w.gtag!("consent", "update", { analytics_storage: "granted" });
       sendPageView();
@@ -79,6 +92,7 @@ function init(root: HTMLElement): void {
     loaded = true;
     w.dataLayer = w.dataLayer || [];
     w.gtag = function () {
+      if (!active) return;
       // gtag.js needs the arguments object itself, not an array.
       // eslint-disable-next-line prefer-rest-params
       (w.dataLayer as unknown[]).push(arguments);
@@ -88,14 +102,17 @@ function init(root: HTMLElement): void {
     w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
     w.gtag("js", new Date());
     const loc = pageViewParams(ctx, location.href, document.referrer, "");
+    // Never hand the tag an empty page_location: it might treat "" as unset and rebuild it from location.href (query, utm). Fall back to the bare origin.
+    const safeLocation = loc.page_location ?? (location.origin && location.origin !== "null" ? `${location.origin}/` : "");
+    // "set" applies to every later hit of the tag, "config" repeats the values for this stream. Both are queued before the script exists.
+    w.gtag("set", { page_location: safeLocation, page_referrer: loc.page_referrer ?? "" });
     w.gtag("config", id, {
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      page_location: loc.page_location,
-      page_referrer: loc.page_referrer,
+      page_location: safeLocation,
+      page_referrer: loc.page_referrer ?? "",
     });
-    sendPageView();
     try {
       const s = document.createElement("script");
       s.async = true;
@@ -108,11 +125,31 @@ function init(root: HTMLElement): void {
     } catch {
       // ignore
     }
+    // The single manual page_view, queued after config and after the script element exists.
+    sendPageView();
+  }
+
+  /** Remove events that are still waiting in the dataLayer array (not yet read by the tag). Returns true when a page_view was removed. */
+  function purgeQueuedEvents(): boolean {
+    const q = w.dataLayer as unknown[] | undefined;
+    let removedPageView = false;
+    if (!Array.isArray(q)) return removedPageView;
+    for (let i = q.length - 1; i >= 0; i--) {
+      const a = q[i] as ArrayLike<unknown> | undefined;
+      if (a && a[0] === "event") {
+        if (a[1] === EVENT.pageView) removedPageView = true;
+        q.splice(i, 1);
+      }
+    }
+    return removedPageView;
   }
 
   function withdraw(): void {
     w[`ga-disable-${id}`] = true;
-    if (loaded && w.gtag) w.gtag("consent", "update", { analytics_storage: "denied" });
+    // No consent update to "denied" here on purpose: Google documents that the tag acts on a consent update (it may send
+    // cookieless pings). ga-disable-<ID> is the documented off switch and our own gtag is turned into a no-op below.
+    active = false;
+    if (purgeQueuedEvents()) pageViewSent = false;
     deleteCookies();
   }
 
@@ -130,9 +167,21 @@ function init(root: HTMLElement): void {
     const hadFocusInBar = root.contains(document.activeElement);
     state = next;
     storeConsent(next);
+    // The tag may have a hit of this page deferred inside the browser (WebKit sends it at pagehide). Only a reload drops that page context.
+    const reloadAfter = next === "denied" && loaded && !reloaded;
     if (next === "granted") load();
     else withdraw();
     render();
+    if (reloadAfter) {
+      // Only from a click, only once per page load, only when the tag was injected on this page load. The choice is already stored (storeConsent above),
+      // so the reloaded page reads "denied" and never loads the tag. Same URL, no rewrite.
+      reloaded = true;
+      try {
+        location.reload();
+      } catch {
+        // ignore
+      }
+    }
     if (hadFocusInBar) {
       const main = document.getElementById("main");
       if (main) {

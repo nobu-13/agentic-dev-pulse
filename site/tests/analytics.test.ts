@@ -11,6 +11,7 @@ import {
   EVENT,
   LOADER_REFERRER_POLICY,
   REFERRER_POLICY,
+  suspensionTestOverride,
   cookieDomains,
   decideAnalytics,
   eventForLinkKind,
@@ -27,6 +28,7 @@ import {
   serializeConsent,
   type EnableInput,
 } from "../src/lib/analytics";
+import { dict } from "../src/lib/i18n";
 import { FIXTURES, SITE_ROOT, build, htmlFiles, read, walk, type BuildResult } from "./helpers";
 
 // A clearly fake ID. It exists only in this test file and in temporary test builds. It is never a default or a workflow value.
@@ -40,26 +42,36 @@ const official = (over: Partial<EnableInput> = {}): EnableInput => ({
 // TDC WP1: GA4 is suspended until the privacy defects are fixed and a human decides to re-enable it.
 describe("analytics suspension", () => {
   const suspensionFile = JSON.parse(fs.readFileSync(path.join(SITE_ROOT, "src/config/analytics-suspension.json"), "utf8"));
-  it("is in force in this tree and fails closed", () => {
-    expect(suspensionFile.suspended).toBe(true);
-    expect(ANALYTICS_SUSPENDED).toBe(true);
+  it("is lifted in this tree (owner approval recorded, Phase 2.1 Round 5)", () => {
+    expect(suspensionFile.suspended).toBe(false);
+    expect(ANALYTICS_SUSPENDED).toBe(false);
+    expect(suspensionFile.reenabled.approved_by).toBe("owner");
     expect(suspensionFile.reenable_requires.join(" ")).toMatch(/human decision/);
     expect(suspensionFile.reenable_requires.join(" ")).toMatch(/real-tag check/);
   });
-  it("turns analytics off for an otherwise valid official build, by default and when asked", () => {
+  it("the suspension switch still turns analytics off when asked, and is off by default now", () => {
     const { suspended: _, ...noFlag } = official();
-    for (const input of [noFlag, official({ suspended: true })]) {
-      const d = decideAnalytics(input);
-      expect(d).toEqual({ enabled: false, id: null, reason: expect.stringContaining("suspended"), suspended: true });
-    }
+    expect(decideAnalytics(noFlag).enabled).toBe(true);
+    expect(decideAnalytics(official({ suspended: true }))).toEqual({ enabled: false, id: null, reason: expect.stringContaining("suspended"), suspended: true });
   });
   it("astro.config.mjs reads the same file and requires suspended === false before writing the client bundle", () => {
     const cfg = fs.readFileSync(path.join(SITE_ROOT, "astro.config.mjs"), "utf8");
     expect(cfg).toContain('"./src/config/analytics-suspension.json"');
-    expect(cfg).toContain("suspension.suspended === false &&");
+    expect(cfg).toContain("suspension.suspended === false ||");
   });
-  it("keeps the consent version at 1 while suspended (re-enabling must raise it so earlier choices are asked again)", () => {
-    expect(CONSENT_VERSION).toBe(1);
+  it("consent version was raised to 4 in Phase 2.1 Round 5 (notice now says query parameters may be sent, q is redacted, one WebKit hit may follow withdrawal), so every earlier choice is asked again", () => {
+    expect(CONSENT_VERSION).toBe(4);
+    expect(parseConsent(JSON.stringify({ v: 1, state: "granted" }))).toBeNull();
+    expect(parseConsent(JSON.stringify({ v: 2, state: "granted" }))).toBeNull();
+    expect(parseConsent(JSON.stringify({ v: 3, state: "granted" }))).toBeNull();
+    expect(parseConsent(JSON.stringify({ v: 4, state: "granted" }))).toBe("granted");
+  });
+  it("the test override is not wired in any workflow", () => {
+    for (const n of ["build.yml", "deploy-pages.yml", "auto-deploy-pages.yml", "deploy-preview-pages.yml"]) {
+      expect(fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8")).not.toContain("ADP_ANALYTICS_TEST_UNSUSPEND");
+      expect(fs.readFileSync(path.join(SITE_ROOT, "..", ".github/workflows", n), "utf8")).not.toContain("ADP_ANALYTICS_TEST_BUILD");
+    }
+    expect(suspensionTestOverride()).toBe(false);
   });
 });
 
@@ -165,6 +177,16 @@ describe("event payloads", () => {
     expect(all).not.toMatch(/[?#]/);
     expect(p.page_location).toBe("https://example.test/updates/");
     expect(p.page_referrer).toBe("https://search.example/");
+  });
+  it("page_location and page_referrer are omitted, not empty strings, when they sanitize to empty", () => {
+    for (const bad of ["", "about:blank", "not a url", "javascript:alert(1)", undefined as unknown as string]) {
+      const p = pageViewParams(ctx, bad, bad, "T");
+      expect(p).not.toHaveProperty("page_location");
+      expect(p).not.toHaveProperty("page_referrer");
+    }
+    const q = pageViewParams(ctx, "https://example.test/a/", "", "T");
+    expect(q).not.toHaveProperty("page_referrer");
+    expect(q.page_location).toBe("https://example.test/a/");
   });
   it("EN and JA of the same article aggregate under one update_id", () => {
     const en = pageViewParams({ ...ctx, lang: "en" }, "https://example.test/updates/x/", "", "T");
@@ -317,6 +339,24 @@ beforeAll(async () => {
   idPublished = await build("ga-published-id", { data: dataDir, base: BASE, requirePublished: true, env: ENV });
 });
 
+describe("Privacy Notice standard GA4 collection paragraph (runs while suspended)", () => {
+  const flat = (lang: "en" | "ja") => JSON.stringify(dict[lang]);
+  const URL_RE = /https:\/\/support\.google\.com\/analytics\/answer\/9234069/;
+  it("EN and JA both carry the Google list URL and the same standard event names", () => {
+    for (const lang of ["en", "ja"] as const) {
+      const text = flat(lang);
+      expect(text, lang).toMatch(URL_RE);
+      for (const ev of ["first_visit", "session_start", "user_engagement"]) expect(text, `${lang} ${ev}`).toContain(ev);
+      expect(text, lang).not.toContain("not part of the list above");
+      expect(text, lang).not.toContain("上の一覧には含まれません");
+    }
+  });
+  it("the 'no others' claim is limited to the data the site itself adds, in both languages", () => {
+    expect(flat("en")).toContain("no others of the data the site itself adds");
+    expect(flat("ja")).toContain("サイトが自ら付けるデータとして次の項目だけ");
+  });
+});
+
 describe("built site, analytics disabled", () => {
   it("has nothing without an ID", () => expectNoAnalytics(noId));
   it("has nothing with an ID on non-publication data (local, CI, synthetic, candidates)", () => expectNoAnalytics(idNotPublished));
@@ -331,7 +371,7 @@ describe("built site, analytics disabled", () => {
   });
 });
 
-describe("built site, official build with a test ID while analytics is suspended", () => {
+describe.skipIf(!ANALYTICS_SUSPENDED)("built site, official build with a test ID while analytics is suspended", () => {
   it("builds and has no analytics at all (no Google URL, no consent bar, no client bundle)", () => expectNoAnalytics(idPublished));
   it("the Privacy page says analytics is suspended and not active, in both languages, with no settings control", () => {
     const en = read(idPublished.out, "privacy/index.html");
@@ -414,11 +454,22 @@ describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID"
     expect(en).toContain("without any query string or fragment");
     expect(en).toContain("only as the site name (origin) when that page is on another site");
     expect(en).toContain("not to send a Referer header to other sites (referrer policy same-origin)");
-    expect(en).toContain("words typed into the search box do not reach Google through the page address");
+    expect(en).toContain("words typed into the search box are not intentionally sent");
+    expect(en).toContain("URL query parameters may still reach Google");
+    expect(en).toContain("they appear as (redacted)");
+    expect(en).toContain("some browsers (WebKit, including Safari) may still send one page view that was already queued");
+    expect(en).not.toContain("never sends text typed");
+    expect(en).toContain("first_visit, session_start and user_engagement");
+    expect(en).toContain("no others of the data the site itself adds");
+    expect(en).not.toContain("not part of the list above");
     expect(ja).toContain("クエリ文字列とフラグメントを除いた");
     expect(ja).toContain("別のサイトのときはサイト名(オリジン)のみを送信します");
     expect(ja).toContain("Referer ヘッダを送らないよう指示している");
-    expect(ja).toContain("検索ボックスに入力した語がページのアドレスを通じて Google に届くことはありません");
+    expect(ja).toContain("検索ボックスに入力した語を意図して送信することはありません");
+    expect(ja).toContain("(redacted) と表示されます");
+    expect(ja).toContain("一部のブラウザ(Safari を含む WebKit)では、撤回前にすでに待機していたページビューが 1 件送信されることがあります");
+    expect(ja).toContain("first_visit、session_start、user_engagement");
+    expect(ja).not.toContain("上の一覧には含まれません");
   });
   it("both Privacy pages offer the settings control and Google links", () => {
     for (const p of ["privacy/index.html", "ja/privacy/index.html"]) {
@@ -434,7 +485,7 @@ describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID"
 // ---- Client behaviour with a faked DOM. No network, no Google. ----
 describe("client script behaviour", () => {
   type Listener = (e: any) => void;
-  function setup(opts: { stored?: string | null; cookies?: string; host?: string } = {}) {
+  function setup(opts: { stored?: string | null; cookies?: string; host?: string; href?: string; origin?: string; referrer?: string } = {}) {
     const store = new Map<string, string>();
     if (opts.stored) store.set(CONSENT_KEY, opts.stored);
     const cookieWrites: string[] = [];
@@ -447,7 +498,7 @@ describe("client script behaviour", () => {
     };
     const status: any = { dataset: { granted: "G", denied: "D", unset: "U" }, textContent: "" };
     const doc: any = {
-      referrer: "https://ref.test/p?q=1",
+      referrer: opts.referrer ?? "https://ref.test/p?q=1",
       title: "T",
       head: { appendChild: (el: any) => appended.push(el) },
       documentElement: { toggleAttribute: vi.fn() },
@@ -458,10 +509,12 @@ describe("client script behaviour", () => {
       activeElement: null,
     };
     Object.defineProperty(doc, "cookie", { get: () => opts.cookies ?? "", set: (v: string) => cookieWrites.push(v) });
+    const reload = vi.fn(() => { reloadOrder.push(store.get(CONSENT_KEY) ?? null); });
+    const reloadOrder: (string | null)[] = [];
     const win: any = {};
     vi.stubGlobal("window", win);
     vi.stubGlobal("document", doc);
-    vi.stubGlobal("location", { href: "https://example.test/ja/updates/x/?q=alice#h", hostname: opts.host ?? "a.example.test" });
+    vi.stubGlobal("location", { href: opts.href ?? "https://example.test/ja/updates/x/?q=alice#h", origin: opts.origin, hostname: opts.host ?? "a.example.test", reload });
     vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
     const click = (attrs: Record<string, string>, extra: Record<string, string> = {}) => {
       const el: any = { dataset: attrs, href: extra.href };
@@ -469,7 +522,7 @@ describe("client script behaviour", () => {
       for (const l of listeners) l({ target });
     };
     const events = () => (win.dataLayer ?? []).map((a: any) => Array.from(a));
-    return { win, root, status, store, cookieWrites, appended, click, events };
+    return { win, root, status, store, reload, reloadOrder, cookieWrites, appended, click, events };
   }
   const load = async () => {
     vi.resetModules();
@@ -512,6 +565,44 @@ describe("client script behaviour", () => {
     expect(c.status.textContent).toBe("G");
   });
 
+  it("falls back to '<origin>/' for page_location when the location sanitizes to empty, never an empty string or the raw href", async () => {
+    const c = setup({ href: "about:blank?q=alice#h", origin: "https://example.test" });
+    await load();
+    c.click({ adpConsent: "granted" });
+    const ev = c.events();
+    const set = ev.find((e: any[]) => e[0] === "set");
+    const config = ev.find((e: any[]) => e[0] === "config");
+    expect(set[1].page_location).toBe("https://example.test/");
+    expect(config[2].page_location).toBe("https://example.test/");
+    expect(JSON.stringify(ev)).not.toContain("alice");
+    const pv = ev.find((e: any[]) => e[0] === "event" && e[1] === "page_view");
+    expect(pv[2]).not.toHaveProperty("page_location");
+  });
+
+  it("falls back to an empty page_location only when the origin is unusable (opaque or absent)", async () => {
+    for (const origin of ["null", undefined]) {
+      const c = setup({ href: "about:blank?q=alice", origin });
+      await load();
+      c.click({ adpConsent: "granted" });
+      expect(c.events().find((e: any[]) => e[0] === "config")[2].page_location).toBe("");
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("an empty referrer is omitted from the page_view and sent as an empty string only in set/config", async () => {
+    for (const referrer of ["", "not a url", "javascript:alert(1)"]) {
+      const c = setup({ referrer });
+      await load();
+      c.click({ adpConsent: "granted" });
+      const ev = c.events();
+      const pv = ev.find((e: any[]) => e[0] === "event" && e[1] === "page_view");
+      expect(pv[2]).not.toHaveProperty("page_referrer");
+      expect(ev.find((e: any[]) => e[0] === "set")[1].page_referrer).toBe("");
+      expect(ev.find((e: any[]) => e[0] === "config")[2].page_referrer).toBe("");
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("a stored acceptance loads on the next page without asking again", async () => {
     const c = setup({ stored: serializeConsent("granted") });
     await load();
@@ -551,7 +642,10 @@ describe("client script behaviour", () => {
     c.click({ adpConsent: "granted" });
     c.click({ adpConsent: "denied" });
     expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(true);
-    expect(c.events().some((e: any[]) => e[0] === "consent" && e[1] === "update" && e[2].analytics_storage === "denied")).toBe(true);
+    // a denied consent update would make the loaded tag act (cookieless ping), so none may be queued
+    expect(c.events().some((e: any[]) => e[0] === "consent" && e[1] === "update")).toBe(false);
+    expect(JSON.stringify(c.events())).not.toContain('"analytics_storage":"denied"');
+    expect(c.events().map((e: any[]) => e[0])).toEqual(["consent", "js", "set", "config"]);
     const before = c.events().length;
     c.click({ adpLinkKind: "source" }, { href: "https://github.com/o/r" });
     expect(c.events().length).toBe(before);
@@ -568,6 +662,73 @@ describe("client script behaviour", () => {
     expect(c.appended).toHaveLength(1);
     expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(false);
     expect(c.events().filter((e: any[]) => e[1] === "page_view")).toHaveLength(1);
+  });
+
+  it("fix A order: consent default, set, config (send_page_view false) all precede the script and the single page_view", async () => {
+    const c = setup();
+    const order: string[] = [];
+    await load();
+    (document as any).head.appendChild = (el: any) => { order.push("script:" + (c.events().length)); c.appended.push(el); };
+    c.click({ adpConsent: "granted" });
+    const ev = c.events();
+    expect(ev.map((e: any[]) => e[0] + (e[1] === "page_view" ? ":pv" : ""))).toEqual(["consent", "js", "set", "config", "event:pv"]);
+    // the script element is added when exactly the four setup commands are queued, before the page_view
+    expect(order).toEqual(["script:4"]);
+    expect(ev[2][1]).toEqual({ page_location: "https://example.test/ja/updates/x/", page_referrer: "https://ref.test/" });
+    expect(JSON.stringify(ev)).not.toMatch(/alice|q=|#h|history|replaceState/);
+  });
+
+  it("withdrawal after the tag loaded stores denied first, then reloads exactly once", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "granted" });
+    expect(c.reload).not.toHaveBeenCalled();
+    c.click({ adpConsent: "denied" });
+    expect(c.reload).toHaveBeenCalledTimes(1);
+    expect(c.reloadOrder).toEqual([serializeConsent("denied")]);
+    expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(true);
+    c.click({ adpConsent: "denied" });
+    expect(c.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("no reload when the tag never loaded on this page (first-time reject, bar or settings)", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "denied" });
+    expect(c.reload).not.toHaveBeenCalled();
+    expect(c.store.get(CONSENT_KEY)).toBe(serializeConsent("denied"));
+  });
+
+  it("no reload loop: init with stored denied or granted never reloads, and stored denied loads no tag", async () => {
+    const d = setup({ stored: serializeConsent("denied") });
+    await load();
+    expect(d.reload).not.toHaveBeenCalled();
+    expect(d.appended).toHaveLength(0);
+    expect(d.win.gtag).toBeUndefined();
+    expect(d.status.textContent).toBe("D");
+    const g = setup({ stored: serializeConsent("granted") });
+    await load();
+    expect(g.reload).not.toHaveBeenCalled();
+  });
+
+  it("withdrawal drops events that are still queued and later calls are no-ops", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "granted" });
+    expect(c.events().some((e: any[]) => e[1] === "page_view")).toBe(true);
+    c.click({ adpConsent: "denied" });
+    // the queued page_view (not yet read by a tag) is removed
+    expect(c.events().some((e: any[]) => e[0] === "event")).toBe(false);
+    expect(c.events().some((e: any[]) => e[0] === "consent" && e[1] === "update")).toBe(false);
+    expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(true);
+    const n = c.events().length;
+    c.win.gtag("event", "page_view", {});
+    expect(c.events().length).toBe(n);
+    // accepting again after a purged page_view sends one page_view and re-enables sending
+    c.click({ adpConsent: "granted" });
+    expect(c.events().filter((e: any[]) => e[1] === "page_view")).toHaveLength(1);
+    expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(false);
+    expect(c.appended).toHaveLength(1);
   });
 
   it("never sends the query string, the hash or text typed in a search box", async () => {

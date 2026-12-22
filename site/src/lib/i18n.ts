@@ -4,12 +4,13 @@ import { enUi, jaUi, type Ui } from "./i18n-ui";
 export interface Dict {
   siteName: string;
   tagline: string;
-  nav: { overview: string; updates: string; packages: string; community: string; github: string; about: string; privacy: string; corrections: string };
+  nav: { overview: string; updates: string; packages: string; community: string; github: string; about: string; privacy: string; corrections: string; harnesses: string };
   shell: {
     subtitle: string; navLabel: string; breadcrumbLabel: string; menuOpen: string; menuClose: string; language: string;
     unofficialPill: string; unofficialText: string; externalLink: string; footerNav: string;
     searchLabel: string; searchPlaceholder: string; searchSubmit: string; searchOpen: string; searchClose: string;
   };
+  harnessNav: { planned: string; note: string };
   pkgStatus: Record<"none" | "published" | "pending" | "listed", string>;
   updates: {
     featured: string; featuredRule: string; searchLabel: string; searchPlaceholder: string; periodLabel: string;
@@ -70,13 +71,14 @@ export const dict: Record<Lang, Dict> = {
   en: {
     siteName: "Agentic Dev Pulse",
     tagline: "An unofficial tracker of updates to agentic development tools",
-    nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", github: "GitHub", about: "About", privacy: "Privacy", corrections: "Corrections" },
+    nav: { overview: "Overview", updates: "Latest Updates", packages: "Packages", community: "Community", github: "GitHub", about: "About", privacy: "Privacy", corrections: "Corrections", harnesses: "Harnesses" },
     shell: {
       subtitle: "Independent insights on agentic development", navLabel: "Main", breadcrumbLabel: "Breadcrumb", menuOpen: "Open menu", menuClose: "Close menu", language: "Language",
       unofficialPill: "Unofficial Project", unofficialText: "A personal, non-profit initiative for the developer community.",
       externalLink: "(opens in a new tab)", footerNav: "Site information",
       searchLabel: "Search updates", searchPlaceholder: "Search updates, analysis, or packages…", searchSubmit: "Search", searchOpen: "Open search", searchClose: "Close search",
     },
+    harnessNav: { planned: "Planned", note: "Timing is not decided. The order does not show priority." },
     pkgStatus: { none: "Not published yet", published: "Published", pending: "Pending review", listed: "Listed" },
     updates: {
       featured: "Featured update", featuredRule: "Featured rule: the update with the newest published date. If dates tie, an analyzed update comes first, then the smaller update ID.",
@@ -224,7 +226,7 @@ export const dict: Record<Lang, Dict> = {
           h: "Analytics purpose and Google Analytics",
           p: [
             "The project wants to understand how many people reach and use the community: which languages, packages and articles are viewed, and whether links to official sources and to GitHub Discussions are used. The project uses Google Analytics 4, a service of Google, for this. It is used only if you accept it. The project does not use the data for advertising.",
-            "If you accept, the site loads the Google tag from Google. The page views and link clicks that the site itself reports carry these items and no others: the page address without any query string or fragment, the page title, the language of the page, the page type, the package and article identifier when the page has one, and for clicks on links to official sources or to GitHub Discussions, the host name of the target. Google also receives information that any browser request carries, such as your IP address and browser details. The site never sends text typed into the search box, names, email addresses or credentials. If your browser provides the address of the page you came from, it is sent without query string or fragment, and only as the site name (origin) when that page is on another site. Because the query string is never sent, words typed into the search box do not reach Google through the page address. The site also tells your browser not to send a Referer header to other sites (referrer policy same-origin), so Google does not receive one either. Google signals and ad personalization are turned off in the tag setup. The Google tag can also record standard events that depend on the settings of the project's Google Analytics property (for example enhanced measurement). This page cannot show those settings, and the project has not verified them; they are not part of the list above.",
+            "If you accept, the site loads the Google tag from Google. The page views and link clicks that the site itself reports are designed to carry these items and no others of the data the site itself adds (the standard data that the Google tag collects by itself is described at the end of this section): the page address without any query string or fragment, the page title, the language of the page, the page type, the package and article identifier when the page has one, and for clicks on links to official sources or to GitHub Discussions, the host name of the target. Google also receives information that any browser request carries, such as your IP address and browser details. The site does not intentionally send text typed into the search box, names, email addresses or other personal data. If your browser provides the address of the page you came from, it is sent without query string or fragment, and only as the site name (origin) when that page is on another site. The page views that the site reports itself are designed to carry the page address without the query string, and words typed into the search box are not intentionally sent. Because the Google tag also collects standard data automatically, the page address and URL query parameters may still reach Google; the analytics property is set to redact the values of q parameters, so they appear as (redacted). The site also tells your browser not to send a Referer header to other sites (referrer policy same-origin), so Google should not receive one either. The tag setup asks the Google tag to turn off Google signals and ad personalization. The site sets the page address and the previous page explicitly and asks the Google tag to turn off its own automatic page view, so that one page view is sent for each page you open. These behaviours were checked with a local stand-in for the Google tag. After you withdraw, some browsers (WebKit, including Safari) may still send one page view that was already queued before you withdrew. The site does not rewrite the address in your browser to measure anything. If you did not accept, or after you withdraw, the site sends nothing and discards events that were still waiting to be sent. Because this notice changed, your earlier choice is not reused and you are asked again. Besides the page views and link clicks that the site reports itself, the Google tag also records the standard data that Google Analytics collects automatically (see Google's list at https://support.google.com/analytics/answer/9234069): page views, the number of users and sessions, engagement time, approximate location such as country or region taken from the IP address, device and browser, how you arrived (for example the traffic source), and standard events such as first_visit, session_start and user_engagement. The project accepts this standard collection. The project does not use Google signals, ad personalization, advertising or remarketing.",
           ],
         },
         {
@@ -242,7 +244,7 @@ export const dict: Record<Lang, Dict> = {
         {
           h: "Your choices and withdrawing consent",
           p: [
-            "Accepting and rejecting are equal choices, and the site works the same either way. You can change your choice at any time with the analytics settings control on this page. If you withdraw, the site stops new measurement and deletes the analytics cookies it is able to delete in this browser. Data that was already sent to Google is not deleted by withdrawing. You can also block or delete cookies in your browser settings, or install the Google Analytics opt-out browser add-on.",
+            "Accepting and rejecting are equal choices, and the site works the same either way. You can change your choice at any time with the analytics settings control on this page. If you withdraw, the site stops new measurement, discards events that were not yet sent, and deletes the analytics cookies it is able to delete in this browser. Data that was already sent to Google is not deleted by withdrawing. You can also block or delete cookies in your browser settings, or install the Google Analytics opt-out browser add-on.",
           ],
         },
       ],
@@ -274,13 +276,14 @@ export const dict: Record<Lang, Dict> = {
   ja: {
     siteName: "Agentic Dev Pulse",
     tagline: "エージェント型開発ツールの更新を追う非公式トラッカー",
-    nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", github: "GitHub", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼" },
+    nav: { overview: "概要", updates: "最新の更新", packages: "パッケージ", community: "コミュニティ", github: "GitHub", about: "このサイトについて", privacy: "プライバシー", corrections: "訂正依頼", harnesses: "ハーネス" },
     shell: {
       subtitle: "Agentic開発のための独立した技術情報", navLabel: "メイン", breadcrumbLabel: "パンくずリスト", menuOpen: "メニューを開く", menuClose: "メニューを閉じる", language: "言語",
       unofficialPill: "非公式プロジェクト", unofficialText: "開発者コミュニティのための、個人による非営利の取り組みです。",
       externalLink: "(新しいタブで開きます)", footerNav: "サイト情報",
       searchLabel: "更新を検索", searchPlaceholder: "更新、分析、パッケージを検索…", searchSubmit: "検索", searchOpen: "検索を開く", searchClose: "検索を閉じる",
     },
+    harnessNav: { planned: "提供予定", note: "時期は未定です。並び順は優先度を表しません。" },
     pkgStatus: { none: "未掲載", published: "公開済み", pending: "レビュー待ち", listed: "掲載中" },
     updates: {
       featured: "注目の更新", featuredRule: "注目の基準: 公開日が最も新しい更新。同日の場合は分析済みの更新を優先し、次に更新 ID が小さいものを選びます。",
@@ -428,7 +431,7 @@ export const dict: Record<Lang, Dict> = {
           h: "解析の目的と Google Analytics",
           p: [
             "プロジェクトは、コミュニティがどれだけ訪問され利用されているかを把握したいと考えています。どの言語、パッケージ、記事が閲覧されているか、公式の情報源や GitHub Discussions へのリンクが使われているかを見るためです。このために Google 社のサービスである Google Analytics 4 を使います。ご同意いただいた場合にのみ使用します。取得したデータを広告には使いません。",
-            "同意すると、サイトは Google から Google タグを読み込みます。サイト自身が報告するページビューとリンクのクリックには、次の項目だけを付けます。クエリ文字列とフラグメントを除いたページのアドレス、ページタイトル、ページの言語、ページの種類、ページに該当する場合はパッケージと記事の識別子、公式の情報源や GitHub Discussions へのリンクをクリックした場合はリンク先のホスト名です。ブラウザの通信に含まれる IP アドレスやブラウザ情報なども Google に届きます。検索ボックスに入力した文字列、氏名、メールアドレス、認証情報は送信しません。ブラウザが移動元ページのアドレスを提供する場合は、そのアドレスもクエリ文字列とフラグメントを除いて送信します。移動元が別のサイトのときはサイト名(オリジン)のみを送信します。クエリ文字列は送信しないため、検索ボックスに入力した語がページのアドレスを通じて Google に届くことはありません。また、サイトはブラウザに対し、他のサイトへ Referer ヘッダを送らないよう指示しているため(リファラー ポリシー same-origin)、Google にも Referer は届きません。タグの設定では、Google シグナルと広告のパーソナライズを無効にしています。Google タグは、プロジェクトの Google アナリティクス プロパティの設定(たとえば拡張計測機能)によっては、標準のイベントも記録することがあります。このページはその設定を表示できず、プロジェクトも確認していません。上の一覧には含まれません。",
+            "同意すると、サイトは Google から Google タグを読み込みます。サイト自身が報告するページビューとリンクのクリックには、サイトが自ら付けるデータとして次の項目だけを付ける設計です(Google タグ自身が収集する標準のデータは、この節の最後に記載します)。クエリ文字列とフラグメントを除いたページのアドレス、ページタイトル、ページの言語、ページの種類、ページに該当する場合はパッケージと記事の識別子、公式の情報源や GitHub Discussions へのリンクをクリックした場合はリンク先のホスト名です。ブラウザの通信に含まれる IP アドレスやブラウザ情報なども Google に届きます。検索ボックスに入力した文字列、氏名、メールアドレスなどの個人データを意図して送信することはありません。ブラウザが移動元ページのアドレスを提供する場合は、そのアドレスもクエリ文字列とフラグメントを除いて送信します。移動元が別のサイトのときはサイト名(オリジン)のみを送信します。サイト自身が報告するページビューはクエリ文字列を除いたページのアドレスを送る設計で、検索ボックスに入力した語を意図して送信することはありません。ただし Google タグは標準のデータも自動的に収集するため、ページのアドレスや URL のクエリパラメータが Google に届く場合があります。アナリティクスのプロパティでは q パラメータの値を伏せる設定にしており、その値は (redacted) と表示されます。また、サイトはブラウザに対し、他のサイトへ Referer ヘッダを送らないよう指示しているため(リファラー ポリシー same-origin)、Google にも Referer は届かないはずです。タグの設定では、Google シグナルと広告のパーソナライズを無効にするよう Google タグに指示しています。サイトはページのアドレスと移動元ページを明示的に設定し、Google タグ自身の自動ページビューを無効にするよう指示しているため、ページを開くたびに 1 回のページビューが送信される想定です。これらの動作は、Google タグの代わりのローカルな模擬タグで確認しました。撤回した後も、一部のブラウザ(Safari を含む WebKit)では、撤回前にすでに待機していたページビューが 1 件送信されることがあります。計測のためにブラウザのアドレスを書き換えることはしません。同意していない場合と、撤回した後は、サイトは何も送信せず、まだ送信されていないイベントも破棄します。このお知らせを変更したため、以前の選択は引き継がず、あらためてお尋ねします。サイト自身が報告するページビューとリンクのクリックのほかに、Google タグは Google アナリティクスが自動的に収集する標準のデータも記録します(Google の一覧: https://support.google.com/analytics/answer/9234069)。具体的には、ページビュー、ユーザー数とセッション数、エンゲージメント時間、IP アドレスから得られる国や地域などのおおよその所在地、デバイスとブラウザ、どこから来たか(たとえば流入元)、および first_visit、session_start、user_engagement などの標準イベントです。プロジェクトはこの標準の収集を受け入れています。Google シグナル、広告のパーソナライズ、広告、リマーケティングは使いません。",
           ],
         },
         {
@@ -446,7 +449,7 @@ export const dict: Record<Lang, Dict> = {
         {
           h: "選択と同意の撤回",
           p: [
-            "同意と拒否は同じ重みの選択肢で、どちらを選んでもサイトは同じように使えます。選択は、このページのアクセス解析設定でいつでも変更できます。同意を撤回すると、サイトは新たな計測を止め、このブラウザで削除できる解析用 Cookie を削除します。すでに Google に送信されたデータは、撤回しても削除されません。ブラウザの設定で Cookie をブロックまたは削除することや、Google Analytics オプトアウト アドオンを導入することもできます。",
+            "同意と拒否は同じ重みの選択肢で、どちらを選んでもサイトは同じように使えます。選択は、このページのアクセス解析設定でいつでも変更できます。同意を撤回すると、サイトは新たな計測を止め、まだ送信されていないイベントを破棄し、このブラウザで削除できる解析用 Cookie を削除します。すでに Google に送信されたデータは、撤回しても削除されません。ブラウザの設定で Cookie をブロックまたは削除することや、Google Analytics オプトアウト アドオンを導入することもできます。",
           ],
         },
       ],

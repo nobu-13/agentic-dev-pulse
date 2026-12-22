@@ -7,13 +7,28 @@ import suspension from "../config/analytics-suspension.json";
  * consent bar or writes the client bundle, whatever the measurement ID and data say. Re-enabling needs the steps in
  * `reenable_requires` and a human decision; astro.config.mjs reads the same file.
  */
-export const ANALYTICS_SUSPENDED: boolean = suspension.suspended !== false;
+export const ANALYTICS_SUSPENDED: boolean = suspension.suspended !== false && !suspensionTestOverride();
+
+/**
+ * Test-only override so the enabled-state tests can run against a temporary build without editing the JSON file. It needs
+ * ADP_ANALYTICS_TEST_UNSUSPEND=1 plus a test context (VITEST, or ADP_ANALYTICS_TEST_BUILD=1 with ADP_OUT_DIR, both set only by a test build; ADP_OUT_DIR alone, which the preview workflow sets, is not enough); no workflow sets
+ * either variable (tests/analytics.test.ts checks that). Never true in the browser bundle, where `process` does not exist.
+ */
+export function suspensionTestOverride(): boolean {
+  if (typeof process === "undefined" || !process.env) return false;
+  return process.env.ADP_ANALYTICS_TEST_UNSUSPEND === "1" && (!!process.env.VITEST || (process.env.ADP_ANALYTICS_TEST_BUILD === "1" && !!process.env.ADP_OUT_DIR));
+}
 
 /** Measurement ID of a GA4 web data stream. Anything else (empty, UA-, GTM-, lower case) is treated as "not set". */
 export const MEASUREMENT_ID_RE = /^G-[A-Z0-9]{6,12}$/;
 
 export const CONSENT_KEY = "adp-analytics-consent";
-export const CONSENT_VERSION = 1;
+/**
+ * Raised to 2 in Phase 2.1 (WP13): every earlier choice is asked again because the data sent and the Privacy Notice changed.
+ * Raised to 3 in Phase 2.1 Round 2: the notice now also covers the standard data that Google Analytics collects automatically.
+ * Raised to 4 in Phase 2.1 Round 5: the notice now says URL query parameters may be sent (q values are redacted by the property) and one queued hit may follow withdrawal in WebKit.
+ */
+export const CONSENT_VERSION = 4;
 export type ConsentState = "granted" | "denied";
 
 /** Names of the custom events. Documented in docs/ops/analytics.md. */
