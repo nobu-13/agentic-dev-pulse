@@ -90,3 +90,31 @@ Hypothesis: the denied update makes the still loaded tag switch to cookieless-pi
 Fix (UNVERIFIED until the owner's Mac re-run): `withdraw()` in `site/src/scripts/analytics-client.ts` no longer pushes the consent update. It keeps `ga-disable-<ID>=true`, the no-op `gtag`, the purge of queued events and cookie deletion. A unit test asserts that no consent update is queued on withdrawal. The unit test cannot show real-tag behaviour. Re-run steps: `mac-real-tag-verification.md`, "Re-run after Round 2 fix".
 
 If the re-run still fails, alternatives (not implemented): (1) reload the page on withdrawal so no tag instance survives; (2) add a Privacy Notice sentence that one already queued hit may still be sent after withdrawal, only with the owner's explicit acceptance.
+
+## Round 3 and 4: stub-tag failures and reload on withdrawal (HEAD 6b8f2fe2 and after)
+
+### Round 3 log analysis
+
+The Mac run (ADP_TAG=real, chromium and webkit) printed `FAIL loader request observed count=0` and `FAIL collect requests observed count=0`, and four stub-only checks as NOT_EXECUTED with empty results. Chromium real-tag checks all passed, so the product is not broken for visitors who accept through the bar.
+
+Cause (confirmed by reading the code, harness input problem, not a product regression): Round 2's fix commit raised `CONSENT_VERSION` from 2 to 3 (`site/src/lib/analytics.ts`, `parseConsent` treats any other version as "not decided"). The stub scenario of `site/tests/browser/analytics-privacy.playwright.mjs` pre-seeded the stored consent with a hardcoded `{"v":2,"state":"granted"}` (init script near the `adp-analytics-consent` key). The client ignored it, showed the consent bar and loaded no tag, so there was no loader request, no collect request, and nothing for the stub-only checks to inspect. The same hardcoded value was in the `session()` helper of that file (stored states), `search-history.playwright.mjs` and `approved-acceptance.playwright.mjs`. Round 2 did not show it because the stub-tag checks of that run were taken before the constant changed in the build under test.
+
+Fix: the fixtures now use `CONSENT_VERSION` read from `site/src/lib/analytics.ts` by the new `site/tests/browser/consent-version.mjs`. No check was loosened. This was not run in a browser in the sandbox (no browser, googletagmanager.com is 403). The stub checks should turn PASS on the Mac if this analysis is right.
+
+### WebKit late hit (Round 2 and 3, same shape)
+
+Attribution log: `#5 privacy-load collect:-` (no event name, page /updates/, initiated while loading the Privacy page) and `#6 after-withdraw-navigate-updates collect:page_view@www.google-analytics.com page=/agentic-dev-pulse/privacy/`. The page_view in #6 belongs to the Privacy page context and left when that page was unloaded for the post-withdrawal navigation. Hypothesis (unproven): the real tag in WebKit defers a hit until pagehide, so a hit queued before the withdrawal is flushed at unload, and `ga-disable-<ID>` does not cancel it. Chromium does not show it.
+
+### Fix candidate: reload on withdrawal (UNVERIFIED)
+
+`choose()` in `site/src/scripts/analytics-client.ts`: on a denied choice, if the tag was injected on this page load, the page is reloaded once with `location.reload()` after the denied state is stored and after `withdraw()` ran (`ga-disable-<ID>=true`, no-op gtag, queue purge and cookie deletion are kept). The reloaded page reads the stored `denied` and loads no tag. The reload is never started from init, never when the tag was not loaded (first-time Reject), and only once per page load. Same URL, language and path, no `history.replaceState`.
+
+Honest limit: a reload also unloads the page, so a hit that the tag flushes at pagehide can still be sent during the reload. The Mac run decides.
+
+Harness: the withdraw click now waits for the reload with `page.waitForEvent("load")` (no fixed timeout). The sequence number marking "withdrawal took effect" is taken when the click returns, so the reload's own requests (including a pagehide flush) are attributed to `withdraw-click` and count as "after withdrawal". The assertion `0 collect requests after withdrawal` is unchanged.
+
+Unit tests (`site/tests/analytics.test.ts`): denied is stored before `location.reload` is called, reload is called exactly once, no reload on first-time reject, no reload from init with stored denied or granted, and stored denied loads no tag.
+
+### Decision rule
+
+If the WebKit `0 collect requests after withdrawal` check still FAILs on the Mac after this round, development stops. The owner decides whether to publish the Community site with GA4 suspended (`suspended: true` in `site/src/config/analytics-suspension.json` stays). Remaining constraint in that case: WebKit's real tag may send one already-queued hit at unload, which the site code cannot cancel. Documented alternative, only with the owner's explicit acceptance: a Privacy Notice sentence that one already-queued hit may still be sent after withdrawal.

@@ -9,6 +9,7 @@
 // Records the request order (strip of an incoming ?q= vs the tag script request). Exit code 1 when any check fails.
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { CONSENT_VERSION } from "./consent-version.mjs";
 
 const BASE = process.env.ADP_BASE_URL ?? "http://localhost:4430/agentic-dev-pulse/";
 const ORIGIN = new URL(BASE).origin;
@@ -38,7 +39,7 @@ const browser = await chromium.launch({ executablePath: process.env.ADP_CHROMIUM
 const ctx = await browser.newContext({ locale: "en-US" });
 await ctx.addInitScript(([k, v]) => {
   try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {}
-}, ["adp-analytics-consent", JSON.stringify({ v: 2, state: "granted" })]);
+}, ["adp-analytics-consent", JSON.stringify({ v: CONSENT_VERSION, state: "granted" })]);
 
 const captured = [];
 const order = []; // request order, plus address changes

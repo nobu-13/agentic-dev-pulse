@@ -18,6 +18,7 @@
 // referrer policy is no-referrer-when-downgrade (full URL in Referer), to show what the page policy has to prevent. Exit code 1 when any check fails.
 import fs from "node:fs";
 import { chromium, webkit } from "playwright";
+import { CONSENT_VERSION } from "./consent-version.mjs";
 
 console.log(`NOTE: checks without an [engine/tag] prefix always use the local stub tag, whatever ADP_TAG is (ADP_TAG=${process.env.ADP_TAG ?? "stub"}). Only lines prefixed [engine/real] test the real tag path.`);
 const BASE = process.env.ADP_BASE_URL ?? "http://localhost:4420/agentic-dev-pulse/";
@@ -67,7 +68,7 @@ await ctx.addInitScript(([k, v]) => {
   try {
     if (!localStorage.getItem(k)) localStorage.setItem(k, v);
   } catch {}
-}, ["adp-analytics-consent", JSON.stringify({ v: 2, state: "granted" })]);
+}, ["adp-analytics-consent", JSON.stringify({ v: CONSENT_VERSION, state: "granted" })]);
 const captured = [];
 const external = [];
 await ctx.route("**/*", async (route) => {
@@ -200,7 +201,7 @@ async function launchEngine(name) {
 
 async function session(browser, { stored, viewport } = {}) {
   const context = await browser.newContext({ locale: "en-US", viewport: viewport ?? { width: 1280, height: 800 } });
-  if (stored) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {} }, ["adp-analytics-consent", JSON.stringify({ v: 2, state: stored })]);
+  if (stored) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch {} }, ["adp-analytics-consent", JSON.stringify({ v: CONSENT_VERSION, state: stored })]);
   // st.log records every collect/beacon at the moment the browser initiates it (context "request" event), with a monotonic sequence number and
 // the harness action that was running. The route handler below records later (after awaiting the headers), so it is not used for ordering.
 const st = { google: [], collects: [], beacons: [], loaderStatus: null, aborted: 0, log: [], seq: 0, action: "start", page: null };
@@ -325,9 +326,12 @@ async function runEngine(engine) {
     const n0 = sent(s.st);
     const seq0 = s.st.seq;
     act(s.st, "withdraw-click");
+    // The click handler stores "denied" and reloads the page (location.reload()). Wait for that reload with the page 'load' event, not a fixed timeout.
+    // Requests the reload itself causes (including a hit flushed at pagehide) are initiated after the click and stay in the "after withdrawal" set.
+    const reloaded = s.page.waitForEvent("load");
     await s.page.locator('[data-adp-consent-settings] [data-adp-consent="denied"]').click();
-    await s.page.evaluate(() => 0); // round trip: the click handler (withdraw) has run and its effects are visible
-    const markSeq = s.st.seq; // everything initiated up to here belongs to before the withdrawal took effect
+    const markSeq = s.st.seq; // everything initiated up to the end of the click belongs to before the withdrawal took effect
+    await reloaded;
     act(s.st, "after-withdraw-navigate-updates");
     await s.page.goto(`${BASE}updates/`, { waitUntil: "load" });
     const link = s.page.locator("a[data-adp-link-kind]").first();

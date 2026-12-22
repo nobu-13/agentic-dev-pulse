@@ -225,6 +225,24 @@ cat $W/ga4-real-r2.log
 
 Send back `$W/ga4-real-r2.log` (and `$W/ga4-real-r2.json`). The PASS criteria in step 7 are unchanged. The result of this fix is UNVERIFIED until this log shows `0 collect requests after withdrawal` PASS for webkit.
 
+## Re-run after Round 4 (reuse existing install, servers)
+
+Round 4 changed the client bundle (reload on withdrawal) and the harness fixtures (stored consent now uses the product `CONSENT_VERSION`). Only main build A (`$W/main/dist`) must be rebuilt. Builds B and C and the three servers are reused. Use the "Re-run after Round 2 fix" commands up to and including the rebuild of A, the `adp-analytics.js` hint and the three HTTP checks (all three ports must print `HTTP 200`), then run:
+
+```bash
+unset ADP_CHROMIUM ADP_WEBKIT ADP_NEGATIVE_CONTROL ADP_CHROMIUM_ARGS
+env ADP_TAG=real ADP_ENGINES=chromium,webkit \
+ADP_BASE_URL=http://localhost:4420/agentic-dev-pulse/ \
+ADP_BASE_URL_NOID=http://localhost:4421/agentic-dev-pulse/ \
+ADP_BASE_URL_PREVIEW=http://localhost:4422/agentic-dev-pulse/ \
+ADP_RESULTS=$W/ga4-real-r4.json \
+node tests/browser/analytics-privacy.playwright.mjs > $W/ga4-real-r4.log 2>&1
+echo "exit code: $?"
+cat $W/ga4-real-r4.log
+```
+
+Send back `$W/ga4-real-r4.log` and `$W/ga4-real-r4.json`. The four stub checks that printed NOT_EXECUTED with `leaking requests=0` in Round 3, and the two loader/collect checks, should be PASS after the fixture fix. If the webkit `0 collect requests after withdrawal` check still FAILs, stop development: the owner decides on publishing the Community site with GA4 suspended (see `ga4-real-tag-verification.md`, Round 3 and 4). The result of the reload is UNVERIFIED until this log exists.
+
 ## 8. Clean up
 
 ```bash

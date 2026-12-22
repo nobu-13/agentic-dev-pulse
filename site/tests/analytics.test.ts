@@ -506,10 +506,12 @@ describe("client script behaviour", () => {
       activeElement: null,
     };
     Object.defineProperty(doc, "cookie", { get: () => opts.cookies ?? "", set: (v: string) => cookieWrites.push(v) });
+    const reload = vi.fn(() => { reloadOrder.push(store.get(CONSENT_KEY) ?? null); });
+    const reloadOrder: (string | null)[] = [];
     const win: any = {};
     vi.stubGlobal("window", win);
     vi.stubGlobal("document", doc);
-    vi.stubGlobal("location", { href: opts.href ?? "https://example.test/ja/updates/x/?q=alice#h", origin: opts.origin, hostname: opts.host ?? "a.example.test" });
+    vi.stubGlobal("location", { href: opts.href ?? "https://example.test/ja/updates/x/?q=alice#h", origin: opts.origin, hostname: opts.host ?? "a.example.test", reload });
     vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
     const click = (attrs: Record<string, string>, extra: Record<string, string> = {}) => {
       const el: any = { dataset: attrs, href: extra.href };
@@ -517,7 +519,7 @@ describe("client script behaviour", () => {
       for (const l of listeners) l({ target });
     };
     const events = () => (win.dataLayer ?? []).map((a: any) => Array.from(a));
-    return { win, root, status, store, cookieWrites, appended, click, events };
+    return { win, root, status, store, reload, reloadOrder, cookieWrites, appended, click, events };
   }
   const load = async () => {
     vi.resetModules();
@@ -671,6 +673,39 @@ describe("client script behaviour", () => {
     expect(order).toEqual(["script:4"]);
     expect(ev[2][1]).toEqual({ page_location: "https://example.test/ja/updates/x/", page_referrer: "https://ref.test/" });
     expect(JSON.stringify(ev)).not.toMatch(/alice|q=|#h|history|replaceState/);
+  });
+
+  it("withdrawal after the tag loaded stores denied first, then reloads exactly once", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "granted" });
+    expect(c.reload).not.toHaveBeenCalled();
+    c.click({ adpConsent: "denied" });
+    expect(c.reload).toHaveBeenCalledTimes(1);
+    expect(c.reloadOrder).toEqual([serializeConsent("denied")]);
+    expect(c.win[`ga-disable-${FAKE_ID}`]).toBe(true);
+    c.click({ adpConsent: "denied" });
+    expect(c.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("no reload when the tag never loaded on this page (first-time reject, bar or settings)", async () => {
+    const c = setup();
+    await load();
+    c.click({ adpConsent: "denied" });
+    expect(c.reload).not.toHaveBeenCalled();
+    expect(c.store.get(CONSENT_KEY)).toBe(serializeConsent("denied"));
+  });
+
+  it("no reload loop: init with stored denied or granted never reloads, and stored denied loads no tag", async () => {
+    const d = setup({ stored: serializeConsent("denied") });
+    await load();
+    expect(d.reload).not.toHaveBeenCalled();
+    expect(d.appended).toHaveLength(0);
+    expect(d.win.gtag).toBeUndefined();
+    expect(d.status.textContent).toBe("D");
+    const g = setup({ stored: serializeConsent("granted") });
+    await load();
+    expect(g.reload).not.toHaveBeenCalled();
   });
 
   it("withdrawal drops events that are still queued and later calls are no-ops", async () => {

@@ -12,6 +12,8 @@
 //   dataLayer array are removed. No gtag("consent","update",{analytics_storage:"denied"}) is pushed: Google documents that
 //   the loaded tag takes action in response to a consent update (cookieless pings), which would contradict "nothing after
 //   withdrawal" (WebKit Mac run saw one page_view after withdrawal; cause unconfirmed, fix unverified until re-run). The URL is never rewritten (no history.replaceState for measurement).
+// - After withdrawal of a choice that had loaded the tag on this page load, the page is reloaded once (location.reload(), same URL) after the
+//   denied state is stored, so the reloaded page does not load the tag. Never from init, never when the tag was not loaded (first-time Reject).
 // - The project sets no cookie. The choice is kept in localStorage (key adp-analytics-consent).
 import {
   CONSENT_KEY,
@@ -60,6 +62,7 @@ function init(root: HTMLElement): void {
   let state: ConsentState | null = readConsent();
   let loaded = false;
   let pageViewSent = false;
+  let reloaded = false;
   // False after withdrawal. Our own gtag wrapper drops every call while false, so no event is queued after the choice.
   let active = false;
 
@@ -164,9 +167,21 @@ function init(root: HTMLElement): void {
     const hadFocusInBar = root.contains(document.activeElement);
     state = next;
     storeConsent(next);
+    // The tag may have a hit of this page deferred inside the browser (WebKit sends it at pagehide). Only a reload drops that page context.
+    const reloadAfter = next === "denied" && loaded && !reloaded;
     if (next === "granted") load();
     else withdraw();
     render();
+    if (reloadAfter) {
+      // Only from a click, only once per page load, only when the tag was injected on this page load. The choice is already stored (storeConsent above),
+      // so the reloaded page reads "denied" and never loads the tag. Same URL, no rewrite.
+      reloaded = true;
+      try {
+        location.reload();
+      } catch {
+        // ignore
+      }
+    }
     if (hadFocusInBar) {
       const main = document.getElementById("main");
       if (main) {
