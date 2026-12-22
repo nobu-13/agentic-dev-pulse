@@ -201,7 +201,7 @@ env ADP_BASE=/agentic-dev-pulse/ ADP_SITE_URL=https://nobu-13.github.io ADP_REQU
   PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX ADP_OUT_DIR="$W/main/dist" npm run build
 rc=$?; echo "build A exit code: $rc"; [ "$rc" -eq 0 ] && test -f "$W/main/dist/index.html" && echo "build A OK" || echo "build A FAILED"
 test -f "$W/main/dist/adp-analytics.js" && echo "A has adp-analytics.js: OK" || echo "A has adp-analytics.js: FAILED"
-# the withdrawal fix must be in the new bundle: this must print 0 matches of the denied update
+# optional hint only (the bundle is minified): not a pass gate
 grep -c 'analytics_storage:"denied"' "$W/main/dist/adp-analytics.js"
 
 for port in 4420 4421 4422; do
@@ -210,7 +210,7 @@ for port in 4420 4421 4422; do
 done
 ```
 
-The `grep -c` line should print `0` (the string is minified, so treat a non-zero count as a hint to send the log back, not as proof). All three ports must print `HTTP 200`. If any port is not 200, or the servers were stopped (`pkill -f pages_like_server.py` first), recreate the symlinks if `$W` was removed (step 2) and start the servers again with the step 3 commands. Then run the step 4 harness command with a new result path and send back the log:
+The `grep -c` line is a hint only because the bundle is minified. It is not a pass gate: the result is decided only by the harness log (the webkit `0 collect requests after withdrawal` line, no hits and no `_ga` cookie rewrites after withdrawal). All three ports must print `HTTP 200`. If any port is not 200, or the servers were stopped (`pkill -f pages_like_server.py` first), recreate the symlinks if `$W` was removed (step 2) and start the servers again with the step 3 commands. Then run the step 4 harness command with a new result path and send back the log:
 
 ```bash
 env ADP_TAG=real ADP_ENGINES=chromium,webkit \

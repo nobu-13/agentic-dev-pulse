@@ -28,6 +28,7 @@ import {
   serializeConsent,
   type EnableInput,
 } from "../src/lib/analytics";
+import { dict } from "../src/lib/i18n";
 import { FIXTURES, SITE_ROOT, build, htmlFiles, read, walk, type BuildResult } from "./helpers";
 
 // A clearly fake ID. It exists only in this test file and in temporary test builds. It is never a default or a workflow value.
@@ -339,6 +340,24 @@ beforeAll(async () => {
   idPublished = await build("ga-published-id", { data: dataDir, base: BASE, requirePublished: true, env: ENV });
 });
 
+describe("Privacy Notice standard GA4 collection paragraph (runs while suspended)", () => {
+  const flat = (lang: "en" | "ja") => JSON.stringify(dict[lang]);
+  const URL_RE = /https:\/\/support\.google\.com\/analytics\/answer\/9234069/;
+  it("EN and JA both carry the Google list URL and the same standard event names", () => {
+    for (const lang of ["en", "ja"] as const) {
+      const text = flat(lang);
+      expect(text, lang).toMatch(URL_RE);
+      for (const ev of ["first_visit", "session_start", "user_engagement"]) expect(text, `${lang} ${ev}`).toContain(ev);
+      expect(text, lang).not.toContain("not part of the list above");
+      expect(text, lang).not.toContain("上の一覧には含まれません");
+    }
+  });
+  it("the 'no others' claim is limited to the data the site itself adds, in both languages", () => {
+    expect(flat("en")).toContain("no others of the data the site itself adds");
+    expect(flat("ja")).toContain("サイトが自ら付けるデータとして次の項目だけ");
+  });
+});
+
 describe("built site, analytics disabled", () => {
   it("has nothing without an ID", () => expectNoAnalytics(noId));
   it("has nothing with an ID on non-publication data (local, CI, synthetic, candidates)", () => expectNoAnalytics(idNotPublished));
@@ -439,6 +458,7 @@ describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID"
     expect(en).toContain("words typed into the search box should not reach Google through the page address");
     expect(en).toContain("The real Google tag and Safari (WebKit) have not been tested");
     expect(en).toContain("first_visit, session_start and user_engagement");
+    expect(en).toContain("no others of the data the site itself adds");
     expect(en).not.toContain("not part of the list above");
     expect(ja).toContain("クエリ文字列とフラグメントを除いた");
     expect(ja).toContain("別のサイトのときはサイト名(オリジン)のみを送信します");
