@@ -31,7 +31,7 @@ Consequence: the defect found in Phase 1.1 (the real tag adding its own page_vie
 
 "Dev" mode (`astro dev`) is covered by the unit-tested `decideAnalytics` (`dev` input) and by the no-ID and preview builds above; `astro dev` itself was not launched in a browser (NOT_EXECUTED).
 
-The real-tag column is NOT_EXECUTED for every row. The `[chromium/real]` lines in `logs/ga4-real-attempt.log` that read PASS (before consent, after Reject, bar behavior, no-ID and preview builds) exercise code paths where no Google tag is loaded; they say nothing about the real tag. The withdraw-immediately-after-accepting check is NOT_EXECUTED in real mode because the loader failed (a zero count would be vacuous).
+The real-tag column is NOT_EXECUTED for every row. The real Google tag was NOT run and WebKit was NOT run. In `logs/ga4-real-attempt.log` and `logs/ga4-real.json` no line reads PASS: the lines that used to read `PASS [chromium/real]` (before consent, after Reject, bar behavior, no-ID and preview builds) are now `NOT_EXECUTED [chromium/real] ... NO_TAG_LOADED`, because they exercise code paths where no Google tag is loaded and say nothing about the real tag. The unprefixed lines (stub tag) are `NOT_EXECUTED [stub/NO_TAG_LOADED]`. The harness now prints these labels itself: under `ADP_TAG=real` it prints PASS only after a real gtag.js response with status 200 was received in the same run, and otherwise exits 0 with a summary saying 0 real-tag checks passed. The two logs were relabelled to the new format by a text transform of the earlier output, not regenerated, because a regeneration would contact googletagmanager.com again. The withdraw-immediately-after-accepting check is NOT_EXECUTED in real mode because the loader failed (a zero count would be vacuous).
 Lines without an `[engine/tag]` prefix at the top of each log always use the stub tag, whatever `ADP_TAG` is; the log header says so.
 
 `page_location` is never passed to the tag as an empty string: if sanitizing yields nothing, the client sends the bare origin (`<origin>/`). `page_referrer` can still be `""` when the referrer is empty or rejected; whether the real tag then falls back to `document.referrer` is unobserved (NOT_EXECUTED). The owner-side GA4 redaction of `q` and `utm_*` (docs/ops/analytics.md) remains the backstop.
@@ -45,3 +45,24 @@ Existing non-modal bar reused (no dialog, nothing inert, `position: fixed`). Acc
 ## Vitest
 
 `npx vitest run` passes with analytics suspended. `ADP_ANALYTICS_TEST_UNSUSPEND=1 npx vitest run tests/analytics.test.ts tests/approved-contract.test.ts` also passes and runs the enabled-state tests that are skipped by default.
+
+## Production-build check of the test-only override (finalization)
+
+Question: can the test-only unsuspend override (`ADP_ANALYTICS_TEST_UNSUSPEND`, `ADP_ANALYTICS_TEST_BUILD`, `ADP_OUT_DIR`) turn analytics on in a real build? Method: `logs/prod-build-override-check.sh` runs actual `npm run build` in `site/` with the env of `.github/workflows/deploy-pages.yml` (`ADP_BASE=/agentic-dev-pulse/`, `ADP_SITE_URL=https://nobu-13.github.io`, `ADP_REQUIRE_PUBLISHED=1`, `ADP_SITE_DATA=../data/site-data`, `PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX`) and then greps the output directory. Output: `logs/prod-build-override-check.log`.
+
+| Case | adp-analytics.js | html with data-ga-id | googletagmanager | G-XXXXXXXXXX |
+| --- | --- | --- | --- | --- |
+| deploy-like env only | 0 | 0 | 0 | 0 |
+| + UNSUSPEND only | 0 | 0 | 0 | 0 |
+| + BUILD only | 0 | 0 | 0 | 0 |
+| + OUT_DIR only | 0 | 0 | 0 | 0 |
+| + UNSUSPEND + BUILD | 0 | 0 | 0 | 0 |
+| + UNSUSPEND + OUT_DIR | 0 | 0 | 0 | 0 |
+| + BUILD + OUT_DIR | 0 | 0 | 0 | 0 |
+| positive control: all three (temp dir) | 1 | 633 | 1 | 633 |
+
+Every build succeeded (633 pages). No single variable and no pair enables analytics; only all three together do, which is the documented test build and no workflow sets it. The positive control shows the greps would detect analytics output. No code change was needed. Limit: this ran against the repository's current `data/site-data`; it shows the override is off, not that a future published index would enable analytics (the suspension, `suspended: true`, is what keeps it off, and it was not changed).
+
+## Privacy Notice wording review (finalization)
+
+EN and JA strings in `site/src/lib/i18n.ts` were reviewed sentence by sentence. Statements about the current suspended and off states, hosting, cookies defaults sourced from Google, and the Phase 1.1 finding were kept (observed or documented). Statements that describe what the real Google tag sends were softened because the real tag and WebKit were not run: "carry these items and no others" became "are designed to carry"; "do not reach Google" became "should not reach Google"; "Google does not receive [a Referer]" became "should not receive"; "turned off" / "turns off" for Google signals and the automatic page view became "asks the Google tag to turn off"; and a sentence was added saying these behaviours were tested only with a local stand-in tag in Chrome, and that the real Google tag and Safari (WebKit) were not tested. EN and JA match. The enabled-state tests in `tests/analytics.test.ts` assert the new strings (they run with `ADP_ANALYTICS_TEST_UNSUSPEND=1`).

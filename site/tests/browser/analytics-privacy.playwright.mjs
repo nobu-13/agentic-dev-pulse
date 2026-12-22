@@ -41,9 +41,15 @@ const STUB_GTAG = `(function(){
 })();`;
 
 const results = [];
+// Under ADP_TAG=real the first block of checks (no engine prefix) always runs against the local stub tag, so a PASS there says nothing about the
+// real tag. Such lines print NOT_EXECUTED [stub/NO_TAG_LOADED] instead of PASS. A FAIL is always printed as FAIL.
+const REAL_MODE = (process.env.ADP_TAG ?? "stub") === "real";
+let realLoaderLoaded = false; // set only when a real gtag.js response with status 200 was received
 const rec = (ok, name, detail = "") => {
   results.push({ ok, name, detail });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " :: " + detail : ""}`);
+  const label = !ok ? "FAIL" : REAL_MODE ? "NOT_EXECUTED [stub/NO_TAG_LOADED]" : "PASS";
+  const note = ok && REAL_MODE ? `${detail ? detail + " " : ""}(observed on the local stub tag only, real gtag.js not loaded)` : detail;
+  console.log(`${label} ${name}${note ? " :: " + note : ""}`);
 };
 
 const executablePath = process.env.ADP_CHROMIUM || undefined;
@@ -149,6 +155,12 @@ const BASE_PREVIEW = process.env.ADP_BASE_URL_PREVIEW;
 const SHOTS = process.env.ADP_SHOTS;
 const flow = [];
 const frec = (engine, status, name, detail = "") => {
+  // Under ADP_TAG=real a PASS is only printed once a real gtag.js (status 200) was loaded in this run. Otherwise the observation is
+  // reported as NOT_EXECUTED with NO_TAG_LOADED, because nothing showed how the real tag behaves.
+  if (TAG === "real" && status === "PASS" && !realLoaderLoaded) {
+    detail = `NO_TAG_LOADED: real gtag.js was not loaded in this run; observation only${detail ? " (" + detail + ")" : ""}`;
+    status = "NOT_EXECUTED";
+  }
   flow.push({ engine, tag: TAG, status, name, detail });
   console.log(`${status} [${engine}/${TAG}] ${name}${detail ? " :: " + detail : ""}`);
   if (status === "FAIL") results.push({ ok: false, name: `[${engine}] ${name}`, detail });
@@ -184,6 +196,7 @@ async function session(browser, { stored, viewport } = {}) {
           try {
             const r = await route.fetch({ timeout: 15000 });
             st.loaderStatus = r.status();
+            if (r.status() === 200) realLoaderLoaded = true;
             return route.fulfill({ response: r });
           } catch (e) {
             st.loaderStatus = "error:" + String(e.message ?? e).split("\n")[0];
@@ -323,10 +336,11 @@ for (const e of ENGINES) await runEngine(e);
 if (TAG === "real") {
   // The real tag needs googletagmanager.com. State it explicitly so the report cannot be read as a pass.
   console.log("real tag mode: scenarios that need the real gtag.js are NOT_EXECUTED when the loader status is not 200");
+  console.log(`real tag mode: real gtag.js loaded (status 200) in this run = ${realLoaderLoaded}. ${realLoaderLoaded ? "" : "NO_TAG_LOADED: no line above is evidence about the real tag. "}Engines not run are listed as NOT_EXECUTED.`);
 }
 
 const out = { base: BASE, chromium_args: process.env.ADP_CHROMIUM_ARGS ?? "", chromium_executable: executablePath ?? "playwright default", document_referrer_seen: docReferrerSeen, requests: captured, external_hosts: [...new Set(external.map((e) => e.host))], storage, results, flow };
 if (process.env.ADP_RESULTS) fs.writeFileSync(process.env.ADP_RESULTS, JSON.stringify(out, null, 2));
 const failed = results.filter((r) => !r.ok).length;
-console.log(`${results.length - failed} passed, ${failed} failed`);
+console.log(REAL_MODE && !realLoaderLoaded ? `${failed} failed; 0 real-tag checks passed (NO_TAG_LOADED), ${flow.filter((f) => f.status === "NOT_EXECUTED").length} flow checks NOT_EXECUTED` : `${results.length - failed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

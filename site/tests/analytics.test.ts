@@ -177,6 +177,16 @@ describe("event payloads", () => {
     expect(p.page_location).toBe("https://example.test/updates/");
     expect(p.page_referrer).toBe("https://search.example/");
   });
+  it("page_location and page_referrer are omitted, not empty strings, when they sanitize to empty", () => {
+    for (const bad of ["", "about:blank", "not a url", "javascript:alert(1)", undefined as unknown as string]) {
+      const p = pageViewParams(ctx, bad, bad, "T");
+      expect(p).not.toHaveProperty("page_location");
+      expect(p).not.toHaveProperty("page_referrer");
+    }
+    const q = pageViewParams(ctx, "https://example.test/a/", "", "T");
+    expect(q).not.toHaveProperty("page_referrer");
+    expect(q.page_location).toBe("https://example.test/a/");
+  });
   it("EN and JA of the same article aggregate under one update_id", () => {
     const en = pageViewParams({ ...ctx, lang: "en" }, "https://example.test/updates/x/", "", "T");
     const ja = pageViewParams(ctx, "https://example.test/ja/updates/x/", "", "T");
@@ -425,11 +435,13 @@ describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID"
     expect(en).toContain("without any query string or fragment");
     expect(en).toContain("only as the site name (origin) when that page is on another site");
     expect(en).toContain("not to send a Referer header to other sites (referrer policy same-origin)");
-    expect(en).toContain("words typed into the search box do not reach Google through the page address");
+    expect(en).toContain("words typed into the search box should not reach Google through the page address");
+    expect(en).toContain("The real Google tag and Safari (WebKit) have not been tested");
     expect(ja).toContain("クエリ文字列とフラグメントを除いた");
     expect(ja).toContain("別のサイトのときはサイト名(オリジン)のみを送信します");
     expect(ja).toContain("Referer ヘッダを送らないよう指示している");
-    expect(ja).toContain("検索ボックスに入力した語がページのアドレスを通じて Google に届くことはありません");
+    expect(ja).toContain("検索ボックスに入力した語がページのアドレスを通じて Google に届くことはないはずです");
+    expect(ja).toContain("実際の Google タグと Safari (WebKit) では確認しておらず");
   });
   it("both Privacy pages offer the settings control and Google links", () => {
     for (const p of ["privacy/index.html", "ja/privacy/index.html"]) {
@@ -445,7 +457,7 @@ describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID"
 // ---- Client behaviour with a faked DOM. No network, no Google. ----
 describe("client script behaviour", () => {
   type Listener = (e: any) => void;
-  function setup(opts: { stored?: string | null; cookies?: string; host?: string } = {}) {
+  function setup(opts: { stored?: string | null; cookies?: string; host?: string; href?: string; origin?: string; referrer?: string } = {}) {
     const store = new Map<string, string>();
     if (opts.stored) store.set(CONSENT_KEY, opts.stored);
     const cookieWrites: string[] = [];
@@ -458,7 +470,7 @@ describe("client script behaviour", () => {
     };
     const status: any = { dataset: { granted: "G", denied: "D", unset: "U" }, textContent: "" };
     const doc: any = {
-      referrer: "https://ref.test/p?q=1",
+      referrer: opts.referrer ?? "https://ref.test/p?q=1",
       title: "T",
       head: { appendChild: (el: any) => appended.push(el) },
       documentElement: { toggleAttribute: vi.fn() },
@@ -472,7 +484,7 @@ describe("client script behaviour", () => {
     const win: any = {};
     vi.stubGlobal("window", win);
     vi.stubGlobal("document", doc);
-    vi.stubGlobal("location", { href: "https://example.test/ja/updates/x/?q=alice#h", hostname: opts.host ?? "a.example.test" });
+    vi.stubGlobal("location", { href: opts.href ?? "https://example.test/ja/updates/x/?q=alice#h", origin: opts.origin, hostname: opts.host ?? "a.example.test" });
     vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
     const click = (attrs: Record<string, string>, extra: Record<string, string> = {}) => {
       const el: any = { dataset: attrs, href: extra.href };
@@ -521,6 +533,44 @@ describe("client script behaviour", () => {
     expect(pv[0][2].adp_update_id).toBe("aidlc-release-v2.11.5");
     expect(JSON.stringify(ev)).not.toContain("alice");
     expect(c.status.textContent).toBe("G");
+  });
+
+  it("falls back to '<origin>/' for page_location when the location sanitizes to empty, never an empty string or the raw href", async () => {
+    const c = setup({ href: "about:blank?q=alice#h", origin: "https://example.test" });
+    await load();
+    c.click({ adpConsent: "granted" });
+    const ev = c.events();
+    const set = ev.find((e: any[]) => e[0] === "set");
+    const config = ev.find((e: any[]) => e[0] === "config");
+    expect(set[1].page_location).toBe("https://example.test/");
+    expect(config[2].page_location).toBe("https://example.test/");
+    expect(JSON.stringify(ev)).not.toContain("alice");
+    const pv = ev.find((e: any[]) => e[0] === "event" && e[1] === "page_view");
+    expect(pv[2]).not.toHaveProperty("page_location");
+  });
+
+  it("falls back to an empty page_location only when the origin is unusable (opaque or absent)", async () => {
+    for (const origin of ["null", undefined]) {
+      const c = setup({ href: "about:blank?q=alice", origin });
+      await load();
+      c.click({ adpConsent: "granted" });
+      expect(c.events().find((e: any[]) => e[0] === "config")[2].page_location).toBe("");
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("an empty referrer is omitted from the page_view and sent as an empty string only in set/config", async () => {
+    for (const referrer of ["", "not a url", "javascript:alert(1)"]) {
+      const c = setup({ referrer });
+      await load();
+      c.click({ adpConsent: "granted" });
+      const ev = c.events();
+      const pv = ev.find((e: any[]) => e[0] === "event" && e[1] === "page_view");
+      expect(pv[2]).not.toHaveProperty("page_referrer");
+      expect(ev.find((e: any[]) => e[0] === "set")[1].page_referrer).toBe("");
+      expect(ev.find((e: any[]) => e[0] === "config")[2].page_referrer).toBe("");
+      vi.unstubAllGlobals();
+    }
   });
 
   it("a stored acceptance loads on the next page without asking again", async () => {
