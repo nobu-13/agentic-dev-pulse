@@ -23,8 +23,11 @@ export function suspensionTestOverride(): boolean {
 export const MEASUREMENT_ID_RE = /^G-[A-Z0-9]{6,12}$/;
 
 export const CONSENT_KEY = "adp-analytics-consent";
-/** Raised to 2 in Phase 2.1 (WP13): every earlier choice is asked again because the data sent and the Privacy Notice changed. */
-export const CONSENT_VERSION = 2;
+/**
+ * Raised to 2 in Phase 2.1 (WP13): every earlier choice is asked again because the data sent and the Privacy Notice changed.
+ * Raised to 3 in Phase 2.1 Round 2: the notice now also covers the standard data that Google Analytics collects automatically.
+ */
+export const CONSENT_VERSION = 3;
 export type ConsentState = "granted" | "denied";
 
 /** Names of the custom events. Documented in docs/ops/analytics.md. */

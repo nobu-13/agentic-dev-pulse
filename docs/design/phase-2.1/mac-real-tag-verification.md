@@ -180,6 +180,51 @@ All of these, for both `chromium` and `webkit`:
 
 If every item holds, the "real-tag check" item of `reenable_requires` can be recorded as met for that machine and date. One engine PASS with the other NOT_EXECUTED is not enough. If a check FAILs, keep `suspended: true` and send `ga4-real.log` and `ga4-real.json` back.
 
+## Re-run after Round 2 fix (reuse existing install, servers)
+
+Use this instead of steps 1 to 3 when `$W` (`/tmp/adp-real`), the npm install, Playwright and the three servers from the first run still exist. Round 2 changed the client bundle (`withdraw()` no longer pushes a denied consent update) and the Privacy Notice text and `CONSENT_VERSION`. Only build A (analytics on, `$W/main/dist`) contains `adp-analytics.js`, so only A must be rebuilt. B has no analytics and C is a preview build without `adp-analytics.js`, so neither needs a rebuild. Do not wipe `$W`: `$W/main/root/agentic-dev-pulse` is a symlink to `$W/main/dist`, and the server on port 4420 keeps serving it.
+
+```bash
+cd agentic-dev-pulse
+git fetch origin feat/phase-2.1-ga4-harness-nav
+git checkout feat/phase-2.1-ga4-harness-nav
+git pull --ff-only origin feat/phase-2.1-ga4-harness-nav
+git log --oneline -3
+cd site
+export ASTRO_TELEMETRY_DISABLED=1
+export W=/tmp/adp-real
+unset ADP_CHROMIUM ADP_WEBKIT ADP_NEGATIVE_CONTROL ADP_CHROMIUM_ARGS ADP_TAG ADP_ENGINES ADP_BASE_URL ADP_BASE_URL_NOID ADP_BASE_URL_PREVIEW ADP_RESULTS ADP_SHOTS
+
+# rebuild A only (same command as step 2)
+env ADP_BASE=/agentic-dev-pulse/ ADP_SITE_URL=https://nobu-13.github.io ADP_REQUIRE_PUBLISHED=1 ADP_SITE_DATA=../data/site-data \
+  ADP_ANALYTICS_TEST_UNSUSPEND=1 ADP_ANALYTICS_TEST_BUILD=1 \
+  PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX ADP_OUT_DIR="$W/main/dist" npm run build
+rc=$?; echo "build A exit code: $rc"; [ "$rc" -eq 0 ] && test -f "$W/main/dist/index.html" && echo "build A OK" || echo "build A FAILED"
+test -f "$W/main/dist/adp-analytics.js" && echo "A has adp-analytics.js: OK" || echo "A has adp-analytics.js: FAILED"
+# the withdrawal fix must be in the new bundle: this must print 0 matches of the denied update
+grep -c 'analytics_storage:"denied"' "$W/main/dist/adp-analytics.js"
+
+for port in 4420 4421 4422; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/agentic-dev-pulse/")
+  echo "port $port: HTTP $code"
+done
+```
+
+The `grep -c` line should print `0` (the string is minified, so treat a non-zero count as a hint to send the log back, not as proof). All three ports must print `HTTP 200`. If any port is not 200, or the servers were stopped (`pkill -f pages_like_server.py` first), recreate the symlinks if `$W` was removed (step 2) and start the servers again with the step 3 commands. Then run the step 4 harness command with a new result path and send back the log:
+
+```bash
+env ADP_TAG=real ADP_ENGINES=chromium,webkit \
+ADP_BASE_URL=http://localhost:4420/agentic-dev-pulse/ \
+ADP_BASE_URL_NOID=http://localhost:4421/agentic-dev-pulse/ \
+ADP_BASE_URL_PREVIEW=http://localhost:4422/agentic-dev-pulse/ \
+ADP_RESULTS=$W/ga4-real-r2.json \
+node tests/browser/analytics-privacy.playwright.mjs > $W/ga4-real-r2.log 2>&1
+echo "exit code: $?"
+cat $W/ga4-real-r2.log
+```
+
+Send back `$W/ga4-real-r2.log` (and `$W/ga4-real-r2.json`). The PASS criteria in step 7 are unchanged. The result of this fix is UNVERIFIED until this log shows `0 collect requests after withdrawal` PASS for webkit.
+
 ## 8. Clean up
 
 ```bash

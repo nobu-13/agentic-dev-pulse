@@ -60,10 +60,11 @@ describe("analytics suspension", () => {
     expect(cfg).toContain('"./src/config/analytics-suspension.json"');
     expect(cfg).toContain("suspension.suspended === false ||");
   });
-  it("consent version was raised to 2 for the Phase 2.1 fix, so every earlier choice is asked again", () => {
-    expect(CONSENT_VERSION).toBe(2);
+  it("consent version was raised to 3 in Phase 2.1 Round 2 (notice covers standard automatic data), so every earlier choice is asked again", () => {
+    expect(CONSENT_VERSION).toBe(3);
     expect(parseConsent(JSON.stringify({ v: 1, state: "granted" }))).toBeNull();
-    expect(parseConsent(JSON.stringify({ v: 2, state: "granted" }))).toBe("granted");
+    expect(parseConsent(JSON.stringify({ v: 2, state: "granted" }))).toBeNull();
+    expect(parseConsent(JSON.stringify({ v: 3, state: "granted" }))).toBe("granted");
   });
   it("the test override is not wired in any workflow and the JSON file still says suspended", () => {
     for (const n of ["build.yml", "deploy-pages.yml", "auto-deploy-pages.yml", "deploy-preview-pages.yml"]) {
@@ -437,11 +438,15 @@ describe.skipIf(ANALYTICS_SUSPENDED)("built site, official build with a test ID"
     expect(en).toContain("not to send a Referer header to other sites (referrer policy same-origin)");
     expect(en).toContain("words typed into the search box should not reach Google through the page address");
     expect(en).toContain("The real Google tag and Safari (WebKit) have not been tested");
+    expect(en).toContain("first_visit, session_start and user_engagement");
+    expect(en).not.toContain("not part of the list above");
     expect(ja).toContain("クエリ文字列とフラグメントを除いた");
     expect(ja).toContain("別のサイトのときはサイト名(オリジン)のみを送信します");
     expect(ja).toContain("Referer ヘッダを送らないよう指示している");
     expect(ja).toContain("検索ボックスに入力した語がページのアドレスを通じて Google に届くことはないはずです");
     expect(ja).toContain("実際の Google タグと Safari (WebKit) では確認しておらず");
+    expect(ja).toContain("first_visit、session_start、user_engagement");
+    expect(ja).not.toContain("上の一覧には含まれません");
   });
   it("both Privacy pages offer the settings control and Google links", () => {
     for (const p of ["privacy/index.html", "ja/privacy/index.html"]) {
