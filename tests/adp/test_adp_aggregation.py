@@ -197,3 +197,39 @@ def test_plan_summary_has_additive_aggregation(tmp_path):
     assert s["aggregation_check"] == "OK"
     assert s["aggregation"]["population"] == s["counts"]["candidates"]
     assert s["counts"]["to_process"] == s["aggregation"]["to_process"] == len(s["to_process"])
+
+
+def _mixed_kinds(kinds):
+    """Synthetic collection and plan with one NEW candidate per kind (no source access)."""
+    from types import SimpleNamespace as NS
+    cands = [NS(update_id="u%d" % i, candidate=NS(kind=k)) for i, k in enumerate(kinds)]
+    n = len(cands)
+    plan = {"candidates": [{"update_id": c.update_id, "decision": "NEW"} for c in cands],
+            "counts": {"candidates": n, "to_process": n, "new": n, "content_update": 0, "unchanged": 0, "pending": 0, "excluded": 0}}
+    return NS(candidates=cands), plan
+
+
+def test_kiro_kinds_are_known_and_exclusive():
+    assert {"release", "tag", "file", "changelog", "blog"} <= set(AGG.KINDS)
+    col, plan = _mixed_kinds(["release", "tag", "file", "changelog", "blog", "blog"])
+    agg = AGG.build_aggregation(col, plan)
+    assert AGG.verify_aggregation(agg, plan) == []
+    assert agg["by_kind"]["exclusive"] and agg["by_kind"]["total_ok"]
+    assert agg["by_kind"]["classes"] == {"release": 1, "tag": 1, "file": 1, "changelog": 1, "blog": 2}
+    assert "UNKNOWN" not in agg["cross"] and AGG.summary_fields(col, plan)["aggregation_check"] == "OK"
+
+
+def test_unknown_kind_is_still_flagged():
+    col, plan = _mixed_kinds(["release", "blog", "podcast"])
+    agg = AGG.build_aggregation(col, plan)
+    assert agg["by_kind"]["classes"]["UNKNOWN"] == 1 and not agg["by_kind"]["exclusive"]
+    assert "AGG_NOT_EXCLUSIVE" in _codes(agg, plan)
+    assert AGG.summary_fields(col, plan)["aggregation_check"] != "OK"
+
+
+def test_aidlc_kind_counts_unchanged_by_new_kinds():
+    col = _col(**MIXES["releases_tags_files"])
+    agg = AGG.build_aggregation(col, _plan(col))
+    classes = agg["by_kind"]["classes"]
+    assert classes["changelog"] == 0 and classes["blog"] == 0
+    assert (classes["release"], classes["tag"], classes["file"]) == (2, 3, 1)
