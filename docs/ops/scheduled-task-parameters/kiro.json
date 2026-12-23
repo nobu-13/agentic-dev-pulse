@@ -3,7 +3,7 @@
   "package": "kiro",
   "status": "NOT_REGISTERED",
   "enabled": false,
-  "note": "Product-specific parameters that a Kiro run adds to the common definition (run-prompt.md and kiro.json). The common definition and the AI-DLC definition (aidlc.json) are unchanged: a package without this file runs exactly as before. Nothing here registers, enables or starts a Scheduled Task, and no Kiro source is enabled by it. Where a parameter below differs from the common step, the Kiro run uses this one.",
+  "note": "Product-specific parameters that a Kiro run adds to the common definition (run-prompt.md and kiro.json). The common definition and the AI-DLC definition (aidlc.json) are unchanged: a package without this file runs exactly as before. Nothing here registers, enables or starts a Scheduled Task, and no Kiro source is enabled by it. Where a parameter below differs from the common step, the Kiro run uses this one. WP-OPS-08: the Kiro run uses the canonical order in execution_order and the forbidden commands in kiro_contract; they override every generic step of run-prompt.md for package kiro. daily-run-prompt.md section B2 states the same contract in prose; the two must agree (tests/adp/test_adp_ops08_kiro_contract.py).",
   "state_root": {
     "path": "<WORK>/kiro-state",
     "reason": "kiro-run, plan --package kiro and analyze-prepare --package kiro require a state root named kiro-*. It holds the Kiro Run State (request budget, request counts, 403/429 stop) and, below runs/, the committed run state. Step 4 seeds <WORK>/kiro-state/runs from evidence/runs/ the same way it seeds <WORK>/state for AI-DLC; <WORK>/state is not used for package kiro.",
@@ -28,16 +28,23 @@
     "report": "kiro-run.json request_scopes lists the measured and the NOT_MEASURED classes. The API_REQUESTS item of the 14-item report is a number only when all three classes are measured; otherwise it is NOT_MEASURED, never 0 and never a partial sum. kiro-run.json usage_report lists source_acquisition_hard_limit, source_acquisition_requests, state_check_requests, delivery_requests, agent_launches and credits as separate fields (kiro-run --agent-launches N --credits X when measured, else NOT_MEASURED)."
   },
   "cli_arguments": {
-    "plan": "--package kiro --out <WORK>/plan --repo <OWNER/NAME> --data-dir data --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state --request-budget 40",
-    "analyze-prepare": "--package kiro ... --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state (budget absent: the stored one)",
-    "kiro-run": "--plan <WORK>/plan/plan.json --state-root <WORK>/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --out <WORK>/kiro-out (--open-pr-branch <branch> for each open PR branch, budget absent: the stored one)",
-    "deliver": "--package kiro --out <dir> --repo <OWNER/NAME> --expect-dual --state-keys-plan <WORK>/kiro-out/kiro-plan.json --state-dir <WORK>/kiro-state/runs"
+    "plan": "--package kiro --out <WORK>/plan --repo <OWNER/NAME> --data-dir data --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state --request-budget 40 --composed <WORK>/composed",
+    "analyze-prepare": "NOT USED by the scheduled Kiro run (see kiro_contract.forbidden). Kept only so that the manual and enforced form stays defined: --package kiro ... --scheduled-definition docs/ops/scheduled-tasks/kiro.json --state-root <WORK>/kiro-state",
+    "kiro-run": "--plan <WORK>/plan/plan.json --state-root <WORK>/kiro-state --scheduled-definition docs/ops/scheduled-tasks/kiro.json --mode DRY_RUN --composed <WORK>/composed --out <WORK>/kiro-out (--open-pr-branch <branch> for each open PR branch, budget absent: the stored one)",
+    "deliver": "--package kiro --out <WORK>/kiro-out/analyze --repo <OWNER/NAME> --expect-dual --state-keys-plan <WORK>/kiro-out/kiro-plan.json --state-dir <WORK>/kiro-state/runs --composed <WORK>/composed (dry run first; --execute only with ADP_ENABLE_REMOTE_WRITES=1 after the dry run passed)",
+    "dual-prepare": "--out <WORK>/kiro-out/analyze (resume item: <WORK>/kiro-out/resume/<update_id>)",
+    "manifest-build": "--bundle <WORK>/kiro-out/analyze/analysis-input/<update_id>.json --out <WORK>/manifests/<update_id>.input-manifest.json",
+    "dual-register-run": "--out <WORK>/kiro-out/analyze --role <A|B|INTEGRATION> --status COMPLETED --session-ref <label> (after the role output passed its check; a RESUME item uses <WORK>/kiro-out/resume/<update_id>)",
+    "dual-integration-prepare": "--out <WORK>/kiro-out/analyze",
+    "manifest-bind": "--manifest <WORK>/manifests/<update_id>.input-manifest.json --dual-out <WORK>/kiro-out/analyze (after the Integration run is registered)",
+    "run-state-persist": "--package kiro --update-id <update_id> --plan <WORK>/kiro-out/kiro-plan.json --out <WORK>/kiro-out/analyze --manifest-dir <WORK>/manifests --state-root <WORK>/kiro-state/runs",
+    "dual-ingest": "--package kiro --out <WORK>/kiro-out/analyze --repo <OWNER/NAME> --input-manifest-dir <WORK>/manifests"
   },
   "execution_order": [
-    "step 1 to 4: clone, Runtime Gate, CI of TARGET_SHA, seed <WORK>/kiro-state/runs",
-    "step 5: plan with the arguments above (source_acquisition and state_check requests are counted)",
-    "step 6: kiro-run (Decision, Permission Gate, targets, run-targets-verify); any adp/ open PR branch carries every analysis over; NO_UPDATES is a normal end",
-    "steps 7 to 13: analyze-prepare for ANALYZE items, independent Agent A, Agent B, Integration Agent, validation, Quality Gate, Candidate Gate",
+    "step 1 to 4: clone, Runtime Gate, CI of TARGET_SHA, seed <WORK>/kiro-state/runs from evidence/runs/ (new empty <WORK> every run)",
+    "step 5: scheduled-compose, then plan with the arguments above (source_acquisition and state_check requests are counted)",
+    "step 6: kiro-run in DRY_RUN (Decision, Permission Gate, bundles and Target Sidecars in <WORK>/kiro-out/analyze, run-targets-verify inside kiro-run); any adp/ open PR branch carries every analysis over; NO_UPDATES is a normal end. No run-state-decide and no analyze-prepare for kiro",
+    "steps 7 to 13 on <WORK>/kiro-out/analyze: dual-prepare, manifest-build, Agent A, dual-register-run A, Agent B, dual-register-run B, dual-integration-prepare, Integration Agent, dual-register-run INTEGRATION, manifest-bind, dual-ingest, run-state-persist (plan <WORK>/kiro-out/kiro-plan.json, state root <WORK>/kiro-state/runs), Quality Gate, Candidate Gate",
     "step 14: deliver (dry run, then --execute only with the Delivery Gate); at most 1 delivery",
     "steps 15 to 17: Human Gate, operations log, credit record"
   ],
@@ -69,5 +76,58 @@
     "reading_list": "Also read section T and section U of docs/ops/agentic-analysis-instructions.md (the article title; pipeline status lines and basis_i18n).",
     "agent": "In the optional top-level `title` object write the article title in en and ja per section T of the instructions: it names the product and the version and states the main confirmed change and its technical value, taken only from the bundle evidence, never invented and never only a version or a product name. If the sources do not give enough information for such a title, do not write an article: set status INSUFFICIENT_SOURCES and omit `title`. Section U of the same instructions applies: cite a pipeline status line (bundle entry e2, any locator ending in status-and-date, release classification) only as a LINK reference or as classification wording, never as a QUOTE; and give every INFERENCE and CONTEXTUAL_IMPACT `basis` a `basis_i18n` with both ja and en.",
     "integration": "Write the final `title` {en, ja} per section T of the instructions (the confirmed main change and its technical value, from verified evidence only, never only a version or a product name; omit it and use status INSUFFICIENT_SOURCES when the sources are not enough). Section U applies: a pipeline status line (e2, status-and-date) is cited as a LINK or classification, never as a QUOTE; every kept INFERENCE or CONTEXTUAL_IMPACT `basis` has `basis_i18n` with ja and en."
+  },
+  "kiro_contract": {
+    "note": "WP-OPS-08. The Kiro specific contract wins over every generic step of run-prompt.md. The AI-DLC path (aidlc.json, run-prompt.md) is not changed by it.",
+    "canonical_order": [
+      "scheduled-compose",
+      "plan",
+      "kiro-run",
+      "dual-prepare",
+      "manifest-build",
+      "agent-a",
+      "dual-register-run:A",
+      "agent-b",
+      "dual-register-run:B",
+      "dual-integration-prepare",
+      "integration",
+      "dual-register-run:INTEGRATION",
+      "manifest-bind",
+      "dual-ingest",
+      "run-state-persist",
+      "deliver"
+    ],
+    "forbidden": [
+      "run-state-decide",
+      "analyze-prepare"
+    ],
+    "forbidden_before_kiro_run": [
+      "dual-prepare",
+      "manifest-build",
+      "run-state-persist"
+    ],
+    "directory_map": {
+      "generic <WORK>/agentic": "<WORK>/kiro-out/analyze",
+      "resume item": "<WORK>/kiro-out/resume/<update_id>",
+      "generic <WORK>/state": "<WORK>/kiro-state/runs"
+    },
+    "artifacts_from_kiro_run": [
+      "<WORK>/kiro-out/analyze/analysis-input/<update_id>.json",
+      "<WORK>/kiro-out/analyze/kiro-target/<update_id>.json",
+      "<WORK>/kiro-out/kiro-plan.json",
+      "<WORK>/kiro-out/kiro-run-decision.json",
+      "<WORK>/kiro-out/kiro-run.json"
+    ],
+    "reason": "analyze-prepare repeats the collection (the budget of 40 is spent: plan 16 and kiro-run bundle stage 19 are measured) and writes no Target Sidecar; run-state-persist or a checkpoint before kiro-run stores a run state without a prompt generation record, which kiro-run reports as ANALYSIS_PROMPT_GENERATION_STALE. The Target Sidecar is written only by kiro-run.",
+    "deliver_only": {
+      "condition": "kiro-run.json analyses is empty and delivery is not empty (outcome NO_AI_ANALYSIS, report OUTCOME INCOMPLETE, exit 0)",
+      "package_outcome": "INCOMPLETE",
+      "carried_over": "ids of kiro-run.json delivery, delivery_carried_over and carried_over",
+      "reason": "DELIVER_ONLY_NOT_AUTOMATED",
+      "forbidden": ["agent", "deliver", "remote write", "retry of kiro-run"],
+      "no_work": "analyses empty and delivery empty stays NO_UPDATES (NO_AI_ANALYSIS)"
+    },
+    "fresh_work": "<WORK> is a new empty directory on every run; a directory of an earlier run is never reused.",
+    "retry": "No retry of plan, kiro-run or any collecting command without a human. HTTP 403 and 429 are never retried."
   }
 }

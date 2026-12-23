@@ -275,7 +275,7 @@ def test_kiro_parameters_name_the_state_root_budget_classes_order_limits_and_gat
     for gate in ("Runtime Gate", "Decision", "run-targets-verify", "Quality Gate", "Candidate Gate", "Delivery Gate"):
         assert gate in p["gates_kept"]
     order = " ".join(p["execution_order"])
-    assert order.index("plan") < order.index("kiro-run") < order.index("analyze-prepare") < order.index("deliver")
+    assert order.index("plan") < order.index("kiro-run") < order.index("dual-prepare") < order.index("deliver")  # WP-OPS-08: no analyze-prepare between kiro-run and the agents
     assert "adp/" in order and "NO_UPDATES" in order
     assert "em dash" not in json.dumps(p) and "\u2014" not in json.dumps(p, ensure_ascii=False)
     # the parameters stay consistent with the code

@@ -1,11 +1,11 @@
 """Two-axis aggregation of a plan (OPS-005). Both axes cover the SAME population: all collected candidates.
 
-by_kind: release, tag, file (Candidate.kind). by_decision: NEW, CONTENT_UPDATE, UNCHANGED, PENDING, EXCLUDED (plan).
+by_kind: release, tag, file, changelog, blog (Candidate.kind). by_decision: NEW, CONTENT_UPDATE, UNCHANGED, PENDING, EXCLUDED (plan).
 Each axis is exclusive (every candidate in exactly one class) and sums to the population. The axes are never added together.
 """
 from .plan import DECISIONS
 
-KINDS = ("release", "tag", "file")
+KINDS = ("release", "tag", "file", "changelog", "blog")
 UNKNOWN = "UNKNOWN"
 _COUNT_KEYS = (("new", "NEW"), ("content_update", "CONTENT_UPDATE"), ("unchanged", "UNCHANGED"),
                ("pending", "PENDING"), ("excluded", "EXCLUDED"))
