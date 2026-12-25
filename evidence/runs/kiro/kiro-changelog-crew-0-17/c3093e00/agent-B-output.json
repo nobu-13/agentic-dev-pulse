@@ -1,0 +1,1218 @@
+{
+ "schema_version": "adp-agentic-analysis/v1",
+ "update_id": "kiro-changelog-crew-0-17",
+ "input_sha256": "3bc12e06e91cf791b63d38196b722cfd1acefc29b6e7ef0bcbbfd0a719776f27",
+ "status": "ANALYZED",
+ "run": {
+  "run_id": "dual-eabfde55337a-b",
+  "role": "B"
+ },
+ "model": {
+  "name": "UNKNOWN",
+  "produced_by": "kiro-agent",
+  "ai_generated": true,
+  "prompt_version": "agentic-analysis-prompt/v3"
+ },
+ "title": {
+  "en": "Kiro Crew v0.17.0: Main technical changes",
+  "ja": "Kiro Crew v0.17.0: 主な技術的変更"
+ },
+ "summary": {
+  "ja": "アップグレード前に確認する点: Kiro Crew は Kiro CLI を使わなくなり、サインインが唯一なら Settings → Kiro account か `kirocrew kas login` が要る。組み込みの拒否コマンドルールはオフになり(組織固定とユーザー追加のルールは残り、ルートとホームの再帰的な強制削除は常に拒否)、YOLO は Settings → Security に移って多くの拒否ルールを通す。取り消せないクラウドコマンドは見ているチャットで YOLO 以外のモードで確認待ちになり、無人実行は保留されない。そのほか、承認カード、バックグラウンドタスク、チャットごとのブラウザーウィンドウ、Linux の組み込み Computer Use ドライバー、GitHub の `repo` スコープがある。",
+  "en": "Check before upgrading: Kiro Crew no longer uses Kiro CLI, and if that was your only sign-in you need Settings → Kiro account or `kirocrew kas login`. Built-in denied-command rules turn off (rules your organization pins and rules you added remain, and a recursive force delete of the root or home folder is always refused), and YOLO moves to Settings → Security and passes most deny rules. An irreversible cloud command waits in a chat you attend in every mode except YOLO, and unattended runs are not held. The entry also adds the approval card, background tasks, a browser window per chat, a built-in Linux Computer Use driver and the GitHub `repo` scope."
+ },
+ "quick_summary": [
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "Kiro CLI のサインインが唯一なら、Settings → Kiro account か `kirocrew kas login` でサインインしないと、Kiro Agent のチャットとスケジュールジョブは動かない。",
+    "en": "If the Kiro CLI sign-in was your only one, sign in under Settings → Kiro account or with `kirocrew kas login`, or your chats and scheduled jobs on Kiro Agent cannot run."
+   },
+   "claim_ids": [
+    "specific-changes-1",
+    "how-to-use-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "組み込みの拒否コマンドルールはオフになる。必要なものを Settings → Security → Denied Commands でオンにする。組織固定とユーザー追加のルールは残り、ルートまたはホームの再帰的な強制削除は常に拒否される。",
+    "en": "Built-in denied-command rules turn off. Turn on the ones you want under Settings → Security → Denied Commands. Rules your organization pins and rules you added remain, and a recursive force delete of the root or home folder is always refused."
+   },
+   "claim_ids": [
+    "specific-changes-2",
+    "how-to-use-2",
+    "constraints-1"
+   ],
+   "action_needed": "REQUIRED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "YOLO は Settings → Security に移り、更新時にオンだった YOLO はタイマー無しの Trust on all chats になる。YOLO はオンにした拒否ルールの多くを通すが、一部と組織固定のルールでは止まる。",
+    "en": "YOLO moves to Settings → Security, and YOLO that was on at the update becomes Trust on all chats with no timer. YOLO passes most deny rules you turned on but still stops for a few and for rules your organization pins."
+   },
+   "claim_ids": [
+    "specific-changes-3"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "取り消せないクラウドコマンドは、見ているチャットで YOLO 以外のモードのとき確認待ちになる。スケジュールなどの無人実行は保留されず、コマンドは実行されて記録される。",
+    "en": "An irreversible cloud command waits in a chat you attend in every mode except YOLO. Scheduled and other unattended runs are not held; the command runs and is logged."
+   },
+   "claim_ids": [
+    "specific-changes-4",
+    "applicability-2"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "第三者の MCP サーバーは Kiro Crew のチャンネルと Connections の認証情報を継承せず、`KIRO_API_KEY` はサインインが無いとき使われる。Discord で複数人を許可するなら `discord.owner_id` が要る。GitHub 接続は `repo` スコープを求める。",
+    "en": "Third-party MCP servers no longer inherit Kiro Crew's channel and Connections credentials, and `KIRO_API_KEY` is used when no sign-in is stored. If you allow more than one person on Discord, `discord.owner_id` is needed. A GitHub connection now asks for the `repo` scope."
+   },
+   "claim_ids": [
+    "specific-changes-11",
+    "specific-changes-14",
+    "specific-changes-17"
+   ],
+   "action_needed": "RECOMMENDED"
+  },
+  {
+   "kind": "FACT",
+   "text": {
+    "ja": "長いコマンドはバックグラウンドジョブになり、チャットごとにブラウザーウィンドウが分かれ、Linux には組み込みの Computer Use ドライバーが入る。Update overnight は既定でオフになる。",
+    "en": "Long commands become background jobs, each chat gets its own browser window, and Linux gets a built-in Computer Use driver. Update overnight is off by default."
+   },
+   "claim_ids": [
+    "specific-changes-6",
+    "specific-changes-16",
+    "specific-changes-13",
+    "specific-changes-5"
+   ],
+   "action_needed": "NONE"
+  },
+  {
+   "kind": "INFERENCE",
+   "text": {
+    "ja": "クラウド CLI(AWS CLI など)をチャットや無人ジョブで使う場合は、確認待ち、拒否ルール、ジョブの承認モードを見直す価値がある。AWS のサービス名はエントリーに無く、これは推論である。",
+    "en": "If you use a cloud CLI such as the AWS CLI from chats or unattended jobs, it is worth reviewing the confirmation hold, the deny rules and each job's approval mode. The entry names no AWS service, so this is an inference."
+   },
+   "claim_ids": [
+    "aws-developer-impact-1",
+    "aws-developer-impact-2",
+    "how-to-use-8"
+   ],
+   "action_needed": "RECOMMENDED"
+  }
+ ],
+ "evidence": [
+  {
+   "ref_id": "e8",
+   "quote": "one approval card"
+  },
+  {
+   "ref_id": "e11",
+   "quote": "chats and scheduled jobs on Kiro Agent cannot run"
+  },
+  {
+   "ref_id": "e12",
+   "quote": "rules that were on before you upgrade"
+  },
+  {
+   "ref_id": "e13",
+   "quote": "it becomes Trust on all chats"
+  },
+  {
+   "ref_id": "e14",
+   "quote": "a deny rule you turned on would refuse"
+  },
+  {
+   "ref_id": "e15",
+   "quote": "every mode except YOLO"
+  },
+  {
+   "ref_id": "e16",
+   "quote": "saved the setting as on keeps it on"
+  },
+  {
+   "ref_id": "e17",
+   "quote": "becomes a background job"
+  },
+  {
+   "ref_id": "e18",
+   "quote": "detected credentials masked"
+  },
+  {
+   "ref_id": "e19",
+   "quote": "no longer learns facts about you"
+  },
+  {
+   "ref_id": "e20",
+   "quote": "5000-credit budget"
+  },
+  {
+   "ref_id": "e21",
+   "quote": "cannot run on Alpine and other musl Linux"
+  },
+  {
+   "ref_id": "e22",
+   "quote": "no longer inherit Kiro Crew's own channel"
+  },
+  {
+   "ref_id": "e23",
+   "quote": "asks before it loads a folder's `.claude` settings"
+  },
+  {
+   "ref_id": "e24",
+   "quote": "no longer refuses to type destructive-looking"
+  },
+  {
+   "ref_id": "e25",
+   "quote": "nobody can approve tool calls there"
+  },
+  {
+   "ref_id": "e26",
+   "quote": "can miss part of the reply"
+  },
+  {
+   "ref_id": "e28",
+   "quote": "Trust can cover a command for 1 hour, today, or this chat"
+  },
+  {
+   "ref_id": "e31",
+   "quote": "no longer holds up the conversation"
+  },
+  {
+   "ref_id": "e34",
+   "quote": "browses in its own browser window"
+  },
+  {
+   "ref_id": "e37",
+   "quote": "shows large diffs in full"
+  },
+  {
+   "ref_id": "e40",
+   "quote": "Apps on that desktop run outside the agent sandbox"
+  },
+  {
+   "ref_id": "e47",
+   "quote": "ahead of your sign-in"
+  },
+  {
+   "ref_id": "e50",
+   "quote": "keeps its narrower access"
+  },
+  {
+   "ref_id": "e49",
+   "quote": "services that need your own OAuth app"
+  },
+  {
+   "ref_id": "e53",
+   "quote": "A Bot's Soul is now called Focus"
+  },
+  {
+   "ref_id": "e80",
+   "quote": "stay out of whole-install exports"
+  },
+  {
+   "ref_id": "e52",
+   "quote": "Choose Normal, Reads, or Trust for each job"
+  },
+  {
+   "ref_id": "e54",
+   "quote": "It limits search, not file access"
+  },
+  {
+   "ref_id": "e55",
+   "quote": "also holds off the screen lock"
+  },
+  {
+   "ref_id": "e56",
+   "quote": "refuses apps installed for one user"
+  },
+  {
+   "ref_id": "e59",
+   "quote": "neither role isolates it"
+  },
+  {
+   "ref_id": "e63",
+   "quote": "continues after the command exits"
+  },
+  {
+   "ref_id": "e64",
+   "quote": "Apps you allow can wake a Bot"
+  },
+  {
+   "ref_id": "e65",
+   "quote": "in a Preview that is on by default"
+  },
+  {
+   "ref_id": "e66",
+   "quote": "now denies Kiro Agent too"
+  },
+  {
+   "ref_id": "e67",
+   "quote": "sends screenshots only if you allow them"
+  },
+  {
+   "ref_id": "e69",
+   "quote": "both off by default"
+  },
+  {
+   "ref_id": "e76",
+   "quote": "only Submit sends it"
+  },
+  {
+   "ref_id": "e77",
+   "quote": "show hidden characters in a command"
+  },
+  {
+   "ref_id": "e78",
+   "quote": "applies to agent tool calls without a restart"
+  },
+  {
+   "ref_id": "e79",
+   "quote": "stay in effect after a power loss"
+  },
+  {
+   "ref_id": "e81",
+   "quote": "masks credentials set as PowerShell environment variables"
+  }
+ ],
+ "fields": {
+  "specific_changes": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインイン: Kiro Crew は Kiro CLI でチャットを動かさず、`kiro-cli login` も読まない。それが唯一のサインインだった場合は、Settings → Kiro account か `kirocrew kas login` でサインインしないと、Kiro Agent のチャットとスケジュールジョブは動かない。保存済みの Kiro CLI ハーネス選択は Kiro Agent で動く。Use a Kiro API key でキーを保存し、サインアウトせずにそのキーを優先できる。",
+     "en": "Sign-in: Kiro Crew no longer runs chats on Kiro CLI or reads your `kiro-cli login`. If that was your only sign-in, sign in under Settings → Kiro account or with `kirocrew kas login`, or your chats and scheduled jobs on Kiro Agent cannot run. A saved Kiro CLI harness choice now runs on Kiro Agent. Use a Kiro API key saves a key, and you can put it ahead of your sign-in without signing out."
+    },
+    "evidence_refs": [
+     "e11",
+     "e47"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "組み込みの拒否コマンドルールがオフになる。アップグレード前にオンだったルール(保護ブランチへの push やファイルアップロードのルールなど)も含む。必要なものは Settings → Security → Denied Commands でオンにする。自分で追加したルールと組織が固定したルールは引き続き適用され、ルートまたはホームフォルダー自体の再帰的な強制削除は常に拒否される。",
+     "en": "Built-in denied-command rules turn off. This includes rules that were on before you upgrade, such as those for protected-branch pushes and file uploads. Turn on the ones you want under Settings → Security → Denied Commands. Rules you added and rules your organization pins still apply, and a recursive force delete of the root or home folder itself is always refused."
+    },
+    "evidence_refs": [
+     "e12"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "YOLO: アップグレード時に承認ピッカーで YOLO がオンだった場合は、タイマー無しの Trust on all chats になる。ダッシュボードで YOLO を使うには Settings → Security でオンにし、確認のため YOLO と入力する。YOLO はオンにした拒否ルールが拒否するコマンドも通すが、ディスクの消去、保護ブランチに届きうる push、組織が固定したルールでは止まる。Slack は、そこでオフの間は YOLO をオンにできない。",
+     "en": "YOLO: if YOLO is on from the approval picker when you upgrade, it becomes Trust on all chats, with no timer. To use YOLO from the dashboard, turn it on in Settings → Security and type YOLO to confirm. YOLO now runs commands that a deny rule you turned on would refuse, but it still stops for a few, such as wiping a disk or a push that can reach a protected branch, and for rules your organization pins. Slack cannot turn YOLO on while it is off there."
+    },
+    "evidence_refs": [
+     "e13",
+     "e14"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "取り消せないクラウドコマンド: 自分が見ているチャットでは、バケット削除のような取り消せないクラウド CLI コマンドは、YOLO 以外のすべてのモードで確認待ちになる。スケジュール実行などの無人実行は保留されず、コマンドは実行されて記録される。承認は、コマンド全文と Reject、Trust、Allow once を示す入力欄の上のカードに変わり、Trust は 1 時間、今日、このチャットのいずれかに及ぶ。",
+     "en": "Irreversible cloud commands: in a chat you attend, a cloud CLI command that cannot be undone, such as a bucket delete, waits for you in every mode except YOLO. Scheduled and other unattended runs are not held: the command runs and is logged. Approvals move to a card above the composer that shows the whole command with Reject, Trust and Allow once, and Trust can cover a command for 1 hour, today, or this chat."
+    },
+    "evidence_refs": [
+     "e15",
+     "e28",
+     "e8"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Update overnight は既定でオフになり、更新をいつ入れるかを自分で選ぶ。設定をオンで保存していたインストールはオンのままなので、Settings → About を確認する。",
+     "en": "Update overnight is off by default, so you now choose when to install an update. An install that saved the setting as on keeps it on, so check Settings → About."
+    },
+    "evidence_refs": [
+     "e16"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "バックグラウンドタスク: Kiro Agent のチャット(Bot 自身のチャットを含む)で長いコマンドはバックグラウンドジョブになり、終了時にチャットが返信する。入力欄の上とサイドパネルの Background tasks に実行中のものが並び、Kiro Agent のチャットでは 1 つまたは全部を止められる。コマンドを元のターン内に保つには、Settings → Chat → Advanced の Move long commands to the background automatically をオフにする。",
+     "en": "Background tasks: in Kiro Agent chats, including a Bot's own chat, a long command becomes a background job and the chat replies when it ends. The Background tasks list above the composer and in the side panel shows what is running, and in Kiro Agent chats you can stop one task or all of them. To keep commands in their turn, turn off Move long commands to the background automatically in Settings → Chat → Advanced."
+    },
+    "evidence_refs": [
+     "e17",
+     "e31"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Run in terminal: macOS と Linux で、Run in terminal または `!` で実行したコマンドの末尾の出力行がチャットに追加され、検出された認証情報はマスクされる。",
+     "en": "Run in terminal: on macOS and Linux, the last output lines of a command you run with Run in terminal or `!` are added to the chat, with detected credentials masked."
+    },
+    "evidence_refs": [
+     "e18"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "メモリの新しい既定: Pinned memory(Preview 表記のまま)は、Settings → Memory でオフに保存していない限り、ダッシュボードと Bot のチャットでエージェントの前に残る。Kiro Crew は、スケジュールジョブのように人が送っていないターンから、あなたに関する事実を学ばなくなる。学習を続けるには `memory.fact_origin_gate` を `off` にする。",
+     "en": "New memory defaults: Pinned memory, still marked Preview, now stays in front of the agent in dashboard and Bot chats, unless you saved it as off in Settings → Memory. Kiro Crew also no longer learns facts about you from turns no person sent, such as scheduled jobs. To keep learning from them, set `memory.fact_origin_gate` to `off`."
+    },
+    "evidence_refs": [
+     "e19"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "クレジットの使い方: Kiro Crew は古い Dashboard フィールドを更新するために Bot を起こし、`kirocrew cron pause` でそのジョブを止めるまで、起こすたびにクレジットを使う。サブエージェント実行には 5000 クレジットの予算があり、新規インストールにはターン数や時間の上限が無い。保存済みの時間上限は残るが、`agent.subagent_max_turns` のツール呼び出し上限はもう適用されない。",
+     "en": "Credit use: Kiro Crew wakes a Bot to update out-of-date Dashboard fields, and each wake uses credits until you pause that job with `kirocrew cron pause`. Each sub-agent run now has a 5000-credit budget, and new installs set no turn or time limit. A saved time limit is kept, but a tool-call cap in `agent.subagent_max_turns` no longer applies."
+    },
+    "evidence_refs": [
+     "e20"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Kiro Agent のプラットフォーム制限: Alpine などの musl Linux、Windows on ARM、glibc 2.26 より古い Linux では動かないので、そこでは別のハーネスを選ぶ。Windows では、保存済みの Kiro CLI の選択も、そこでのすべての Kiro Agent チャットと同じく OS サンドボックス無しで動く。",
+     "en": "Kiro Agent platform limits: it cannot run on Alpine and other musl Linux, Windows on ARM, or Linux with glibc older than 2.26, so choose another harness there. On Windows, a saved Kiro CLI choice now runs without an OS sandbox, like every Kiro Agent chat there."
+    },
+    "evidence_refs": [
+     "e21"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "環境のキー: Kiro Crew のサインインが保存されていないとき、ゲートウェイの環境にある `KIRO_API_KEY` が Kiro Agent のサインインに使われる。使いたくない場合は、アップグレード後に Settings → Kiro account で Stop using key を選ぶ。第三者の MCP サーバーは Kiro Crew 自身のチャンネルと Connections の認証情報を継承しなくなったので、それに頼っていたサーバーは自分のエントリーでキーを指定する必要がある。",
+     "en": "Keys in your environment: when no Kiro Crew sign-in is stored, a `KIRO_API_KEY` in the gateway's environment now signs Kiro Agent in. To leave it unused, choose Stop using key in Settings → Kiro account after you upgrade. Third-party MCP servers no longer inherit Kiro Crew's own channel and Connections credentials, so a server that relied on one must name the key in its own entry."
+    },
+    "evidence_refs": [
+     "e22"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "プロジェクト設定は承認を待つ: Claude Code はフォルダーの `.claude` 設定を読む前に確認する。OpenCode と MiMo Code は、そのフォルダーでオンにするまでプロジェクト固有の設定を読まない。Claude Code のシェルコマンド、ファイル編集、Web フェッチも、Claude Code 自身の auto モードを除き、Crew の承認を通る。",
+     "en": "Project settings wait for your yes: Claude Code asks before it loads a folder's `.claude` settings, and OpenCode and MiMo Code do not load a project's own configuration until you turn it on for that folder. Claude Code's shell commands, file edits, and web fetches also go through Crew's approval, except in its own auto mode."
+    },
+    "evidence_refs": [
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Computer Use の新しい既定: 破壊的に見えるコマンドの入力を既定では拒否しなくなった。拒否するには Settings → Security → Denied Commands の該当ルールをオンにする。Linux では組み込みドライバーに切り替わり、Wayland ではスクリーンショットを撮らず、点を指定したキー入力もクリックも送らない。ダウンロードは不要で、X11 では読み取り、クリック、入力、スクリーンショットができ、Wayland ではウィンドウの読み取りとコントロール操作ができる。",
+     "en": "Computer Use new defaults: it no longer refuses to type destructive-looking commands by default. To refuse them, turn on the matching rules under Settings → Security → Denied Commands. On Linux it switches to a built-in driver with nothing to download. On X11 the agent can read windows, click, type, and take screenshots. On Wayland it takes no screenshots and sends no key presses or clicks at a point, and can read windows and work their controls."
+    },
+    "evidence_refs": [
+     "e24",
+     "e40"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャンネルの既定は権限が狭くなる: Discord で複数人を許可する場合は `discord.owner_id` に自分のユーザー ID を設定しないと、誰もツール呼び出しを承認できない。すでに Slack アクセスを共有している人はゲストとして始まり、エージェントは、ゲストには保存済みの許可行が無いと変更しないと伝えられる。Telegram、Discord、Webex、Teams では、他の人が始めたサブエージェントはあなたの YOLO や Trust を使わない。",
+     "en": "People in your channels can do less by default: if you allow more than one person on Discord, set `discord.owner_id` to your user ID, or nobody can approve tool calls there. People you already share Slack access with start as guests, and the agent is told that a guest needs a saved permission line before it changes something for them. On Telegram, Discord, Webex, and Teams, a sub-agent that someone else starts does not use your YOLO or Trust."
+    },
+    "evidence_refs": [
+     "e25",
+     "e59"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Crew API: ツールを使うターンのテキストは複数の `output` 項目に分かれることがあり、最初の 1 つだけを読むスクリプトは返信の一部を取りこぼしうる。各アプリの grant は 1 分あたり 600 リクエストに制限される。オーナーはダッシュボードチャットの実行中のターンを追え、許可したアプリは Bot を起こし、Global knowledge を検索し、保存済みワークフローを実行し、テキストファイルをアップロードし、通知を送れる。",
+     "en": "Crew API: a turn that uses tools can split its text across several `output` items, so a script that reads only the first one can miss part of the reply. Each app's grant is also limited to 600 requests a minute. As the machine owner you can follow a dashboard chat's running turn, and apps you allow can wake a Bot, search Global knowledge, run saved workflows, upload text files, and send you notifications."
+    },
+    "evidence_refs": [
+     "e26",
+     "e64"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "チャットごとのブラウザーウィンドウ: 各チャットが専用のウィンドウで閲覧するので、遅いページが他のチャットを止めない。開いたままのウィンドウ数は制限され、アイドルのものは閉じられる。両方の上限は引き上げられる。ファイルビューアは大きな差分を省略せず全体で表示し、ノートブック、CSV、スプレッドシート、PDF、Office ファイル、アーカイブを比較できる。",
+     "en": "A browser window for each chat: each chat now browses in its own browser window, so a slow page in one chat does not hold up another. Kiro Crew limits how many windows stay open and closes idle ones, and you can raise both limits. The file viewer now shows large diffs in full instead of cutting them, and it compares notebooks, CSV files, spreadsheets, PDFs, Office files, and archives."
+    },
+    "evidence_refs": [
+     "e34",
+     "e37"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "GitHub 接続は `repo` スコープを求めるようになった。これは非公開を含むリポジトリへの読み書きアクセスで、課題の一覧などのツールが動くようになる。既存の接続は、切断して再接続するまで、より狭いアクセスのままである。Feature Previews で MCP sign-in by Kiro Crew をオンにすると、GitHub のように自前の OAuth アプリが要るサービスも接続でき、サインインが失効すると Reconnect カードが出る。",
+     "en": "A GitHub connection now asks for the `repo` scope, which gives read and write access to your repositories, private ones included, so tools such as listing issues work. An existing connection keeps its narrower access until you disconnect and reconnect it. With MCP sign-in by Kiro Crew Preview on in Feature Previews, you can also connect services that need your own OAuth app, such as GitHub, and get a Reconnect card when a sign-in stops working."
+    },
+    "evidence_refs": [
+     "e50",
+     "e49"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "スケジュール、組織、アプリ開発者: Schedule ページでジョブごとに Normal、Reads、Trust を選べる。`kiro` ハーネスを拒否するポリシーは Kiro Agent も拒否し、ポリシーで Bot のエクスポートとインポートを無効にでき、拒否ルールが承認モードのどこまで確認を続けるかも設定できる。インストール済みアプリが選んだ Bot とチャットする機能は、既定でオンの Preview である。",
+     "en": "Schedules, organizations and app builders: choose Normal, Reads, or Trust for each job on the Schedule page. A policy that denies the `kiro` harness now denies Kiro Agent too, and a policy can turn off Bot export and import and set how far up the approval modes a deny rule keeps asking. An installed app can chat with the Bots you choose, in a Preview that is on by default."
+    },
+    "evidence_refs": [
+     "e52",
+     "e66",
+     "e65"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Preview 機能: Mac デスクトップアプリの Ask Kiro Crew は、Feature Previews で Computer Use をオンにした上で有効にするまでオフで、画面上のテキストは読むが、許可しない限りスクリーンショットは送らない。Automations tab は、自動で作業を始めるものを読み取り専用で一覧する。Bot 専用の Slack アプリとチャンネル作成の 2 つの Feature Preview は、どちらも既定でオフ。",
+     "en": "Previews: Ask Kiro Crew on a Mac is off until you turn it on in Feature Previews with Computer Use on, and it reads the app's on-screen text but sends screenshots only if you allow them. Automations tab lists in one read-only list what can start work on its own. Two Feature Previews, a Bot's own Slack app and channel creation, are both off by default."
+    },
+    "evidence_refs": [
+     "e67",
+     "e69"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "細かな変更: Computer Use の Live view と画面維持は既定でオフで、macOS と Windows では画面維持が画面ロックも防ぐ。`allowed_apps` で Computer Use を制限していると、1 ユーザー用にインストールされたアプリは拒否される。Knowledge の Available to は検索範囲を決めるが、ファイルアクセスは制限しない。Bot の Soul は Focus に改名され、保存済みテキストは残る。`kirocrew chat --headless --detach` は、コマンドが終了しても続く実行を始める。",
+     "en": "Smaller changes: the Computer Use Live view and keep-awake settings are off by default, and on macOS and Windows keeping the screen awake also holds off the screen lock. If you limit Computer Use with `allowed_apps`, it now refuses apps installed for one user. Available to on Knowledge sets which Bots search a source and limits search, not file access. A Bot's Soul is now called Focus and your saved text is kept. `kirocrew chat --headless --detach` starts a run that continues after the command exits."
+    },
+    "evidence_refs": [
+     "e55",
+     "e56",
+     "e54",
+     "e63"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Fixes の主なもの: リンクがプロンプトを入力するときは Review this prompt が先に開き、Submit だけが送信する。手で追加した拒否ルールは再起動なしでエージェントのツール呼び出しに適用される。承認カードと `kirocrew chat` のプロンプトはコマンド内の隠し文字を表示する。保存済みの設定、ダッシュボードのログアウト、取り消した承認、grant、同意は電源断の後も有効なまま残る。Kiro Crew は、PowerShell の環境変数として設定された認証情報もマスクする。Incognito と Temporary チャットのメモは、インストール全体のエクスポートとスナップショットに含まれない。",
+     "en": "Main fixes: when a link fills in a prompt for you, sending it opens Review this prompt first, and only Submit sends it. A deny rule you add by hand applies to agent tool calls without a restart. Approval cards in the dashboard and the `kirocrew chat` prompt show hidden characters in a command. Saved settings, a dashboard logout, and approvals, grants, and consents you revoked stay in effect after a power loss. Kiro Crew also masks credentials set as PowerShell environment variables. Notes from Incognito and Temporary chats stay out of whole-install exports and snapshots."
+    },
+    "evidence_refs": [
+     "e76",
+     "e78",
+     "e77",
+     "e79",
+     "e81",
+     "e80"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   }
+  ],
+  "aws_developer_impact": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "AWS CLI など、クラウド CLI をチャットから実行する開発者にとって、バケット削除のような取り消せないコマンドが、見ているチャットで YOLO 以外のモードで確認待ちになることは、誤削除の歯止めになる可能性がある。このエントリーは AWS のサービス名を挙げておらず、これは推論である。",
+     "en": "For developers who run a cloud CLI such as the AWS CLI from a chat, an irreversible command such as a bucket delete waiting for their confirmation in an attended chat in every mode except YOLO may act as a brake on accidental deletion. The entry names no AWS service, so this is an inference."
+    },
+    "evidence_refs": [
+     "e15"
+    ],
+    "basis": "Basis: the Irreversible cloud commands item (file line 22). Premises: the developer uses a cloud CLI whose commands include storage bucket deletion, and the commands they run fall among those the product treats as irreversible. Reasoning: a command that waits for the person gives a decision point before a delete. Scope: chats the developer attends, in every mode except YOLO. Unverified: which cloud CLI commands are classed as irreversible, and any behavior in an AWS account.",
+    "basis_i18n": {
+     "ja": "根拠: Irreversible cloud commands の項目(ファイル 22 行目)。前提: 開発者がバケット削除を含むクラウド CLI を使い、実行するコマンドが製品の言う取り消せないものに含まれる。推論: 人を待つコマンドは削除前の判断の機会になる。適用範囲: 開発者が見ているチャットの、YOLO 以外のすべてのモード。未検証: どのクラウド CLI コマンドが取り消せないと分類されるか、AWS アカウントでの挙動。",
+     "en": "Basis: the Irreversible cloud commands item (file line 22). Premises: the developer uses a cloud CLI whose commands include storage bucket deletion, and the commands they run fall among those the product treats as irreversible. Reasoning: a command that waits for the person gives a decision point before a delete. Scope: chats the developer attends, in every mode except YOLO. Unverified: which cloud CLI commands are classed as irreversible, and any behavior in an AWS account."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "HUMAN_GATE",
+     "SECURITY"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "取り消せないコマンドが確認待ちになると、ストレージ削除のような操作の前に人の判断が入る可能性がある。",
+      "en": "When an irreversible command waits for confirmation, a person's decision may come before an operation such as a storage delete."
+     },
+     "assumed_aws_context": {
+      "ja": "開発者が AWS CLI でチャットからストレージバケットなどのリソースを操作する。",
+      "en": "A developer uses the AWS CLI from a chat to work on resources such as storage buckets."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "見ているチャットで、YOLO 以外のモードのとき。",
+       "en": "In a chat the developer attends, in any mode except YOLO."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "個々の AWS CLI コマンドが取り消せないものに分類されるか。AWS 環境での動作は確認していない。",
+       "en": "Whether a given AWS CLI command is classed as irreversible. Behavior in an AWS environment was not checked."
+      }
+     ]
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "無人実行は保留されず、組み込みの拒否コマンドルールはオフになり、YOLO はオンにしたルールの多くを通す。クラウド CLI を使う運用自動化を無人で動かすチームは、確認なしに動きうるコマンドを見直す必要がある可能性がある。",
+     "en": "Unattended runs are not held, the built-in denied-command rules turn off, and YOLO passes most rules you turned on. A team that runs cloud CLI operations automation unattended may need to review which commands can run without confirmation."
+    },
+    "evidence_refs": [
+     "e15",
+     "e12",
+     "e14"
+    ],
+    "basis": "Basis: the Irreversible cloud commands item (file line 22), the Built-in denied-command rules item (file line 19) and the YOLO passes most deny rules item (file line 21). Premises: the team runs scheduled or other unattended jobs that call a cloud CLI, and has not turned built-in rules on. Reasoning: with unattended runs not held and built-in rules off, the job's own approval policy and rules the team enables are what is left. Scope: unattended runs and YOLO use. Unverified: the content of the built-in rules and the default approval policy of a job.",
+    "basis_i18n": {
+     "ja": "根拠: Irreversible cloud commands の項目(ファイル 22 行目)、組み込みの拒否コマンドルールの項目(同 19 行目)、YOLO passes most deny rules の項目(同 21 行目)。前提: チームがクラウド CLI を呼ぶスケジュール実行などの無人ジョブを動かし、組み込みルールをオンにしていない。推論: 無人実行が保留されず組み込みルールもオフなら、残るのはジョブ自身の承認ポリシーとチームが有効にしたルール。適用範囲: 無人実行と YOLO の利用。未検証: 組み込みルールの中身、ジョブの既定の承認ポリシー。",
+     "en": "Basis: the Irreversible cloud commands item (file line 22), the Built-in denied-command rules item (file line 19) and the YOLO passes most deny rules item (file line 21). Premises: the team runs scheduled or other unattended jobs that call a cloud CLI, and has not turned built-in rules on. Reasoning: with unattended runs not held and built-in rules off, the job's own approval policy and rules the team enables are what is left. Scope: unattended runs and YOLO use. Unverified: the content of the built-in rules and the default approval policy of a job."
+    },
+    "classification": "CONTEXTUAL_IMPACT",
+    "aws_impact_class": "AWS_DEVELOPER_CONTEXT",
+    "perspectives": [
+     "OPS_AUTOMATION",
+     "SECURITY"
+    ],
+    "contextual": {
+     "reasoning": {
+      "ja": "無人実行は保留されず、組み込みルールも既定でオフなので、有効にしたルールとジョブの承認モードが実質的な防護になる可能性がある。",
+      "en": "Unattended runs are not held and the built-in rules are off, so the rules you enable and the job's approval mode may be the effective safeguards."
+     },
+     "assumed_aws_context": {
+      "ja": "AWS CLI を呼ぶ運用自動化を、スケジュールジョブなどで無人実行している。",
+      "en": "Operations automation that calls the AWS CLI runs unattended, for example as scheduled jobs."
+     },
+     "applicability_conditions": [
+      {
+       "ja": "無人実行で、組み込みの拒否コマンドルールをオンにしていないとき。YOLO を使う場合は、止まるのは一部のコマンドと組織が固定したルールのみ。",
+       "en": "For unattended runs when the built-in denied-command rules are not turned on. With YOLO, only a few commands and rules your organization pins still stop it."
+      }
+     ],
+     "unverified_items": [
+      {
+       "ja": "どの組み込みルールが AWS CLI のコマンドに当たるか。AWS 環境での動作は確認していない。",
+       "en": "Which built-in rules apply to AWS CLI commands. Behavior in an AWS environment was not checked."
+      }
+     ]
+    }
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "このエントリーは AWS のサービス、AWS の API、AWS 固有の設定を挙げていない。AWS 開発者への直接の影響は、確認した情報源からは判断できない。",
+     "en": "The entry names no AWS service, AWS API or AWS-specific setting. A direct effect on AWS developers is not determinable from the sources checked."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ],
+    "classification": "UNKNOWN",
+    "aws_impact_class": "NOT_STATED"
+   }
+  ],
+  "use_cases": [
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "スケジュールジョブを使うチームは、Schedule ページでジョブごとに Normal、Reads、Trust を選び、無人実行が確認なしに進める範囲をジョブ単位で決められる。",
+     "en": "A team that uses scheduled jobs can choose Normal, Reads or Trust for each job on the Schedule page and so set per job how far an unattended run goes without confirmation."
+    },
+    "evidence_refs": [
+     "e52",
+     "e15"
+    ],
+    "basis": "Basis: the Schedules item (file line 76) and the Irreversible cloud commands item (file line 22). Premises: the team runs scheduled jobs and reads the three modes as the entry names them. Reasoning: a per-job Approval field gives a per-job control point. Scope: jobs on the Schedule page. Unverified: what each mode permits, which the entry does not define.",
+    "basis_i18n": {
+     "ja": "根拠: Schedules の項目(ファイル 76 行目)と Irreversible cloud commands の項目(同 22 行目)。前提: チームがスケジュールジョブを使い、3 つのモードをエントリーの名称どおりに読む。推論: ジョブごとの Approval 欄はジョブ単位の制御点になる。適用範囲: Schedule ページのジョブ。未検証: 各モードが何を許すか。エントリーは定義していない。",
+     "en": "Basis: the Schedules item (file line 76) and the Irreversible cloud commands item (file line 22). Premises: the team runs scheduled jobs and reads the three modes as the entry names them. Reasoning: a per-job Approval field gives a per-job control point. Scope: jobs on the Schedule page. Unverified: what each mode permits, which the entry does not define."
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "デスクトップセッションの無い Linux ゲートウェイを動かすチームは、Settings → Computer Use で Start private desktop を選ぶと、エージェントに非表示の画面を与えられる。その上のアプリはエージェントのサンドボックスの外で動く。",
+     "en": "A team whose Linux gateway has no desktop session can choose Start private desktop in Settings → Computer Use to give the agent a hidden screen. Apps on that desktop run outside the agent sandbox."
+    },
+    "evidence_refs": [
+     "e40"
+    ],
+    "basis": "Basis: the Run Computer Use on Linux item (file line 61). Premises: the gateway host has no desktop session and the team wants Computer Use. Reasoning: the item names exactly this case and states the sandbox exception. Scope: a Linux gateway without a desktop session. Unverified: behavior with specific applications.",
+    "basis_i18n": {
+     "ja": "根拠: Run Computer Use on Linux の項目(ファイル 61 行目)。前提: ゲートウェイのホストにデスクトップセッションが無く、チームが Computer Use を使いたい。推論: 項目がまさにこの場合を挙げ、サンドボックスの例外も述べている。適用範囲: デスクトップセッションの無い Linux ゲートウェイ。未検証: 特定アプリでの動作。",
+     "en": "Basis: the Run Computer Use on Linux item (file line 61). Premises: the gateway host has no desktop session and the team wants Computer Use. Reasoning: the item names exactly this case and states the sandbox exception. Scope: a Linux gateway without a desktop session. Unverified: behavior with specific applications."
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "ローカルのアプリを作るチームは、Crew API でチャットの実行中のターンを追い、許可したアプリから Bot を起こせる。インストール済みアプリが Bot とチャットする機能は、既定でオンの Preview である。",
+     "en": "A team that builds local apps can follow a chat's running turn through the Crew API and wake a Bot from an app it allows. An installed app chatting with Bots is a Preview that is on by default."
+    },
+    "evidence_refs": [
+     "e64",
+     "e65"
+    ],
+    "basis": "Basis: the Crew API and For app builders items (file lines 88 and 89). Premises: the team builds an app for the Crew API and allows it. Reasoning: the items list these capabilities for apps. Scope: the owner for following a chat and allowed apps for the rest. Unverified: request formats, which the entry does not give.",
+    "basis_i18n": {
+     "ja": "根拠: Crew API と For app builders の項目(ファイル 88 行目と 89 行目)。前提: チームが Crew API 向けのアプリを作り、許可している。推論: 項目がアプリ向けにこれらの機能を挙げている。適用範囲: チャットを追うのはオーナー、その他は許可したアプリ。未検証: リクエストの形式。エントリーには無い。",
+     "en": "Basis: the Crew API and For app builders items (file lines 88 and 89). Premises: the team builds an app for the Crew API and allows it. Reasoning: the items list these capabilities for apps. Scope: the owner for following a chat and allowed apps for the rest. Unverified: request formats, which the entry does not give."
+    }
+   }
+  ],
+  "how_to_use": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式な手順(サインイン): Kiro CLI のサインインが唯一だった場合は、Settings → Kiro account か `kirocrew kas login` でサインインする。しないと Kiro Agent のチャットとスケジュールジョブは動かない。",
+     "en": "Official step (sign-in): if the Kiro CLI sign-in was your only one, sign in under Settings → Kiro account or with `kirocrew kas login`. Otherwise your chats and scheduled jobs on Kiro Agent cannot run."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式な手順(拒否コマンド): エージェントを無人にする前に、必要な組み込みルールを Settings → Security → Denied Commands でオンにする。",
+     "en": "Official step (denied commands): turn on the built-in rules you want under Settings → Security → Denied Commands before you leave agents unattended."
+    },
+    "evidence_refs": [
+     "e12"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式な手順(更新): 設定をオンで保存していたインストールは Update overnight がオンのままなので、Settings → About を確認する。",
+     "en": "Official step (updates): an install that saved Update overnight as on keeps it on, so check Settings → About."
+    },
+    "evidence_refs": [
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式な手順(環境のキー): アップグレード後に `KIRO_API_KEY` を使いたくない場合は、Settings → Kiro account で Stop using key を選ぶ。第三者の MCP サーバーが Kiro Crew の認証情報に頼っていた場合は、そのサーバー自身のエントリーでキーを指定する。",
+     "en": "Official step (keys in the environment): to leave `KIRO_API_KEY` unused after you upgrade, choose Stop using key in Settings → Kiro account. A third-party MCP server that relied on Kiro Crew's credentials must name the key in its own entry."
+    },
+    "evidence_refs": [
+     "e22"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式な手順(Discord): 複数人を許可する場合は `discord.owner_id` に自分のユーザー ID を設定する。設定しないと誰もそこでツール呼び出しを承認できない。",
+     "en": "Official step (Discord): if you allow more than one person, set `discord.owner_id` to your user ID, or nobody can approve tool calls there."
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "公式な手順(バックグラウンドと Bot): コマンドを元のターン内に保つには Settings → Chat → Advanced の Move long commands to the background automatically をオフにする。Bot を起こすたびのクレジット消費を止めるには、そのジョブを `kirocrew cron pause` で止める。Kiro Agent が動かないプラットフォームでは別のハーネスを選ぶ。",
+     "en": "Official step (background and Bots): to keep commands in their turn, turn off Move long commands to the background automatically in Settings → Chat → Advanced. To stop the credits used by each Bot wake, pause that job with `kirocrew cron pause`. On a platform where Kiro Agent cannot run, choose another harness."
+    },
+    "evidence_refs": [
+     "e17",
+     "e20",
+     "e21"
+    ]
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの推奨: Crew API のレスポンスを読むスクリプトがある場合は、`output` の項目を最初の 1 つだけでなくすべて読んでいるか確認する。",
+     "en": "Conditional recommendation: if you have a script that reads Crew API replies, check that it reads all `output` items and not only the first."
+    },
+    "evidence_refs": [
+     "e26"
+    ],
+    "basis": "Basis: the Crew API replies item (file line 33). Premises: a script reads the reply of a turn that uses tools. Reasoning: the item says a script that reads only the first item can miss part of the reply. Scope: turns that use tools. Unverified: how the items are ordered and how many appear.",
+    "basis_i18n": {
+     "ja": "根拠: Crew API replies の項目(ファイル 33 行目)。前提: スクリプトがツールを使うターンの返信を読む。推論: 項目は、最初の 1 つだけを読むスクリプトは返信の一部を取りこぼしうると述べている。適用範囲: ツールを使うターン。未検証: 項目の順序と個数。",
+     "en": "Basis: the Crew API replies item (file line 33). Premises: a script reads the reply of a turn that uses tools. Reasoning: the item says a script that reads only the first item can miss part of the reply. Scope: turns that use tools. Unverified: how the items are ordered and how many appear."
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの推奨: 無人のスケジュールジョブがある場合は、アップグレード後に各ジョブの Approval 欄と有効な拒否コマンドルールを見直す。無人実行は保留されず、組み込みルールはオフになっている。",
+     "en": "Conditional recommendation: if you have unattended scheduled jobs, review each job's Approval field and the denied-command rules that are on after upgrading. Unattended runs are not held and the built-in rules are off."
+    },
+    "evidence_refs": [
+     "e12",
+     "e15",
+     "e52"
+    ],
+    "basis": "Basis: the denied-command item (file line 19), the Irreversible cloud commands item (file line 22) and the Schedules item (file line 76). Premises: the reader runs unattended jobs. Reasoning: the three items describe the controls that remain for such runs. Scope: unattended or scheduled use. Unverified: the default approval mode of a job.",
+    "basis_i18n": {
+     "ja": "根拠: 拒否コマンドの項目(ファイル 19 行目)、Irreversible cloud commands の項目(同 22 行目)、Schedules の項目(同 76 行目)。前提: 読者が無人のジョブを動かしている。推論: 3 つの項目は、そうした実行に残る制御を述べている。適用範囲: 無人またはスケジュール実行。未検証: ジョブの既定の承認モード。",
+     "en": "Basis: the denied-command item (file line 19), the Irreversible cloud commands item (file line 22) and the Schedules item (file line 76). Premises: the reader runs unattended jobs. Reasoning: the three items describe the controls that remain for such runs. Scope: unattended or scheduled use. Unverified: the default approval mode of a job."
+    }
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "条件付きの推奨: GitHub 接続を切断して再接続する前に、非公開を含むリポジトリへの読み書きを許す `repo` スコープを受け入れてよいかを決める。より狭いスコープで再接続する方法は CHANGELOG に無く、方法は未確認。",
+     "en": "Conditional recommendation: before you disconnect and reconnect a GitHub connection, decide whether the `repo` scope, which gives read and write access to your repositories including private ones, is acceptable. The entry does not describe a way to reconnect with a narrower scope, so that method is unconfirmed."
+    },
+    "evidence_refs": [
+     "e50"
+    ],
+    "basis": "Basis: the GitHub connections item (file line 74). Premises: the reader has a GitHub connection made before the update. Reasoning: the item says an existing connection keeps narrower access until it is disconnected and reconnected, and that the new scope is broad. Scope: GitHub connections. Unverified: whether a narrower scope is selectable.",
+    "basis_i18n": {
+     "ja": "根拠: GitHub connections の項目(ファイル 74 行目)。前提: 読者が更新前に作った GitHub 接続を持っている。推論: 項目は、既存の接続は切断と再接続までより狭いアクセスのままで、新しいスコープは広いと述べている。適用範囲: GitHub 接続。未検証: より狭いスコープを選べるか。",
+     "en": "Basis: the GitHub connections item (file line 74). Premises: the reader has a GitHub connection made before the update. Reasoning: the item says an existing connection keeps narrower access until it is disconnected and reconnected, and that the new scope is broad. Scope: GitHub connections. Unverified: whether a narrower scope is selectable."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "サインインの変更が効くのは、Kiro CLI のサインインが唯一だった場合。そのとき Kiro Agent のチャットとスケジュールジョブは、新しいサインインまで動かない。",
+     "en": "The sign-in change matters if the Kiro CLI sign-in was your only one. In that case chats and scheduled jobs on Kiro Agent cannot run until you sign in anew."
+    },
+    "evidence_refs": [
+     "e11"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "取り消せないクラウドコマンドの保留は、自分が見ているチャットで YOLO 以外のモードのときに働く。無人実行は保留されず、コマンドは実行されて記録される。",
+     "en": "The hold on irreversible cloud commands applies in a chat you attend in any mode except YOLO. Unattended runs are not held; the command runs and is logged."
+    },
+    "evidence_refs": [
+     "e15"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Discord の `discord.owner_id` が要るのは、Discord で複数人を許可する場合。Slack で共有済みの人はゲストとして始まり、他の人が始めたサブエージェントは YOLO と Trust を使わない。",
+     "en": "The `discord.owner_id` setting matters if you allow more than one person on Discord. People already shared on Slack start as guests, and a sub-agent that someone else starts does not use your YOLO or Trust."
+    },
+    "evidence_refs": [
+     "e25"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "`memory.fact_origin_gate` と Pinned memory の既定は、Settings → Memory でオフに保存していない場合に当たる。Update overnight は、オンで保存していたインストールではオンのまま。",
+     "en": "The Pinned memory default applies unless you saved it as off in Settings → Memory, and Update overnight stays on for an install that saved it as on. The `memory.fact_origin_gate` setting concerns turns no person sent."
+    },
+    "evidence_refs": [
+     "e19",
+     "e16"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "GitHub の `repo` スコープは新しい GitHub 接続に当たる。既存の接続は、切断して再接続するまで狭いアクセスのまま。",
+     "en": "The `repo` scope applies to a new GitHub connection. An existing connection keeps its narrower access until you disconnect and reconnect it."
+    },
+    "evidence_refs": [
+     "e50"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "インストール済みアプリが Bot とチャットする Preview は既定でオン。Ask Kiro Crew、Automations tab、Bot 専用の Slack アプリ、チャンネル作成は Feature Previews でオンにするまで使えない。",
+     "en": "The Preview that lets installed apps chat with Bots is on by default. Ask Kiro Crew, Automations tab, a Bot's own Slack app and channel creation are not available until you turn them on in Feature Previews."
+    },
+    "evidence_refs": [
+     "e65",
+     "e67",
+     "e69"
+    ]
+   }
+  ],
+  "constraints": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "拒否コマンドの例外: 自分で追加したルールと組織が固定したルールは引き続き適用される。ルートまたはホームフォルダー自体の再帰的な強制削除は常に拒否される。YOLO はディスクの消去、保護ブランチに届きうる push、組織が固定したルールでは止まる。",
+     "en": "Exceptions for denied commands: rules you added and rules your organization pins still apply, and a recursive force delete of the root or home folder itself is always refused. YOLO still stops for wiping a disk, a push that can reach a protected branch, and rules your organization pins."
+    },
+    "evidence_refs": [
+     "e12",
+     "e14"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Wayland 上の Linux の組み込みドライバーはスクリーンショットを撮らず、点を指定したキー入力もクリックも送らない。専用デスクトップ上のアプリはエージェントのサンドボックスの外で動く。Windows の Kiro Agent チャットには OS サンドボックスが無い。",
+     "en": "The built-in Linux driver on Wayland takes no screenshots and sends no key presses or clicks at a point. Apps on a private desktop run outside the agent sandbox. Kiro Agent chats on Windows have no OS sandbox."
+    },
+    "evidence_refs": [
+     "e24",
+     "e40",
+     "e21"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Knowledge の Available to は検索を制限するが、ファイルアクセスは制限しない。Slack の Guest と Member のロールは、どちらも隔離を提供しない。",
+     "en": "Available to on Knowledge limits search, not file access. Neither the Guest nor the Member role in Slack isolates it."
+    },
+    "evidence_refs": [
+     "e54",
+     "e59"
+    ]
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "Claude Code は、自身の auto モードを除き、シェルコマンド、ファイル編集、Web フェッチが Crew の承認を通る。Ask Kiro Crew は、許可しない限りスクリーンショットを送らない。",
+     "en": "Claude Code's shell commands, file edits, and web fetches go through Crew's approval, except in its own auto mode. Ask Kiro Crew sends screenshots only if you allow them."
+    },
+    "evidence_refs": [
+     "e23",
+     "e67"
+    ]
+   }
+  ],
+  "compatibility": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "設定の互換: 保存済みの Kiro CLI ハーネス選択は Kiro Agent で動く。`agent.subagent_max_turns` のツール呼び出し上限はもう適用されず、保存済みの時間上限は残る。拒否ポリシーの `kiro` ハーネスは Kiro Agent も拒否する。Bot の Soul は Focus に改名され、保存済みテキストは残る。",
+     "en": "Setting compatibility: a saved Kiro CLI harness choice now runs on Kiro Agent. The tool-call cap in `agent.subagent_max_turns` no longer applies, while a saved time limit is kept. A policy that denies the `kiro` harness now denies Kiro Agent too. A Bot's Soul is now called Focus and your saved text is kept."
+    },
+    "evidence_refs": [
+     "e11",
+     "e20",
+     "e66",
+     "e53"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "挙動の互換: YOLO がオンのまま更新すると Trust on all chats(タイマー無し)になる。第三者の MCP サーバーは Kiro Crew のチャンネルと Connections の認証情報を継承しなくなる。Crew API の返信は複数の `output` 項目に分かれうる。`allowed_apps` を使う場合、1 ユーザー用にインストールされたアプリは拒否される。",
+     "en": "Behavior compatibility: YOLO left on across the update becomes Trust on all chats with no timer. Third-party MCP servers no longer inherit Kiro Crew's channel and Connections credentials. Crew API replies can split across several `output` items. If you use `allowed_apps`, apps installed for one user are refused."
+    },
+    "evidence_refs": [
+     "e13",
+     "e22",
+     "e26",
+     "e56"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "複数の既定が同時に変わるため、拒否コマンドルール、承認モード、更新の時期、メモリ、サブエージェントの上限に依存する運用では、更新後に挙動が変わりうる。更新前に調整した設定が引き継がれるかは、CHANGELOG からは分からない。",
+     "en": "Several defaults change at once, so an operation that depends on denied-command rules, approval modes, update timing, memory or sub-agent limits may behave differently after the update. The entry does not say whether settings you tuned before the update carry over."
+    },
+    "evidence_refs": [
+     "e12",
+     "e16",
+     "e19",
+     "e20"
+    ],
+    "basis": "Basis: the items on denied-command rules, Update overnight, memory defaults and sub-agent budget (file lines 19, 23, 26 and 27). Premises: the operation relies on the earlier defaults. Reasoning: each item says a default changes. Scope: the listed settings. Unverified: the carry-over of earlier user settings other than those the items name.",
+    "basis_i18n": {
+     "ja": "根拠: 拒否コマンドルール、Update overnight、メモリの既定、サブエージェント予算の項目(ファイル 19、23、26、27 行目)。前提: 運用が以前の既定に依存している。推論: 各項目が既定の変更を述べている。適用範囲: 挙げられた設定。未検証: 項目が名指しするもの以外の、以前のユーザー設定の引き継ぎ。",
+     "en": "Basis: the items on denied-command rules, Update overnight, memory defaults and sub-agent budget (file lines 19, 23, 26 and 27). Premises: the operation relies on the earlier defaults. Reasoning: each item says a default changes. Scope: the listed settings. Unverified: the carry-over of earlier user settings other than those the items name."
+    }
+   }
+  ],
+  "security_considerations": [
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "承認カードはコマンド全文を示し、ダッシュボードの承認カードと `kirocrew chat` のプロンプトはコマンド内の隠し文字を表示する。手で追加した拒否ルールは再起動なしで適用され、リンクが入力したプロンプトは Review this prompt を経て Submit でのみ送信される。",
+     "en": "The approval card shows the whole command, and approval cards in the dashboard and the `kirocrew chat` prompt show hidden characters in a command. A deny rule you add by hand applies without a restart, and a prompt filled in by a link is sent only through Review this prompt and Submit."
+    },
+    "evidence_refs": [
+     "e28",
+     "e77",
+     "e78",
+     "e76"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "認証情報: 第三者の MCP サーバーは Kiro Crew 自身のチャンネルと Connections の認証情報を継承しなくなる。Run in terminal の出力では検出された認証情報がマスクされ、PowerShell の環境変数の認証情報もマスクされる。Claude Code は `.claude` 設定を読む前に確認する。",
+     "en": "Credentials: third-party MCP servers no longer inherit Kiro Crew's own channel and Connections credentials. Detected credentials are masked in Run in terminal output, and credentials set as PowerShell environment variables are masked too. Claude Code asks before it loads a folder's `.claude` settings."
+    },
+    "evidence_refs": [
+     "e22",
+     "e18",
+     "e81",
+     "e23"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "FACT",
+    "text": {
+     "ja": "GitHub 接続は `repo` スコープを求める。これは非公開を含むリポジトリへの読み書きアクセスである。",
+     "en": "A GitHub connection now asks for the `repo` scope, which gives read and write access to your repositories, private ones included."
+    },
+    "evidence_refs": [
+     "e50"
+    ],
+    "scope": "CHANGED_IN_VERSION"
+   },
+   {
+    "kind": "INFERENCE",
+    "text": {
+     "ja": "コマンド実行の保護は、拒否コマンドルール、承認モード(Normal、Reads、Approve for me、Trust、YOLO)、取り消せないクラウドコマンドの保留という別々の仕組みに分かれている。それぞれ条件と例外が違い、無人実行は保留の対象外なので、別々に確認するのが妥当と考えられる。",
+     "en": "Protection for running commands is split across separate mechanisms: denied-command rules, approval modes (Normal, Reads, Approve for me, Trust and YOLO) and the hold on irreversible cloud commands. Each has different conditions and exceptions, and unattended runs are outside the hold, so it seems reasonable to check them separately."
+    },
+    "evidence_refs": [
+     "e12",
+     "e14",
+     "e15",
+     "e28"
+    ],
+    "basis": "Basis: the items on denied-command rules, YOLO, irreversible cloud commands and the approval card (file lines 19, 21, 22 and 37). Premises: the reader runs agents with a mix of attended and unattended work. Reasoning: the items describe distinct controls whose conditions differ. Scope: the controls these items name. Unverified: how the controls combine in each case.",
+    "basis_i18n": {
+     "ja": "根拠: 拒否コマンドルール、YOLO、取り消せないクラウドコマンド、承認カードの項目(ファイル 19、21、22、37 行目)。前提: 読者が見ている作業と無人の作業を混ぜてエージェントを動かしている。推論: 項目は条件の異なる別々の制御を述べている。適用範囲: これらの項目が挙げる制御。未検証: 各場合での制御の組み合わせ。",
+     "en": "Basis: the items on denied-command rules, YOLO, irreversible cloud commands and the approval card (file lines 19, 21, 22 and 37). Premises: the reader runs agents with a mix of attended and unattended work. Reasoning: the items describe distinct controls whose conditions differ. Scope: the controls these items name. Unverified: how the controls combine in each case."
+    }
+   }
+  ],
+  "unknowns": [
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "組み込みの拒否コマンドルールの全体像は、保護ブランチへの push とファイルアップロードの例以外、確認した情報源からは判断できない。更新後に以前の個別設定が保たれるかも不明。",
+     "en": "The full list of built-in denied-command rules, beyond the examples of protected-branch pushes and file uploads, is not determinable from the sources checked. Whether earlier per-rule settings are kept after the update is also unknown."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "スケジュールジョブの承認モードの既定値と、Normal、Reads、Trust が具体的に何を許すかは、確認した情報源からは判断できない。",
+     "en": "The default approval mode of a scheduled job, and what Normal, Reads and Trust each permit in detail, are not determinable from the sources checked."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "各項目の Learn more が指す製品ドキュメントのページは、この分析の対象外である。そこに書かれた手順や条件は、この分析には含まれない。",
+     "en": "The product documentation pages that each Learn more points to are outside this analysis. Steps or conditions written there are not part of it."
+    },
+    "unknown_reason": "OUT_OF_SCOPE",
+    "checked_sources": [
+     "entry"
+    ]
+   },
+   {
+    "kind": "UNKNOWN",
+    "text": {
+     "ja": "GitHub 接続をより狭いスコープで再接続できるか、また第三者の MCP サーバーが必要とする認証情報を別途渡す一般的な方法は、確認した情報源からは判断できない。",
+     "en": "Whether a GitHub connection can be reconnected with a narrower scope, and any general way to give a third-party MCP server a credential it needs, are not determinable from the sources checked."
+    },
+    "unknown_reason": "NOT_DETERMINABLE_FROM_PRIMARY_SOURCES",
+    "checked_sources": [
+     "entry"
+    ]
+   }
+  ]
+ },
+ "sources": [
+  "kiro-changelog-md"
+ ],
+ "change_coverage": [
+  {
+   "unit_ids": [
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "項目のメタデータ行(製品、バージョン、公開日、正規ページ)。技術的な変更は含まない。",
+    "en": "Header metadata lines (product, version, date, canonical page). They contain no technical change."
+   }
+  },
+  {
+   "unit_ids": [
+    "u8"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "「最初の 5 件が影響する」と述べる導入文。5 件それぞれは個別の項目として分析している。",
+    "en": "An introductory sentence that says the first five items matter. Each of the five is analyzed as its own item."
+   }
+  },
+  {
+   "unit_ids": [
+    "u27",
+    "u30",
+    "u33",
+    "u36",
+    "u39"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "ドキュメントへのリンクのみの行で、それ自体に変更の内容は無い。",
+    "en": "Lines that hold only documentation links. They carry no change of their own."
+   }
+  },
+  {
+   "unit_ids": [
+    "u41",
+    "u42",
+    "u43",
+    "u44",
+    "u46",
+    "u49",
+    "u55",
+    "u56",
+    "u58",
+    "u60"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "インターフェースや操作性の追加で、既存の設定、セキュリティ、互換性、移行に影響する条件や例外が行に書かれていない。",
+    "en": "Interface or convenience additions whose lines state no condition or exception that affects existing settings, security, compatibility or migration."
+   }
+  },
+  {
+   "unit_ids": [
+    "u59",
+    "u66"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "いずれも既定でオフ、またはオフで始まる任意の機能で、既存の動作を変えず、行に例外も書かれていない。",
+    "en": "Optional features that start off or are off by default, which change no existing behavior and whose lines state no exception."
+   }
+  },
+  {
+   "unit_ids": [
+    "u69",
+    "u70",
+    "u71",
+    "u72",
+    "u73",
+    "u80",
+    "u81",
+    "u82",
+    "u83",
+    "u84",
+    "u85",
+    "u86",
+    "u87",
+    "u88",
+    "u89",
+    "u90",
+    "u91",
+    "u92",
+    "u93",
+    "u94",
+    "u95",
+    "u96"
+   ],
+   "disposition": "MINOR",
+   "reason": {
+    "ja": "期待される動作を取り戻す不具合修正で、行に移行や互換性への影響の記述が無い。",
+    "en": "Bug fixes that restore expected behavior, whose lines state no migration or compatibility effect."
+   }
+  }
+ ],
+ "coverage": {
+  "chunks": [
+   {
+    "chunk_id": "c1",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c2",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c3",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c4",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c5",
+    "status": "ANALYZED"
+   },
+   {
+    "chunk_id": "c6",
+    "status": "ANALYZED"
+   }
+  ],
+  "integration": {
+   "performed": true,
+   "chunks": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+   ],
+   "note": {
+    "ja": "6 つのチャンクをそれぞれ読み、結果を 1 つにまとめた。各チャンクの条件と例外(無人実行、組織固定ルール、既定でオフの設定、Preview の有効化条件、既存接続の扱い)は、対応する項目に残してある。",
+    "en": "Each of the six chunks was read and the results were merged into one analysis. The conditions and exceptions of each chunk (unattended runs, organization-pinned rules, settings that are off by default, how Previews are enabled, how existing connections are treated) are kept in the matching items."
+   }
+  }
+ }
+}
