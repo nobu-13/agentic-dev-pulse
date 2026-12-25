@@ -243,3 +243,60 @@ def test_failure_reason_json_is_advisory_everywhere():
     mig = (ROOT / "docs" / "ops" / "simplification" / "SCHEDULED_TASK_MIGRATION.md").read_text(encoding="utf-8")
     for text in (REG_BLOCK, DAILY, RUN, mig):
         assert "advisory: no schema or validator reads it" in text
+
+
+# ------------------------------------------------------------------------------------------------ Stage 4.4: no package-level launches
+
+DAILY_JSON_TEXT = (SCHED / "daily.json").read_text(encoding="utf-8")
+DAILY_JSON = json.loads(DAILY_JSON_TEXT)
+REG_STEP3 = next(ln for ln in REG_BLOCK.splitlines() if ln.startswith("3. "))
+DAILY_B = next(ln for ln in DAILY.splitlines() if ln.startswith("B. "))
+README_PARALLEL = next(ln for ln in README.splitlines() if ln.startswith("What runs in parallel"))
+OLD_AMBIGUOUS = ("independent sub-agent runs", "as independent sub-agents", "sub-agents in parallel if you can")
+
+
+def test_registration_step3_is_the_exact_single_orchestrator_text():
+    assert REG_STEP3 == (
+        "3. The single Executing Orchestrator runs each package independently according to the daily execution contract. "
+        "Do not launch package-level Orchestrators or additional package-level sub-agents. "
+        "Only the role agents defined in R1 to R5 may be launched, in parallel where the existing contract permits and with all required dependencies respected. "
+        "A package without updates ends as NO_UPDATES with no AI analysis. A failure of one package or source never stops the other packages.")
+
+
+def test_package_level_orchestrator_launch_is_forbidden_in_registration_and_daily_run():
+    assert "Do not launch package-level Orchestrators" in REG_STEP3
+    assert "never launches another Orchestrator, not even per package" in DAILY_B
+    assert "runs the packages one after another" in DAILY_B
+
+
+def test_sub_agent_launches_are_limited_to_role_agents():
+    assert "additional package-level sub-agents" in REG_STEP3 and "Only the role agents defined in R1 to R5 may be launched" in REG_STEP3
+    assert "Agent A, Agent B and Integration are launched one role per run" in DAILY_B
+    for text in (DAILY_JSON["execution"]["parallelism"], README_PARALLEL):
+        assert "only the role agents A, B and INTEGRATION are launched" in text
+        assert "launches no package-level Orchestrator or sub-agent" in text
+
+
+def test_parallel_launch_respects_dependencies():
+    assert "with all required dependencies respected" in REG_STEP3
+    assert "Agent A and Agent B may run in parallel or one after the other" in DAILY_B
+    assert "Integration starts only after both A and B artifacts are verified" in README_PARALLEL
+    # order of the kiro contract: both role registrations come before the Integration preparation and agent
+    k4 = DAILY[DAILY.index("K4."):]
+    assert k4.index("--role A") < k4.index("--role B") < k4.index("dual-integration-prepare") < k4.index("--role INTEGRATION")
+    assert "Delivery is always serial" in README_PARALLEL
+
+
+def test_package_failure_isolation_is_retained():
+    assert "A failure of one package or source never stops the other packages" in REG_STEP3
+    assert "A failure of a source or package gives that package `FAILED` and the others continue" in README
+    assert "packages in daily.json order" in REG_BLOCK
+
+
+def test_registration_block_size_and_daily_json_readme_consistency():
+    assert len(REG_BLOCK) <= 10000
+    for text in (DAILY_JSON["execution"]["parallelism"], README_PARALLEL, REG_BLOCK, DAILY_B):
+        for old in OLD_AMBIGUOUS:
+            assert old not in text
+    for text in (DAILY_JSON["execution"]["parallelism"], README_PARALLEL):
+        assert "one after another in one turn" in text and "Agent A and Agent B" in text
